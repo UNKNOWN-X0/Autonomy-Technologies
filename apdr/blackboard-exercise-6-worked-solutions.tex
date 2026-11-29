@@ -1,0 +1,923 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Blackboard Exercise 6}
+\fancyhead[R]{\small\sffamily Blackboard Exercise 6: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Blackboard Exercise 6: Worked solutions}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Blackboard Exercise 6\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 6.1: Objects, classes and methods}
+
+\Needspace{5\baselineskip}
+Read the shared vector class, then distinguish a class definition from the state and behaviour of each instance.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Classes and instances (§10.2) \ensuremath{\cdot} Methods and self (§10.4)
+
+\Needspace{4\baselineskip}
+Use this class for all five parts. The two instances in parts 2–4 are \texttt{v1 = Vector2D(3, 4)} and \texttt{v2 = Vector2D(6, 8)}.
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Vector2D(object):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, x, y):}\par
+\noindent\hspace*{3em}\texttt{self.x = x}\par
+\noindent\hspace*{3em}\texttt{self.y = y}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def length(self):}\par
+\noindent\hspace*{3em}\texttt{return (self.x**2 + self.y**2)**0.5}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
+\noindent\hspace*{3em}\texttt{return "\ensuremath{<}" + str(self.x) + "," + str(self.y) + "\ensuremath{>}"}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.1.1 Name the class components}
+
+\Needspace{3\baselineskip}
+Try first: Mark the class line, the assignments to the instance, and each method signature.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.1: Objects, classes and methods” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.1.2 Predict the printed values}
+
+\Needspace{4\baselineskip}
+Find the output of \texttt{print(v1)}, \texttt{print(v1.length())} and \texttt{print(v2.length())}.
+
+\Needspace{3\baselineskip}
+Try first: Trace the stored coordinates through \texttt{\_\_str\_\_} and \texttt{length} without running the code.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.1: Objects, classes and methods” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.1.3 Type or instance?}
+
+\Needspace{3\baselineskip}
+Try first: Ask whether both variables were constructed by the same class.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.1: Objects, classes and methods” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.1.4 Compare bound and class method calls}
+
+\Needspace{3\baselineskip}
+Try first: Account for the first argument in each way of calling \texttt{length}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.1: Objects, classes and methods” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{6.1.5 Implement distance}
+
+\Needspace{5\baselineskip}
+Add \texttt{distance(self, other)} to \texttt{Vector2D} so it returns the Euclidean distance between two vectors.
+
+\Needspace{3\baselineskip}
+Try first: Subtract coordinates before applying the same square-root pattern as \texttt{length}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.1: Objects, classes and methods” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 6.2: Information hiding}
+
+\Needspace{5\baselineskip}
+Test what direct attribute access can break, then add a guarded withdrawal.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Getters and information hiding (§11.2) \ensuremath{\cdot} Initialisation and attributes (§10.3)
+
+\Needspace{3\baselineskip}
+Use this account class. Assume balances and transaction amounts are numeric.
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Account(object):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, balance):}\par
+\noindent\hspace*{3em}\texttt{self.balance = balance}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def get\_balance(self):}\par
+\noindent\hspace*{3em}\texttt{return self.balance}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def deposit(self, amount):}\par
+\noindent\hspace*{3em}\texttt{self.balance += amount}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.2.1 Explain three direct assignments}
+
+\Needspace{4\baselineskip}
+Evaluate \texttt{a.balance = -500}, \texttt{a.balance = "a lot"} and \texttt{a.currency = "EUR"} after \texttt{a = Account(100)}.
+
+\Needspace{3\baselineskip}
+Try first: Consider which states the class currently accepts without validation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.2: Information hiding” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{6.2.2 Implement a guarded withdrawal}
+
+\Needspace{5\baselineskip}
+Add \texttt{withdraw(self, amount)}; accept only a positive amount at most the current balance, leave the balance unchanged on failure, and return a Boolean.
+
+\Needspace{3\baselineskip}
+Try first: Check both restrictions before mutating the balance.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.2: Information hiding” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{6.2.3 Adapt callers to an internal rename}
+
+\Needspace{5\baselineskip}
+Compare \texttt{print(a.balance)} and \texttt{print(a.get\_balance())} after the internal field changes to \texttt{self.amount}.
+
+\Needspace{3\baselineskip}
+Try first: Separate use of a public method from use of a stored field.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.2: Information hiding” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.2.4 Explain getters and setters}
+
+\Needspace{3\baselineskip}
+Try first: Identify where validation can happen when callers use methods.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.2: Information hiding” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 6.3: Classes and inheritance}
+
+\Needspace{4\baselineskip}
+Trace constructor calls and method lookup through three classes.
+
+\Needspace{4\baselineskip}
+\textbf{Connected topics:} Inheritance and method lookup (§11.4) \ensuremath{\cdot} Extending and overriding (§11.5)
+
+\Needspace{3\baselineskip}
+Use the following hierarchy for all seven parts. Let \texttt{s = Square('S1', 5)}.
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Shape(object):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name):}\par
+\noindent\hspace*{3em}\texttt{self.name = name}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def describe(self):}\par
+\noindent\hspace*{3em}\texttt{return "Shape: " + self.name}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{class Rectangle(Shape):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, width, height):}\par
+\noindent\hspace*{3em}\texttt{Shape.\_\_init\_\_(self, name)}\par
+\noindent\hspace*{3em}\texttt{self.width = width}\par
+\noindent\hspace*{3em}\texttt{self.height = height}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def area(self):}\par
+\noindent\hspace*{3em}\texttt{return self.width * self.height}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{class Square(Rectangle):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, side):}\par
+\noindent\hspace*{3em}\texttt{Rectangle.\_\_init\_\_(self, name, side, side)}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def describe(self):}\par
+\noindent\hspace*{3em}\texttt{return "Square: " + self.name}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.3.1 Draw the class hierarchy}
+
+\Needspace{3\baselineskip}
+Try first: Follow each parent named in parentheses.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.3.2 Find each member’s provider}
+
+\Needspace{4\baselineskip}
+For \texttt{s}, identify where \texttt{name}, \texttt{width}, \texttt{height}, \texttt{area()} and \texttt{describe()} come from.
+
+\Needspace{3\baselineskip}
+Try first: Trace constructor assignments separately from method lookup.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.3.3 Predict the output}
+
+\Needspace{4\baselineskip}
+Find \texttt{print(s.area())} and \texttt{print(s.describe())}.
+
+\Needspace{3\baselineskip}
+Try first: Substitute the side length into the inherited area method.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.3.4 Explain inherited area}
+
+\Needspace{3\baselineskip}
+Try first: Follow the lookup path when \texttt{Square} lacks the method.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.3.5 Explain the overridden description}
+
+\Needspace{3\baselineskip}
+Try first: Compare method lookup on a square with lookup on a plain shape.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.3.6 Add a string form to Rectangle}
+
+\Needspace{4\baselineskip}
+Make \texttt{Rectangle('R1', 4, 7)} print \texttt{Rectangle R1: 4 x 7}.
+
+\Needspace{3\baselineskip}
+Try first: Return a string rather than printing inside \texttt{\_\_str\_\_}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.3.7 Check inherited string conversion}
+
+\Needspace{3\baselineskip}
+Try first: Look for \texttt{\_\_str\_\_} on Square before moving to Rectangle.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.3: Classes and inheritance” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 6.4: Find the bugs}
+
+\Needspace{5\baselineskip}
+Diagnose signatures, missing attributes, constructor chaining, and string conversion in a broken class pair.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Methods and self (§10.4) \ensuremath{\cdot} Extending and overriding (§11.5)
+
+\Needspace{4\baselineskip}
+This intentionally faulty program should create a student and print the age, semester and object:
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Person(object):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(name, age):}\par
+\noindent\hspace*{3em}\texttt{self.name = name}\par
+\noindent\hspace*{3em}\texttt{age = age}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def get\_age():}\par
+\noindent\hspace*{3em}\texttt{return self.age}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
+\noindent\hspace*{3em}\texttt{print(self.name + ": " + str(self.age))}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{class Student(Person):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, age, semester):}\par
+\noindent\hspace*{3em}\texttt{self.semester = semester}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def get\_semester(self):}\par
+\noindent\hspace*{3em}\texttt{return semester}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{s = Student("Anna", 22, 3)}\par
+\noindent\hspace*{0em}\texttt{print(s.get\_age())}\par
+\noindent\hspace*{0em}\texttt{print(s.get\_semester())}\par
+\noindent\hspace*{0em}\texttt{print(s)}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.4.1 Locate every error}
+
+\Needspace{4\baselineskip}
+Try first: Check method signatures, assignments to the instance, inherited initialisation, names in scope and \texttt{\_\_str\_\_} return values.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.4: Find the bugs” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.4.2 Correct the implementation}
+
+\Needspace{3\baselineskip}
+Try first: Repair Person once and reuse its initializer from Student.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.4: Find the bugs” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.4.3 Explain parent initialisation}
+
+\Needspace{3\baselineskip}
+Try first: List the state supplied by Person and used by the inherited methods.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.4: Find the bugs” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.4.4 State the \_\_str\_\_ contract}
+
+\Needspace{3\baselineskip}
+Try first: Separate producing a representation from displaying one.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.4: Find the bugs” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 6.5: Class variables}
+
+\Needspace{4\baselineskip}
+Track a counter shared by all items and IDs stored separately on each object.
+
+\Needspace{4\baselineskip}
+\textbf{Connected topics:} Class variables and IDs (§11.6) \ensuremath{\cdot} Initialisation and attributes (§10.3)
+
+\Needspace{3\baselineskip}
+Use this class, starting with \texttt{Item.counter == 0}:
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Item(object):}\par
+\noindent\hspace*{1em}\texttt{counter = 0}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name):}\par
+\noindent\hspace*{3em}\texttt{Item.counter += 1}\par
+\noindent\hspace*{3em}\texttt{self.name = name}\par
+\noindent\hspace*{3em}\texttt{self.id = Item.counter}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.5.1 Predict the IDs and counter}
+
+\Needspace{4\baselineskip}
+Find \texttt{print(a.id)}, \texttt{print(b.id)}, \texttt{print(c.id)} and \texttt{print(Item.counter)}.
+
+\Needspace{3\baselineskip}
+Try first: Trace the shared counter after constructing A, B and C.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.5: Class variables” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.5.2 Classify the attributes}
+
+\Needspace{3\baselineskip}
+Try first: Inspect where each name is assigned.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.5: Class variables” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.5.3 Explain the shared counter}
+
+\Needspace{3\baselineskip}
+Try first: Compare a shared count with a count reset for each new object.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.5: Class variables” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.5.4 Format a three-digit ID}
+
+\Needspace{4\baselineskip}
+Add \texttt{get\_id()} so the first and tenth items return \texttt{"001"} and \texttt{"010"}.
+
+\Needspace{3\baselineskip}
+Try first: Convert the stored integer to text and pad on the left.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.5: Class variables” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 6.6: Working with your own types}
+
+\Needspace{4\baselineskip}
+Use Python’s special methods to make a fraction class support arithmetic and equality.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Fraction objects (§10.7) \ensuremath{\cdot} Types and special methods (§10.6)
+
+\Needspace{4\baselineskip}
+Assume each denominator is nonzero. Start with this class; the operator methods are to be added inside it.
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{class Fraction(object):}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, numerator, denominator):}\par
+\noindent\hspace*{3em}\texttt{self.numerator = numerator}\par
+\noindent\hspace*{3em}\texttt{self.denominator = denominator}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
+\noindent\hspace*{3em}\texttt{return str(self.numerator) + "/" + str(self.denominator)}\par
+\end{tcolorbox}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.6.1 Implement fraction addition}
+
+\Needspace{4\baselineskip}
+Make \texttt{Fraction(1, 2) + Fraction(1, 3)} print \texttt{5/6}.
+
+\Needspace{3\baselineskip}
+Try first: Use cross-products for the new numerator and multiply the denominators.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.6: Working with your own types” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{6.6.2 Compare equivalent fractions}
+
+\Needspace{5\baselineskip}
+Make mathematically equal fractions compare equal even if their stored fields differ; avoid floating-point division.
+
+\Needspace{3\baselineskip}
+Try first: Cross-multiply without converting to floats.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.6: Working with your own types” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.6.3 Identify self and other in addition}
+
+\Needspace{3\baselineskip}
+Try first: Read the expression from the left operand’s method call.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.6: Working with your own types” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.6.4 Name the addition result type}
+
+\Needspace{3\baselineskip}
+Try first: Connect the operator method to the expression that consumes its result.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.6: Working with your own types” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{6.6.5 Compare addition with equality}
+
+\Needspace{3\baselineskip}
+Try first: Identify the invoked method and its output type for each operator.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 6.6: Working with your own types” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
+
+\begin{workedbox}{6.1.1 Name the class components}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The class is \texttt{Vector2D}. The instance attributes are \texttt{x} and \texttt{y}, created by assignments to \texttt{self.x} and \texttt{self.y}.
+\item Its methods are \texttt{\_\_init\_\_}, \texttt{length} and \texttt{\_\_str\_\_}. \texttt{\_\_init\_\_} is the constructor initializer, and \texttt{self} is the parameter referring to the current instance. Check: all three method signatures begin with \texttt{self}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
+
+\begin{workedbox}{6.1.2 Predict the printed values}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For \texttt{v1}, \texttt{\_\_str\_\_} joins 3 and 4 without spaces to give \texttt{\ensuremath{<}3,4\ensuremath{>}}. The length is (3² + 4²)\textsuperscript{0.5} = 5.0.
+\item \Needspace{3\baselineskip}
+For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The three \texttt{print} calls therefore output:
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{\ensuremath{<}3,4\ensuremath{>}}\par
+\noindent\hspace*{0em}\texttt{5.0}\par
+\noindent\hspace*{0em}\texttt{10.0}\par
+\end{tcolorbox}
+\item Check: the second vector doubles both coordinates, so its length doubles from 5.0 to 10.0.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
+
+\begin{workedbox}{6.1.3 Type or instance?}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{v1} and \texttt{v2} are different objects (instances) of the same type, \texttt{Vector2D}. Their coordinates also differ.
+\item Check: \texttt{type(v1) is type(v2)} is true, while \texttt{v1 is v2} is false. Equal types do not imply identical objects.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
+
+\begin{workedbox}{6.1.4 Compare bound and class method calls}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{v1.length()} looks up the function on the class and binds \texttt{v1} as \texttt{self} automatically.
+\item \texttt{Vector2D.length(v1)} calls that same function through the class and passes \texttt{v1} explicitly. Both evaluate the length of \texttt{v1} and return 5.0.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
+
+\begin{workedbox}{6.1.5 Implement distance}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For two points, the horizontal and vertical differences are \texttt{self.x - other.x} and \texttt{self.y - other.y}. Square both, add, and take the square root.
+\item \texttt{def distance(self, other): dx = self.x - other.x dy = self.y - other.y return (dx**2 + dy**2)**0.5}
+\item Add this method to \texttt{Vector2D}. For \texttt{a = Vector2D(1, 2)} and \texttt{b = Vector2D(4, 6)}, the differences are \ensuremath{-}3 and \ensuremath{-}4, giving \texttt{a.distance(b) == 5.0}. The distance is unchanged if the call is reversed.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.2: Information hiding}
+
+\begin{workedbox}{6.2.1 Explain three direct assignments}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item After \texttt{a = Account(100)}, \texttt{a.balance = -500} permits a negative balance, bypassing any withdrawal rule. \texttt{a.balance = "a lot"} changes the value to text, so later arithmetic such as \texttt{deposit} may fail.
+\item \texttt{a.currency = "EUR"} creates an extra attribute even though the class never established how it relates to the balance. These assignments succeed in ordinary Python; the problem is that they can violate the intended account model.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.2: Information hiding}
+
+\begin{workedbox}{6.2.2 Implement a guarded withdrawal}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item A withdrawal is valid only when \texttt{0 \ensuremath{<} amount \ensuremath{<}= self.balance}. Reject every other numeric amount first, including a NaN value for which that comparison is false.
+\item \texttt{def withdraw(self, amount): if not (0 \ensuremath{<} amount \ensuremath{<}= self.balance): return False self.balance -= amount return True}
+\item From a balance of 100, \texttt{withdraw(0)}, \texttt{withdraw(-1)} and \texttt{withdraw(101)} return \texttt{False} and leave 100 unchanged; \texttt{withdraw(40)} returns \texttt{True} and leaves 60. This assumes numeric inputs, as in the supplied class.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.2: Information hiding}
+
+\begin{workedbox}{6.2.3 Adapt callers to an internal rename}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item If storage is renamed from \texttt{self.balance} to \texttt{self.amount} and \texttt{get\_balance()} is updated, \texttt{print(a.balance)} fails because the old attribute no longer exists.
+\item \texttt{print(a.get\_balance())} still works and does not need changing. Replace the direct-access caller with that method call; the method is the stable interface despite the internal rename.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.2: Information hiding}
+
+\begin{workedbox}{6.2.4 Explain getters and setters}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item A getter provides a stable way to read account state; a setter or action method can validate a proposed change before storing it. Callers need not know whether the value is held in \texttt{balance} or \texttt{amount}.
+\item Check the limit: Python still allows ordinary public attributes to be assigned directly. Information hiding here is an interface discipline, not enforced privacy by these methods alone.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.1 Draw the class hierarchy}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \texttt{Rectangle(Shape)} makes \texttt{Shape} the direct parent of \texttt{Rectangle}. \texttt{Square(Rectangle)} makes \texttt{Rectangle} the direct parent of \texttt{Square}.
+\item \texttt{Shape ↑ Rectangle ↑ Square}
+\item The arrows point from subclass to its immediate parent, so method lookup from a square moves upward through rectangle, then shape.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.2 Find each member’s provider}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{Square.\_\_init\_\_} calls \texttt{Rectangle.\_\_init\_\_}, which calls \texttt{Shape.\_\_init\_\_}. Thus \texttt{s.name} is assigned by \texttt{Shape}; \texttt{s.width} and \texttt{s.height} are assigned by \texttt{Rectangle}. All three values live on \texttt{s}.
+\item \texttt{s.area()} uses \texttt{Rectangle.area}; \texttt{s.describe()} uses \texttt{Square.describe}. Check: \texttt{Square} defines \texttt{describe} itself, so lookup stops there.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.3 Predict the output}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{Square.\_\_init\_\_} passes side 5 as both width and height. \texttt{Rectangle.area} multiplies them to obtain 25.
+\item \Needspace{3\baselineskip}
+\texttt{Square.describe} prefixes the stored name with \texttt{Square: }. The outputs are:
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{25}\par
+\noindent\hspace*{0em}\texttt{Square: S1}\par
+\end{tcolorbox}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.4 Explain inherited area}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Python first looks for \texttt{area} on \texttt{Square}. It is absent, so lookup continues to the parent \texttt{Rectangle} and finds \texttt{Rectangle.area}.
+\item The inherited function is bound to \texttt{s}, so its \texttt{self.width} and \texttt{self.height} read the square’s own values. Check: it returns 25.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.5 Explain the overridden description}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{Square} defines its own \texttt{describe}, so lookup finds it before reaching \texttt{Shape.describe}. This is overriding.
+\item Therefore \texttt{s.describe()} returns \texttt{Square: S1}; a plain \texttt{Shape("S1").describe()} would instead return \texttt{Shape: S1}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.6 Add a string form to Rectangle}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The object already stores \texttt{name}, \texttt{width} and \texttt{height}. Format them in the requested order.
+\item \texttt{def \_\_str\_\_(self): return f"Rectangle \{self.name\}: \{self.width\} x \{self.height\}"}
+\item Place this method inside \texttt{Rectangle}. Then \texttt{print(Rectangle('R1', 4, 7))} displays \texttt{Rectangle R1: 4 x 7}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
+
+\begin{workedbox}{6.3.7 Check inherited string conversion}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{Square} defines no \texttt{\_\_str\_\_}, so it inherits \texttt{Rectangle.\_\_str\_\_} automatically.
+\item After adding the method in 6.3.6, \texttt{print(s)} displays \texttt{Rectangle S1: 5 x 5}. That wording may be surprising for a square; Square would need its own override to change the label.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
+
+\begin{workedbox}{6.4.1 Locate every error}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \texttt{Person.\_\_init\_\_} lacks \texttt{self}; a normal call through an instance receives the instance plus the supplied name and age, causing an argument-count error. Its body also refers to undefined \texttt{self} and \texttt{age = age} does not create \texttt{self.age}.
+\item \texttt{get\_age} lacks \texttt{self} and then refers to undefined \texttt{self}. \texttt{Person.\_\_str\_\_} prints instead of returning a string. When \texttt{print(s)} requests that string, Python gets \texttt{None} from \texttt{\_\_str\_\_} and raises a TypeError.
+\item \texttt{Student.\_\_init\_\_} never calls the parent initializer, leaving \texttt{name} and \texttt{age} unset even after Person is repaired. \texttt{get\_semester} returns an unbound local name; it must read \texttt{self.semester}. Check all fixes against the three intended print calls.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
+
+\begin{workedbox}{6.4.2 Correct the implementation}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Give each instance method a \texttt{self} parameter, assign the age to the instance, and return a string from \texttt{\_\_str\_\_}.
+\item \texttt{class Person(object): def \_\_init\_\_(self, name, age): self.name = name self.age = age def get\_age(self): return self.age def \_\_str\_\_(self): return f"\{self.name\}: \{self.age\}" class Student(Person): def \_\_init\_\_(self, name, age, semester): super().\_\_init\_\_(name, age) self.semester = semester def get\_semester(self): return self.semester}
+\item With \texttt{s = Student("Anna", 22, 3)}, the three calls output \texttt{22}, \texttt{3} and \texttt{Anna: 22} on separate lines. Person’s attributes are set once by its own initializer.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
+
+\begin{workedbox}{6.4.3 Explain parent initialisation}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{Person.\_\_init\_\_} establishes \texttt{name} and \texttt{age} on the Student object. Inherited \texttt{get\_age} and \texttt{\_\_str\_\_} expect those attributes.
+\item Calling \texttt{super().\_\_init\_\_(name, age)} keeps that setup in one place; otherwise the child would duplicate it or leave the inherited methods broken.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
+
+\begin{workedbox}{6.4.4 State the \_\_str\_\_ contract}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{\_\_str\_\_} must return a string. \texttt{print(s)} asks \texttt{str(s)} for that string and then writes it to the output stream.
+\item If \texttt{\_\_str\_\_} only calls \texttt{print}, it returns \texttt{None} implicitly. Python then raises \texttt{TypeError} because the result is not a string; a side-effecting print cannot replace the return value.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.5: Class variables}
+
+\begin{workedbox}{6.5.1 Predict the IDs and counter}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Each construction increments \texttt{Item.counter} once, then copies its current value into the new instance’s \texttt{id}. The IDs become 1, 2 and 3.
+\item \Needspace{3\baselineskip}
+After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")}, the four prints produce:
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{1}\par
+\noindent\hspace*{0em}\texttt{2}\par
+\noindent\hspace*{0em}\texttt{3}\par
+\noindent\hspace*{0em}\texttt{3}\par
+\end{tcolorbox}
+\item Check: the last value is the class counter, not the ID of a fourth object.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.5: Class variables}
+
+\begin{workedbox}{6.5.2 Classify the attributes}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{counter} is a class variable because it is defined in the class body and updated as \texttt{Item.counter}. Every Item construction sees that shared value.
+\item \texttt{name} and \texttt{id} are instance variables because the initializer stores them as \texttt{self.name} and \texttt{self.id}. Check: the three objects retain different IDs while \texttt{Item.counter} is 3.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.5: Class variables}
+
+\begin{workedbox}{6.5.3 Explain the shared counter}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item A class variable keeps one sequence across all Item instances. Every constructor reads and increments the same \texttt{Item.counter}, so each newly assigned \texttt{id} differs.
+\item If each new instance started its own counter at zero, every first increment would give 1. The IDs would collide.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.5: Class variables}
+
+\begin{workedbox}{6.5.4 Format a three-digit ID}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The numeric \texttt{id} is already stored on each instance; formatting should not change it.
+\item \texttt{def get\_id(self): return str(self.id).zfill(3)}
+\item For IDs 1 and 10, the results are \texttt{"001"} and \texttt{"010"}. Check: the method returns text, while \texttt{self.id} stays an integer.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
+
+\begin{workedbox}{6.6.1 Implement fraction addition}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item If the first fraction is a over b and the second is c over d, the sum has numerator \texttt{a*d + b*c} and denominator \texttt{b*d}. The result should be a new Fraction rather than changing either operand.
+\item \texttt{def \_\_add\_\_(self, other): numerator = self.numerator * other.denominator + other.numerator * self.denominator denominator = self.denominator * other.denominator return Fraction(numerator, denominator)}
+\item \texttt{Fraction(1, 2) + Fraction(1, 3)} creates \texttt{Fraction(5, 6)}, which prints \texttt{5/6}. Check by hand: 1\ensuremath{\cdot}3 + 1\ensuremath{\cdot}2 = 5 and 2\ensuremath{\cdot}3 = 6.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
+
+\begin{workedbox}{6.6.2 Compare equivalent fractions}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item With nonzero denominators, \texttt{a/b == c/d} exactly when \texttt{a*d == c*b}. This also works when the stored numerator and denominator are not simplified.
+\item \texttt{def \_\_eq\_\_(self, other): if not isinstance(other, Fraction): return NotImplemented return self.numerator * other.denominator == other.numerator * self.denominator}
+\item \texttt{Fraction(1, 2) == Fraction(2, 4)} is \texttt{True} because 1\ensuremath{\cdot}4 = 2\ensuremath{\cdot}2. Returning \texttt{NotImplemented} for an unrelated type lets Python’s equality protocol decide the fallback.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
+
+\begin{workedbox}{6.6.3 Identify self and other in addition}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item In \texttt{f1 + f2}, Python first invokes \texttt{f1.\_\_add\_\_(f2)}. Thus \texttt{self} is \texttt{f1} and \texttt{other} is \texttt{f2}.
+\item Check: the cross-products in 6.6.1 read fields from both objects, and the new result does not overwrite either input.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
+
+\begin{workedbox}{6.6.4 Name the addition result type}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{\_\_add\_\_} should return a new \texttt{Fraction} instance holding the sum’s numerator and denominator.
+\item A string such as \texttt{"5/6"} would print similarly but could not be added as a Fraction again. Check: \texttt{(Fraction(1, 2) + Fraction(1, 3)).numerator} is 5.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
+
+\begin{workedbox}{6.6.5 Compare addition with equality}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \texttt{f1 + f2} calls \texttt{\_\_add\_\_} and, in this class, returns a new \texttt{Fraction} value. Its string form is used only when the result is printed.
+\item \texttt{f1 == f2} calls \texttt{\_\_eq\_\_} and returns a Boolean comparison result for Fraction operands. Check: the first result can participate in further fraction arithmetic; the second answers a yes-or-no question.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on APDR Blackboard Exercise 6. Prompts and explanations are rewritten in my own words; short source programs are shown where needed to attempt the tasks. No exercise-sheet prose or figures are reproduced. Not an official FAU publication; check course details against current materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
