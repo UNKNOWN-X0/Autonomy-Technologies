@@ -16,6 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Workflow lint (actionlint, pinned and checksum-verified)
+        env:
+          ACTIONLINT: "1.7.12"
+        run: |
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT}"
+          file="actionlint_${ACTIONLINT}_linux_amd64.tar.gz"
+          curl -fsSLO "$base/$file"
+          curl -fsSL "$base/actionlint_${ACTIONLINT}_checksums.txt" | grep " $file\$" | sha256sum -c -
+          tar xzf "$file" actionlint
+          ./actionlint -color
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -25,7 +35,9 @@ jobs:
       - name: Unit tests (lab physics, challenges, progress rules)
         run: node --test tests/*.test.js
       - name: Page checker (guides with their labs, worked solutions, appendices)
-        run: python3 -I tools/check-guide.py $(git ls-files 'mei/*.html' 'apdr/*.html' 'eei/*.html' | grep -v -- '-lab.html')
+        run: |
+          mapfile -t pages < <(git ls-files 'mei/*.html' 'apdr/*.html' 'eei/*.html' | grep -v -- '-lab.html')
+          python3 -I tools/check-guide.py "${pages[@]}"
       - name: Offline check (service-worker version, cached files, manifest)
         run: python3 -I tools/check-offline.py
 
@@ -48,9 +60,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Stage the site (tracked files minus tooling, tests, docs and agent data)
         run: |
+          mkdir -p _site
           git ls-files -z \
             | grep -zvE '^(\.|tests/|tools/|docs/|graphify-out/)|^[^/]+\.md$' \
-            | xargs -0 cp --parents -t "$(mkdir -p _site && echo _site)"
+            | xargs -0 cp --parents -t _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
