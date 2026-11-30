@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · EEI · Exercise 5}
+\fancyhead[R]{\small\sffamily Exercise 5: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 5: Worked solutions}
+\author{Electrical Engineering I \ensuremath{\cdot} Module 92315 \ensuremath{\cdot} Exercise 5\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{5.1 Task 11: Hemispherical earth electrode}
+
+\Needspace{6\baselineskip}
+A hemispherical contact feeds current into homogeneous ground. Use a second concentric metal electrode at radius b first, then let b grow without bound.
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics:} Current density (§2.1.2) \ensuremath{\cdot} Local Ohm’s law (§2.2.2) \ensuremath{\cdot} Voltage and resistance (§2.2.3)
+
+\Needspace{10\baselineskip}
+Given an ideal inner hemispherical electrode of radius \textit{a}, an ideal outer hemispherical electrode with inner radius \textit{b} \ensuremath{>} \textit{a}, and earth conductivity κ\textsubscript{E}. Current \textit{I} leaves the inner electrode radially into the lower half-space. Set \textit{U}\textsubscript{12} = \textit{V}\textsubscript{1} \ensuremath{-} \textit{V}\textsubscript{2} \ensuremath{>} 0 for \textit{I} \ensuremath{>} 0.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.972,-1.075) -- (0.976,-1.187) -- (0.987,-1.298) -- (1.005,-1.408) -- (1.030,-1.517) -- (1.063,-1.625) -- (1.102,-1.729) -- (1.148,-1.831) -- (1.201,-1.930) -- (1.260,-2.025) -- (1.325,-2.116) -- (1.396,-2.202) -- (1.473,-2.284) -- (1.555,-2.361) -- (1.641,-2.431) -- (1.732,-2.497) -- (1.827,-2.556) -- (1.926,-2.609) -- (2.028,-2.655) -- (2.132,-2.694) -- (2.239,-2.727) -- (2.348,-2.752) -- (2.459,-2.770) -- (2.570,-2.781) -- (2.682,-2.785) -- (2.794,-2.781) -- (2.905,-2.770) -- (3.016,-2.752) -- (3.125,-2.727) -- (3.232,-2.694) -- (3.336,-2.655) -- (3.438,-2.609) -- (3.537,-2.556) -- (3.632,-2.497) -- (3.723,-2.431) -- (3.809,-2.361) -- (3.891,-2.284) -- (3.968,-2.202) -- (4.039,-2.116) -- (4.104,-2.025) -- (4.163,-1.930) -- (4.216,-1.831) -- (4.262,-1.729) -- (4.301,-1.625) -- (4.334,-1.517) -- (4.359,-1.408) -- (4.377,-1.298) -- (4.388,-1.187) -- (4.392,-1.075) -- (3.286,-1.075) -- (3.285,-1.114) -- (3.281,-1.154) -- (3.275,-1.193) -- (3.266,-1.231) -- (3.254,-1.269) -- (3.240,-1.306) -- (3.224,-1.342) -- (3.205,-1.377) -- (3.184,-1.411) -- (3.161,-1.443) -- (3.136,-1.473) -- (3.109,-1.502) -- (3.080,-1.529) -- (3.050,-1.554) -- (3.018,-1.577) -- (2.984,-1.598) -- (2.949,-1.617) -- (2.913,-1.633) -- (2.876,-1.647) -- (2.838,-1.659) -- (2.800,-1.668) -- (2.761,-1.674) -- (2.722,-1.678) -- (2.682,-1.679) -- (2.642,-1.678) -- (2.603,-1.674) -- (2.564,-1.668) -- (2.526,-1.659) -- (2.488,-1.647) -- (2.451,-1.633) -- (2.415,-1.617) -- (2.380,-1.598) -- (2.346,-1.577) -- (2.314,-1.554) -- (2.284,-1.529) -- (2.255,-1.502) -- (2.228,-1.473) -- (2.203,-1.443) -- (2.180,-1.411) -- (2.159,-1.377) -- (2.140,-1.342) -- (2.124,-1.306) -- (2.110,-1.269) -- (2.098,-1.231) -- (2.089,-1.193) -- (2.083,-1.154) -- (2.079,-1.114) -- (2.078,-1.075) -- cycle;
+\filldraw[draw=FAUblue,fill=FAUblue] (2.078,-1.075) -- (2.079,-1.114) -- (2.083,-1.154) -- (2.089,-1.193) -- (2.098,-1.231) -- (2.110,-1.269) -- (2.124,-1.306) -- (2.140,-1.342) -- (2.159,-1.377) -- (2.180,-1.411) -- (2.203,-1.443) -- (2.228,-1.473) -- (2.255,-1.502) -- (2.284,-1.529) -- (2.314,-1.554) -- (2.346,-1.577) -- (2.380,-1.598) -- (2.415,-1.617) -- (2.451,-1.633) -- (2.488,-1.647) -- (2.526,-1.659) -- (2.564,-1.668) -- (2.603,-1.674) -- (2.642,-1.678) -- (2.682,-1.679) -- (2.722,-1.678) -- (2.761,-1.674) -- (2.800,-1.668) -- (2.838,-1.659) -- (2.876,-1.647) -- (2.913,-1.633) -- (2.949,-1.617) -- (2.984,-1.598) -- (3.018,-1.577) -- (3.050,-1.554) -- (3.080,-1.529) -- (3.109,-1.502) -- (3.136,-1.473) -- (3.161,-1.443) -- (3.184,-1.411) -- (3.205,-1.377) -- (3.224,-1.342) -- (3.240,-1.306) -- (3.254,-1.269) -- (3.266,-1.231) -- (3.275,-1.193) -- (3.281,-1.154) -- (3.285,-1.114) -- (3.286,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- (2.682,-1.075) -- cycle;
+\filldraw[draw=FAUblue,fill=FAUblue] (0.792,-1.075) -- (0.796,-1.198) -- (0.808,-1.322) -- (0.828,-1.444) -- (0.856,-1.564) -- (0.892,-1.682) -- (0.936,-1.798) -- (0.987,-1.911) -- (1.045,-2.020) -- (1.111,-2.125) -- (1.183,-2.225) -- (1.261,-2.321) -- (1.346,-2.411) -- (1.436,-2.496) -- (1.531,-2.574) -- (1.632,-2.646) -- (1.737,-2.712) -- (1.846,-2.770) -- (1.959,-2.821) -- (2.074,-2.865) -- (2.193,-2.900) -- (2.313,-2.929) -- (2.435,-2.949) -- (2.558,-2.961) -- (2.682,-2.965) -- (2.806,-2.961) -- (2.929,-2.949) -- (3.051,-2.929) -- (3.171,-2.900) -- (3.290,-2.865) -- (3.405,-2.821) -- (3.518,-2.770) -- (3.627,-2.712) -- (3.732,-2.646) -- (3.833,-2.574) -- (3.928,-2.496) -- (4.018,-2.411) -- (4.103,-2.321) -- (4.181,-2.225) -- (4.253,-2.125) -- (4.319,-2.020) -- (4.377,-1.911) -- (4.428,-1.798) -- (4.472,-1.682) -- (4.508,-1.564) -- (4.536,-1.444) -- (4.556,-1.322) -- (4.568,-1.198) -- (4.572,-1.075) -- (4.392,-1.075) -- (4.388,-1.187) -- (4.377,-1.298) -- (4.359,-1.408) -- (4.334,-1.517) -- (4.301,-1.625) -- (4.262,-1.729) -- (4.216,-1.831) -- (4.163,-1.930) -- (4.104,-2.025) -- (4.039,-2.116) -- (3.968,-2.202) -- (3.891,-2.284) -- (3.809,-2.361) -- (3.723,-2.431) -- (3.632,-2.497) -- (3.537,-2.556) -- (3.438,-2.609) -- (3.336,-2.655) -- (3.232,-2.694) -- (3.125,-2.727) -- (3.016,-2.752) -- (2.905,-2.770) -- (2.794,-2.781) -- (2.682,-2.785) -- (2.570,-2.781) -- (2.459,-2.770) -- (2.348,-2.752) -- (2.239,-2.727) -- (2.132,-2.694) -- (2.028,-2.655) -- (1.926,-2.609) -- (1.827,-2.556) -- (1.732,-2.497) -- (1.641,-2.431) -- (1.555,-2.361) -- (1.473,-2.284) -- (1.396,-2.202) -- (1.325,-2.116) -- (1.260,-2.025) -- (1.201,-1.930) -- (1.148,-1.831) -- (1.102,-1.729) -- (1.063,-1.625) -- (1.030,-1.517) -- (1.005,-1.408) -- (0.987,-1.298) -- (0.976,-1.187) -- (0.972,-1.075) -- cycle;
+\draw[black!80] (0.625,-1.075) -- (4.739,-1.075);
+\draw[black!85,line width=1pt] (2.682,-1.075) -- (2.682,-0.535);
+\draw[-{Stealth[length=4pt]},black!80] (3.389,-1.718) -- (3.736,-2.052);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.222,-1.396) {1};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.939,-1.692) {earth κ\textsubscript{E}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.167,-2.836) {3};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.965,-2.438) {b};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.194,-1.782) {a};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Concentric half-space model.} The inner contact (1) feeds the earth (2) toward the outer contact (3). The arrow shows the positive radial current; \textit{a} and \textit{b} mark the two radii.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{5.1 a) Choose the current-density form}
+
+\Needspace{5\baselineskip}
+Determine the symmetry-based form of \textit{J} in the ground for \textit{a} \ensuremath{<} \textit{r} \ensuremath{<} \textit{b}.
+
+\Needspace{4\baselineskip}
+Try first: Think about which coordinates can affect the flow and which direction current leaves the inner contact.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Task 11: Hemispherical earth electrode” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{5.1 b) Find current density from I}
+
+\Needspace{4\baselineskip}
+Calculate \textit{J}(\textit{r}) in the earth in terms of the injected current \textit{I}.
+
+\Needspace{3\baselineskip}
+Try first: Use a hemispherical surface of radius r, not a full sphere.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Task 11: Hemispherical earth electrode” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{5.1 c) Find field and electrode voltage}
+
+\Needspace{5\baselineskip}
+Use local Ohm’s law to obtain \textit{E}(\textit{r}) and \textit{U}\textsubscript{12} as functions of \textit{I}.
+
+\Needspace{4\baselineskip}
+Try first: Integrate the radial field from a to b with the positive-current voltage convention.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Task 11: Hemispherical earth electrode” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{5.1 d) Obtain finite and infinite-earth resistance}
+
+\Needspace{4\baselineskip}
+Form \textit{R} = {\small\ensuremath{\dfrac{{U}_{12}}{{I}}}}, then let the outer-electrode radius tend to infinity.
+
+\Needspace{3\baselineskip}
+Try first: Divide the voltage from part c by I before taking the limit.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Task 11: Hemispherical earth electrode” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{5.2 Task 12: Bent two-material conductor}
+
+\Needspace{6\baselineskip}
+The same current traverses two angular material sectors between ideal electrodes. Work at fixed radius first, then integrate over the radial cross-section.
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics:} Current density (§2.1.2) \ensuremath{\cdot} Local Ohm’s law (§2.2.2) \ensuremath{\cdot} Resistance from geometry (§2.2.3)
+
+\Needspace{10\baselineskip}
+A bent conductor occupies \textit{a}\textsubscript{1} \ensuremath{<} \textit{ρ} \ensuremath{<} \textit{a}\textsubscript{2}, height \textit{h}, and 0 \ensuremath{\leq} φ \ensuremath{<} φ\textsubscript{2}. Sector 1 has conductivity κ\textsubscript{1} over 0 \ensuremath{\leq} φ \ensuremath{<} φ\textsubscript{1}; sector 2 has κ\textsubscript{2} over φ\textsubscript{1} \ensuremath{\leq} φ \ensuremath{<} φ\textsubscript{2}. Ideal electrodes sit at φ = 0 (node 1) and φ = φ\textsubscript{2} (node 2). Let \textit{U}\textsubscript{12} = \textit{V}\textsubscript{1} \ensuremath{-} \textit{V}\textsubscript{2} \ensuremath{>} 0 drive \textit{I} in +\textit{e}\textsubscript{φ}. Angles are in radians.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (4.356,-3.276) -- (4.356,-3.239) -- (4.355,-3.203) -- (4.353,-3.166) -- (4.352,-3.130) -- (4.349,-3.093) -- (4.346,-3.057) -- (4.342,-3.021) -- (4.338,-2.984) -- (4.333,-2.948) -- (4.328,-2.912) -- (4.322,-2.876) -- (4.316,-2.840) -- (4.309,-2.804) -- (4.301,-2.768) -- (4.293,-2.732) -- (4.285,-2.697) -- (4.276,-2.661) -- (4.266,-2.626) -- (4.256,-2.591) -- (4.245,-2.556) -- (4.234,-2.521) -- (4.222,-2.487) -- (4.210,-2.452) -- (4.197,-2.418) -- (4.184,-2.384) -- (4.170,-2.350) -- (4.155,-2.317) -- (4.140,-2.283) -- (4.125,-2.250) -- (4.109,-2.217) -- (4.093,-2.184) -- (4.076,-2.152) -- (4.058,-2.120) -- (4.040,-2.088) -- (4.022,-2.056) -- (4.003,-2.025) -- (3.984,-1.994) -- (3.964,-1.963) -- (3.944,-1.933) -- (3.923,-1.903) -- (3.902,-1.873) -- (3.880,-1.844) -- (3.858,-1.814) -- (3.836,-1.786) -- (3.813,-1.757) -- (3.789,-1.729) -- (3.765,-1.701) -- (3.741,-1.674) -- (2.591,-2.710) -- (2.599,-2.720) -- (2.608,-2.729) -- (2.616,-2.739) -- (2.624,-2.749) -- (2.632,-2.760) -- (2.640,-2.770) -- (2.648,-2.780) -- (2.655,-2.791) -- (2.662,-2.801) -- (2.669,-2.812) -- (2.676,-2.823) -- (2.683,-2.834) -- (2.690,-2.845) -- (2.696,-2.856) -- (2.703,-2.867) -- (2.709,-2.879) -- (2.715,-2.890) -- (2.721,-2.902) -- (2.726,-2.913) -- (2.732,-2.925) -- (2.737,-2.937) -- (2.742,-2.949) -- (2.747,-2.961) -- (2.752,-2.973) -- (2.756,-2.985) -- (2.761,-2.997) -- (2.765,-3.009) -- (2.769,-3.022) -- (2.773,-3.034) -- (2.776,-3.046) -- (2.780,-3.059) -- (2.783,-3.071) -- (2.786,-3.084) -- (2.789,-3.096) -- (2.791,-3.109) -- (2.794,-3.122) -- (2.796,-3.135) -- (2.798,-3.147) -- (2.800,-3.160) -- (2.802,-3.173) -- (2.803,-3.186) -- (2.804,-3.199) -- (2.806,-3.211) -- (2.806,-3.224) -- (2.807,-3.237) -- (2.808,-3.250) -- (2.808,-3.263) -- (2.808,-3.276) -- cycle;
+\filldraw[draw=black!70,fill=FAUblue!25] (3.741,-1.674) -- (3.695,-1.624) -- (3.647,-1.576) -- (3.599,-1.529) -- (3.548,-1.483) -- (3.497,-1.439) -- (3.444,-1.396) -- (3.390,-1.355) -- (3.335,-1.315) -- (3.279,-1.277) -- (3.222,-1.240) -- (3.164,-1.205) -- (3.104,-1.172) -- (3.044,-1.141) -- (2.983,-1.111) -- (2.921,-1.083) -- (2.859,-1.056) -- (2.796,-1.032) -- (2.732,-1.009) -- (2.667,-0.988) -- (2.602,-0.969) -- (2.536,-0.952) -- (2.470,-0.937) -- (2.403,-0.923) -- (2.337,-0.911) -- (2.269,-0.902) -- (2.202,-0.894) -- (2.134,-0.888) -- (2.066,-0.884) -- (1.999,-0.882) -- (1.931,-0.882) -- (1.863,-0.884) -- (1.795,-0.888) -- (1.727,-0.894) -- (1.660,-0.901) -- (1.593,-0.911) -- (1.526,-0.922) -- (1.459,-0.935) -- (1.393,-0.951) -- (1.327,-0.968) -- (1.262,-0.987) -- (1.197,-1.007) -- (1.133,-1.030) -- (1.070,-1.054) -- (1.007,-1.081) -- (0.946,-1.109) -- (0.884,-1.138) -- (0.824,-1.170) -- (0.765,-1.203) -- (1.539,-2.543) -- (1.560,-2.532) -- (1.581,-2.521) -- (1.603,-2.510) -- (1.625,-2.500) -- (1.647,-2.491) -- (1.669,-2.482) -- (1.692,-2.474) -- (1.715,-2.467) -- (1.738,-2.460) -- (1.761,-2.454) -- (1.784,-2.449) -- (1.808,-2.444) -- (1.831,-2.440) -- (1.855,-2.437) -- (1.879,-2.434) -- (1.903,-2.432) -- (1.927,-2.431) -- (1.951,-2.430) -- (1.975,-2.430) -- (1.999,-2.431) -- (2.023,-2.432) -- (2.047,-2.434) -- (2.071,-2.437) -- (2.094,-2.440) -- (2.118,-2.445) -- (2.142,-2.449) -- (2.165,-2.455) -- (2.188,-2.461) -- (2.211,-2.468) -- (2.234,-2.475) -- (2.257,-2.483) -- (2.279,-2.492) -- (2.301,-2.501) -- (2.323,-2.511) -- (2.344,-2.521) -- (2.366,-2.533) -- (2.387,-2.544) -- (2.407,-2.557) -- (2.427,-2.570) -- (2.447,-2.583) -- (2.467,-2.597) -- (2.486,-2.612) -- (2.504,-2.627) -- (2.523,-2.642) -- (2.540,-2.659) -- (2.558,-2.675) -- (2.574,-2.692) -- (2.591,-2.710) -- cycle;
+\draw[black!85,line width=1pt] (2.808,-3.276) -- (4.356,-3.276);
+\draw[black!85,line width=1pt] (1.539,-2.543) -- (0.765,-1.202);
+\draw[black!55,dashed] (2.590,-2.711) -- (3.740,-1.674);
+\draw[-{Stealth[length=4pt]},black!80] (3.852,-2.916) -- (3.618,-2.304);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.672,-2.664) {κ\textsubscript{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.998,-1.206) {κ\textsubscript{2}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.698,-3.186) {1};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.558,-0.918) {2};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.808,-3.708) {a\textsubscript{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.302,-3.708) {a\textsubscript{2}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.484,-2.610) {φ\textsubscript{1}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.368,-2.124) {φ\textsubscript{2}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Two angular sectors.} Current follows +\textit{e}\textsubscript{φ} from electrode 1 through κ\textsubscript{1}, then κ\textsubscript{2}, to electrode 2. The radial width is from \textit{a}\textsubscript{1} to \textit{a}\textsubscript{2}; height \textit{h} is perpendicular to the drawing.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{5.2 a) Choose the current-density form}
+
+\Needspace{5\baselineskip}
+Set up \textit{J} for current along the bent conductor.
+
+\Needspace{4\baselineskip}
+Try first: Use cylindrical symmetry: which direction has current, and which coordinate can change its magnitude?
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Task 12: Bent two-material conductor” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{5.2 b) Relate fields to current density}
+
+\Needspace{4\baselineskip}
+Express \textit{E} in each material by the same \textit{J}.
+
+\Needspace{3\baselineskip}
+Try first: Apply local Ohm’s law separately to each conductivity.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Task 12: Bent two-material conductor” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{5.2 c) Integrate voltage around an arc}
+
+\Needspace{4\baselineskip}
+Find \textit{U}\textsubscript{12} at a fixed radius \textit{ρ} in terms of \textit{J}\textsubscript{φ}(\textit{ρ}).
+
+\Needspace{3\baselineskip}
+Try first: Split the path at φ1 and use d\ensuremath{\ell} = ρ dφ.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Task 12: Bent two-material conductor” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{5.2 d) Find total current and resistance}
+
+\Needspace{4\baselineskip}
+Integrate over the radial by height electrode cross-section; then calculate \textit{R}.
+
+\Needspace{3\baselineskip}
+Try first: At the electrode, dA = h dρ. Substitute the current density from part c.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Task 12: Bent two-material conductor” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{5.2 e) Recover a straight two-material resistor}
+
+\Needspace{5\baselineskip}
+Let \textit{b} = \textit{a}\textsubscript{2} \ensuremath{-} \textit{a}\textsubscript{1} be small compared with \textit{a}\textsubscript{1}; express the result using \textit{A} = \textit{b}\textit{h} and segment lengths \textit{l}\textsubscript{1}, \textit{l}\textsubscript{2}.
+
+\Needspace{3\baselineskip}
+Try first: Use ln(1 + x) \ensuremath{\approx} x for small x and convert angular spans into lengths.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Task 12: Bent two-material conductor” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{5.1 Task 11: Hemispherical earth electrode}
+
+\begin{workedbox}{5.1 a) Choose the current-density form}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The two metal surfaces are concentric equipotentials and the earth is homogeneous. Away from the conductor attachment, the idealised problem is rotationally symmetric about the vertical axis and has no preferred azimuthal or tangential direction.
+\item \begin{equation*}{J}({r})\, =\, {J}_{\mathrm{r}}({r})\, {e}_{\mathrm{r}},\, \quad \, {a}\, <\, {r}\, <\, {b}\end{equation*}
+\item For positive injected current, \textit{J}\textsubscript{r} \ensuremath{>} 0. The magnitude must fall with distance because the same total current crosses larger hemispherical surfaces. This applies in the earth, not inside the ideal metals.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.1 Task 11: Hemispherical earth electrode}
+
+\begin{workedbox}{5.1 b) Find current density from I}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item A hemisphere of radius \textit{r} has area 2π\textit{r}\textsuperscript{2}. By stationary current continuity, its outward current is the same \textit{I} at every radius between the electrodes.
+\item \begin{equation*}{I}\, =\, {J}_{\mathrm{r}}({r})\, \cdot \, 2π{r}^{2}\end{equation*}
+\item \begin{equation*}{J}({r})\, =\, \dfrac{{I}}{2π{r}^{2}}\, {e}_{\mathrm{r}}\end{equation*}
+\item Units are A/m². Check: doubling \textit{r} reduces the magnitude by four, while the area grows by four, leaving the current unchanged.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.1 Task 11: Hemispherical earth electrode}
+
+\begin{workedbox}{5.1 c) Find field and electrode voltage}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item In the homogeneous earth, \textit{J} = κ\textsubscript{E}\textit{E}. Both vectors point outward for \textit{I} \ensuremath{>} 0, so the field is
+\item \begin{equation*}{E}({r})\, =\, \dfrac{{I}}{2πκ_{\mathrm{E}}{r}^{2}}\, {e}_{\mathrm{r}}.\end{equation*}
+\item Potential falls along the current direction. Thus \textit{V}\textsubscript{1} \ensuremath{-} \textit{V}\textsubscript{2} is the outward line integral from \textit{a} to \textit{b}:
+\item \begin{equation*}{U}_{12}\, =\, \int_{\mathrm{a}}^{\mathrm{b}} \, {E}_{\mathrm{r}}\, \mathrm{d}{r}\, =\, \dfrac{{I}}{2πκ_{\mathrm{E}}}\, \int_{\mathrm{a}}^{\mathrm{b}} \, \dfrac{\mathrm{d}{r}}{{r}^{2}}\, =\, \dfrac{{I}}{2πκ_{\mathrm{E}}}\, \left(\dfrac{1}{{a}}\, -\, \dfrac{1}{{b}}\right).\end{equation*}
+\item The bracket is positive because \textit{b} \ensuremath{>} \textit{a}; hence a positive outward current gives positive \textit{U}\textsubscript{12}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.1 Task 11: Hemispherical earth electrode}
+
+\begin{workedbox}{5.1 d) Obtain finite and infinite-earth resistance}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}{R}({a},{b})\, =\, \dfrac{{U}_{12}}{{I}}\, =\, \dfrac{1}{2πκ_{\mathrm{E}}}\, \left(\dfrac{1}{{a}}\, -\, \dfrac{1}{{b}}\right).\end{equation*}
+\item As \textit{b} \ensuremath{\to} \ensuremath{\infty}, the second reciprocal tends to zero. The grounding resistance relative to remote earth is
+\item \begin{equation*}{R}_{\mathrm{E}}\, =\, \dfrac{1}{2πκ_{\mathrm{E}}{a}}.\end{equation*}
+\item Check units: conductivity times length has units S, so its reciprocal is Ω. The result is twice the full-sphere spreading resistance because current has only a half-space available.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Task 12: Bent two-material conductor}
+
+\begin{workedbox}{5.2 a) Choose the current-density form}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The electrode faces are surfaces of constant φ, and the current follows arcs. With no radial or vertical flow in the idealised geometry, use only an azimuthal component.
+\item \begin{equation*}{J}({ρ})\, =\, {J}_{φ}({ρ})\, {e}_{φ}.\end{equation*}
+\item Stationary continuity makes \textit{J}\textsubscript{φ} independent of φ at fixed ρ, including across the sector interface. Later, electrostatic curl-free fields give \textit{J}\textsubscript{φ} proportional to {\small\ensuremath{\dfrac{1}{ρ}}}. This is a current-density ansatz, not a uniform-current approximation.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Task 12: Bent two-material conductor}
+
+\begin{workedbox}{5.2 b) Relate fields to current density}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}{J}\, =\, κ_{1}{E}_{1}\, =\, κ_{2}{E}_{2}\end{equation*}
+\item \begin{equation*}{E}_{1}({ρ})\, =\, \dfrac{{J}_{φ}({ρ})}{κ_{1}}\, {e}_{φ},\, \quad \, {E}_{2}({ρ})\, =\, \dfrac{{J}_{φ}({ρ})}{κ_{2}}\, {e}_{φ}.\end{equation*}
+\item At the radial interface φ = φ\textsubscript{1}, normal current density is continuous, while the field magnitude changes inversely with κ. The sheet’s repeated “area 1” in this part is read as sectors 1 and 2, as defined above.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Task 12: Bent two-material conductor}
+
+\begin{workedbox}{5.2 c) Integrate voltage around an arc}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Choose any arc at fixed \textit{ρ} between the ideal electrode faces. Its tangential line element is d\textit{\ensuremath{\ell}} = \textit{ρ} dφ \textit{e}\textsubscript{φ}. Potential decreases along the current.
+\item \begin{equation*}{U}_{12}\, =\, \int_{0}^{φ_{1}} \, {E}_{1}\, \cdot \, \mathrm{d}{ℓ}\, +\, \int_{φ_{1}}^{φ_{2}} \, {E}_{2}\, \cdot \, \mathrm{d}{ℓ}\end{equation*}
+\item \begin{equation*}{U}_{12}\, =\, {ρ}{J}_{φ}({ρ})\, \left[\dfrac{φ_{1}}{κ_{1}}\, +\, \dfrac{φ_{2}\, -\, φ_{1}}{κ_{2}}\right].\end{equation*}
+\item Call the positive bracket \textit{S}. Since both electrodes are equipotentials, \textit{U}\textsubscript{12} is independent of ρ; therefore \textit{J}\textsubscript{φ}(\textit{ρ}) = {\small\ensuremath{\dfrac{{U}_{12}}{{ρ}{S}}}}. This also confirms the {\small\ensuremath{\dfrac{1}{ρ}}} radial dependence.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Task 12: Bent two-material conductor}
+
+\begin{workedbox}{5.2 d) Find total current and resistance}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}{I}\, =\, {h}\int_{\mathrm{a}_{1}}^{\mathrm{a}_{2}} \, {J}_{φ}({ρ})\, \mathrm{d}{ρ}\, =\, \dfrac{{h}{U}_{12}}{{S}}\, \int_{\mathrm{a}_{1}}^{\mathrm{a}_{2}} \, \dfrac{\mathrm{d}{ρ}}{{ρ}}\, =\, \dfrac{{h}{U}_{12}}{{S}}\, \ln \dfrac{{a}_{2}}{{a}_{1}}.\end{equation*}
+\item \begin{equation*}{R}\, =\, \dfrac{{U}_{12}}{{I}}\, =\, \dfrac{\dfrac{φ_{1}}{κ_{1}}\, +\, \dfrac{φ_{2}\, -\, φ_{1}}{κ_{2}}}{{h}\, \ln \dfrac{{a}_{2}}{{a}_{1}}}.\end{equation*}
+\item Both angular terms have units Ω\ensuremath{\cdot}m, and \textit{h} has units m, so \textit{R} is in Ω. Check: if κ\textsubscript{1} = κ\textsubscript{2} = κ, the numerator becomes {\small\ensuremath{\dfrac{φ_{2}}{κ}}}, the single-material result.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Task 12: Bent two-material conductor}
+
+\begin{workedbox}{5.2 e) Recover a straight two-material resistor}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For \textit{b} \ensuremath{\ll} \textit{a}\textsubscript{1}, ln({\small\ensuremath{\dfrac{{a}_{2}}{{a}_{1}}}}) = ln(1 + {\small\ensuremath{\dfrac{{b}}{{a}_{1}}}}) \ensuremath{\approx} {\small\ensuremath{\dfrac{{b}}{{a}_{1}}}}. At the nearly common radius, \textit{l}\textsubscript{1} \ensuremath{\approx} \textit{a}\textsubscript{1}φ\textsubscript{1} and \textit{l}\textsubscript{2} \ensuremath{\approx} \textit{a}\textsubscript{1}(φ\textsubscript{2} \ensuremath{-} φ\textsubscript{1}).
+\item \begin{equation*}{R}\, \approx \, \dfrac{{a}_{1}}{{b}{h}}\, \left(\dfrac{φ_{1}}{κ_{1}}\, +\, \dfrac{φ_{2}\, -\, φ_{1}}{κ_{2}}\right)\, =\, \dfrac{{l}_{1}}{κ_{1}{A}}\, +\, \dfrac{{l}_{2}}{κ_{2}{A}}.\end{equation*}
+\item The two straight sections are in series because the same current passes through both. Check: if either length tends to zero, its resistance term vanishes; if either conductivity decreases, total resistance increases.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on the supplied Electrical Engineering I Exercise 5. Prompts and diagrams are rewritten in my own words; the source figures are not reproduced. Not an official FAU publication; check course details against current materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
