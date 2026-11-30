@@ -5,16 +5,55 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  # Branch protection requires this job by name ("checks"); keep the id.
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
       - name: Unit tests (lab physics, challenges, progress rules)
         run: node --test tests/*.test.js
       - name: Page checker (guides with their labs, worked solutions, appendices)
         run: python3 -I tools/check-guide.py $(git ls-files 'mei/*.html' 'apdr/*.html' 'eei/*.html' | grep -v -- '-lab.html')
+      - name: Offline check (service-worker version, cached files, manifest)
+        run: python3 -I tools/check-offline.py
+
+  # Publishes the site with GitHub Pages' own workflow deploy (no Jekyll),
+  # only after the checks pass on main.
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stage the site (tracked files minus tooling, tests, docs and agent data)
+        run: |
+          git ls-files -z \
+            | grep -zvE '^(\.|tests/|tools/|docs/|graphify-out/)|^[^/]+\.md$' \
+            | xargs -0 cp --parents -t "$(mkdir -p _site && echo _site)"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
