@@ -123,3 +123,14 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | apdr/ch89a-concurrency-metaprogramming-lab.html | 3710a017def7 | 2026-11-20 | Re-recorded after merge: only the module number changed (23131 → 92313) |
 | apdr/ch1011a-advanced-object-oriented-programming.html | e2af36855895 | 2026-11-20 | Re-recorded after merge: only the module number changed (23131 → 92313) |
 | apdr/ch1011a-advanced-object-oriented-programming-lab.html | c1095eff53b1 | 2026-11-20 | Re-recorded after merge: only the module number changed (23131 → 92313) |
+| apdr/blackboard-exercise-4-worked-solutions.html | 8e18bbaa9a0c | 2026-11-30 | Correct; code run |
+| apdr/blackboard-exercise-5-worked-solutions.html | 514d2175c1b4 | 2026-11-30 | Correct; escaped two raw `<` in the dream() code |
+| apdr/blackboard-exercise-6-worked-solutions.html | 96459cdb55a0 | 2026-11-30 | Correct; all printed outputs re-run |
+| apdr/exercise-3-worked-solutions.html | 1c648c9cfa44 | 2026-11-30 | Correct; float32 decoder matched struct on 20k words; escaped raw `<` and wrote 2^(8w) as a superscript in Task 10 |
+| apdr/exercise-4-worked-solutions.html | 0bdac70525e9 | 2026-11-30 | Correct; sustained-run and interpolation code run |
+| eei/exercise-5-worked-solutions.html | 69e0bdbad2dc | 2026-11-30 | Correct; electrode and bent-conductor resistances rederived |
+| eei/exercise-6-worked-solutions.html | 0b4b6245baf1 | 2026-11-30 | Correct; shunt ratios, superposition currents (nodal check) and bridge balance rederived |
+| mei/exercise-6-worked-solutions.html | 2721dd7eec5c | 2026-11-30 | Correct; every root, power, region and gate table recomputed |
+| mei/appendix-a-trigonometry.html | cbdc982b97fc | 2026-11-30 | Correct; all identities checked |
+| mei/appendix-b-calculation-rules.html | b5d2a3c98aea | 2026-11-30 | Correct; rules and worked examples checked |
+| mei/appendix-x-exam-sheet-i.html | 6d3319f712aa | 2026-11-30 | Correct; escaped three raw `<` (region boundary, truncation) |
