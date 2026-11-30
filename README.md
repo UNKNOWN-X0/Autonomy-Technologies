@@ -101,7 +101,7 @@ One sign system, modelled on German systematic signage: FAU blue sign fields, sq
 
 ### Hosting
 
-Published by **GitHub Pages** through `.github/workflows/checks.yml`, with no Jekyll build. Every push and pull request runs the unit tests, `tools/check-guide.py` on every page (PDF-age checks are skipped there, because a fresh checkout dates every file the same) and `tools/check-offline.py`. On `main`, once those pass, the `deploy` job uploads the tracked site files (everything except dot-folders, `tests/`, `tools/`, `docs/`, `graphify-out/` and the root `.md` files) and publishes them within a minute or two; a failing check publishes nothing. The repository must stay public for free Pages hosting. The pages are not self-contained: they need their `css/`, `js/` and `assets/` folders.
+Published by **GitHub Pages** through `.github/workflows/checks.yml`, with no Jekyll build. Every push and pull request lints the workflows with a pinned, checksum-verified `actionlint`, then runs the unit tests, `tools/check-guide.py` on every page (PDF-age checks are skipped there, because a fresh checkout dates every file the same) and `tools/check-offline.py`. On `main`, once those pass, the `deploy` job uploads the tracked site files (everything except dot-folders, `tests/`, `tools/`, `docs/`, `graphify-out/` and the root `.md` files) and publishes them within a minute or two; a failing check publishes nothing. The repository must stay public for free Pages hosting. The pages are not self-contained: they need their `css/`, `js/` and `assets/` folders.
 
 ## Tests
 
