@@ -1,0 +1,392 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · EEI · Exercise 6}
+\fancyhead[R]{\small\sffamily Exercise 6: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 6: Worked solutions}
+\author{Electrical Engineering I \ensuremath{\cdot} Module 92315 \ensuremath{\cdot} Exercise 6\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.1 Task 13: Switched ammeter shunt}
+
+\Needspace{5\baselineskip}
+A meter with resistance \textit{R}\textsubscript{0} has a limited internal current. Three taps on a resistor ladder divert different fractions of the input current around it.
+
+\Needspace{8\baselineskip}
+\textbf{Connected topics:} Parallel resistors (§3.5) \ensuremath{\cdot} Kirchhoff’s laws (§3.4)
+
+\Needspace{12\baselineskip}
+Given meter resistance \textit{R}\textsubscript{0} and safe meter current \ensuremath{-}\textit{I}\textsubscript{max} \ensuremath{\leq} \textit{I}\textsubscript{0} \ensuremath{\leq} \textit{I}\textsubscript{max}. The upper branch from node A to D is the meter path, whose input resistance is \textit{R}\textsubscript{0} and whose current is \textit{I}\textsubscript{0}. The lower ladder runs A \ensuremath{\to} \textit{R}\textsubscript{1} \ensuremath{\to} B \ensuremath{\to} \textit{R}\textsubscript{2} \ensuremath{\to} C \ensuremath{\to} \textit{R}\textsubscript{3} \ensuremath{\to} D. The switch connects the return terminal to B, C, or D in positions 1, 2, or 3 respectively. The desired {\small\ensuremath{\dfrac{{I}_{0}}{{I}}}} ratios are {\small\ensuremath{\dfrac{1}{1000}}}, {\small\ensuremath{\dfrac{1}{100}}}, and {\small\ensuremath{\dfrac{1}{10}}} in that order.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (1.071,-1.071) -- (5.923,-1.071);
+\draw[black!80] (1.071,-1.071) -- (1.071,-2.348);
+\draw[black!80] (1.071,-2.348) -- (5.923,-2.348);
+\draw[black!80] (5.923,-2.348) -- (5.923,-1.071);
+\draw[draw=black!70,fill=white] (2.262,-1.071) circle (0.238);
+\draw[-{Stealth[length=4pt]},black!80] (2.143,-1.190) -- (2.382,-0.951);
+\filldraw[draw=black!70,fill=white] (3.727,-1.198) rectangle (4.203,-0.943);
+\filldraw[draw=black!70,fill=white] (2.024,-2.475) rectangle (2.501,-2.220);
+\filldraw[draw=black!70,fill=white] (3.471,-2.475) rectangle (3.948,-2.220);
+\filldraw[draw=black!70,fill=white] (4.919,-2.475) rectangle (5.395,-2.220);
+\draw[black!80] (2.858,-2.348) -- (2.858,-2.918);
+\draw[black!80] (4.306,-2.348) -- (4.306,-2.918);
+\draw[black!80] (5.923,-2.348) -- (5.923,-2.918);
+\fill[FAUblue] (1.071,-1.071) circle (0.063);
+\fill[FAUblue] (2.858,-2.348) circle (0.063);
+\fill[FAUblue] (4.306,-2.348) circle (0.063);
+\fill[FAUblue] (5.923,-2.348) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.981,-0.909) {A};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.768,-2.186) {B};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.216,-2.186) {C};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.013,-2.186) {D};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.262,-0.873) {meter};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.965,-0.873) {R\textsubscript{0}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.262,-2.150) {R\textsubscript{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.710,-2.150) {R\textsubscript{2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.157,-2.150) {R\textsubscript{3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.858,-3.141) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.306,-3.141) {2};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.923,-3.141) {3};
+\draw[-{Stealth[length=4pt]},black!80] (0.560,-1.071) -- (0.900,-1.071);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.602,-0.873) {I};
+\draw[-{Stealth[length=4pt]},black!80] (2.858,-0.815) -- (3.369,-0.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.114,-0.617) {I\textsubscript{0}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Meter branch and three return taps.} The position number below each tap names the return node. The selected tap closes the circuit; the unselected taps are open.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{6.1 Find all three shunt resistors}
+
+\Needspace{5\baselineskip}
+Determine \textit{R}\textsubscript{1}, \textit{R}\textsubscript{2}, and \textit{R}\textsubscript{3} as multiples of \textit{R}\textsubscript{0}.
+
+\Needspace{4\baselineskip}
+Try first: For each switch tap, trace the entire meter path back to the return terminal, then use a two-branch current divider.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.1 Task 13: Switched ammeter shunt” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{6.2 Task 14: Two-source resistor network}
+
+\Needspace{6\baselineskip}
+Use the node connections to simplify the network before applying superposition. Keep every resistor-current arrow as a signed reference direction.
+
+\Needspace{8\baselineskip}
+\textbf{Connected topics:} Kirchhoff’s laws (§3.4) \ensuremath{\cdot} Series and parallel networks (§3.5) \ensuremath{\cdot} Superposition (§3.6)
+
+\Needspace{11\baselineskip}
+The ideal current source drives \textit{I}\textsubscript{0} from L to T. An ideal voltage source fixes \textit{V}\textsubscript{T} \ensuremath{-} \textit{V}\textsubscript{M} = \textit{U}\textsubscript{0}. In the extended network, \textit{R}\textsubscript{1} joins T–L, \textit{R}\textsubscript{2} joins T–M, \textit{R}\textsubscript{3} and \textit{R}\textsubscript{4} join M–B in parallel, and \textit{R}\textsubscript{5} joins B–L. Define positive \textit{I}\textsubscript{1}, \textit{I}\textsubscript{2}, \textit{I}\textsubscript{3}, and \textit{I}\textsubscript{4} downward and \textit{I}\textsubscript{5} from B to L. All resistances are positive. The plane network in part a omits \textit{R}\textsubscript{1}.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (1.166,-1.329) -- (5.323,-1.329);
+\draw[black!80] (1.166,-3.774) -- (2.633,-3.774);
+\draw[black!80] (3.366,-3.774) -- (5.323,-3.774);
+\draw[black!80] (1.166,-3.774) -- (1.166,-1.329);
+\draw[black!80] (2.144,-3.774) -- (2.144,-1.329);
+\draw[black!80] (3.774,-3.774) -- (3.774,-1.329);
+\draw[black!80] (5.323,-3.774) -- (5.323,-1.329);
+\draw[black!80] (3.774,-2.551) -- (5.323,-2.551);
+\draw[draw=black!70,fill=white] (1.166,-2.551) circle (0.245);
+\draw[-{Stealth[length=4pt]},black!80] (1.166,-2.714) -- (1.166,-2.388);
+\filldraw[draw=black!70,fill=white] (2.021,-2.812) rectangle (2.266,-2.290);
+\filldraw[draw=black!70,fill=white] (3.652,-2.184) rectangle (3.896,-1.695);
+\filldraw[draw=black!70,fill=white] (3.652,-3.407) rectangle (3.896,-2.918);
+\filldraw[draw=black!70,fill=white] (5.200,-3.407) rectangle (5.445,-2.918);
+\draw[draw=black!70,fill=white] (5.323,-1.940) circle (0.236);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.323,-1.940) {=};
+\filldraw[draw=black!70,fill=white] (2.633,-3.896) rectangle (3.366,-3.652);
+\fill[FAUblue] (1.166,-1.329) circle (0.063);
+\fill[FAUblue] (1.166,-3.774) circle (0.063);
+\fill[FAUblue] (3.774,-2.551) circle (0.063);
+\fill[FAUblue] (3.774,-3.774) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.076,-1.167) {T};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.076,-3.954) {L};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.648,-2.551) {M};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.864,-3.954) {B};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.018,-2.551) {R\textsubscript{1}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.648,-1.940) {R\textsubscript{2}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.648,-3.163) {R\textsubscript{3}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.449,-3.163) {R\textsubscript{4}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.000,-3.972) {R\textsubscript{5}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.591,-2.551) {I\textsubscript{0}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.815,-1.940) {U\textsubscript{0}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Node map for the extended network.} The central node M is common to \textit{R}\textsubscript{2}, \textit{R}\textsubscript{3}, \textit{R}\textsubscript{4}, and the voltage source. Removing \textit{R}\textsubscript{1} gives the plane network of part a.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.2 a) Find \textit{I}\textsubscript{4} without \textit{R}\textsubscript{1}}
+
+\Needspace{4\baselineskip}
+In the plane network, find the downward current through \textit{R}\textsubscript{4}.
+
+\Needspace{3\baselineskip}
+Try first: Apply current continuity to the M–B parallel pair, then use a current divider.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Task 14: Two-source resistor network” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{6.2 b) Solve every resistor current by superposition}
+
+\Needspace{6\baselineskip}
+For the extended network, find signed \textit{I}\textsubscript{1} through \textit{I}\textsubscript{5} and hence \textit{U}\textsubscript{k} = \textit{R}\textsubscript{k}\textit{I}\textsubscript{k} in each indicated current direction.
+
+\Needspace{4\baselineskip}
+Try first: Combine \textit{R}\textsubscript{3} and \textit{R}\textsubscript{4} first. Short the ideal voltage source for the \textit{I}\textsubscript{0}-only solution; open the ideal current source for the \textit{U}\textsubscript{0}-only solution.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Task 14: Two-source resistor network” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.2 c) Recover the plane-network result}
+
+\Needspace{4\baselineskip}
+Take \textit{R}\textsubscript{1} \ensuremath{\to} \ensuremath{\infty} in part b and compare the result for \textit{I}\textsubscript{4} with part a.
+
+\Needspace{3\baselineskip}
+Try first: Divide the numerator and denominator of J by \textit{R}\textsubscript{1} before taking the limit.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Task 14: Two-source resistor network” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.3 Task 15: Balance a resistor bridge}
+
+\Needspace{5\baselineskip}
+A series input resistor feeds two unloaded divider arms. The bridge voltage compares their middle-node potentials.
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics:} Voltage dividers (§3.5) \ensuremath{\cdot} Node voltages (§3.4)
+
+\Needspace{11\baselineskip}
+The source sets \textit{U} = \textit{V}\textsubscript{source top} \ensuremath{-} \textit{V}\textsubscript{0}. \textit{R}\textsubscript{1} connects the source top to node 1. One arm from node 1 to node 0 is \textit{R}\textsubscript{2} then \textit{R}\textsubscript{3} through node 2; the other is \textit{R}\textsubscript{4} then \textit{R}\textsubscript{5} through node 3. No bridge current flows between nodes 2 and 3 while measuring \textit{U}\textsubscript{23} = \textit{V}\textsubscript{2} \ensuremath{-} \textit{V}\textsubscript{3}. Assume positive resistances and nonzero excitation for the balance design.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (1.156,-3.923) -- (1.156,-1.368);
+\draw[black!80] (1.156,-1.368) -- (5.327,-1.368);
+\draw[black!80] (1.156,-3.923) -- (5.327,-3.923);
+\draw[black!80] (3.029,-1.368) -- (3.029,-3.923);
+\draw[black!80] (5.327,-1.368) -- (5.327,-3.923);
+\draw[draw=black!70,fill=white] (1.156,-2.646) circle (0.255);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.156,-2.646) {=};
+\filldraw[draw=black!70,fill=white] (1.794,-1.496) rectangle (2.390,-1.241);
+\filldraw[draw=black!70,fill=white] (2.901,-2.288) rectangle (3.156,-1.752);
+\filldraw[draw=black!70,fill=white] (2.901,-3.539) rectangle (3.156,-3.003);
+\filldraw[draw=black!70,fill=white] (5.200,-2.288) rectangle (5.455,-1.752);
+\filldraw[draw=black!70,fill=white] (5.200,-3.539) rectangle (5.455,-3.003);
+\fill[FAUblue] (3.029,-1.368) circle (0.063);
+\fill[FAUblue] (3.029,-2.646) circle (0.063);
+\fill[FAUblue] (5.327,-2.646) circle (0.063);
+\fill[FAUblue] (3.029,-3.923) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.029,-1.170) {1};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.903,-2.646) {2};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.453,-2.646) {3};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.029,-4.121) {0};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.092,-1.170) {R\textsubscript{1}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.903,-2.016) {R\textsubscript{2}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.903,-3.276) {R\textsubscript{3}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.453,-2.016) {R\textsubscript{4}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.453,-3.276) {R\textsubscript{5}};
+\draw[-{Stealth[length=4pt]},black!80] (0.687,-2.135) -- (0.687,-3.156);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.561,-2.646) {U};
+\draw[-{Stealth[length=4pt]},black!80] (3.582,-2.646) -- (4.731,-2.646);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.135,-2.448) {U\textsubscript{2}3};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Unloaded bridge node map.} The two divider arms share nodes 1 and 0; \textit{U}\textsubscript{23} compares nodes 2 and 3 without connecting them electrically.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.3 a) Find \textit{U}\textsubscript{10} and \textit{U}\textsubscript{23}}
+
+\Needspace{4\baselineskip}
+Express \textit{U}\textsubscript{10} and \textit{U}\textsubscript{23} through the five resistances and source voltage \textit{U}.
+
+\Needspace{3\baselineskip}
+Try first: Combine each divider arm, then put the two arm resistances in parallel behind \textit{R}\textsubscript{1}.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Task 15: Balance a resistor bridge” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{6.3 b) Choose \textit{R}\textsubscript{3} for zero bridge voltage}
+
+\Needspace{4\baselineskip}
+Find \textit{R}\textsubscript{3} so that \textit{U}\textsubscript{23} = 0 for nonzero source voltage.
+
+\Needspace{3\baselineskip}
+Try first: Set the two divider fractions equal; cross-multiply and cancel the common product.
+
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Task 15: Balance a resistor bridge” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{6.1 Task 13: Switched ammeter shunt}
+
+\begin{workedbox}{6.1 Find all three shunt resistors}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Let \textit{T} = \textit{R}\textsubscript{0} + \textit{R}\textsubscript{1} + \textit{R}\textsubscript{2} + \textit{R}\textsubscript{3}. At position 1, the shunt path is \textit{R}\textsubscript{1} and the meter path is \textit{R}\textsubscript{0} + \textit{R}\textsubscript{3} + \textit{R}\textsubscript{2}. At positions 2 and 3, the shunt paths are \textit{R}\textsubscript{1} + \textit{R}\textsubscript{2} and \textit{R}\textsubscript{1} + \textit{R}\textsubscript{2} + \textit{R}\textsubscript{3}.
+\item \begin{equation*}\dfrac{{I}_{0}}{{I}}\, =\, \dfrac{{R}_{1}}{{T}}\, =\, \dfrac{1}{1000}\, (1);\, \quad \, \dfrac{{R}_{1}\, +\, {R}_{2}}{{T}}\, =\, \dfrac{1}{100}\, (2);\, \quad \, \dfrac{{R}_{1}\, +\, {R}_{2}\, +\, {R}_{3}}{{T}}\, =\, \dfrac{1}{10}\, (3).\end{equation*}
+\item Subtract successive equations: \textit{R}\textsubscript{1} = {\small\ensuremath{\dfrac{{T}}{1000}}}, \textit{R}\textsubscript{2} = {\small\ensuremath{\dfrac{9{T}}{1000}}}, and \textit{R}\textsubscript{3} = {\small\ensuremath{\dfrac{90{T}}{1000}}}. Their sum is {\small\ensuremath{\dfrac{{T}}{10}}}, so \textit{R}\textsubscript{0} = {\small\ensuremath{\dfrac{9{T}}{10}}} and \textit{T} = {\small\ensuremath{\dfrac{10{R}_{0}}{9}}}.
+\item \begin{equation*}{R}_{1}\, =\, \dfrac{{R}_{0}}{900},\, \quad \, {R}_{2}\, =\, \dfrac{{R}_{0}}{100},\, \quad \, {R}_{3}\, =\, \dfrac{{R}_{0}}{10}.\end{equation*}
+\item Check by substitution: \textit{T} = {\small\ensuremath{\dfrac{10{R}_{0}}{9}}}; the three cumulative ladder values are {\small\ensuremath{\dfrac{{T}}{1000}}}, {\small\ensuremath{\dfrac{{T}}{100}}}, and {\small\ensuremath{\dfrac{{T}}{10}}}. Each resistor is positive and has the same unit as \textit{R}\textsubscript{0}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Task 14: Two-source resistor network}
+
+\begin{workedbox}{6.2 a) Find \textit{I}\textsubscript{4} without \textit{R}\textsubscript{1}}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Without \textit{R}\textsubscript{1}, the ideal current source injects \textit{I}\textsubscript{0} into the T–M supernode. All of that net current must leave through \textit{R}\textsubscript{3} and \textit{R}\textsubscript{4} toward B: \textit{I}\textsubscript{3} + \textit{I}\textsubscript{4} = \textit{I}\textsubscript{0}.
+\item The two resistors have the same M–B voltage. Their current ratio is {\small\ensuremath{\dfrac{{I}_{3}}{{I}_{4}}}} = {\small\ensuremath{\dfrac{{R}_{4}}{{R}_{3}}}}, so the current divider gives
+\item \begin{equation*}{I}_{4}\, =\, {I}_{0}\, \dfrac{{R}_{3}}{{R}_{3}\, +\, {R}_{4}}.\end{equation*}
+\item The result is independent of \textit{U}\textsubscript{0}, \textit{R}\textsubscript{2}, and \textit{R}\textsubscript{5}: the ideal voltage source changes the T–M loop, while \textit{R}\textsubscript{5} carries the pair’s total current. Check: \textit{R}\textsubscript{3} \ensuremath{\to} 0 gives \textit{I}\textsubscript{4} \ensuremath{\to} 0; \textit{R}\textsubscript{4} \ensuremath{\to} 0 gives \textit{I}\textsubscript{4} \ensuremath{\to} \textit{I}\textsubscript{0}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Task 14: Two-source resistor network}
+
+\begin{workedbox}{6.2 b) Solve every resistor current by superposition}
+\Needspace{20\baselineskip}
+\begin{enumerate}
+\item Define \textit{P} = \textit{R}\textsubscript{3} \ensuremath{\parallel} \textit{R}\textsubscript{4} = {\small\ensuremath{\dfrac{{R}_{3}{R}_{4}}{{R}_{3}\, +\, {R}_{4}}}}, \textit{Q} = \textit{R}\textsubscript{5} + \textit{P}, and \textit{D} = \textit{R}\textsubscript{1} + \textit{Q}. The M–B pair is parallel; its equivalent and \textit{R}\textsubscript{5} are in series along the M\ensuremath{\to}B\ensuremath{\to}L route. \textit{R}\textsubscript{2} is directly across the ideal voltage source, so \textit{I}\textsubscript{2} = {\small\ensuremath{\dfrac{{U}_{0}}{{R}_{2}}}}.
+\item With \textit{U}\textsubscript{0} = 0, short that voltage source. The current source sees \textit{R}\textsubscript{1} in parallel with \textit{Q}. It sends \textit{I}\textsubscript{1}\textsuperscript{(I)} = {\small\ensuremath{\dfrac{{I}_{0}{Q}}{{D}}}} through \textit{R}\textsubscript{1} and \textit{I}\textsubscript{5}\textsuperscript{(I)} = {\small\ensuremath{\dfrac{{I}_{0}{R}_{1}}{{D}}}} through the M–B–L route. \textit{R}\textsubscript{2} is shorted, so its partial current is zero.
+\item With \textit{I}\textsubscript{0} = 0, open that current source. The voltage source drives a loop through \textit{R}\textsubscript{1} and \textit{Q}: \textit{I}\textsubscript{1}\textsuperscript{(U)} = {\small\ensuremath{\dfrac{{U}_{0}}{{D}}}} downward, while \textit{I}\textsubscript{5}\textsuperscript{(U)} = \ensuremath{-}{\small\ensuremath{\dfrac{{U}_{0}}{{D}}}} in the chosen B\ensuremath{\to}L direction. The parallel \textit{R}\textsubscript{2} has \textit{I}\textsubscript{2}\textsuperscript{(U)} = {\small\ensuremath{\dfrac{{U}_{0}}{{R}_{2}}}}.
+\item Add the partial currents. Write \textit{J} = \textit{I}\textsubscript{5} = {\small\ensuremath{\dfrac{{I}_{0}{R}_{1}\, -\, {U}_{0}}{{D}}}}. The M–B current divides between \textit{R}\textsubscript{3} and \textit{R}\textsubscript{4}:
+\item \begin{equation*}{I}_{1}\, =\, \dfrac{{I}_{0}{Q}\, +\, {U}_{0}}{{D}},\, \quad \, {I}_{2}\, =\, \dfrac{{U}_{0}}{{R}_{2}},\, \quad \, {I}_{5}\, =\, {J}\, =\, \dfrac{{I}_{0}{R}_{1}\, -\, {U}_{0}}{{D}}.\end{equation*}
+\item \begin{equation*}{I}_{3}\, =\, {J}\, \dfrac{{R}_{4}}{{R}_{3}\, +\, {R}_{4}},\, \quad \, {I}_{4}\, =\, {J}\, \dfrac{{R}_{3}}{{R}_{3}\, +\, {R}_{4}}.\end{equation*}
+\item For every resistor, the voltage in its marked current direction is \textit{U}\textsubscript{k} = \textit{R}\textsubscript{k}\textit{I}\textsubscript{k}. Explicitly, \textit{U}\textsubscript{1} = \textit{R}\textsubscript{1}\textit{I}\textsubscript{1}, \textit{U}\textsubscript{2} = \textit{U}\textsubscript{0}, \textit{U}\textsubscript{3} = \textit{U}\textsubscript{4} = \textit{P}\textit{J}, and \textit{U}\textsubscript{5} = \textit{R}\textsubscript{5}\textit{J}. A negative result means the physical current or voltage is opposite the chosen arrow. Check KCL: \textit{I}\textsubscript{1} + \textit{I}\textsubscript{5} = \textit{I}\textsubscript{0} and \textit{I}\textsubscript{3} + \textit{I}\textsubscript{4} = \textit{I}\textsubscript{5}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Task 14: Two-source resistor network}
+
+\begin{workedbox}{6.2 c) Recover the plane-network result}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}{J}\, =\, \dfrac{{I}_{0}\, -\, \dfrac{{U}_{0}}{{R}_{1}}}{1\, +\, \dfrac{{Q}}{{R}_{1}}}\, \to \, {I}_{0}\, \quad \, \text{as}\, \quad \, {R}_{1}\, \to \, \infty .\end{equation*}
+\item \begin{equation*}{I}_{4}\, \to \, {I}_{0}\, \dfrac{{R}_{3}}{{R}_{3}\, +\, {R}_{4}},\, \text{exactly}\, \text{as}\, \text{in}\, 6.2\, \mathrm{a}).\end{equation*}
+\item The limiting \textit{I}\textsubscript{1} is zero: the extra branch is open. This check also confirms that the voltage-source contribution to \textit{I}\textsubscript{4} vanishes when \textit{R}\textsubscript{1} is removed.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Task 15: Balance a resistor bridge}
+
+\begin{workedbox}{6.3 a) Find \textit{U}\textsubscript{10} and \textit{U}\textsubscript{23}}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Let \textit{A} = \textit{R}\textsubscript{2} + \textit{R}\textsubscript{3} and \textit{B} = \textit{R}\textsubscript{4} + \textit{R}\textsubscript{5}. Their parallel equivalent is \textit{P} = \textit{A}\ensuremath{\parallel}\textit{B} = {\small\ensuremath{\dfrac{{A}{B}}{{A}\, +\, {B}}}}. It is in series with \textit{R}\textsubscript{1}.
+\item \begin{equation*}{U}_{10}\, =\, {U}\, \dfrac{{P}}{{R}_{1}\, +\, {P}}.\end{equation*}
+\item Within the left arm, \textit{V}\textsubscript{2} \ensuremath{-} \textit{V}\textsubscript{0} is the drop across \textit{R}\textsubscript{3}; within the right, \textit{V}\textsubscript{3} \ensuremath{-} \textit{V}\textsubscript{0} is the drop across \textit{R}\textsubscript{5}. Apply each voltage divider to \textit{U}\textsubscript{10}.
+\item \begin{equation*}{U}_{23}\, =\, {U}_{10}\, \left(\dfrac{{R}_{3}}{{R}_{2}\, +\, {R}_{3}}\, -\, \dfrac{{R}_{5}}{{R}_{4}\, +\, {R}_{5}}\right).\end{equation*}
+\item Substitute the preceding expression for \textit{U}\textsubscript{10} if an expression directly in \textit{U} is required. Check: each divider fraction lies between zero and one, so the sign of \textit{U}\textsubscript{23} correctly identifies which midpoint is higher.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Task 15: Balance a resistor bridge}
+
+\begin{workedbox}{6.3 b) Choose \textit{R}\textsubscript{3} for zero bridge voltage}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\dfrac{{R}_{3}}{{R}_{2}\, +\, {R}_{3}}\, =\, \dfrac{{R}_{5}}{{R}_{4}\, +\, {R}_{5}}\, \quad \, \Leftrightarrow \, \quad \, {R}_{3}{R}_{4}\, =\, {R}_{2}{R}_{5}.\end{equation*}
+\item \begin{equation*}{R}_{3}\, =\, \dfrac{{R}_{2}{R}_{5}}{{R}_{4}}.\end{equation*}
+\item \textit{R}\textsubscript{1} affects \textit{U}\textsubscript{10} but cancels from the balance ratio. Check: if the two arms have matching upper and lower resistances, \textit{R}\textsubscript{2} = \textit{R}\textsubscript{4} and \textit{R}\textsubscript{3} = \textit{R}\textsubscript{5}, the midpoint potentials agree.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on the supplied Electrical Engineering I Exercise 6. Prompts and schematics are rewritten in my own words; the source figures are not reproduced. Not an official FAU publication; check course details against current materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
