@@ -93,7 +93,7 @@ Every PDF carries a faint author watermark, and every answer block moves to an A
 
 - **A study guide, lab, appendix, or worked-solutions page:** follow its standard in [docs/](docs/). Each names the reference page to copy and the check to pass. Its hub entry carries `data-added` with the day it goes online, so it shows in the "Recently added" notice for two weeks; the [markup standard](docs/MARKUP-STANDARD.md) says how maths, signs, and diagrams are written.
 - **A new semester or subject:** in `index.html`, copy the `<section class="semester">` or `<li class="subject">` block (the templates are in comments there); a new subject also needs its colour family in `css/system.css`. A course part with material gets the class `has`.
-- **A release:** add an entry at the top of [about/version-log.html](about/version-log.html) and update [about/how-to-use.html](about/how-to-use.html) if a feature works differently. Commit; GitHub Pages updates the site within a minute or two.
+- **A release:** add an entry at the top of [about/version-log.html](about/version-log.html) and update [about/how-to-use.html](about/how-to-use.html) if a feature works differently. Commit; once the checks pass on `main`, GitHub Pages updates the site within a minute or two.
 
 ### Design
 
@@ -101,7 +101,7 @@ One sign system, modelled on German systematic signage: FAU blue sign fields, sq
 
 ### Hosting
 
-Published by **GitHub Pages** from the `main` branch, root folder; every commit to `main` publishes within a minute or two. `.nojekyll` makes Pages serve the files exactly as uploaded, with no Jekyll build. `.github/workflows/checks.yml` runs the unit tests and `tools/check-guide.py` on every page for each push and pull request (PDF-age checks are skipped there, because a fresh checkout dates every file the same). The repository must stay public for free Pages hosting. Upload the HTML **and** its `css/` and `js/` folders together; the pages are not self-contained.
+Published by **GitHub Pages** through `.github/workflows/checks.yml`, with no Jekyll build. Every push and pull request runs the unit tests, `tools/check-guide.py` on every page (PDF-age checks are skipped there, because a fresh checkout dates every file the same) and `tools/check-offline.py`. On `main`, once those pass, the `deploy` job uploads the tracked site files (everything except dot-folders, `tests/`, `tools/`, `docs/`, `graphify-out/` and the root `.md` files) and publishes them within a minute or two; a failing check publishes nothing. The repository must stay public for free Pages hosting. The pages are not self-contained: they need their `css/`, `js/` and `assets/` folders.
 
 ## Tests
 
