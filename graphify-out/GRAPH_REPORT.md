@@ -1,17 +1,17 @@
-# Graph Report - Autonomy-Technologies  (2026-11-30)
+# Graph Report - Autonomy-Technologies  (2026-12-02)
 
 ## Corpus Check
-- 128 files · ~545,940 words
+- 128 files · ~553,095 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .css 5, (none) 3, .woff2 1)
 
 ## Summary
-- 1789 nodes · 3307 edges · 106 communities (91 shown, 15 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 386 edges (avg confidence: 0.85)
+- 1792 nodes · 3313 edges · 104 communities (88 shown, 16 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 387 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f92cedc8`
+- Built from commit: `2c1b3563`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,7 +44,7 @@
 - Course overview: subjects and pages
 - APDR 4 formulas
 - APDR 3 formulas
-- viz_tikz
+- guide-to-tex.py
 - MEI 2 lab: real numbers
 - Agent instructions
 - ch56-lab.js
@@ -97,11 +97,10 @@
 - APDR Chapter 10 lab
 - build-search.py
 - Fact-check log
-- gaussCylinder
+- Tree
 - ch7a-physics.js
 - ch89a-physics.js
-- interfaceBench
-- networks
+- Markup and notation standard
 - ch56-physics.js
 - mount
 - mount
@@ -112,7 +111,6 @@
 - index.js
 - CONTRIBUTING.md
 - mei-ch4-physics.test.js
-- COORD
 - bug-report.yml
 - sw.js
 - coord_pieces
@@ -135,25 +133,25 @@
 10. `tok()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Formulas` --references--> `T()`  [INFERRED]
+  docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
+- `Markup` --references--> `T()`  [INFERRED]
+  docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
 - `Challenges` --references--> `reveal()`  [INFERRED]
   docs/LAB-STANDARD.md → js/nav.js
 - `Experiments` --references--> `generate()`  [INFERRED]
   docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
 - `Generated challenges (New challenge)` --references--> `generate()`  [INFERRED]
   docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
-- `Formulas` --references--> `T()`  [INFERRED]
-  docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
-- `Markup` --references--> `T()`  [INFERRED]
-  docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (106 total, 15 thin omitted)
+## Communities (104 total, 16 thin omitted)
 
 ### Community 0 - "capacitorBench"
-Cohesion: 0.19
-Nodes (19): capacitorBench(), charged(), circuit(), draw(), grow(), guessOn(), nice(), now() (+11 more)
+Cohesion: 0.07
+Nodes (54): capacitorBench(), charged(), circuit(), draw(), grow(), guessOn(), nice(), now() (+46 more)
 
 ### Community 1 - "Site look: design rules"
 Cohesion: 0.04
@@ -247,9 +245,9 @@ Nodes (10): binaryValue(), classifySingle(), decodeSingle(), float32(), fraction
 Cohesion: 0.26
 Nodes (10): columnSubtract(), convert(), decodeInteger(), decodeTwos(), negatePattern(), parseBase(), parseBits(), toBase() (+2 more)
 
-### Community 28 - "viz_tikz"
-Cohesion: 0.14
-Nodes (17): Decisions, Diagrams, Formulas, Markup, Markup and notation standard, PDF, Signs, arrow_t() (+9 more)
+### Community 28 - "guide-to-tex.py"
+Cohesion: 0.13
+Nodes (21): amap_data(), amap_label(), amap_tikz(), arrow_t(), big_op(), coord_tikz(), dipole_lines(), inline() (+13 more)
 
 ### Community 29 - "MEI 2 lab: real numbers"
 Cohesion: 0.16
@@ -360,7 +358,7 @@ Cohesion: 0.25
 Nodes (5): assert, fs, path, test, vm
 
 ### Community 59 - "Tooling: guide checker"
-Cohesion: 0.09
+Cohesion: 0.12
 Nodes (15): all_nodes(), answers_of(), check(), check_appendix(), check_exercise(), check_files(), check_icons(), check_lab() (+7 more)
 
 ### Community 60 - "APDR 7 physics: a small Python interpreter"
@@ -388,16 +386,16 @@ Cohesion: 0.20
 Nodes (10): assert, context(), defsOf(), fake(), fs, labs, path, ROOT (+2 more)
 
 ### Community 66 - "guide.js"
-Cohesion: 0.16
-Nodes (14): svg(), arrow(), charge(), curve(), el(), head(), label(), logToday() (+6 more)
+Cohesion: 0.11
+Nodes (24): svg(), arrow(), charge(), COORD(), add(), arc(), axis(), dot() (+16 more)
 
 ### Community 67 - "Lab challenge tests"
 Cohesion: 0.21
 Nodes (10): assert, context(), fake(), fs, loadExperiments(), path, ROOT, runEngine() (+2 more)
 
 ### Community 68 - "guide-to-tex.py"
-Cohesion: 0.12
-Nodes (16): amap_data(), amap_label(), amap_tikz(), big_op(), Conv, est(), find(), grow_delims() (+8 more)
+Cohesion: 0.19
+Nodes (5): Conv, est(), find(), grow_delims(), main()
 
 ### Community 69 - "APDR Chapter 9 lab"
 Cohesion: 0.67
@@ -432,20 +430,12 @@ Cohesion: 0.67
 Nodes (3): mount(), challenge(), paint()
 
 ### Community 79 - "build-search.py"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (7): build(), add(), clean(), descendants(), Element, main(), PageParser
 
-### Community 81 - "gaussCylinder"
-Cohesion: 0.28
-Nodes (13): gaussCylinder(), at(), draw(), fixScale(), paint(), curve(), X(), Y() (+5 more)
-
-### Community 84 - "interfaceBench"
-Cohesion: 0.32
-Nodes (11): interfaceBench(), arrowTo(), draw(), fixScale(), guess(), now(), paint(), comp() (+3 more)
-
-### Community 85 - "networks"
-Cohesion: 0.38
-Nodes (11): networks(), cap(), charge(), draw(), fixScale(), label(), now(), paint() (+3 more)
+### Community 84 - "Markup and notation standard"
+Cohesion: 0.29
+Nodes (7): Decisions, Diagrams, Formulas, Markup, Markup and notation standard, PDF, Signs
 
 ### Community 87 - "mount"
 Cohesion: 0.43
@@ -483,10 +473,6 @@ Nodes (10): Contributing, Report a problem, Send a change, Content licence, What
 Cohesion: 0.15
 Nodes (7): definitions(), fake(), assert, fs, path, test, vm
 
-### Community 96 - "COORD"
-Cohesion: 0.36
-Nodes (10): COORD(), add(), arc(), axis(), dot(), fit(), midLabel(), pr() (+2 more)
-
 ### Community 97 - "bug-report.yml"
 Cohesion: 0.14
 Nodes (13): description, label, options, body, attributes, id, type, validations (+5 more)
@@ -517,8 +503,8 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
 ## Knowledge Gaps
 - **11 isolated node(s):** `PATH`, `Study Pages preview showing Electrical Engineering 1 and Mathematics for Engineers I course cards`, `Jekyll site CI`, `LaTeX, Pandoc, and KaTeX publishing pipeline`, `Active-recall study workflow` (+6 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 584 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 585 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Work-memory lessons
 
@@ -529,16 +515,16 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Lab standard` connect `Lab standard` to `Project docs map`?**
-  _High betweenness centrality (0.172) - this node is a cross-community bridge._
+  _High betweenness centrality (0.188) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `run()` (e.g. with `ch7-physics.js` and `str()`) actually correct?**
   _`run()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `Study Pages preview showing Electrical Engineering 1 and Mathematics for Engineers I course cards`, `Jekyll site CI` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Site look: design rules` be split into smaller, more focused modules?**
-  _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
+- **Should `capacitorBench` be split into smaller, more focused modules?**
+  _Cohesion score 0.06954997077732321 - nodes in this community are weakly interconnected._
 - **Are the 3 inferred relationships involving `fieldPlayground()` (e.g. with `eei/ch1-lab.js` and `endDrag()`) actually correct?**
   _`fieldPlayground()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Site look: design rules` be split into smaller, more focused modules?**
+  _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
 - **Should `APDR 3 lab: number formats` be split into smaller, more focused modules?**
   _Cohesion score 0.09941944847605225 - nodes in this community are weakly interconnected._
-- **Should `APDR 12a lab: Boolean algebra` be split into smaller, more focused modules?**
-  _Cohesion score 0.09562289562289562 - nodes in this community are weakly interconnected._

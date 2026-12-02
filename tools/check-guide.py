@@ -85,6 +85,29 @@ def check_icons(html, name, rep):
     missing = [i.split('"')[1].split("/")[-1] for i in ICONS if i not in html]
     if missing:
         rep.err("%s does not link the site icon (%s): copy the three icon links from any page's <head>" % (name, ", ".join(missing)))
+    check_share(html, name, rep)
+
+
+SITE = "https://unknown-x0.github.io/Autonomy-Technologies/"
+
+
+def check_share(html, name, rep):
+    """Every page carries a share card (Open Graph and Twitter tags), so a pasted link shows a preview instead of a bare
+    URL. og:title and og:description repeat the page's <title> and description, and og:url is the page's own address."""
+    def meta(attr, key):
+        m = re.search(r'<meta %s="%s" content="([^"]*)"' % (attr, re.escape(key)), html)
+        return m.group(1) if m else None
+    if meta("property", "og:image") != SITE + "assets/og-image.png" or meta("name", "twitter:card") != "summary_large_image":
+        rep.err("%s has no share card: copy the og: and twitter: meta tags from any page's <head>" % name)
+        return
+    title = re.search(r"<title>(.*?)</title>", html, re.S)
+    desc = re.search(r'<meta\s+name="description"\s+content="(.*?)"', html, re.S)
+    if title and meta("property", "og:title") != " ".join(title.group(1).split()):
+        rep.err("%s og:title differs from <title>" % name)
+    if desc and meta("property", "og:description") != " ".join(desc.group(1).split()):
+        rep.err("%s og:description differs from the description meta" % name)
+    if meta("property", "og:url") != SITE + name:
+        rep.err("%s og:url should be %s%s" % (name, SITE, name))
 
 
 def check_files(root, html, path, page_dir, rep):
