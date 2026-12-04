@@ -1,0 +1,520 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Exercise 5}
+\fancyhead[R]{\small\sffamily Computer Exercise 5: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Computer Exercise 5: Worked solutions}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Exercise 5\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Tuples, lists, aliasing and pure functions in a small logistics inventory. Try each task before opening its worked steps. Personalized inputs and results are omitted; apply the methods to your own assigned data.}
+
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 1: Build an immutable shipment}
+
+\textbf{Connected topic:} Tuples (§7.6)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 01 \ensuremath{\cdot} make\_shipment(shipment\_id, origin, destination, weight)}
+
+\Needspace{4\baselineskip}
+Try first: Which value should be refused, and what type makes the returned shipment impossible to change afterwards?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 1: Build an immutable shipment” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 2: Merge two inventories without mutating them}
+
+\textbf{Connected topic:} List operations (§7.8)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 02 \ensuremath{\cdot} merge\_shipments(inventory\_a, inventory\_b)}
+
+\Needspace{4\baselineskip}
+Try first: Which list operation builds a third list, and which one changes the list it is called on?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 2: Merge two inventories without mutating them” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 3: Clone an inventory with nested batches}
+
+\textbf{Connected topic:} Aliasing and cloning (§7.9)
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{Task 03 \ensuremath{\cdot} safe\_clone\_inventory(inventory)}
+
+\Needspace{3\baselineskip}
+Try first: A slice copies the outer list. Which objects does it still share with the original?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 3: Clone an inventory with nested batches” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 4: Detect shared lists with id()}
+
+\textbf{Connected topic:} Aliasing and cloning (§7.9)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 04 \ensuremath{\cdot} find\_aliasing\_bug(inventory\_a, inventory\_b)}
+
+\Needspace{4\baselineskip}
+Try first: Two lists can be equal without being the same object. What does \texttt{id()} compare that \texttt{==} does not?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 4: Detect shared lists with id()” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 5: Filter with a predicate passed in}
+
+\textbf{Connected topic:} Functions as arguments (§7.5)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 05 \ensuremath{\cdot} filter\_shipments(inventory, predicate)}
+
+\Needspace{4\baselineskip}
+Try first: If the rule for keeping a shipment arrives as an argument, what does the function body still need to know?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 5: Filter with a predicate passed in” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 6: Group shipments by destination}
+
+\textbf{Connected topic:} Dictionaries (§8.6)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 06 \ensuremath{\cdot} group\_by\_destination(inventory)}
+
+\Needspace{4\baselineskip}
+Try first: Which field becomes the key, and how do you start a new group the first time a destination appears?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 6: Group shipments by destination” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 7: Total the weight per route in linear time}
+
+\textbf{Connected topic:} List operations (§7.8)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 07 \ensuremath{\cdot} total\_weight\_by\_route(inventory)}
+
+\Needspace{4\baselineskip}
+Try first: Why does \texttt{result = result + [x]} inside a loop get slower and slower as the list grows?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 7: Total the weight per route in linear time” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 8: Apply a bulk discount as a pure function}
+
+\textbf{Connected topic:} Mutation during iteration (§7.10)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 08 \ensuremath{\cdot} apply\_bulk\_discount(inventory, threshold, rate)}
+
+\Needspace{4\baselineskip}
+Try first: Tuples cannot be changed. How do you return a discounted shipment without touching the input list?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 8: Apply a bulk discount as a pure function” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 9: Fix the planted bug in restock}
+
+\textbf{Connected topic:} Aliasing and cloning (§7.9)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 09 \ensuremath{\cdot} restock(inventory, batch, \_default\_log=None)}
+
+\Needspace{4\baselineskip}
+Try first: A default value such as \texttt{[]} is created once, when \texttt{def} runs. What happens to it over several calls?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 9: Fix the planted bug in restock” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Task 10: Audit which functions mutate their arguments}
+
+\textbf{Connected topic:} Aliasing and cloning (§7.9)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Task 10 \ensuremath{\cdot} audit\_pure\_functions(module, function\_names, sample\_args)}
+
+\Needspace{4\baselineskip}
+Try first: What two things can you record about an argument before a call so that you can tell afterwards whether it changed?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 10: Audit which functions mutate their arguments” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Written justification}
+
+\textbf{Connected topic:} Aliasing and cloning (§7.9)
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{Written justification \ensuremath{\cdot} the wrong output in your data}
+
+\Needspace{4\baselineskip}
+Try first: Run the aliasing case from your starter data before fixing anything, and write down exactly what printed.
+
+\nopagebreak[4]{\small\itshape Answers: see “Written justification” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Task 1: Build an immutable shipment}
+
+\begin{workedbox}{Task 01 \ensuremath{\cdot} make\_shipment(shipment\_id, origin, destination, weight) \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item A shipment is four values that belong together and should never change once recorded: an id, an origin, a destination and a weight. A tuple fits exactly, because assigning to \texttt{s[0]} raises \texttt{TypeError}.
+\item The precondition is a positive weight. Check it first and raise \texttt{ValueError} for zero or a negative number, so a bad record never enters the inventory.
+\item Write the contract in the docstring: what the caller must supply (the precondition) and what the function promises to return (the postcondition).
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def make\_shipment(shipment\_id, origin, destination, weight):}\par
+\noindent\hspace*{1em}\texttt{"""Pre: weight \ensuremath{>} 0. Post: an immutable (id, origin, destination, weight) tuple."""}\par
+\noindent\hspace*{1em}\texttt{if weight \ensuremath{<}= 0:}\par
+\noindent\hspace*{3em}\texttt{raise ValueError(f"weight must be positive, got \{weight!r\}")}\par
+\noindent\hspace*{1em}\texttt{return (shipment\_id, origin, destination, weight)}\par
+\end{tcolorbox}
+\item Check: \texttt{make\_shipment('S1', 'A', 'B', 0)} raises; a valid shipment is a \texttt{tuple}, so \texttt{s[3] = 1} raises \texttt{TypeError}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 2: Merge two inventories without mutating them}
+
+\begin{workedbox}{Task 02 \ensuremath{\cdot} merge\_shipments(inventory\_a, inventory\_b) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \texttt{a.extend(b)} and \texttt{a += b} change \texttt{a} in place, so a caller who still holds \texttt{a} sees it grow. That breaks the requirement.
+\item \texttt{a + b}, or unpacking both into a new list literal, creates a fresh list and leaves both inputs as they were. The order is kept: every shipment of \texttt{a}, then every shipment of \texttt{b}.
+\item The new list holds the same shipment tuples as the inputs. That sharing is safe here because tuples cannot change.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def merge\_shipments(inventory\_a, inventory\_b):}\par
+\noindent\hspace*{1em}\texttt{return [*inventory\_a, *inventory\_b]}\par
+\end{tcolorbox}
+\item Check: appending to the result leaves both inputs unchanged, and merging two empty lists returns a new empty list, not one of the inputs.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 3: Clone an inventory with nested batches}
+
+\begin{workedbox}{Task 03 \ensuremath{\cdot} safe\_clone\_inventory(inventory) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item An inventory is a list of dicts, and each dict holds a list of batches. \texttt{inventory[:]} or \texttt{list(inventory)} copies only the outer list: both copies point at the same dicts and the same batch lists.
+\item Changing a batch through the copy would then change the original as well, which is exactly the aliasing bug this exercise is about.
+\item \texttt{copy.deepcopy} copies every level, so the clone shares no mutable object with the original.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{from copy import deepcopy}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{def safe\_clone\_inventory(inventory):}\par
+\noindent\hspace*{1em}\texttt{return deepcopy(inventory)}\par
+\end{tcolorbox}
+\item Check: append to \texttt{clone[0]["batches"][0]} and confirm the original is unchanged; also check \texttt{clone is not inventory} and \texttt{clone[0] is not inventory[0]}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 4: Detect shared lists with id()}
+
+\begin{workedbox}{Task 04 \ensuremath{\cdot} find\_aliasing\_bug(inventory\_a, inventory\_b) \ensuremath{\cdot} worked solution}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item \texttt{==} compares contents; \texttt{id()} identifies the object itself. Two inventories are aliased when some list object occurs in both, even if it is hidden several levels down.
+\item Walk each structure recursively through lists, tuples and dict values, and collect the \texttt{id()} of every list found. Keep a set of visited ids so a structure that contains itself cannot loop forever.
+\item The inventories share a list exactly when the two id sets intersect. Equal but separate lists such as \texttt{[[1]]} and \texttt{[[1]]} give different ids, so they are not reported.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def find\_aliasing\_bug(inventory\_a, inventory\_b):}\par
+\noindent\hspace*{1em}\texttt{def list\_ids(value, seen):}\par
+\noindent\hspace*{3em}\texttt{if id(value) in seen or not isinstance(value, (list, tuple, dict)):}\par
+\noindent\hspace*{5em}\texttt{return set()}\par
+\noindent\hspace*{3em}\texttt{seen.add(id(value))}\par
+\noindent\hspace*{3em}\texttt{found = \{id(value)\} if isinstance(value, list) else set()}\par
+\noindent\hspace*{3em}\texttt{children = value.values() if isinstance(value, dict) else value}\par
+\noindent\hspace*{3em}\texttt{for child in children:}\par
+\noindent\hspace*{5em}\texttt{found |= list\_ids(child, seen)}\par
+\noindent\hspace*{3em}\texttt{return found}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{1em}\texttt{return bool(list\_ids(inventory\_a, set()) \& list\_ids(inventory\_b, set()))}\par
+\end{tcolorbox}
+\item Check: the same list passed twice is aliased; a nested list shared through two dicts is aliased; an inventory and its \texttt{deepcopy} are not.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 5: Filter with a predicate passed in}
+
+\begin{workedbox}{Task 05 \ensuremath{\cdot} filter\_shipments(inventory, predicate) \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item A higher-order function takes another function as an argument. Here the caller decides what to keep, for example \texttt{lambda s: s[3] \ensuremath{>}= 5}; the filter itself knows nothing about weights or cities.
+\item Call \texttt{predicate(shipment)} once per shipment, in order, and keep the ones for which it returns a true value. Build a new list, so the input is unchanged.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def filter\_shipments(inventory, predicate):}\par
+\noindent\hspace*{1em}\texttt{return [shipment for shipment in inventory if predicate(shipment)]}\par
+\end{tcolorbox}
+\item Check: a predicate that records its argument sees every shipment exactly once and in order; \texttt{lambda \_: False} returns \texttt{[]}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 6: Group shipments by destination}
+
+\begin{workedbox}{Task 06 \ensuremath{\cdot} group\_by\_destination(inventory) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item The destination is field 2 of each tuple. Use it as a dict key whose value is the list of shipments going there.
+\item \texttt{groups.setdefault(key, [])} returns the existing list, or stores and returns a new empty one the first time. Appending in input order keeps each group in the original order.
+\item Keys must be hashable. Strings and tuples are; lists are not, which is one more reason to store a shipment as a tuple.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def group\_by\_destination(inventory):}\par
+\noindent\hspace*{1em}\texttt{groups = \{\}}\par
+\noindent\hspace*{1em}\texttt{for shipment in inventory:}\par
+\noindent\hspace*{3em}\texttt{groups.setdefault(shipment[2], []).append(shipment)}\par
+\noindent\hspace*{1em}\texttt{return groups}\par
+\end{tcolorbox}
+\item Check: an empty inventory gives \texttt{\{\}}; two shipments to the same city stay in their original order.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 7: Total the weight per route in linear time}
+
+\begin{workedbox}{Task 07 \ensuremath{\cdot} total\_weight\_by\_route(inventory) \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \texttt{result + [x]} builds a brand-new list and copies every element already collected. Over \textit{n} records that copies 1 + 2 + … + \textit{n} elements, which grows like \textit{n}\textsuperscript{2}.
+\item A dict avoids the copying: the key is the tuple \texttt{(origin, destination)}, and each record adds its weight to that key's running total. Every update takes constant time, so the whole pass is linear.
+\item Unpack each shipment in the \texttt{for} header so the fields have names.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def total\_weight\_by\_route(inventory):}\par
+\noindent\hspace*{1em}\texttt{totals = \{\}}\par
+\noindent\hspace*{1em}\texttt{for \_id, origin, destination, weight in inventory:}\par
+\noindent\hspace*{3em}\texttt{route = (origin, destination)}\par
+\noindent\hspace*{3em}\texttt{totals[route] = totals.get(route, 0) + weight}\par
+\noindent\hspace*{1em}\texttt{return totals}\par
+\end{tcolorbox}
+\item Check: time it on 100,000 records; it finishes in milliseconds, while the concatenation pattern needs about half a second for only 20,000. Routes A\ensuremath{\to}B and B\ensuremath{\to}A are different keys.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 8: Apply a bulk discount as a pure function}
+
+\begin{workedbox}{Task 08 \ensuremath{\cdot} apply\_bulk\_discount(inventory, threshold, rate) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item A pure function returns its result and changes nothing it was given. So never assign into \texttt{inventory[i]}; build a new list instead.
+\item For each shipment, build a new tuple with the weight multiplied by (1 \ensuremath{-} \textit{rate}) when the weight is strictly above the threshold, and keep the original tuple otherwise.
+\item “Above” is strict: a shipment that weighs exactly the threshold keeps its weight.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{def apply\_bulk\_discount(inventory, threshold, rate):}\par
+\noindent\hspace*{1em}\texttt{return [}\par
+\noindent\hspace*{3em}\texttt{(sid, origin, destination, weight * (1 - rate)) if weight \ensuremath{>} threshold}\par
+\noindent\hspace*{3em}\texttt{else (sid, origin, destination, weight)}\par
+\noindent\hspace*{3em}\texttt{for sid, origin, destination, weight in inventory}\par
+\noindent\hspace*{1em}\texttt{]}\par
+\end{tcolorbox}
+\item Check: compare the input with a \texttt{deepcopy} taken before the call; they are still equal. A rate of 0 returns an equal list, but not the same list object.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 9: Fix the planted bug in restock}
+
+\begin{workedbox}{Task 09 \ensuremath{\cdot} restock(inventory, batch, \_default\_log=None) \ensuremath{\cdot} worked solution}
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item The trap is a mutable default argument: \texttt{def restock(inventory, batch, \_default\_log=[])}. Python builds that list once, so every call that relies on the default appends to the same list, and state leaks from one call to the next.
+\item The fix is the \texttt{None} idiom: default to \texttt{None} and create a fresh list inside the function when the argument was left out.
+\item The second half of the bug is aliasing: extending \texttt{inventory} in place, or returning a result that shares \texttt{batch}'s inner lists. Deep-copy both, extend the copy and return it, so neither argument can change later through the result.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{from copy import deepcopy}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{def restock(inventory, batch, \_default\_log=None):}\par
+\noindent\hspace*{1em}\texttt{if \_default\_log is None:}\par
+\noindent\hspace*{3em}\texttt{\_default\_log = [] \# a new list on every call}\par
+\noindent\hspace*{1em}\texttt{updated = deepcopy(inventory)}\par
+\noindent\hspace*{1em}\texttt{updated.extend(deepcopy(batch))}\par
+\noindent\hspace*{1em}\texttt{\_default\_log.append(len(batch))}\par
+\noindent\hspace*{1em}\texttt{return updated}\par
+\end{tcolorbox}
+\item Check: \texttt{restock([1], [2, 3])} returns \texttt{[1, 2, 3]} and leaves \texttt{[1]} unchanged; changing the batch afterwards does not change the result; \texttt{inspect.signature} shows a default of \texttt{None}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 10: Audit which functions mutate their arguments}
+
+\begin{workedbox}{Task 10 \ensuremath{\cdot} audit\_pure\_functions(module, function\_names, sample\_args) \ensuremath{\cdot} worked solution}
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item For each name, look the function up with \texttt{getattr(module, name)} and fetch its sample arguments from \texttt{sample\_args[name]}.
+\item Before the call, record a \texttt{deepcopy} of the arguments (their contents) and the \texttt{id()} of each one (their identities). A shallow copy is not enough: it would change along with a nested list.
+\item After the call, the function mutated something if any identity or any content differs. Collect those names in the order given; a function that returns a copy and leaves its input alone is pure.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{from copy import deepcopy}\par
+\noindent\hspace*{0em}\texttt{}\par
+\noindent\hspace*{0em}\texttt{def audit\_pure\_functions(module, function\_names, sample\_args):}\par
+\noindent\hspace*{1em}\texttt{mutators = []}\par
+\noindent\hspace*{1em}\texttt{for name in function\_names:}\par
+\noindent\hspace*{3em}\texttt{args = sample\_args[name]}\par
+\noindent\hspace*{3em}\texttt{snapshot = deepcopy(args)}\par
+\noindent\hspace*{3em}\texttt{ids\_before = [id(arg) for arg in args]}\par
+\noindent\hspace*{3em}\texttt{getattr(module, name)(*args)}\par
+\noindent\hspace*{3em}\texttt{if [id(arg) for arg in args] != ids\_before or args != snapshot:}\par
+\noindent\hspace*{5em}\texttt{mutators.append(name)}\par
+\noindent\hspace*{1em}\texttt{return mutators}\par
+\end{tcolorbox}
+\item Check: a function that appends to its list argument is reported; \texttt{lambda x: deepcopy(x)} is not; an empty name list returns \texttt{[]}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Written justification}
+
+\begin{workedbox}{Written justification \ensuremath{\cdot} the wrong output in your data \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Use your own starter fixture: the planted bug's location and trigger are personalized, so no single answer is correct for everyone.
+\item Show the two inventories after the trigger. In the generic fixture both warehouses share one \texttt{batches} list, so appending a batch to warehouse B also makes it appear under warehouse A, although nobody touched A.
+\item Name the exact wrong value (for example, a batch id listed under the wrong warehouse), the line that caused the sharing, and confirm that \texttt{find\_aliasing\_bug} reports \texttt{True} before your fix and \texttt{False} after it.
+\item \Needspace{3\baselineskip}
+\textbf{Reference implementation:}
+\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{\# Run against your own data; quote the printed output in your answer.}\par
+\noindent\hspace*{0em}\texttt{inv\_a, inv\_b = trigger\_aliasing\_bug()}\par
+\noindent\hspace*{0em}\texttt{print(inv\_a)}\par
+\noindent\hspace*{0em}\texttt{print(inv\_b)}\par
+\noindent\hspace*{0em}\texttt{print(find\_aliasing\_bug(inv\_a, inv\_b))}\par
+\end{tcolorbox}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on the APDR Computer Exercise 5 sheet, explained in my own words. Examples are generic; use your own assigned inputs for any personalized result. Not an official FAU publication; check course details against current materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
