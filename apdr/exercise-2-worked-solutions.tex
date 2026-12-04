@@ -389,12 +389,12 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 6: Detect likely catastrophic cancellation}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{17\baselineskip}
+\Needspace{18\baselineskip}
 \begin{enumerate}
-\item When two large, nearly equal values are subtracted, leading digits cancel and the result may have far fewer reliable significant digits than either input. The assignment defines a practical heuristic: |\textit{a} \ensuremath{-} \textit{b}| \ensuremath{\leq} max(|\textit{a}|, |\textit{b}|) \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}52}, provided the scale is nonzero.
-\item First reject NaN and infinity so expressions such as infinity minus infinity do not produce misleading comparisons. Then compute the scale and apply the stated threshold exactly.
-\item For \textit{a} = 10\textsuperscript{16} and \textit{b} = 10\textsuperscript{16} \ensuremath{-} 2, the scale is 10\textsuperscript{16} and the threshold is 10\textsuperscript{16} \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}52} \ensuremath{\approx} 2.22. The difference is 2, so the heuristic returns \texttt{True}.
-\item This Boolean test flags a risk; it does not measure the actual error or prove the answer is inaccurate. The subtraction of two nearby stored floats may itself be exact, even though both operands already carry rounding error from earlier calculations.
+\item Subtracting two large, nearly equal values cancels their leading digits, so the result keeps far fewer reliable significant digits than either input. The exercise uses a practical test: flag the subtraction when |\textit{a} \ensuremath{-} \textit{b}| \ensuremath{\leq} max(|\textit{a}|, |\textit{b}|) \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}52} and \textit{a} \ensuremath{\neq} \textit{b}.
+\item Reject NaN and infinity first, so that infinity minus infinity cannot produce a misleading comparison. Then return \texttt{False} for equal operands: their difference is exactly 0, nothing is lost, and 10\textsuperscript{20} \ensuremath{-} 10\textsuperscript{20} must not be flagged.
+\item Otherwise compute the scale and apply the threshold. For \textit{a} = 10\textsuperscript{16} and \textit{b} = 10\textsuperscript{16} \ensuremath{-} 2, the threshold is 10\textsuperscript{16} \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}52} \ensuremath{\approx} 2.22 and the difference is 2, so the test returns \texttt{True}. For 0.001 and 0.002 the difference is far above the threshold, so it returns \texttt{False}.
+\item The test flags a risk; it does not measure the actual error. Subtracting two nearby stored floats can itself be exact, while both operands already carry rounding error from earlier steps.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
@@ -403,8 +403,10 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \noindent\hspace*{3em}\texttt{return False}\par
 \noindent\hspace*{1em}\texttt{if classify\_float(b) not in \{"zero", "subnormal", "normal"\}:}\par
 \noindent\hspace*{3em}\texttt{return False}\par
+\noindent\hspace*{1em}\texttt{if a == b:}\par
+\noindent\hspace*{3em}\texttt{return False \# exactly 0: nothing is lost}\par
 \noindent\hspace*{1em}\texttt{scale = max(abs(a), abs(b))}\par
-\noindent\hspace*{1em}\texttt{return scale != 0 and abs(a - b) \ensuremath{<}= scale * 2**-52}\par
+\noindent\hspace*{1em}\texttt{return abs(a - b) \ensuremath{<}= scale * 2**-52}\par
 \end{tcolorbox}
 \end{enumerate}
 \end{workedbox}
@@ -413,12 +415,12 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 7: Compare floats with a relative tolerance}
 
 \begin{workedbox}{Task 07 \ensuremath{\cdot} worked solution}
-\Needspace{19\baselineskip}
+\Needspace{17\baselineskip}
 \begin{enumerate}
-\item Exact equality is usually too strict for computed results because rounding creates small differences. A relative comparison accepts a difference no larger than tol times the larger operand magnitude.
-\item NaN is unequal to every value, including itself. Infinities compare equal only when both are infinities with the same sign; finite arithmetic should not be used to compare them.
-\item For finite values, let scale = max(|a|,|b|). If scale is zero, both values are zero and the difference is zero. Otherwise check |a-b| \ensuremath{\leq} tol\ensuremath{\cdot}scale. This is a relative-only rule; near zero it intentionally allows almost no absolute error.
-\item Check symmetry by swapping a and b. If the application also needs an absolute tolerance near zero, the specification must say so; do not silently change this task’s stated relative tolerance.
+\item Exact equality is too strict for computed results, because rounding leaves small differences. Compare the difference with a tolerance instead.
+\item NaN equals nothing, not even itself. Two infinities are equal only when both are infinite with the same sign; do not compare them with finite arithmetic.
+\item For finite values, let scale = max(|\textit{a}|, |\textit{b}|, 1) and accept |\textit{a} \ensuremath{-} \textit{b}| \ensuremath{\leq} \texttt{tol} \ensuremath{\cdot} scale. For large values this is a relative tolerance. Below 1 the scale stays 1, so \texttt{tol} acts as an absolute bound: 0.0 and 5 \ensuremath{\cdot} 10\textsuperscript{\ensuremath{-}10} count as equal with \texttt{tol=1e-9}, which a purely relative rule would reject.
+\item The rule is symmetric, because max and the absolute difference do not depend on the order: swapping \textit{a} and \textit{b} gives the same answer.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
@@ -429,9 +431,7 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \noindent\hspace*{3em}\texttt{return False}\par
 \noindent\hspace*{1em}\texttt{if kind\_a == "inf" or kind\_b == "inf":}\par
 \noindent\hspace*{3em}\texttt{return kind\_a == kind\_b and ((a \ensuremath{>} 0) == (b \ensuremath{>} 0))}\par
-\noindent\hspace*{1em}\texttt{scale = max(abs(a), abs(b))}\par
-\noindent\hspace*{1em}\texttt{if scale == 0:}\par
-\noindent\hspace*{3em}\texttt{return True}\par
+\noindent\hspace*{1em}\texttt{scale = max(abs(a), abs(b), 1.0) \# below 1, tol acts as an absolute bound}\par
 \noindent\hspace*{1em}\texttt{return abs(a - b) \ensuremath{<}= tol * scale}\par
 \end{tcolorbox}
 \end{enumerate}
@@ -441,18 +441,22 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 8: Represent money as integer cents}
 
 \begin{workedbox}{Task 08 \ensuremath{\cdot} worked solution}
-\Needspace{23\baselineskip}
+\Needspace{26\baselineskip}
 \begin{enumerate}
-\item Binary floating point cannot represent most decimal fractions exactly. A currency quantity restricted to cents can instead be stored as an integer number of cents; addition and subtraction then use exact integer arithmetic.
-\item Initialize the object from an integer cent count. Addition and subtraction create a new \texttt{FixedPointCents} object rather than changing either operand. Equality should compare both type and cent value.
-\item For the representation, use \texttt{abs(cents)} with \texttt{divmod(...,100)}, then attach the sign and print exactly two digits after the decimal point. This also handles negative amounts such as -5 cents as -\$0.05.
-\item Check 1234 reprs as \$12.34, -5 reprs as -\$0.05, and 125 cents + (-25 cents) gives 100 cents. Convert decimal input into cents under an explicit rounding policy; do not multiply arbitrary floats and assume the result is exact.
+\item Binary floating point cannot store most decimal fractions exactly, so money is kept as a whole number of cents; addition and subtraction then use exact integer arithmetic.
+\item An \texttt{int} argument is a cent count. A \texttt{float} argument is a dollar amount: convert it through its shortest decimal text, \texttt{Decimal(repr(x))}, multiply by 100 and round half up to whole cents. \texttt{int(x * 100)} would be wrong, because 0.29 \ensuremath{\cdot} 100 is 28.999… in binary and truncates to 28.
+\item Addition and subtraction return a new \texttt{FixedPointCents} instead of changing either operand. Equality compares the type and the cent count.
+\item For the text form, split \texttt{abs(cents)} with \texttt{divmod(..., 100)}, put the sign in front and always print two digits after the point, so \ensuremath{-}5 cents reads \ensuremath{-}\$0.05.
 \item \Needspace{3\baselineskip}
 \textbf{The class:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
+\noindent\hspace*{0em}\texttt{from decimal import Decimal, ROUND\_HALF\_UP}\par
+\noindent\hspace*{0em}\texttt{}\par
 \noindent\hspace*{0em}\texttt{class FixedPointCents:}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, cents):}\par
-\noindent\hspace*{3em}\texttt{self.cents = int(cents)}\par
+\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, amount):}\par
+\noindent\hspace*{3em}\texttt{if isinstance(amount, float): \# a float is dollars: round half up to cents}\par
+\noindent\hspace*{5em}\texttt{amount = int((Decimal(repr(amount)) * 100).quantize(Decimal(1), ROUND\_HALF\_UP))}\par
+\noindent\hspace*{3em}\texttt{self.cents = int(amount)}\par
 \noindent\hspace*{0em}\texttt{}\par
 \noindent\hspace*{1em}\texttt{def \_\_add\_\_(self, other):}\par
 \noindent\hspace*{3em}\texttt{if not isinstance(other, FixedPointCents):}\par
@@ -473,6 +477,7 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \noindent\hspace*{3em}\texttt{dollars, cents = divmod(abs(self.cents), 100)}\par
 \noindent\hspace*{3em}\texttt{return f"\{sign\}\$\{dollars\}.\{cents:02d\}"}\par
 \end{tcolorbox}
+\item Check: \texttt{FixedPointCents(0.1) + FixedPointCents(0.2)} has 30 cents; 1234 cents reads \$12.34; \ensuremath{-}5 cents reads \ensuremath{-}\$0.05.
 \end{enumerate}
 \end{workedbox}
 
