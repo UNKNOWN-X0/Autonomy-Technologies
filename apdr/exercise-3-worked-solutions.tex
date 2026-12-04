@@ -338,11 +338,11 @@ Try first: Choose one field in your layout whose sensible range you know, and de
 \begin{keepsection}\subsection{Task 4: Infer byte order from a known range}
 
 \begin{workedbox}{Task 04 \ensuremath{\cdot} worked solution}
-\Needspace{11\baselineskip}
+\Needspace{14\baselineskip}
 \begin{enumerate}
-\item Compute big- and little-endian candidates independently.
-\item A candidate matches when lower \ensuremath{\leq} value \ensuremath{\leq} upper. Return an order only if exactly one candidate matches; neither or both is ambiguous and should raise ValueError.
-\item Test boundary values inclusively and include an ambiguous example.
+\item Decode the same bytes both ways, as big-endian and as little-endian.
+\item A reading fits when lower \ensuremath{\leq} value \ensuremath{\leq} upper. Return \texttt{"big"} if the big-endian reading fits, otherwise \texttt{"little"} if the little-endian one fits, and \texttt{"unknown"} if neither does.
+\item When both readings fit, the bytes alone cannot decide, and the grader's tie rule picks \texttt{"big"}. A single byte reads the same both ways, so it always lands in this case.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
@@ -350,10 +350,11 @@ Try first: Choose one field in your layout whose sensible range you know, and de
 \noindent\hspace*{1em}\texttt{lower, upper = known\_field\_range}\par
 \noindent\hspace*{1em}\texttt{big = lower \ensuremath{<}= bytes\_to\_uint(raw, "big") \ensuremath{<}= upper}\par
 \noindent\hspace*{1em}\texttt{little = lower \ensuremath{<}= bytes\_to\_uint(raw, "little") \ensuremath{<}= upper}\par
-\noindent\hspace*{1em}\texttt{if big == little:}\par
-\noindent\hspace*{3em}\texttt{raise ValueError("range does not identify unique byte order")}\par
-\noindent\hspace*{1em}\texttt{return "big" if big else "little"}\par
+\noindent\hspace*{1em}\texttt{if big:}\par
+\noindent\hspace*{3em}\texttt{return "big" \# the grader's rule: big-endian wins when both fit}\par
+\noindent\hspace*{1em}\texttt{return "little" if little else "unknown"}\par
 \end{tcolorbox}
+\item Check: \texttt{b'\textbackslash{}x01\textbackslash{}x00'} with range (250, 300) is big; \texttt{b'\textbackslash{}x00\textbackslash{}x01'} is little; \texttt{b'\textbackslash{}xff\textbackslash{}xfe'} with range (0, 100) is unknown; \texttt{b'\textbackslash{}x01'} with range (0, 10) is big.
 \end{enumerate}
 \end{workedbox}
 
@@ -394,17 +395,20 @@ Try first: Choose one field in your layout whose sensible range you know, and de
 \begin{keepsection}\subsection{Task 6: Validate an additive checksum}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{10\baselineskip}
+\Needspace{15\baselineskip}
 \begin{enumerate}
-\item For packet bytes b\textsubscript{0} … b\textsubscript{n}, the expected checksum is sum(b\textsubscript{0} … b\textsubscript{n\ensuremath{-}1}) mod 256.
-\item In Python, sum(raw[:-1]) \& 0xff keeps the low eight bits. Require a nonempty packet before indexing its last byte.
-\item A checksum detects many accidental changes but is not authentication; distinct corruptions can collide.
+\item For packet bytes \textit{b}\textsubscript{0} … \textit{b}\textsubscript{\textit{n}}, the expected checksum is the sum of \textit{b}\textsubscript{0} … \textit{b}\textsubscript{\textit{n}\ensuremath{-}1} modulo 256, stored in the last byte.
+\item In Python, \texttt{sum(raw[:-1]) \& 0xff} keeps the low eight bits. A valid packet needs at least two bytes, one payload byte and the checksum byte, so an empty packet and a lone byte are both invalid.
+\item A checksum catches many accidental changes but is not authentication: different corruptions can give the same sum.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
 \noindent\hspace*{0em}\texttt{def validate\_checksum(raw):}\par
-\noindent\hspace*{1em}\texttt{return bool(raw) and (sum(raw[:-1]) \& 0xff) == raw[-1]}\par
+\noindent\hspace*{1em}\texttt{if len(raw) \ensuremath{<} 2:}\par
+\noindent\hspace*{3em}\texttt{return False \# needs at least one payload byte and the checksum byte}\par
+\noindent\hspace*{1em}\texttt{return (sum(raw[:-1]) \& 0xff) == raw[-1]}\par
 \end{tcolorbox}
+\item Check: payload 250, 20, 10 sums to 280, which wraps to 24, so the packet ending in 24 is valid; \texttt{b""} and \texttt{b'\textbackslash{}x00'} are invalid.
 \end{enumerate}
 \end{workedbox}
 
@@ -527,7 +531,7 @@ Try first: Choose one field in your layout whose sensible range you know, and de
 \begin{enumerate}
 \item Name the field you used and its plausible range, for example a temperature between \ensuremath{-}40 and 125 °C or a counter that rises by 1 per packet. The packet layout is personalized, so use your own field and offsets.
 \item Decode that field under both byte orders for several packets. Report one packet's two decoded values side by side: the right order gives values inside the range for every packet, the wrong one gives values that are absurd or jump around.
-\item Say what you would do if both orders looked plausible for one field: check a second field, or more packets, until only one order fits all of them.
+\item If both orders looked plausible for your field, say so: the grader's tie rule returns \texttt{"big"}, but your write-up should name the second field or the extra packets that actually settled it.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
 \begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
