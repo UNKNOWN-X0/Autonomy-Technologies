@@ -1,0 +1,613 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Blackboard Exercise 7}
+\fancyhead[R]{\small\sffamily Blackboard Exercise 7: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Blackboard Exercise 7: Worked solutions}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Blackboard Exercise 7\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 7.1: Binary Search}
+
+\Needspace{5\baselineskip}
+Trace the recursive search on a sorted list, then separate the number of inspected middle elements from the work done by its diagnostic print.
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics:} Tracing recursion (§8.2) \ensuremath{\cdot} Branches and iteration
+
+\Needspace{14\baselineskip}
+Use this compact version of the supplied Python program for parts 1–5. Its diagnostic f-string keeps the source spacing, so the trace below matches the sheet exactly. It prints each current search window before testing the middle element. The list is sorted in increasing order and indices start at zero.
+
+\begin{codeblock}
+\codeline{0.0em}{def bin\_search(arr, x, low, high):}
+\codeline{1.8em}{if low == len(arr):}
+\codeline{3.6em}{return -1}
+\codeline{1.8em}{print(f"Low: \{low\} , High : \{ high \} , Arr: \{ arr[ low: high +1]\} ")}
+\codeline{1.8em}{if high \ensuremath{>}= low:}
+\codeline{3.6em}{mid = (high + low) // 2}
+\codeline{3.6em}{if arr[mid] == x:}
+\codeline{5.4em}{return mid}
+\codeline{3.6em}{if arr[mid] \ensuremath{>} x:}
+\codeline{5.4em}{return bin\_search(arr, x, low, mid - 1)}
+\codeline{3.6em}{return bin\_search(arr, x, mid + 1, high)}
+\codeline{1.8em}{return -1}
+\codeline{0.0em}{}
+\codeline{0.0em}{arr = [1, 2, 3, 5, 8, 13, 21]}
+\codeline{0.0em}{x = 3}
+\codeline{0.0em}{print(bin\_search(arr, x, 0, len(arr) - 1))}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1.1 Trace the console output}
+
+\Needspace{4\baselineskip}
+Predict the three diagnostic lines and the final returned index for \texttt{x = 3}.
+
+\Needspace{3\baselineskip}
+Try first: Write down \texttt{low}, \texttt{high}, and \texttt{mid} for each call before reading the next line.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.1.2 Identify the input size}
+
+\Needspace{3\baselineskip}
+Try first: Ask which quantity grows when we compare the same search algorithm on larger lists.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{7.1.3 Give best and worst search values}
+
+\Needspace{5\baselineskip}
+Change \texttt{x} to illustrate one middle-element hit and a longest search path in the seven-element list.
+
+\Needspace{3\baselineskip}
+Try first: Start with the first midpoint, then choose a value that survives the most halvings.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.1.4 Classify binary search}
+
+\Needspace{3\baselineskip}
+Try first: Count how often a candidate interval can be halved before it becomes empty.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1.5 Search an unsorted list}
+
+\Needspace{4\baselineskip}
+Decide whether the midpoint comparison still tells you which half can be discarded.
+
+\Needspace{3\baselineskip}
+Try first: Try an unsorted list where a smaller value lies to the right of a large midpoint.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1.6 Decide whether to sort before searching}
+
+\Needspace{4\baselineskip}
+Compare one query against repeated queries, and include the sorting cost.
+
+\Needspace{3\baselineskip}
+Try first: Write the total cost for \textit{q} searches with and without preprocessing.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{7.1.7 Compare a million-element search}
+
+\Needspace{6\baselineskip}
+Compare worst-case inspected elements for linear and binary search at 1,048,576 elements, then double the list.
+
+\Needspace{4\baselineskip}
+Try first: Use the inclusive midpoint rule from the sample and follow the far-right search path.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Binary Search” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 7.2: Time Complexity of Important Operations}
+
+\Needspace{5\baselineskip}
+Use the standard three-loop matrix product, then distinguish its cost from a lower bound that applies to any algorithm producing the full matrix.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Nested loops \ensuremath{\cdot} Choosing an algorithm (§8.8)
+
+Assume two dense \textit{n} \ensuremath{\times} \textit{n} matrices \textit{A} and \textit{B}, with a full \textit{n} \ensuremath{\times} \textit{n} result \textit{C}. This assumption makes the sheet’s single size variable \textit{n} precise.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2.1 Write matrix multiplication pseudocode}
+
+\Needspace{4\baselineskip}
+For each output cell, identify the row, column, and index being summed.
+
+\Needspace{3\baselineskip}
+Try first: Make the inner loop accumulate one dot product.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Time Complexity of Important Operations” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2.2 Count the standard method}
+
+\Needspace{4\baselineskip}
+State the time class for the three-loop algorithm in 7.2.1.
+
+\Needspace{3\baselineskip}
+Try first: Multiply the number of output cells by the work per cell.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Time Complexity of Important Operations” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2.3 Test the proposed log-linear bound}
+
+\Needspace{4\baselineskip}
+Could a full dense matrix product be computed in O(\textit{n} log \textit{n}) time when \textit{n} is the side length?
+
+\Needspace{3\baselineskip}
+Try first: Count how many numbers must be written before considering multiplication work.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Time Complexity of Important Operations” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 7.3: Algorithmic Complexity in Practice}
+
+\Needspace{5\baselineskip}
+Apply complexity to exhaustive truth-table checking and compare an illustrative quadratic Fourier transform with a log-linear one.
+
+\textbf{Connected topics:} Truth tables and equivalence (§1.2) \ensuremath{\cdot} Loops and operation counts
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{7.3.1 Cost a truth-table equivalence check}
+
+\Needspace{5\baselineskip}
+Find the time to compare two logical expressions over \textit{v} Boolean variables by enumerating every assignment.
+
+\Needspace{3\baselineskip}
+Try first: Count rows first, then account for evaluating each expression.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.3: Algorithmic Complexity in Practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{7.3.2 Estimate a Fourier-transform speedup}
+
+\Needspace{5\baselineskip}
+Compare the quadratic naive method with a log-linear fast method for size 1024, using one second per counted unit of work.
+
+\Needspace{3\baselineskip}
+Try first: Compute \textit{n}\textsuperscript{2} and \textit{n} log\textsubscript{2} \textit{n} before subtracting.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.3: Algorithmic Complexity in Practice” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 7.4: Big-O Notation Arithmetic}
+
+\Needspace{5\baselineskip}
+Simplify asymptotic terms while keeping independent variables separate, then explain where the hidden constants matter.
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} Counting loop work \ensuremath{\cdot} Equivalent expressions (§1.2)
+
+In parts a–d and f, let \textit{n} grow. In part e, treat \textit{n} and \textit{k} as independent unless a relationship is given. All logarithm bases are fixed and greater than 1.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 a) Combine equal quadratic terms}
+
+\Needspace{4\baselineskip}
+Simplify O(100\textit{n}\textsuperscript{2} + 100\textit{n}\textsuperscript{2}).
+
+\Needspace{3\baselineskip}
+Try first: Add the coefficients, then discard a constant multiplier.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 b) Compare cubic and quadratic terms}
+
+\Needspace{4\baselineskip}
+Simplify O(\textit{n}\textsuperscript{3} + 10000\textit{n}\textsuperscript{2}).
+
+\Needspace{3\baselineskip}
+Try first: For growing \textit{n}, divide the lower-degree term by the higher-degree one.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 c) Simplify a nested logarithm}
+
+\Needspace{4\baselineskip}
+Simplify O(2\textit{n} log \textit{n} + log(\textit{n}\textsuperscript{\textit{n}})).
+
+\Needspace{3\baselineskip}
+Try first: Apply log(\textit{a}\textsuperscript{\textit{b}}) = \textit{b} log \textit{a}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 d) Remove logarithm-base constants}
+
+\Needspace{4\baselineskip}
+Simplify O(log\textsubscript{10} \textit{n} + log\textsubscript{e} \textit{n}).
+
+\Needspace{3\baselineskip}
+Try first: Use the change-of-base rule.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 e) Keep both independent variables}
+
+\Needspace{4\baselineskip}
+Simplify O({\small\ensuremath{\dfrac{1}{100}}}\textit{n} + \textit{k}\textsuperscript{2}).
+
+\Needspace{3\baselineskip}
+Try first: Remove constants but do not assume \textit{k} is fixed.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.1 f) Compare factorial and exponential}
+
+\Needspace{4\baselineskip}
+Simplify O(\textit{n}! + 10\textsuperscript{\textit{n}}).
+
+\Needspace{3\baselineskip}
+Try first: Compare the ratio of successive values of \textit{n}! and 10\textsuperscript{\textit{n}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4.2 Compare asymptotic and practical costs}
+
+\Needspace{4\baselineskip}
+Compare a and b, then explain what their simplified classes omit in b and f.
+
+\Needspace{3\baselineskip}
+Try first: Find the input sizes where the terms within b and f change which is larger.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Big-O Notation Arithmetic” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.1 Trace the console output}
+\begin{enumerate}
+\item The first window is indices 0–6. Its middle index is 3, holding 5; since 5 is greater than 3, recurse on 0–2. That window has middle index 1, holding 2, so recurse on 2–2. The last middle element is 3 at index 2.
+\item \begin{codeblock}
+\codeline{0.0em}{Low: 0 , High : 6 , Arr: [1, 2, 3, 5, 8, 13, 21] }
+\codeline{0.0em}{Low: 0 , High : 2 , Arr: [1, 2, 3] }
+\codeline{0.0em}{Low: 2 , High : 2 , Arr: [3] }
+\codeline{0.0em}{2}
+\end{codeblock}
+\item Check: the final \texttt{print} receives the returned index, not the value of the found element. Here both happen to be 2 and 3 respectively, so the final line is \texttt{2}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.2 Identify the input size}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{n} is the number of elements in \texttt{arr}, initially 7. It is the size of the input collection, not the value of \texttt{x} or the numeric range of the elements.
+\item Each recursive call searches a smaller interval, while \textit{n} names the original problem size used for the complexity bound.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.3 Give best and worst search values}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Best case: \texttt{x = 5} matches the first midpoint, so one element is inspected: Θ(1) comparisons.
+\item Worst-case example: \texttt{x = 21} visits middle values 5, 13, and 21, so three elements are inspected. An absent value such as \texttt{x = 0} can also follow three midpoint checks before an empty interval returns \ensuremath{-}1. The worst-case comparison count grows as Θ(log \textit{n}).
+\item Check: “worst case” describes how the path scales for larger \textit{n}; the three checks are specific to this seven-element list. For the literal printed program, even the best-case call copies and formats all \textit{n} list values, so its runtime is Θ(\textit{n}); the classes above count search comparisons.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.4 Classify binary search}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Ordinary binary search belongs to the logarithmic class: Θ(log \textit{n}) comparisons in the worst case and Θ(1) in the best case. Its recursive version uses Θ(log \textit{n}) call-stack space in the worst case.
+\item Literal-code caveat: this sheet’s diagnostic \texttt{print} builds and formats \texttt{arr[low:high+1]}, copying the whole current window. Across a worst-case path those slice lengths total at most \textit{n} + {\small\ensuremath{\dfrac{{n}}{2}}} + {\small\ensuremath{\dfrac{{n}}{4}}} + … = Θ(\textit{n}). The printed program therefore has Θ(\textit{n}) worst-case work, even though its element comparisons remain Θ(log \textit{n}). Remove the diagnostic line when benchmarking the search algorithm.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.5 Search an unsorted list}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Binary search is not correct on an unsorted list: a midpoint value no longer rules out either half. Searching directly with linear scan takes Θ(\textit{n}) worst-case time.
+\item Alternatively, sort once in Θ(\textit{n} log \textit{n}) time with a comparison sort and then search in Θ(log \textit{n}) per query. For a single query, the combined worst-case cost is Θ(\textit{n} log \textit{n}); the sort can pay off over many later queries.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.6 Decide whether to sort before searching}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For \textit{q} searches of a changing unsorted list, straightforward linear scans cost O(\textit{q}\textit{n}). For a stable list, a one-time comparison sort followed by \textit{q} binary searches costs O(\textit{n} log \textit{n} + \textit{q} log \textit{n}).
+\item Sorting makes sense when the list is reused for sufficiently many queries, or sorted order is useful for another task. For one search, for a frequently changing list, or when indices must remain tied to the original order without extra bookkeeping, a linear scan may be simpler and cheaper. Check costs with actual \textit{n} and \textit{q}; Big-O alone does not give a universal break-even point.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Binary Search}
+
+\begin{workedbox}{7.1.7 Compare a million-element search}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item A linear search may inspect all \textit{n} elements. At \textit{n} = 2\textsuperscript{20} = 1,048,576, its maximum is 1,048,576; doubling gives 2,097,152.
+\item With \texttt{mid = (low + high) // 2}, a binary search of 2\textsuperscript{20} items can inspect 21 middle elements on the far-right path (or when the target is beyond the largest item). Doubling to 2\textsuperscript{21} raises that maximum to 22. Some textbook bounds count only halving rounds or use a different end condition; the 21 and 22 here are for this exact inclusive-index implementation.
+\item Check: doubling the list doubles the linear maximum but adds only one midpoint inspection to binary search. This count excludes the diagnostic slice-printing work explained in 7.1.4.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Time Complexity of Important Operations}
+
+\begin{workedbox}{7.2.1 Write matrix multiplication pseudocode}
+\begin{enumerate}
+\item Each \textit{c}\textsubscript{ij} is the dot product of row \textit{i} of \textit{A} and column \textit{j} of \textit{B}.
+\item \begin{codeblock}
+\codeline{0.0em}{for i = 0 to n - 1:}
+\codeline{1.8em}{for j = 0 to n - 1:}
+\codeline{3.6em}{C[i,j] = 0}
+\codeline{3.6em}{for k = 0 to n - 1:}
+\codeline{5.4em}{C[i,j] = C[i,j] + A[i,k] * B[k,j]}
+\codeline{0.0em}{return C}
+\end{codeblock}
+\item Check: the inner loop executes \textit{n} multiplications for each of the \textit{n}\textsuperscript{2} output cells. This is pseudocode, not a particular programming language.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Time Complexity of Important Operations}
+
+\begin{workedbox}{7.2.2 Count the standard method}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item There are \textit{n}\textsuperscript{2} output entries, and the dot product for each uses \textit{n} multiply-add steps. The conventional algorithm therefore takes Θ(\textit{n}\textsuperscript{3}) arithmetic work.
+\item This is the complexity of the displayed algorithm, not a lower bound for all matrix-multiplication algorithms. Storing the full result needs Θ(\textit{n}\textsuperscript{2}) space.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Time Complexity of Important Operations}
+
+\begin{workedbox}{7.2.3 Test the proposed log-linear bound}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The output has \textit{n}\textsuperscript{2} entries. Writing them explicitly already requires Ω(\textit{n}\textsuperscript{2}) operations in the usual model, even if the arithmetic were free.
+\item Since \textit{n} log \textit{n} grows strictly more slowly than \textit{n}\textsuperscript{2}, an O(\textit{n} log \textit{n}) algorithm cannot produce the full dense product under this definition of \textit{n}. Faster-than-cubic methods are a separate question; the output bound does not require the cubic algorithm to be optimal.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.3: Algorithmic Complexity in Practice}
+
+\begin{workedbox}{7.3.1 Cost a truth-table equivalence check}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Each of the \textit{v} variables can be true or false, so there are 2\textsuperscript{\textit{v}} rows. Evaluate both expressions and compare their values on every row; one mismatch disproves equivalence.
+\item If evaluating both expressions costs O(\textit{L}) per row, where \textit{L} is their combined length, the full-table method costs O(2\textsuperscript{\textit{v}}\textit{L}) time. When expression length is treated as fixed, report O(2\textsuperscript{\textit{v}}). This is an upper bound for this enumeration method; it does not prove that no faster equivalence method exists.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.3: Algorithmic Complexity in Practice}
+
+\begin{workedbox}{7.3.2 Estimate a Fourier-transform speedup}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Interpret the sheet’s “1024 iterations” as an input of \textit{n} = 1024 and assume one second per unit in each simplified operation count. The naive estimate is 1024\textsuperscript{2} = 1,048,576 s; the fast estimate is 1024 \ensuremath{\times} log\textsubscript{2} 1024 = 10,240 s.
+\item \begin{equation*}\text{Time}\, \text{saved}\, \approx \, 1,048,576\, \mathrm{s}\, -\, 10,240\, \mathrm{s}\, =\, 1,038,336\, \mathrm{s}\, \approx \, 12\, \text{days},\, 25\, \text{min},\, 36\, \mathrm{s}.\end{equation*}
+\item The estimated speedup is 102.4\ensuremath{\times}. Rewriting is worthwhile only if implementation and validation take less than the remaining time saved by switching, accounting for work the running program has already completed. Big-O notation alone does not fix wall-clock constants; if “1024 iterations” means something other than input size, the sheet lacks enough information for a unique seconds estimate.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 a) Combine equal quadratic terms}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}100{n}^{2}\, +\, 100{n}^{2}\, =\, 200{n}^{2}.\end{equation*}
+\item Therefore the class is O(\textit{n}\textsuperscript{2}). This also has tight growth Θ(\textit{n}\textsuperscript{2}) for positive \textit{n}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 b) Compare cubic and quadratic terms}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The ratio of 10000\textit{n}\textsuperscript{2} to \textit{n}\textsuperscript{3} is {\small\ensuremath{\dfrac{10000}{{n}}}}, which tends to zero as \textit{n} grows.
+\item Thus O(\textit{n}\textsuperscript{3} + 10000\textit{n}\textsuperscript{2}) simplifies to O(\textit{n}\textsuperscript{3}). The quadratic term is nevertheless larger than the cubic term for \textit{n} \ensuremath{<} 10000.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 c) Simplify a nested logarithm}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\log ({n}^{{n}})\, =\, {n}\, \log \, {n}.\end{equation*}
+\item The two terms total 3\textit{n} log \textit{n}, so the class is O(\textit{n} log \textit{n}). The constant 3 does not change it.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 d) Remove logarithm-base constants}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item For any fixed bases, log\textsubscript{10} \textit{n} = {\small\ensuremath{\dfrac{\ln \, {n}}{\ln \, 10}}} and log\textsubscript{e} \textit{n} = ln \textit{n}.
+\item The terms differ by constant factors, so the sum is O(log \textit{n}). The base affects constants, not the asymptotic class.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 e) Keep both independent variables}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The coefficient {\small\ensuremath{\dfrac{1}{100}}} is constant, so the two-variable class is O(\textit{n} + \textit{k}\textsuperscript{2}). Neither term can be dropped without a relation between \textit{k} and \textit{n}.
+\item If \textit{k} is fixed, this becomes O(\textit{n}); if \textit{k} = \textit{n}, it becomes O(\textit{n}\textsuperscript{2}). These examples check why a single answer in \textit{n} would need an extra assumption.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.1 f) Compare factorial and exponential}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The ratio {\small\ensuremath{\dfrac{{n}!}{10^{{n}}}}} is multiplied by {\small\ensuremath{\dfrac{{n}\, +\, 1}{10}}} when \textit{n} increases by one. For sufficiently large \textit{n}, that multiplier exceeds one and the factorial eventually dominates.
+\item Hence O(\textit{n}! + 10\textsuperscript{\textit{n}}) simplifies to O(\textit{n}!). For smaller inputs the exponential may still be larger; 10\textsuperscript{\textit{n}} exceeds \textit{n}! through \textit{n} = 24, and the factorial first overtakes it at 25.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Big-O Notation Arithmetic}
+
+\begin{workedbox}{7.4.2 Compare asymptotic and practical costs}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Part a is quadratic, O(\textit{n}\textsuperscript{2}); part b is cubic, O(\textit{n}\textsuperscript{3}). As \textit{n} grows without bound, b grows faster. The original coefficients still matter at a finite size: in b, 10000\textit{n}\textsuperscript{2} exceeds \textit{n}\textsuperscript{3} for \textit{n} \ensuremath{<} 10000.
+\item In f, 10\textsuperscript{\textit{n}} exceeds \textit{n}! through \textit{n} = 24, although factorial is the asymptotic winner. Big-O is useful for long-run growth but hides coefficients, lower-order terms, machine costs, and the crossover range. Compare actual operation counts for the sizes you expect to run.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on the supplied APDR Blackboard Exercise 7. Prompts are rewritten in my own words; the compact search code preserves the supplied program’s behaviour. Not an official FAU publication; check course details against current materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
