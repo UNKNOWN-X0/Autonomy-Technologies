@@ -1,0 +1,1317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MEI · Exercise Sheet 8}
+\fancyhead[R]{\small\sffamily Exercise 8: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 8: Worked solutions}
+\author{Mathematics for Engineers I \ensuremath{\cdot} Module 62765 \ensuremath{\cdot} Exercise Sheet 8\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 8.1: Norms}
+
+\Needspace{5\baselineskip}
+Throughout 8.1, for x=(x\textsubscript{1},x\textsubscript{2}), ‖x‖\textsubscript{1}=|x\textsubscript{1}|+|x\textsubscript{2}|, ‖x‖\textsubscript{2}=\ensuremath{\sqrt{\mathrm{x}_{1}²+\mathrm{x}_{2}²}}, and ‖x‖\ensuremath{\infty}=max(|x\textsubscript{1}|,|x\textsubscript{2}|). K\textsubscript{j} is the corresponding unit circle ‖x‖\textsubscript{j}=1.
+
+\textbf{Connected topics:} Norms and scalar product (§5.4).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.1 a) Unit circles in three norms}
+
+\Needspace{4\baselineskip}
+Sketch K\textsubscript{1}, K\textsubscript{2} and K\ensuremath{\infty} in \ensuremath{\mathbb{R}}².
+
+\Needspace{3\baselineskip}
+Try first: Set each norm equal to one. What boundary does it trace in the first quadrant?
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Norms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.1 b) Norms of (\ensuremath{-}1,2)}
+
+\Needspace{4\baselineskip}
+Let x=(\ensuremath{-}1,2); calculate the 1-, 2- and maximum norms.
+
+\Needspace{3\baselineskip}
+Try first: Add absolute coordinates, square them, and take their maximum.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Norms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.1 c) Why the half-power expression is not a norm}
+
+\Needspace{4\baselineskip}
+Test N(x)=(\ensuremath{\sqrt{|\mathrm{x}_{1}|}}+\ensuremath{\sqrt{|\mathrm{x}_{2}|}})² on \ensuremath{\mathbb{R}}².
+
+\Needspace{3\baselineskip}
+Try first: Test the triangle inequality on the coordinate unit vectors.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Norms” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exercise 8.2: Scalar product}
+
+\textbf{Connected topics:} Complex scalar product (§5.4).
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.2) All unit vectors orthogonal to two complex vectors}
+
+\Needspace{5\baselineskip}
+In \ensuremath{\mathbb{C}}³ use \ensuremath{\langle}v,u\ensuremath{\rangle}=\ensuremath{\textstyle\sum}v\textsubscript{i} conjugate(u\textsubscript{i}). Find all unit vectors orthogonal to v\textsubscript{1}=(1,i,0), v\textsubscript{2}=(0,i,\ensuremath{-}i).
+
+\Needspace{3\baselineskip}
+Try first: Use the conjugate of the second argument exactly as defined on the sheet.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.2: Scalar product” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exercise 8.3: Gram–Schmidt orthonormalisation}
+
+\textbf{Connected topics:} Bases (§5.2) and Orthogonal coordinates (§5.4).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.3 a) Independence and basis of \ensuremath{\mathbb{R}}³}
+
+\Needspace{4\baselineskip}
+w\textsubscript{1}=(1,1,1), w\textsubscript{2}=(1,1,0), w\textsubscript{3}=(0,1,0).
+
+\Needspace{3\baselineskip}
+Try first: Form the matrix with the three vectors as columns and compute its determinant.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Gram–Schmidt orthonormalisation” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.3 b) Orthonormalise the given basis}
+
+\Needspace{4\baselineskip}
+Apply Gram–Schmidt to w\textsubscript{1},w\textsubscript{2},w\textsubscript{3} from 8.3 a with the standard Euclidean product.
+
+\Needspace{3\baselineskip}
+Try first: Subtract projections onto earlier unit vectors before each normalisation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Gram–Schmidt orthonormalisation” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.3 c) Coordinates of (1,2,3) in both bases}
+
+\Needspace{5\baselineskip}
+Represent x=(1,2,3) in the w-basis and in the v-basis from 8.3 b.
+
+\Needspace{4\baselineskip}
+Try first: Solve the triangular coordinate equations, then use dot products for the orthonormal basis.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Gram–Schmidt orthonormalisation” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³}
+
+\textbf{Connected topics:} Lines and planes (§5.5).
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.4 i) The triangle is isosceles and right-angled}
+
+\Needspace{5\baselineskip}
+a=(\ensuremath{-}\ensuremath{\sqrt{2}},2,0), b=(2\ensuremath{\sqrt{2}},3,1), c=(3\ensuremath{\sqrt{2}},0,\ensuremath{-}2).
+
+\Needspace{4\baselineskip}
+Try first: Compare squared side lengths, then test the dot product at the shared short-side vertex.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.4 ii) Fourth vertex of the square}
+
+\Needspace{4\baselineskip}
+Complete the square with a,b,c from 8.4 i.
+
+\Needspace{3\baselineskip}
+Try first: The right angle is at b; add the two leg displacement vectors.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.4 iii) Plane through the square}
+
+\Needspace{4\baselineskip}
+Give a parametric form and show E=\{x\ensuremath{\in}\ensuremath{\mathbb{R}}³:x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=2\}.
+
+\Needspace{3\baselineskip}
+Try first: Use b as a base point and the two perpendicular legs as directions.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.4 iv) Distance from the origin to the plane}
+
+\Needspace{4\baselineskip}
+Find the distance from 0 to E of 8.4 iii.
+
+\Needspace{3\baselineskip}
+Try first: Normalise the coefficient vector of the plane equation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 8.5: Norms}
+
+\Needspace{4\baselineskip}
+For points X,Y\ensuremath{\in}\ensuremath{\mathbb{R}}², d\textsubscript{2}(X,Y)=‖X\ensuremath{-}Y‖\textsubscript{2} and d\ensuremath{\infty}(X,Y)=‖X\ensuremath{-}Y‖\ensuremath{\infty}.
+
+\Needspace{4\baselineskip}
+For real functions on [\ensuremath{-}1,1], ‖f‖\textsubscript{2}²=$\int_{-1}^{1} $|f(x)|² dx.
+
+\textbf{Connected topics:} Norms and distances (§5.4).
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.5 a) Equal distances in the Euclidean and maximum norms}
+
+\Needspace{5\baselineskip}
+Find D\textsubscript{2} and D\ensuremath{\infty} for P=(4,1), Q=(7,5).
+
+\Needspace{4\baselineskip}
+Try first: For Euclidean distance square both sides; for maximum distance compare the two square boundaries.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.5: Norms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.5 b) Lengths of two polynomials and their distance}
+
+\Needspace{4\baselineskip}
+On [\ensuremath{-}1,1] with L² norm, p(x)=x²\ensuremath{-}1 and q(x)=\ensuremath{-}2.
+
+\Needspace{3\baselineskip}
+Try first: Square each polynomial, integrate from \ensuremath{-}1 to 1, then take square roots.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.5: Norms” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Self-Study 8.6: Scalar product}
+
+\textbf{Connected topics:} Scalar products and projection (§5.4).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.6 a) Angle and projection length}
+
+\Needspace{4\baselineskip}
+p=(3,0,4), q=(\ensuremath{-}1,2,\ensuremath{-}2).
+
+\Needspace{3\baselineskip}
+Try first: Compute the dot product and both lengths before applying the cosine formula.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.6: Scalar product” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.6 b) A unit vector normal to both}
+
+\Needspace{4\baselineskip}
+Use scalar products, not the cross product, to find a unit normal to p and q.
+
+\Needspace{3\baselineskip}
+Try first: Solve the two scalar-product equations, then normalise.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.6: Scalar product” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.6 c) Length constraint for p+q+λn}
+
+\Needspace{4\baselineskip}
+Find λ such that ‖p+q+λn‖=\ensuremath{\sqrt{13}}.
+
+\Needspace{3\baselineskip}
+Try first: Use the perpendicularity of n to p and q to remove the cross term.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.6: Scalar product” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Self-Study 8.7: Gram–Schmidt procedure}
+
+\textbf{Connected topics:} Orthogonal coordinates (§5.4).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.7 a) The three vectors form a basis}
+
+\Needspace{4\baselineskip}
+w\textsubscript{1}=(0,4,4), w\textsubscript{2}=(1,0,2), w\textsubscript{3}=(1,5,4).
+
+\Needspace{3\baselineskip}
+Try first: Put them in columns and use the determinant.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.7: Gram–Schmidt procedure” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.7 b) Orthonormalise the second basis}
+
+\Needspace{4\baselineskip}
+Apply Gram–Schmidt to the order w\textsubscript{1},w\textsubscript{2},w\textsubscript{3} from 8.7 a.
+
+\Needspace{3\baselineskip}
+Try first: Normalise w\textsubscript{1}, then remove its projection from w\textsubscript{2}, and both projections from w\textsubscript{3}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.7: Gram–Schmidt procedure” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.7 c) Coordinates of e\textsubscript{1} in the orthonormal basis}
+
+\Needspace{4\baselineskip}
+Represent x=(1,0,0) in the basis from 8.7 b.
+
+\Needspace{3\baselineskip}
+Try first: An orthonormal coordinate is a scalar product with the basis vector.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.7: Gram–Schmidt procedure” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³}
+
+\textbf{Connected topics:} Plane equations (§5.5).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.8 i) Normal equation for each plane}
+
+\Needspace{4\baselineskip}
+E\textsubscript{t}=(0,0,t\ensuremath{-}1)+\ensuremath{\mathbb{R}}(1,1,0)+\ensuremath{\mathbb{R}}(1,0,1), t\ensuremath{\neq}0.
+
+\Needspace{3\baselineskip}
+Try first: Take a normal to the two direction vectors and dot it with the base point.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.8 ii) Distance between two parallel planes}
+
+\Needspace{4\baselineskip}
+Find d(E\textsubscript{s},E\textsubscript{t}) for nonzero real s,t.
+
+\Needspace{3\baselineskip}
+Try first: Use the same unit normal for E\textsubscript{s} and E\textsubscript{t}.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.8 iii) Intersection with the x\textsubscript{1}x\textsubscript{2}-plane}
+
+\Needspace{4\baselineskip}
+Find E\textsubscript{t}\ensuremath{\cap}\{x:x\textsubscript{3}=0\}.
+
+\Needspace{3\baselineskip}
+Try first: Set x\textsubscript{3}=0 in the normal equation and take one coordinate as a parameter.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 8.9: Addition theorems for complex sine and cosine}
+
+\Needspace{4\baselineskip}
+For z\ensuremath{\in}\ensuremath{\mathbb{C}}, sin z={\small\ensuremath{\dfrac{\mathrm{e}^{\text{iz}}-\mathrm{e}^{-\text{iz}}}{2\mathrm{i}}}} and cos z={\small\ensuremath{\dfrac{\mathrm{e}^{\text{iz}}+\mathrm{e}^{-\text{iz}}}{2}}}.
+
+\textbf{Connected topics:} Complex sine and cosine (§4.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.9 a) Addition formulas for complex sine and cosine}
+
+\Needspace{4\baselineskip}
+For z,w\ensuremath{\in}\ensuremath{\mathbb{C}}, prove sin(z+w)=sin z cos w+cos z sin w and cos(z+w)=cos z cos w\ensuremath{-}sin z sin w.
+
+\Needspace{3\baselineskip}
+Try first: Expand the exponential definitions on the right and collect exponentials.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.9: Addition theorems for complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.9 b) Pythagorean identity and period}
+
+\Needspace{4\baselineskip}
+Show sin²z+cos²z=1 and sin(z+2π)=sin z for all z\ensuremath{\in}\ensuremath{\mathbb{C}}.
+
+\Needspace{3\baselineskip}
+Try first: Substitute w=\ensuremath{-}z and w=2π in the addition formulas.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.9: Addition theorems for complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.9 c) Sine and cosine on the imaginary axis}
+
+\Needspace{4\baselineskip}
+Compute cos(iy), sin(iy), Re sin(x+iy) and Im sin(x+iy).
+
+\Needspace{3\baselineskip}
+Try first: Evaluate exponentials with z=iy, then apply the sine addition formula.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.9: Addition theorems for complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.9 d) Modulus and zeros of complex sine}
+
+\Needspace{4\baselineskip}
+For real x,y, prove |sin(x+iy)|²=sin²x+sinh²y and determine every zero of sin z.
+
+\Needspace{3\baselineskip}
+Try first: Square the real and imaginary parts from part c.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.9: Addition theorems for complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Self-Study 8.10: From Möbius transformations to matrices}
+
+\Needspace{5\baselineskip}
+A Möbius map has f(z)={\small\ensuremath{\dfrac{\text{az}+\mathrm{b}}{\text{cz}+\mathrm{d}}}} with ad\ensuremath{-}bc\ensuremath{\neq}0 and representative M\textsubscript{f}=[[a,b],[c,d]]. Expressions are considered where their denominators are nonzero.
+
+\textbf{Connected topics:} Complex arithmetic (§4.1) and Matrix products (§6.1).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 a) Two compositions of Möbius maps}
+
+\Needspace{4\baselineskip}
+f(z)={\small\ensuremath{\dfrac{\mathrm{z}-1}{\mathrm{z}+1}}}, g(z)={\small\ensuremath{\dfrac{2\mathrm{z}+1}{\mathrm{z}+3}}}.
+
+\Needspace{3\baselineskip}
+Try first: Insert one rational expression into the other, then clear the small denominator.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 b) Composition corresponds to matrix multiplication}
+
+\Needspace{4\baselineskip}
+Show M\_\{f\ensuremath{\circ}g\}=M\_fM\_g and check with f,g from 8.10 a.
+
+\Needspace{3\baselineskip}
+Try first: Multiply two generic rational maps and compare coefficients.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 c) Identity and scalar representatives}
+
+\Needspace{4\baselineskip}
+Interpret I and λM\_f for λ\ensuremath{\in}\ensuremath{\mathbb{C}}\textbackslash{}\{0\}.
+
+\Needspace{3\baselineskip}
+Try first: Evaluate the identity matrix and cancel a common nonzero factor.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 d) Inverse map and inverse matrix}
+
+\Needspace{4\baselineskip}
+Derive f\textsuperscript{\ensuremath{-}1} and M\_f\textsuperscript{\ensuremath{-}1} for det M\_f\ensuremath{\neq}0.
+
+\Needspace{3\baselineskip}
+Try first: Solve w=(az+b)/(cz+d) for z, then multiply by the adjugate.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 e) Why determinant zero is excluded}
+
+\Needspace{4\baselineskip}
+Explain algebraically and geometrically why ad\ensuremath{-}bc must be nonzero.
+
+\Needspace{3\baselineskip}
+Try first: Use both the inverse formula and proportional matrix rows.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.10 f) Multiplicativity of the determinant}
+
+\Needspace{4\baselineskip}
+Show det(M\_fM\_g)=det M\_f det M\_g.
+
+\Needspace{3\baselineskip}
+Try first: Expand the determinant of the product, grouping terms by ad and bc.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.10: From Möbius transformations to matrices” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Self-Study 8.11: Linear maps and injectivity}
+
+\textbf{Connected topics:} Linear maps (§6.5).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.11 a) A linear map sends zero to zero}
+
+\Needspace{4\baselineskip}
+For linear Φ:V\ensuremath{\to}W, prove Φ(0)=0.
+
+\Needspace{3\baselineskip}
+Try first: Apply linearity to 0+0 or to a zero scalar.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.11: Linear maps and injectivity” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.11 b) Injectivity and the kernel}
+
+\Needspace{4\baselineskip}
+Prove Φ injective \ensuremath{\Leftrightarrow} (Φ(f)=0 \ensuremath{\Rightarrow} f=0).
+
+\Needspace{3\baselineskip}
+Try first: Translate equality of outputs into an output of a difference.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 8.11: Linear maps and injectivity” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\Needspace{5\baselineskip}
+Let V be the real span of W=(w\textsubscript{0},…,w\textsubscript{5})=(1, cos x, sin x, cos x sin x, cos²x, sin²x), and let p(x)=sin 2x\ensuremath{-}3 cos 2x+1. Later parts sample functions at x\textsubscript{k}={\small\ensuremath{\dfrac{\mathrm{k}π}{3}}} for k=0,…,5.
+
+\textbf{Connected topics:} Orthonormal coordinates (§5.4) and Linear maps (§6.5).
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.12 a) The trigonometric expression belongs to V}
+
+\Needspace{5\baselineskip}
+V consists of real trigonometric polynomials in cos x and sin x of total degree\ensuremath{\leq}2; p=sin 2x\ensuremath{-}3 cos 2x+1.
+
+\Needspace{3\baselineskip}
+Try first: Rewrite double angles as products of first-angle sine and cosine.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 b) Two representations in the six generators}
+
+\Needspace{4\baselineskip}
+Represent p in two different ways using w\textsubscript{0},…,w\textsubscript{5}.
+
+\Needspace{3\baselineskip}
+Try first: Use the double-angle formulas and the relation cos²x+sin²x=1.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 c) The six generators are dependent}
+
+\Needspace{4\baselineskip}
+Use part b to prove W is linearly dependent.
+
+\Needspace{3\baselineskip}
+Try first: Subtract the two representations or invoke the Pythagorean identity.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 d) An injective linear map transports a scalar product}
+
+\Needspace{4\baselineskip}
+Let Φ:V\ensuremath{\to}\ensuremath{\mathbb{R}}ᵐ be linear and injective; prove \ensuremath{\langle}f,g\ensuremath{\rangle}\_V=\ensuremath{\langle}Φ(f),Φ(g)\ensuremath{\rangle} is a scalar product.
+
+\Needspace{3\baselineskip}
+Try first: Check linearity, symmetry and positive definiteness separately.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 e-i) The six-point evaluation map is linear}
+
+\Needspace{4\baselineskip}
+x\textsubscript{k}={\small\ensuremath{\dfrac{\mathrm{k}π}{3}}}, k=0,…,5; Φ(f)=(f(x\textsubscript{0}),…,f(x\textsubscript{5})).
+
+\Needspace{3\baselineskip}
+Try first: Evaluate a linear combination at each sample point.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.12 e-ii) The evaluation map is injective}
+
+\Needspace{5\baselineskip}
+Prove Φ(f)=0 implies f=0 for the six samples x\textsubscript{k}.
+
+\Needspace{4\baselineskip}
+Try first: Express f in the five-function span, then use opposite sample pairs to force coefficients to zero.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 e-iii) The sampled scalar product}
+
+\Needspace{4\baselineskip}
+Conclude that the six-sample sum defines a scalar product on V.
+
+\Needspace{3\baselineskip}
+Try first: Apply the transport result after linearity and injectivity.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.12 f) Gram–Schmidt on the six generators}
+
+\Needspace{5\baselineskip}
+Orthonormalise w\textsubscript{0},…,w\textsubscript{5} under the sampled scalar product; explain what happens at w\textsubscript{5}.
+
+\Needspace{4\baselineskip}
+Try first: Use the sampled product and the order w\textsubscript{0},…,w\textsubscript{5}. The last vector may vanish because W is dependent.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.12 g) Coordinates of p in the orthonormal basis}
+
+\Needspace{4\baselineskip}
+Represent p=sin 2x\ensuremath{-}3cos 2x+1 in the orthonormal basis from f.
+
+\Needspace{3\baselineskip}
+Try first: Take sampled scalar products with the five unit basis functions.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.12: Trigonometric polynomials and Gram–Schmidt” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Exercise 8.1: Norms}
+
+\begin{workedbox}{8.1 a) Unit circles in three norms}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item For the 1-norm, |x|+|y|=1. In each quadrant this is a straight segment; the four vertices are (\ensuremath{\pm}1,0) and (0,\ensuremath{\pm}1).
+\item For the Euclidean norm, x²+y²=1 is the usual circle. For the maximum norm, max(|x|,|y|)=1 is the boundary of the square [\ensuremath{-}1,1]\ensuremath{\times}[\ensuremath{-}1,1].
+\item \Needspace{9\baselineskip}
+The three unit balls nest as the 1-norm diamond inside the Euclidean disk inside the maximum-norm square. Each passes through the four axis points.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{y}};
+\draw[black!85,line width=1pt] (3.209,-2.052) -- (2.052,-0.895) -- (0.895,-2.052) -- (2.052,-3.209) -- (3.209,-2.052);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{1-norm.} The unit boundary is a diamond with axis vertices at \ensuremath{\pm}1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{y}};
+\draw[black!80] (2.052,-2.052) circle (1.157);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{2-norm.} The unit boundary is the Euclidean circle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{y}};
+\draw[black!85,line width=1pt] (0.895,-3.209) -- (3.209,-3.209) -- (3.209,-0.895) -- (0.895,-0.895) -- (0.895,-3.209);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Maximum norm.} The unit boundary is the square with sides x=\ensuremath{\pm}1 and y=\ensuremath{\pm}1.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.1: Norms}
+
+\begin{workedbox}{8.1 b) Norms of (\ensuremath{-}1,2)}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item For x=(\ensuremath{-}1,2), ‖x‖\textsubscript{1}=|\ensuremath{-}1|+|2|=3; ‖x‖\textsubscript{2}=\ensuremath{\sqrt{(-1)²+2²}}=\ensuremath{\sqrt{5}}; ‖x‖\ensuremath{\infty}=max(1,2)=2.
+\item Check: max(|x\textsubscript{i}|)\ensuremath{\leq}‖x‖\textsubscript{2}\ensuremath{\leq}‖x‖\textsubscript{1}, giving 2\ensuremath{\leq}\ensuremath{\sqrt{5}}\ensuremath{\leq}3.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.1: Norms}
+
+\begin{workedbox}{8.1 c) Why the half-power expression is not a norm}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The proposed expression is N(x)=(\ensuremath{\sqrt{|\mathrm{x}_{1}|}}+\ensuremath{\sqrt{|\mathrm{x}_{2}|}})². For e\textsubscript{1}=(1,0) and e\textsubscript{2}=(0,1), N(e\textsubscript{1})=N(e\textsubscript{2})=1.
+\item But N(e\textsubscript{1}+e\textsubscript{2})=(1+1)²=4\ensuremath{>}2=N(e\textsubscript{1})+N(e\textsubscript{2}). This violates the triangle inequality, so N is not a norm.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.2: Scalar product}
+
+\begin{workedbox}{8.2) All unit vectors orthogonal to two complex vectors}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Write u=(a,b,c). Here \ensuremath{\langle}u,v\textsubscript{1}\ensuremath{\rangle}=a\ensuremath{-}ib and \ensuremath{\langle}u,v\textsubscript{2}\ensuremath{\rangle}=\ensuremath{-}ib+ic. Orthogonality therefore gives a=ib and c=b.
+\item Thus u=b(i,1,1). Its squared norm is 3|b|², so |b|={\small\ensuremath{\dfrac{1}{\sqrt{3}}}} and b={\small\ensuremath{\dfrac{\mathrm{e}^{\mathrm{i}θ}}{\sqrt{3}}}} for θ\ensuremath{\in}[0,2π).
+\item All answers are u={\small\ensuremath{\dfrac{\mathrm{e}^{\mathrm{i}θ}}{\sqrt{3}}}}(i,1,1), θ\ensuremath{\in}[0,2π). Check \ensuremath{\langle}u,v\textsubscript{1}\ensuremath{\rangle}=\ensuremath{\langle}u,v\textsubscript{2}\ensuremath{\rangle}=0 and ‖u‖=1. The phase is free.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Gram–Schmidt orthonormalisation}
+
+\begin{workedbox}{8.3 a) Independence and basis of \ensuremath{\mathbb{R}}³}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item With w\textsubscript{1}=(1,1,1), w\textsubscript{2}=(1,1,0), w\textsubscript{3}=(0,1,0), the column matrix has determinant 1. Hence its columns are independent.
+\item Three independent vectors in \ensuremath{\mathbb{R}}³ form a basis. A quick check is that w\textsubscript{1}\ensuremath{-}w\textsubscript{2}=(0,0,1), while w\textsubscript{3} supplies the second coordinate.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Gram–Schmidt orthonormalisation}
+
+\begin{workedbox}{8.3 b) Orthonormalise the given basis}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item First, ‖w\textsubscript{1}‖=\ensuremath{\sqrt{3}}, so v\textsubscript{1}={\small\ensuremath{\dfrac{(1,1,1)}{\sqrt{3}}}}. Next, \ensuremath{\langle}w\textsubscript{2},v\textsubscript{1}\ensuremath{\rangle}={\small\ensuremath{\dfrac{2}{\sqrt{3}}}} and w\ensuremath{{}^{\prime}}\textsubscript{2}=w\textsubscript{2}\ensuremath{-}({\small\ensuremath{\dfrac{2}{3}}})w\textsubscript{1}={\small\ensuremath{\dfrac{1,1,-2}{3}}}.
+\item Normalising w\ensuremath{{}^{\prime}}\textsubscript{2} gives v\textsubscript{2}={\small\ensuremath{\dfrac{(1,1,-2)}{\sqrt{6}}}}. Now \ensuremath{\langle}w\textsubscript{3},v\textsubscript{1}\ensuremath{\rangle}={\small\ensuremath{\dfrac{1}{\sqrt{3}}}} and \ensuremath{\langle}w\textsubscript{3},v\textsubscript{2}\ensuremath{\rangle}={\small\ensuremath{\dfrac{1}{\sqrt{6}}}}.
+\item Subtract both projections: w\ensuremath{{}^{\prime}}\textsubscript{3}=w\textsubscript{3}\ensuremath{-}({\small\ensuremath{\dfrac{1}{3}}})(1,1,1)\ensuremath{-}({\small\ensuremath{\dfrac{1}{6}}})(1,1,\ensuremath{-}2)={\small\ensuremath{\dfrac{-1,1,0}{2}}}; thus v\textsubscript{3}={\small\ensuremath{\dfrac{(-1,1,0)}{\sqrt{2}}}}.
+\item Check each unit length and the three pairwise dot products; all cross dot products are zero.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Gram–Schmidt orthonormalisation}
+
+\begin{workedbox}{8.3 c) Coordinates of (1,2,3) in both bases}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item From x=αw\textsubscript{1}+βw\textsubscript{2}+γw\textsubscript{3}, its third coordinate gives α=3; first gives β=1\ensuremath{-}3=\ensuremath{-}2; second gives γ=2\ensuremath{-}(α+β)=1.
+\item Thus [x]w=(3,\ensuremath{-}2,1). Since the v-basis is orthonormal, [x]v=(\ensuremath{\langle}x,v\textsubscript{1}\ensuremath{\rangle},\ensuremath{\langle}x,v\textsubscript{2}\ensuremath{\rangle},\ensuremath{\langle}x,v\textsubscript{3}\ensuremath{\rangle})=(2\ensuremath{\sqrt{3}},\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{6}}{2}}},{\small\ensuremath{\dfrac{1}{\sqrt{2}}}}).
+\item Recombine either coordinate triple to recover (1,2,3).
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.4 i) The triangle is isosceles and right-angled}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Use a=(\ensuremath{-}\ensuremath{\sqrt{2}},2,0), b=(2\ensuremath{\sqrt{2}},3,1), c=(3\ensuremath{\sqrt{2}},0,\ensuremath{-}2). The differences b\ensuremath{-}a=(3\ensuremath{\sqrt{2}},1,1), c\ensuremath{-}b=(\ensuremath{\sqrt{2}},\ensuremath{-}3,\ensuremath{-}3), c\ensuremath{-}a=(4\ensuremath{\sqrt{2}},\ensuremath{-}2,\ensuremath{-}2).
+\item Their squared lengths are 20, 20 and 40. Also (a\ensuremath{-}b)\ensuremath{\cdot}(c\ensuremath{-}b)=\ensuremath{-}6+3+3=0.
+\item So the two equal legs meet at b at a right angle, and the long side a–c is the diagonal. Check 20+20=40.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.4 ii) Fourth vertex of the square}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The square has adjacent edges a\ensuremath{-}b and c\ensuremath{-}b. Its missing vertex is d=b+(a\ensuremath{-}b)+(c\ensuremath{-}b)=a+c\ensuremath{-}b.
+\item \Needspace{8\baselineskip}
+Substitution gives d=(0,\ensuremath{-}1,\ensuremath{-}3). Check d\ensuremath{-}a=c\ensuremath{-}b and d\ensuremath{-}c=a\ensuremath{-}b, so opposite sides match.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.232) -- (4.032,-3.232);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.122,-3.412) {\textit{s}};
+\draw[-{Stealth[length=4pt]},black!80] (1.232,-4.032) -- (1.232,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.106,-0.432) {\textit{t}};
+\draw[black!85,line width=1pt] (1.232,-3.232) -- (3.232,-3.232) -- (3.232,-1.232) -- (1.232,-1.232) -- (1.232,-3.232);
+\fill[FAUblue] (1.232,-3.232) circle (0.063);
+\fill[FAUblue] (3.232,-3.232) circle (0.063);
+\fill[FAUblue] (1.232,-1.232) circle (0.063);
+\fill[FAUblue] (3.232,-1.232) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.142,-3.412) {b};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.322,-3.412) {a};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.142,-1.070) {c};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.322,-1.070) {d};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Square in its own plane.} The s and t axes are the equal perpendicular legs from b; coordinates are scaled by their common length \ensuremath{\sqrt{20}}.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.4 iii) Plane through the square}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item One parametrisation is E=\{b+s(a\ensuremath{-}b)+t(c\ensuremath{-}b):s,t\ensuremath{\in}\ensuremath{\mathbb{R}}\}. The direction vectors are independent because they are nonzero and perpendicular.
+\item Every listed vertex has x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=2. Both direction vectors have second minus third component zero; hence every point of E satisfies x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=2.
+\item Conversely, the equation x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=2 defines a two-dimensional plane containing b; it is therefore this same E. It contains d as well.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.4: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.4 iv) Distance from the origin to the plane}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The normal to x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=2 is n=(0,1,\ensuremath{-}1), of length \ensuremath{\sqrt{2}}. The distance formula for n\ensuremath{\cdot}x=2 gives d(0,E)={\small\ensuremath{\dfrac{|2|}{\sqrt{2}}}}=\ensuremath{\sqrt{2}}.
+\item Check that the nearest point is (0,1,\ensuremath{-}1), which lies on E and has length \ensuremath{\sqrt{2}}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.5: Norms}
+
+\begin{workedbox}{8.5 a) Equal distances in the Euclidean and maximum norms}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item For P=(4,1),Q=(7,5), equality of squared Euclidean distances cancels x²+y² and leaves 6x+8y=57. Thus D\textsubscript{2} is the line 3x+4y={\small\ensuremath{\dfrac{57}{2}}}.
+\item For the maximum norm, compare max(|x\ensuremath{-}4|,|y\ensuremath{-}1|) with max(|x\ensuremath{-}7|,|y\ensuremath{-}5|). The equidistance locus is a left ray x+y=8 with x\ensuremath{\leq}5, the segment y=3 for 5\ensuremath{\leq}x\ensuremath{\leq}6, and a right ray x+y=9 with x\ensuremath{\geq}6.
+\item \Needspace{9\baselineskip}
+At (5,3) and (6,3), both maximum distances are 2. At (4,4) and (7,2), they are 3. These checks fix the ray directions.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-4.054) -- (4.572,-4.054);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.662,-4.234) {\textit{x\textsubscript{1}}};
+\draw[-{Stealth[length=4pt]},black!80] (-0.603,-4.054) -- (-0.603,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (-0.729,-0.432) {\textit{x\textsubscript{2}}};
+\draw[black!85,line width=1pt] (0.432,-0.949) -- (1.984,-2.502) -- (2.502,-2.502) -- (4.572,-4.572);
+\fill[FAUblue] (1.467,-3.537) circle (0.063);
+\fill[FAUblue] (3.019,-1.467) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.377,-3.717) {P};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.109,-1.305) {Q};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Maximum-norm bisector.} A horizontal segment joins two diagonal rays; P and Q are the fixed points. The right ray continues beyond the frame.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.5: Norms}
+
+\begin{workedbox}{8.5 b) Lengths of two polynomials and their distance}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item For p=x²\ensuremath{-}1, $\int_{-1}^{1} $|p|²=$\int_{-1}^{1} $(x\textsuperscript{4}\ensuremath{-}2x²+1) dx={\small\ensuremath{\dfrac{2}{5}}}\ensuremath{-}{\small\ensuremath{\dfrac{4}{3}}}+2={\small\ensuremath{\dfrac{16}{15}}}, so ‖p‖={\small\ensuremath{\dfrac{4}{\sqrt{15}}}}.
+\item For q=\ensuremath{-}2, $\int_{-1}^{1} $|q|²=$\int_{-1}^{1} $4 dx=8, so ‖q‖=2\ensuremath{\sqrt{2}}.
+\item Since p\ensuremath{-}q=x²+1, $\int_{-1}^{1} $|p\ensuremath{-}q|²=$\int_{-1}^{1} $(x\textsuperscript{4}+2x²+1) dx={\small\ensuremath{\dfrac{56}{15}}}. Hence ‖p\ensuremath{-}q‖=\ensuremath{\sqrt{\dfrac{56}{15}}}.
+\item Check that the distance is nonnegative and smaller than ‖p‖+‖q‖.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.6: Scalar product}
+
+\begin{workedbox}{8.6 a) Angle and projection length}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item For p=(3,0,4), q=(\ensuremath{-}1,2,\ensuremath{-}2), p\ensuremath{\cdot}q=\ensuremath{-}3\ensuremath{-}8=\ensuremath{-}11, ‖p‖=5 and ‖q‖=3.
+\item Thus cos θ={\small\ensuremath{\dfrac{-11}{15}}}, θ=arccos({\small\ensuremath{\dfrac{-11}{15}}}). The length of the projection of p onto q is {\small\ensuremath{\dfrac{|\mathrm{p}\cdot \mathrm{q}|}{‖\mathrm{q}‖}}}={\small\ensuremath{\dfrac{11}{3}}}.
+\item The angle is obtuse because the dot product is negative; projection length is positive.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.6: Scalar product}
+
+\begin{workedbox}{8.6 b) A unit vector normal to both}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Let n=(a,b,c). The equations p\ensuremath{\cdot}n=3a+4c=0 and q\ensuremath{\cdot}n=\ensuremath{-}a+2b\ensuremath{-}2c=0 admit the nonzero solution (\ensuremath{-}4,1,3).
+\item Therefore n=\ensuremath{\pm}{\small\ensuremath{\dfrac{(-4,1,3)}{\sqrt{26}}}}. It has length one and both required dot products vanish. The cross product only confirms the direction.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.6: Scalar product}
+
+\begin{workedbox}{8.6 c) Length constraint for p+q+λn}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Since n\ensuremath{\cdot}p=n\ensuremath{\cdot}q=0, we also have n\ensuremath{\cdot}(p+q)=0. Now p+q=(2,2,2), so ‖p+q‖²=12.
+\item For a unit n, ‖p+q+λn‖²=12+λ². Set this equal to 13 to obtain λ=\ensuremath{\pm}1.
+\item Both signs work for either choice of the normal in part b.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.7: Gram–Schmidt procedure}
+
+\begin{workedbox}{8.7 a) The three vectors form a basis}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item For w\textsubscript{1}=(0,4,4), w\textsubscript{2}=(1,0,2), w\textsubscript{3}=(1,5,4), the column determinant is 12, not zero.
+\item Consequently the vectors are independent and form a basis of \ensuremath{\mathbb{R}}³. The determinant also certifies that Gram–Schmidt will not encounter a zero residual.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.7: Gram–Schmidt procedure}
+
+\begin{workedbox}{8.7 b) Orthonormalise the second basis}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item ‖w\textsubscript{1}‖=4\ensuremath{\sqrt{2}}; hence v\textsubscript{1}={\small\ensuremath{\dfrac{(0,1,1)}{\sqrt{2}}}}. The first residual is w\ensuremath{{}^{\prime}}\textsubscript{2}=w\textsubscript{2}\ensuremath{-}\ensuremath{\langle}w\textsubscript{2},v\textsubscript{1}\ensuremath{\rangle}v\textsubscript{1}=(1,0,2)\ensuremath{-}(0,1,1)=(1,\ensuremath{-}1,1).
+\item Since ‖w\ensuremath{{}^{\prime}}\textsubscript{2}‖=\ensuremath{\sqrt{3}}, v\textsubscript{2}={\small\ensuremath{\dfrac{(1,-1,1)}{\sqrt{3}}}}. For w\textsubscript{3}, \ensuremath{\langle}w\textsubscript{3},v\textsubscript{1}\ensuremath{\rangle}={\small\ensuremath{\dfrac{9}{\sqrt{2}}}} and \ensuremath{\langle}w\textsubscript{3},v\textsubscript{2}\ensuremath{\rangle}={\small\ensuremath{\dfrac{1-5+4}{\sqrt{3}}}}=0.
+\item Thus w\ensuremath{{}^{\prime}}\textsubscript{3}=w\textsubscript{3}\ensuremath{-}({\small\ensuremath{\dfrac{9}{2}}})(0,1,1)=(1,{\small\ensuremath{\dfrac{1}{2}}},\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}). Its norm is {\small\ensuremath{\dfrac{\sqrt{6}}{2}}}, giving v\textsubscript{3}={\small\ensuremath{\dfrac{(2,1,-1)}{\sqrt{6}}}}.
+\item Check v\textsubscript{1}\ensuremath{\cdot}v\textsubscript{2}=v\textsubscript{1}\ensuremath{\cdot}v\textsubscript{3}=v\textsubscript{2}\ensuremath{\cdot}v\textsubscript{3}=0 and ‖v\textsubscript{i}‖=1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.7: Gram–Schmidt procedure}
+
+\begin{workedbox}{8.7 c) Coordinates of e\textsubscript{1} in the orthonormal basis}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item For x=(1,0,0), \ensuremath{\langle}x,v\textsubscript{1}\ensuremath{\rangle}=0, \ensuremath{\langle}x,v\textsubscript{2}\ensuremath{\rangle}={\small\ensuremath{\dfrac{1}{\sqrt{3}}}}, \ensuremath{\langle}x,v\textsubscript{3}\ensuremath{\rangle}={\small\ensuremath{\dfrac{2}{\sqrt{6}}}}.
+\item Therefore [x]v=(0,{\small\ensuremath{\dfrac{1}{\sqrt{3}}}},{\small\ensuremath{\dfrac{2}{\sqrt{6}}}}). Its squared coordinate norm is {\small\ensuremath{\dfrac{1}{3}}}+{\small\ensuremath{\dfrac{4}{6}}}=1, matching ‖x‖².
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.8 i) Normal equation for each plane}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For v=(1,1,0), w=(1,0,1), a normal is u=(1,\ensuremath{-}1,\ensuremath{-}1): u\ensuremath{\cdot}v=u\ensuremath{\cdot}w=0. The base point a\textsubscript{t}=(0,0,t\ensuremath{-}1) gives u\ensuremath{\cdot}a\textsubscript{t}=1\ensuremath{-}t.
+\item Thus E\textsubscript{t}=\{x:x\textsubscript{1}\ensuremath{-}x\textsubscript{2}\ensuremath{-}x\textsubscript{3}=1\ensuremath{-}t\}. Any nonzero multiple of u and of 1\ensuremath{-}t is an equivalent normal equation.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.8 ii) Distance between two parallel planes}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The planes have identical direction vectors, hence are parallel. Their normal constants are 1\ensuremath{-}s and 1\ensuremath{-}t for u=(1,\ensuremath{-}1,\ensuremath{-}1).
+\item With ‖u‖=\ensuremath{\sqrt{3}}, their distance is {\small\ensuremath{\dfrac{|(1-\mathrm{s})-(1-\mathrm{t})|}{\sqrt{3}}}}={\small\ensuremath{\dfrac{|\mathrm{t}-\mathrm{s}|}{\sqrt{3}}}}. It is zero exactly when s=t.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.8: Computations in \ensuremath{\mathbb{R}}³}
+
+\begin{workedbox}{8.8 iii) Intersection with the x\textsubscript{1}x\textsubscript{2}-plane}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item With x\textsubscript{3}=0, the plane equation becomes x\textsubscript{1}\ensuremath{-}x\textsubscript{2}=1\ensuremath{-}t. Let x\textsubscript{2}=r\ensuremath{\in}\ensuremath{\mathbb{R}}; then x\textsubscript{1}=1\ensuremath{-}t+r.
+\item The intersection line is \{(1\ensuremath{-}t+r,r,0):r\ensuremath{\in}\ensuremath{\mathbb{R}}\}. Its direction (1,1,0) is one of the original plane directions, a useful check.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.9: Addition theorems for complex sine and cosine}
+
+\begin{workedbox}{8.9 a) Addition formulas for complex sine and cosine}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Use sin z={\small\ensuremath{\dfrac{\mathrm{e}^{\text{iz}}-\mathrm{e}^{-\text{iz}}}{2\mathrm{i}}}} and cos z={\small\ensuremath{\dfrac{\mathrm{e}^{\text{iz}}+\mathrm{e}^{-\text{iz}}}{2}}}. Multiply sin z cos w+cos z sin w over a common denominator 4i.
+\item The mixed exponentials cancel; the numerator becomes 2e\textsuperscript{i(z+w)}\ensuremath{-}2e\textsuperscript{\ensuremath{-}i(z+w)}. The result is sin(z+w).
+\item For cos z cos w\ensuremath{-}sin z sin w, the mixed exponentials again cancel and leave {\small\ensuremath{\dfrac{\mathrm{e}^{\mathrm{i}(\mathrm{z}+\mathrm{w})}+\mathrm{e}^{-\mathrm{i}(\mathrm{z}+\mathrm{w})}}{2}}}=cos(z+w).
+\item The identities hold for all complex z,w because the exponential product law has no real-only restriction.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.9: Addition theorems for complex sine and cosine}
+
+\begin{workedbox}{8.9 b) Pythagorean identity and period}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The cosine addition formula at w=\ensuremath{-}z gives cos 0=cos²z+sin²z, because cosine is even and sine is odd. Hence sin²z+cos²z=1.
+\item The sine addition formula gives sin(z+2π)=sin z cos 2π+cos z sin 2π=sin z. No assumption that z is real was used.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.9: Addition theorems for complex sine and cosine}
+
+\begin{workedbox}{8.9 c) Sine and cosine on the imaginary axis}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For real y, cos(iy)={\small\ensuremath{\dfrac{\mathrm{e}^{-\mathrm{y}}+\mathrm{e}^{\mathrm{y}}}{2}}}=:cosh y, while sin(iy)=i{\small\ensuremath{\dfrac{\mathrm{e}^{\mathrm{y}}-\mathrm{e}^{-\mathrm{y}}}{2}}}=i sinh y.
+\item Therefore sin(x+iy)=sin x cosh y+i cos x sinh y. Its real part is sin x cosh y and its imaginary part is cos x sinh y.
+\item At y=0 this reduces to the ordinary real sine, checking the signs.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.9: Addition theorems for complex sine and cosine}
+
+\begin{workedbox}{8.9 d) Modulus and zeros of complex sine}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The squared modulus is sin²x cosh²y+cos²x sinh²y. Since cosh²y=1+sinh²y, it simplifies to sin²x+sinh²y.
+\item Thus |sin(x+iy)|²=sin²x+({\small\ensuremath{\dfrac{\mathrm{e}^{\mathrm{y}}-\mathrm{e}^{-\mathrm{y}}}{2}}})². Both terms are nonnegative for real x,y.
+\item The sum vanishes exactly when sin x=0 and sinh y=0, hence x=kπ for k\ensuremath{\in}\ensuremath{\mathbb{Z}} and y=0. All zeros of complex sine are real.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 a) Two compositions of Möbius maps}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For f(z)={\small\ensuremath{\dfrac{\mathrm{z}-1}{\mathrm{z}+1}}} and g(z)={\small\ensuremath{\dfrac{2\mathrm{z}+1}{\mathrm{z}+3}}}, f(g(z))=[(2z+1)\ensuremath{-}(z+3)]/[(2z+1)+(z+3)]={\small\ensuremath{\dfrac{\mathrm{z}-2}{3\mathrm{z}+4}}}.
+\item In the other order, g(f(z))=[2(z\ensuremath{-}1)+(z+1)]/[(z\ensuremath{-}1)+3(z+1)]={\small\ensuremath{\dfrac{3\mathrm{z}-1}{4\mathrm{z}+2}}}. These are different maps, for example at z=0.
+\item Keep the original poles as well as the new ones: f\ensuremath{\circ}g excludes z=\ensuremath{-}3,\ensuremath{-}{\small\ensuremath{\dfrac{4}{3}}}; g\ensuremath{\circ}f excludes z=\ensuremath{-}1,\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 b) Composition corresponds to matrix multiplication}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+For f\textsubscript{j}(z)={\small\ensuremath{\dfrac{\mathrm{a}_{\mathrm{j}}\mathrm{z}+\mathrm{b}_{\mathrm{j}}}{\mathrm{c}_{\mathrm{j}}\mathrm{z}+\mathrm{d}_{\mathrm{j}}}}}, clearing g’s denominator gives (f\textsubscript{1}\ensuremath{\circ}g)(z)={\small\ensuremath{\dfrac{\text{Az}+\mathrm{B}}{\text{Cz}+\mathrm{D}}}}, where
+
+\Needspace{4\baselineskip}
+A=a\textsubscript{1}a\textsubscript{2}+b\textsubscript{1}c\textsubscript{2}, B=a\textsubscript{1}b\textsubscript{2}+b\textsubscript{1}d\textsubscript{2},
+
+C=c\textsubscript{1}a\textsubscript{2}+d\textsubscript{1}c\textsubscript{2}, D=c\textsubscript{1}b\textsubscript{2}+d\textsubscript{1}d\textsubscript{2}.
+\item Those four coefficients are exactly M\_f M\_g. For part a, M\_f=[[1,\ensuremath{-}1],[1,1]] and M\_g=[[2,1],[1,3]], giving M\_fM\_g=[[1,\ensuremath{-}2],[3,4]] and M\_gM\_f=[[3,\ensuremath{-}1],[4,2]].
+\item The matrices are unequal and represent the unequal compositions from part a. Matrix order follows function order: the right-hand map acts first.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 c) Identity and scalar representatives}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The identity matrix [[1,0],[0,1]] gives z\ensuremath{\mapsto}z. If λ\ensuremath{\neq}0, the map represented by λM\_f is {\small\ensuremath{\dfrac{λ\text{az}+λ\mathrm{b}}{λ\text{cz}+λ\mathrm{d}}}}=f(z).
+\item Thus a Möbius map has many matrix representatives; matrix equality is stronger than equality of the represented maps.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 d) Inverse map and inverse matrix}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Cross-multiplication gives w(cz+d)=az+b and (a\ensuremath{-}cw)z=dw\ensuremath{-}b. Hence f\textsuperscript{\ensuremath{-}1}(w)=(dw\ensuremath{-}b)/(\ensuremath{-}cw+a).
+\item The representative matrix is [[d,\ensuremath{-}b],[\ensuremath{-}c,a]]. Direct multiplication with [[a,b],[c,d]] gives (ad\ensuremath{-}bc)I.
+\item Because Δ=ad\ensuremath{-}bc\ensuremath{\neq}0, the matrix inverse is {\small\ensuremath{\dfrac{1}{Δ}}}[[d,\ensuremath{-}b],[\ensuremath{-}c,a]], and both products equal I. The map is unchanged by the nonzero scalar factor.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 e) Why determinant zero is excluded}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item If ad\ensuremath{-}bc=0, the matrix has no inverse, so the formula in d cannot recover every input.
+\item Geometrically, provided the denominator is not identically zero, numerator and denominator are proportional, making f constant wherever defined. A constant map cannot be bijective. The case c=d=0 has no domain at all.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.10: From Möbius transformations to matrices}
+
+\begin{workedbox}{8.10 f) Multiplicativity of the determinant}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For A=[[a,b],[c,d]], B=[[e,f],[g,h]], det(AB)=(ae+bg)(cf+dh)\ensuremath{-}(af+bh)(ce+dg).
+\item Expanding and cancelling ac ef, bd gh leaves (ad\ensuremath{-}bc)(eh\ensuremath{-}fg)=det A\ensuremath{\cdot}det B.
+\item Both input determinants are nonzero, so their product is nonzero. Therefore the composition matrix again defines a Möbius transformation.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.11: Linear maps and injectivity}
+
+\begin{workedbox}{8.11 a) A linear map sends zero to zero}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Linearity gives Φ(0)=Φ(0+0)=Φ(0)+Φ(0). Subtract Φ(0) from both sides to obtain Φ(0)=0.
+\item Equivalently, Φ(0\ensuremath{\cdot}v)=0\ensuremath{\cdot}Φ(v)=0. No injectivity is needed.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 8.11: Linear maps and injectivity}
+
+\begin{workedbox}{8.11 b) Injectivity and the kernel}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item If Φ is injective and Φ(f)=0=Φ(0), injectivity gives f=0.
+\item Conversely, suppose Φ(f)=0 implies f=0. If Φ(f)=Φ(g), then Φ(f\ensuremath{-}g)=Φ(f)\ensuremath{-}Φ(g)=0, so f\ensuremath{-}g=0 and f=g.
+\item Thus a linear map is injective exactly when its kernel contains only zero.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 a) The trigonometric expression belongs to V}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Use sin 2x=2sin x cos x and cos 2x=cos²x\ensuremath{-}sin²x.
+\item Then p(x)=1+2sin x cos x\ensuremath{-}3cos²x+3sin²x, a real linear combination of the allowed monomials with total degree at most two.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 b) Two representations in the six generators}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item With W=(w\textsubscript{0},w\textsubscript{1},w\textsubscript{2},w\textsubscript{3},w\textsubscript{4},w\textsubscript{5})=(1,cos x,sin x,cos x sin x,cos²x,sin²x), the expression in a gives p=w\textsubscript{0}+2w\textsubscript{3}\ensuremath{-}3w\textsubscript{4}+3w\textsubscript{5}.
+\item Replacing w\textsubscript{0} by w\textsubscript{4}+w\textsubscript{5} gives the different coefficient list p=2w\textsubscript{3}\ensuremath{-}2w\textsubscript{4}+4w\textsubscript{5}.
+\item Both simplify to sin 2x\ensuremath{-}3 cos 2x+1; the different coefficients show the list W is redundant.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 c) The six generators are dependent}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item For every x, w\textsubscript{0}(x)\ensuremath{-}w\textsubscript{4}(x)\ensuremath{-}w\textsubscript{5}(x)=1\ensuremath{-}cos²x\ensuremath{-}sin²x=0.
+\item This is a nontrivial zero combination of W. Therefore the six functions are linearly dependent.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 d) An injective linear map transports a scalar product}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Define \ensuremath{\langle}f,g\ensuremath{\rangle}\_V=\ensuremath{\langle}Φ(f),Φ(g)\ensuremath{\rangle} in \ensuremath{\mathbb{R}}ᵐ. Linearity of Φ and the Euclidean product give linearity in each argument; symmetry follows from the real Euclidean product.
+\item Also \ensuremath{\langle}f,f\ensuremath{\rangle}\_V=‖Φ(f)‖²\ensuremath{\geq}0. Equality means Φ(f)=0, and injectivity (or 8.11 b) gives f=0.
+\item These are the scalar-product axioms. Injectivity is essential for positive definiteness.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 e-i) The six-point evaluation map is linear}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item For Φ(f)=(f(x\textsubscript{0}),…,f(x\textsubscript{5})) and real λ,μ, the k-th coordinate of Φ(λf+μg) is λf(x\textsubscript{k})+μg(x\textsubscript{k}).
+\item This equals the k-th coordinate of λΦ(f)+μΦ(g) for every k; hence Φ is linear.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 e-ii) The evaluation map is injective}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item By w\textsubscript{0}=w\textsubscript{4}+w\textsubscript{5}, write f=A+B cos x+C sin x+D sin 2x+E cos 2x. Suppose all six samples vanish.
+\item At x=0 and π, the equations are A+B+E=0 and A\ensuremath{-}B+E=0. Thus B=0 and A+E=0.
+\item Adding the equations at {\small\ensuremath{\dfrac{π}{3}}} and {\small\ensuremath{\dfrac{5π}{3}}} gives 2A\ensuremath{-}E=0. Combined with A+E=0, this yields A=E=0. Their difference gives C+D=0.
+\item The difference between the equations at {\small\ensuremath{\dfrac{2π}{3}}} and {\small\ensuremath{\dfrac{4π}{3}}} gives C\ensuremath{-}D=0. Hence C=D=0, so f is the zero function. The kernel is trivial and Φ is injective.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 e-iii) The sampled scalar product}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item By e(i) and e(ii), Φ is linear and injective. Part d therefore makes \ensuremath{\langle}f,g\ensuremath{\rangle}\_V=\ensuremath{\langle}Φ(f),Φ(g)\ensuremath{\rangle}=$\sum_{\mathrm{k}=0}^{5} $f(x\textsubscript{k})g(x\textsubscript{k}) a scalar product.
+\item If its value on (f,f) is zero, every squared sample is zero, and e(ii) forces f=0.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 f) Gram–Schmidt on the six generators}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item At the six samples, \ensuremath{\textstyle\sum}1=6 and \ensuremath{\textstyle\sum}cos²x\textsubscript{k}=\ensuremath{\textstyle\sum}sin²x\textsubscript{k}=3; the cross products vanish. Thus v\textsubscript{0}={\small\ensuremath{\dfrac{1}{\sqrt{6}}}}, v\textsubscript{1}={\small\ensuremath{\dfrac{\cos \, \mathrm{x}}{\sqrt{3}}}}, v\textsubscript{2}={\small\ensuremath{\dfrac{\sin \, \mathrm{x}}{\sqrt{3}}}}.
+\item Since w\textsubscript{3}={\small\ensuremath{\dfrac{\sin \, 2\mathrm{x}}{2}}} and its squared sampled norm is {\small\ensuremath{\dfrac{3}{4}}}, normalising gives v\textsubscript{3}={\small\ensuremath{\dfrac{\sin \, 2\mathrm{x}}{\sqrt{3}}}}.
+\item For w\textsubscript{4}=cos²x={\small\ensuremath{\dfrac{1+\cos \, 2\mathrm{x}}{2}}}, remove its constant component {\small\ensuremath{\dfrac{1}{2}}}; the residual is {\small\ensuremath{\dfrac{\cos \, 2\mathrm{x}}{2}}} and normalises to v\textsubscript{4}={\small\ensuremath{\dfrac{\cos \, 2\mathrm{x}}{\sqrt{3}}}}.
+\item Finally w\textsubscript{5}=sin²x=1\ensuremath{-}cos²x is already in the span of earlier vectors, so its Gram–Schmidt residual is zero and cannot be normalised.
+\item The five nonzero orthonormal vectors span V: \{1,cos x,sin x,cos 2x,sin 2x\} is a basis.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.12: Trigonometric polynomials and Gram–Schmidt}
+
+\begin{workedbox}{8.12 g) Coordinates of p in the orthonormal basis}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The orthonormal basis from f is (v\textsubscript{0},v\textsubscript{1},v\textsubscript{2},v\textsubscript{3},v\textsubscript{4})=({\small\ensuremath{\dfrac{1}{\sqrt{6}}}},{\small\ensuremath{\dfrac{\cos \, \mathrm{x}}{\sqrt{3}}}},{\small\ensuremath{\dfrac{\sin \, \mathrm{x}}{\sqrt{3}}}},{\small\ensuremath{\dfrac{\sin \, 2\mathrm{x}}{\sqrt{3}}}},{\small\ensuremath{\dfrac{\cos \, 2\mathrm{x}}{\sqrt{3}}}}).
+\item For p=1+sin 2x\ensuremath{-}3cos 2x, orthogonality gives coefficients (\ensuremath{\langle}p,v\textsubscript{0}\ensuremath{\rangle},…,\ensuremath{\langle}p,v\textsubscript{4}\ensuremath{\rangle})=(\ensuremath{\sqrt{6}},0,0,\ensuremath{\sqrt{3}},\ensuremath{-}3\ensuremath{\sqrt{3}}).
+\item Thus p=\ensuremath{\sqrt{6}} v\textsubscript{0}+\ensuremath{\sqrt{3}} v\textsubscript{3}\ensuremath{-}3\ensuremath{\sqrt{3}} v\textsubscript{4}. Unlike part b, these coordinates are unique because the five functions form a basis.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked-solution guide based on the supplied Mathematics for Engineers I Exercise Sheet 8, rewritten in my own words; no exercise text or figures are reproduced. Not an official FAU publication; check course details against the current material. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
