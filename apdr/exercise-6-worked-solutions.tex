@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -264,36 +267,36 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 1: Count every report under a manager}
 
 \begin{workedbox}{Task 01 \ensuremath{\cdot} worked solution}
-\Needspace{20\baselineskip}
 \begin{enumerate}
 \item Loops are not allowed on this path, so a list is walked by recursion too: handle element \textit{i}, then recurse on \textit{i} + 1. The base case is \textit{i} equal to the list's length.
 \item The headcount of a list of nodes is, for each node, 1 for the node itself plus the headcount of its own reports. \texttt{\_size} says exactly that, using recursion both down the tree and along the list.
 \item Find the manager with the same pattern (\texttt{\_find\_in}, shown below), then count the manager's reports. An unknown manager gives 0. Nothing is mutated, so the org is unchanged afterwards.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def \_reports(node):}\par
-\noindent\hspace*{1em}\texttt{return node.get("reports", [])}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def \_find\_in(nodes, name, i=0):}\par
-\noindent\hspace*{1em}\texttt{"""The first node called name, depth-first, or None. No loops."""}\par
-\noindent\hspace*{1em}\texttt{if i == len(nodes):}\par
-\noindent\hspace*{3em}\texttt{return None}\par
-\noindent\hspace*{1em}\texttt{node = nodes[i]}\par
-\noindent\hspace*{1em}\texttt{if node["name"] == name:}\par
-\noindent\hspace*{3em}\texttt{return node}\par
-\noindent\hspace*{1em}\texttt{below = \_find\_in(\_reports(node), name)}\par
-\noindent\hspace*{1em}\texttt{return below if below is not None else \_find\_in(nodes, name, i + 1)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def \_size(nodes, i=0):}\par
-\noindent\hspace*{1em}\texttt{if i == len(nodes):}\par
-\noindent\hspace*{3em}\texttt{return 0}\par
-\noindent\hspace*{1em}\texttt{return 1 + \_size(\_reports(nodes[i])) + \_size(nodes, i + 1)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def count\_reports(org, manager):}\par
-\noindent\hspace*{1em}\texttt{node = \_find\_in([org], manager)}\par
-\noindent\hspace*{1em}\texttt{return 0 if node is None else \_size(\_reports(node))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def \_reports(node):}
+\codeline{1.8em}{return node.get("reports", [])}
+\codeline{0.0em}{}
+\codeline{0.0em}{def \_find\_in(nodes, name, i=0):}
+\codeline{1.8em}{"""The first node called name, depth-first, or None. No loops."""}
+\codeline{1.8em}{if i == len(nodes):}
+\codeline{3.6em}{return None}
+\codeline{1.8em}{node = nodes[i]}
+\codeline{1.8em}{if node["name"] == name:}
+\codeline{3.6em}{return node}
+\codeline{1.8em}{below = \_find\_in(\_reports(node), name)}
+\codeline{1.8em}{return below if below is not None else \_find\_in(nodes, name, i + 1)}
+\codeline{0.0em}{}
+\codeline{0.0em}{def \_size(nodes, i=0):}
+\codeline{1.8em}{if i == len(nodes):}
+\codeline{3.6em}{return 0}
+\codeline{1.8em}{return 1 + \_size(\_reports(nodes[i])) + \_size(nodes, i + 1)}
+\codeline{0.0em}{}
+\codeline{0.0em}{def count\_reports(org, manager):}
+\codeline{1.8em}{node = \_find\_in([org], manager)}
+\codeline{1.8em}{return 0 if node is None else \_size(\_reports(node))}
+\end{codeblock}
 \item Check: in a CEO \ensuremath{\to} \{A \ensuremath{\to} A1, B\} chart, the CEO has 3 reports and A has 1; an absent name gives 0. Along a list, the recursion is as deep as the list is long, so a manager with hundreds of direct reports needs the iterative version from Task 9.
 \end{enumerate}
 \end{workedbox}
@@ -302,16 +305,16 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 2: Measure the depth of the chart}
 
 \begin{workedbox}{Task 02 \ensuremath{\cdot} worked solution}
-\Needspace{10\baselineskip}
 \begin{enumerate}
 \item Base case: a lone node has depth 1.
 \item Recursive case: a manager's depth is 1 plus the largest depth among their reports. \texttt{max(..., default=0)} covers the base case, because a node with no reports then gets 1 + 0.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def org\_depth(org):}\par
-\noindent\hspace*{1em}\texttt{return 1 + max((org\_depth(r) for r in \_reports(org)), default=0)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def org\_depth(org):}
+\codeline{1.8em}{return 1 + max((org\_depth(r) for r in \_reports(org)), default=0)}
+\end{codeblock}
 \item Check: a chain of five people has depth 5; a root over chains of 2 and 4 has depth 5, from the longer branch.
 \end{enumerate}
 \end{workedbox}
@@ -320,20 +323,20 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 3: Flatten the chart in pre-order}
 
 \begin{workedbox}{Task 03 \ensuremath{\cdot} worked solution}
-\Needspace{11\baselineskip}
 \begin{enumerate}
 \item Pre-order lists the manager first, then each report's whole subtree, left to right.
 \item Start a new list with this node's name and extend it with each report's flattened list. Every call builds its own list, so two calls never return the same object.
 \item Each call works on a strictly smaller subtree, and a leaf ends the recursion, so the calls stop for any finite tree.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def flatten\_org(org):}\par
-\noindent\hspace*{1em}\texttt{names = [org["name"]]}\par
-\noindent\hspace*{1em}\texttt{for r in \_reports(org):}\par
-\noindent\hspace*{3em}\texttt{names += flatten\_org(r)}\par
-\noindent\hspace*{1em}\texttt{return names}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def flatten\_org(org):}
+\codeline{1.8em}{names = [org["name"]]}
+\codeline{1.8em}{for r in \_reports(org):}
+\codeline{3.6em}{names += flatten\_org(r)}
+\codeline{1.8em}{return names}
+\end{codeblock}
 \item Check: the CEO \ensuremath{\to} \{A \ensuremath{\to} A1, B\} chart flattens to \texttt{['CEO', 'A', 'A1', 'B']}.
 \end{enumerate}
 \end{workedbox}
@@ -342,27 +345,27 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 4: Detect a cycle in corrupted data}
 
 \begin{workedbox}{Task 04 \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item A cycle means some node is its own report, directly or transitively. Plain recursion would then never stop, so the walk has to notice it.
 \item Keep a set of the nodes on the current path only: add a node when the walk enters it and remove it on the way back out. Meeting a node that is already on the path means the walk has come back round, which is a cycle.
 \item A global “seen” set would be wrong: a person reached through two different managers is visited twice without any cycle. Track nodes by \texttt{id()}, because two different people can share a name.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def find\_cycles(org):}\par
-\noindent\hspace*{1em}\texttt{on\_path = set()}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def visit(node):}\par
-\noindent\hspace*{3em}\texttt{if id(node) in on\_path:}\par
-\noindent\hspace*{5em}\texttt{return True}\par
-\noindent\hspace*{3em}\texttt{on\_path.add(id(node))}\par
-\noindent\hspace*{3em}\texttt{found = any(visit(r) for r in \_reports(node))}\par
-\noindent\hspace*{3em}\texttt{on\_path.remove(id(node))}\par
-\noindent\hspace*{3em}\texttt{return found}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{return visit(org)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def find\_cycles(org):}
+\codeline{1.8em}{on\_path = set()}
+\codeline{0.0em}{}
+\codeline{1.8em}{def visit(node):}
+\codeline{3.6em}{if id(node) in on\_path:}
+\codeline{5.4em}{return True}
+\codeline{3.6em}{on\_path.add(id(node))}
+\codeline{3.6em}{found = any(visit(r) for r in \_reports(node))}
+\codeline{3.6em}{on\_path.remove(id(node))}
+\codeline{3.6em}{return found}
+\codeline{0.0em}{}
+\codeline{1.8em}{return visit(org)}
+\end{codeblock}
 \item Check: a \ensuremath{\to} b \ensuremath{\to} a and a node that lists itself are cycles; one person shared by two managers is not.
 \end{enumerate}
 \end{workedbox}
@@ -371,28 +374,28 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 5: Memoize subtree costs}
 
 \begin{workedbox}{Task 05 \ensuremath{\cdot} worked solution}
-\Needspace{18\baselineskip}
 \begin{enumerate}
 \item A subtree's cost is the node's own cost (default 1) plus the costs of its reports' subtrees. Asking for every subtree separately repeats the work below each manager many times.
 \item Memoization stores each answer in a dict the first time it is computed and returns it straight away after that. Make \texttt{cache=None} the default and create the dict inside the function, never \texttt{cache=\{\}}, which would be shared between calls (the Exercise 5 trap).
 \item A caller who passes the same dict across calls reuses earlier work. The cache is keyed by name, so it belongs to one org; an unknown name costs 0.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def memoized\_subtree\_cost(org, name, cache=None, calls=None):}\par
-\noindent\hspace*{1em}\texttt{if cache is None:}\par
-\noindent\hspace*{3em}\texttt{cache = \{\}}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def cost(node):}\par
-\noindent\hspace*{3em}\texttt{if calls is not None:}\par
-\noindent\hspace*{5em}\texttt{calls[0] += 1 \# optional counter for the written justification}\par
-\noindent\hspace*{3em}\texttt{if node["name"] not in cache:}\par
-\noindent\hspace*{5em}\texttt{cache[node["name"]] = node.get("cost", 1) + sum(cost(r) for r in \_reports(node))}\par
-\noindent\hspace*{3em}\texttt{return cache[node["name"]]}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{node = \_find\_in([org], name)}\par
-\noindent\hspace*{1em}\texttt{return 0 if node is None else cost(node)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def memoized\_subtree\_cost(org, name, cache=None, calls=None):}
+\codeline{1.8em}{if cache is None:}
+\codeline{3.6em}{cache = \{\}}
+\codeline{0.0em}{}
+\codeline{1.8em}{def cost(node):}
+\codeline{3.6em}{if calls is not None:}
+\codeline{5.4em}{calls[0] += 1 \# optional counter for the written justification}
+\codeline{3.6em}{if node["name"] not in cache:}
+\codeline{5.4em}{cache[node["name"]] = node.get("cost", 1) + sum(cost(r) for r in \_reports(node))}
+\codeline{3.6em}{return cache[node["name"]]}
+\codeline{0.0em}{}
+\codeline{1.8em}{node = \_find\_in([org], name)}
+\codeline{1.8em}{return 0 if node is None else cost(node)}
+\end{codeblock}
 \item Check: in the CEO 10 \ensuremath{\to} \{A 3 \ensuremath{\to} A1 1, B 4\} chart, A costs 4 and the CEO 18; a lone node without a cost costs 1; the cache you pass in is filled.
 \end{enumerate}
 \end{workedbox}
@@ -401,23 +404,23 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 6: Manager and report as mutual recursion}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{14\baselineskip}
 \begin{enumerate}
 \item In mutual recursion two functions call each other, and together they make progress towards a base case.
 \item \textit{a} manages \textit{b} when one of \textit{a}'s direct reports \textit{r} is \textit{b}, or when \textit{b} reports to \textit{r}. That second question goes to \texttt{is\_report\_of}, asked within \textit{r}'s own subtree, so every round trip moves one level down.
 \item \texttt{is\_report\_of} just asks the question the other way round, by calling \texttt{is\_manager\_of}. Nobody manages themselves, and an unknown name gives \texttt{False}.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def is\_manager\_of(org, a, b):}\par
-\noindent\hspace*{1em}\texttt{node = \_find\_in([org], a)}\par
-\noindent\hspace*{1em}\texttt{if node is None:}\par
-\noindent\hspace*{3em}\texttt{return False}\par
-\noindent\hspace*{1em}\texttt{return any(r["name"] == b or is\_report\_of(r, b, r["name"]) for r in \_reports(node))}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def is\_report\_of(org, b, a):}\par
-\noindent\hspace*{1em}\texttt{return is\_manager\_of(org, a, b)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def is\_manager\_of(org, a, b):}
+\codeline{1.8em}{node = \_find\_in([org], a)}
+\codeline{1.8em}{if node is None:}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{return any(r["name"] == b or is\_report\_of(r, b, r["name"]) for r in \_reports(node))}
+\codeline{0.0em}{}
+\codeline{0.0em}{def is\_report\_of(org, b, a):}
+\codeline{1.8em}{return is\_manager\_of(org, a, b)}
+\end{codeblock}
 \item Check: the CEO manages A1, and A1 reports to the CEO; A does not manage A or its sibling B; an unknown manager gives \texttt{False}.
 \end{enumerate}
 \end{workedbox}
@@ -426,32 +429,32 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 7: Guard the recursion depth}
 
 \begin{workedbox}{Task 07 \ensuremath{\cdot} worked solution}
-\Needspace{17\baselineskip}
 \begin{enumerate}
 \item Pass the current level down with each call. As soon as the level goes past \texttt{limit}, raise your own \texttt{RecursionDepthExceeded}, so the caller gets a clear error instead of Python's \texttt{RecursionError}.
 \item A path exactly \texttt{limit} long is allowed; only a longer one raises.
 \item If \texttt{limit} is set higher than Python's recursion limit, Python stops first. Catch \texttt{RecursionError} and raise the same custom exception, chained with \texttt{from}, so the caller handles one error type.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class RecursionDepthExceeded(Exception):}\par
-\noindent\hspace*{1em}\texttt{pass}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def safe\_recursive\_depth(org, name, limit=500):}\par
-\noindent\hspace*{1em}\texttt{start = \_find\_in([org], name)}\par
-\noindent\hspace*{1em}\texttt{if start is None:}\par
-\noindent\hspace*{3em}\texttt{return 0}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def depth(node, level):}\par
-\noindent\hspace*{3em}\texttt{if level \ensuremath{>} limit:}\par
-\noindent\hspace*{5em}\texttt{raise RecursionDepthExceeded(f"\{name!r\} subtree is deeper than \{limit\}")}\par
-\noindent\hspace*{3em}\texttt{return max((depth(r, level + 1) for r in \_reports(node)), default=level)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{try:}\par
-\noindent\hspace*{3em}\texttt{return depth(start, 1)}\par
-\noindent\hspace*{1em}\texttt{except RecursionError as exc:}\par
-\noindent\hspace*{3em}\texttt{raise RecursionDepthExceeded(f"\{name!r\} subtree hit Python's recursion limit") from exc}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class RecursionDepthExceeded(Exception):}
+\codeline{1.8em}{pass}
+\codeline{0.0em}{}
+\codeline{0.0em}{def safe\_recursive\_depth(org, name, limit=500):}
+\codeline{1.8em}{start = \_find\_in([org], name)}
+\codeline{1.8em}{if start is None:}
+\codeline{3.6em}{return 0}
+\codeline{0.0em}{}
+\codeline{1.8em}{def depth(node, level):}
+\codeline{3.6em}{if level \ensuremath{>} limit:}
+\codeline{5.4em}{raise RecursionDepthExceeded(f"\{name!r\} subtree is deeper than \{limit\}")}
+\codeline{3.6em}{return max((depth(r, level + 1) for r in \_reports(node)), default=level)}
+\codeline{0.0em}{}
+\codeline{1.8em}{try:}
+\codeline{3.6em}{return depth(start, 1)}
+\codeline{1.8em}{except RecursionError as exc:}
+\codeline{3.6em}{raise RecursionDepthExceeded(f"\{name!r\} subtree hit Python's recursion limit") from exc}
+\end{codeblock}
 \item Check: a chain of 5 with \texttt{limit=5} returns 5; a chain of 10 with \texttt{limit=5} raises; a missing name returns 0.
 \end{enumerate}
 \end{workedbox}
@@ -460,31 +463,31 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 8: Count k-mers recursively}
 
 \begin{workedbox}{Task 08 \ensuremath{\cdot} worked solution}
-\Needspace{18\baselineskip}
 \begin{enumerate}
 \item A k-mer starts at every position from 0 to len(seq) \ensuremath{-} \textit{k}, overlaps included, so \texttt{'AAAA'} with \textit{k} = 2 has three \texttt{'AA'}.
 \item Recurse on a range of start positions: one position is counted directly into a frequency dict; a longer range is split in half and both halves are counted. Splitting in half keeps the depth near log\textsubscript{2} of the sequence length, so a long genome does not hit the recursion limit.
 \item Reject \textit{k} \ensuremath{<} 1 with \texttt{ValueError}. A sequence shorter than \textit{k} gives an empty range, so it returns \texttt{\{\}}.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def kmer\_counts(seq, k):}\par
-\noindent\hspace*{1em}\texttt{if not isinstance(k, int) or k \ensuremath{<} 1:}\par
-\noindent\hspace*{3em}\texttt{raise ValueError(f"k must be a positive integer, got \{k!r\}")}\par
-\noindent\hspace*{1em}\texttt{counts = \{\}}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def count(lo, hi): \# start positions lo .. hi - 1}\par
-\noindent\hspace*{3em}\texttt{if hi - lo == 1:}\par
-\noindent\hspace*{5em}\texttt{kmer = seq[lo:lo + k]}\par
-\noindent\hspace*{5em}\texttt{counts[kmer] = counts.get(kmer, 0) + 1}\par
-\noindent\hspace*{3em}\texttt{elif hi - lo \ensuremath{>} 1:}\par
-\noindent\hspace*{5em}\texttt{mid = (lo + hi) // 2}\par
-\noindent\hspace*{5em}\texttt{count(lo, mid)}\par
-\noindent\hspace*{5em}\texttt{count(mid, hi)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{count(0, len(seq) - k + 1)}\par
-\noindent\hspace*{1em}\texttt{return counts}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def kmer\_counts(seq, k):}
+\codeline{1.8em}{if not isinstance(k, int) or k \ensuremath{<} 1:}
+\codeline{3.6em}{raise ValueError(f"k must be a positive integer, got \{k!r\}")}
+\codeline{1.8em}{counts = \{\}}
+\codeline{0.0em}{}
+\codeline{1.8em}{def count(lo, hi): \# start positions lo .. hi - 1}
+\codeline{3.6em}{if hi - lo == 1:}
+\codeline{5.4em}{kmer = seq[lo:lo + k]}
+\codeline{5.4em}{counts[kmer] = counts.get(kmer, 0) + 1}
+\codeline{3.6em}{elif hi - lo \ensuremath{>} 1:}
+\codeline{5.4em}{mid = (lo + hi) // 2}
+\codeline{5.4em}{count(lo, mid)}
+\codeline{5.4em}{count(mid, hi)}
+\codeline{0.0em}{}
+\codeline{1.8em}{count(0, len(seq) - k + 1)}
+\codeline{1.8em}{return counts}
+\end{codeblock}
 \item Check: \texttt{'ACGTAC'} with \textit{k} = 3 gives four k-mers once each; \texttt{'AC'} with \textit{k} = 3 gives \texttt{\{\}}; \textit{k} = 0 raises.
 \end{enumerate}
 \end{workedbox}
@@ -493,48 +496,48 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 9: An iterative twin with a property test}
 
 \begin{workedbox}{Task 09 \ensuremath{\cdot} worked solution}
-\Needspace{24\baselineskip}
 \begin{enumerate}
 \item Replace the call stack with a list: pop a node, count it, push its reports. The depth of the chart no longer matters, so a chain of 200 people works.
 \item Find the manager the same way. The \texttt{while … else} clause runs only when the loop ends without \texttt{break}, that is when nobody of that name exists, and then the answer is 0.
 \item For the property test, build at least 50 random charts from a seeded \texttt{random.Random}, so a failure can be reproduced. For each chart, compare both versions for a name that exists and one that does not.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{import random}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def count\_reports\_iterative(org, manager):}\par
-\noindent\hspace*{1em}\texttt{stack = [org]}\par
-\noindent\hspace*{1em}\texttt{while stack:}\par
-\noindent\hspace*{3em}\texttt{node = stack.pop()}\par
-\noindent\hspace*{3em}\texttt{if node["name"] == manager:}\par
-\noindent\hspace*{5em}\texttt{break}\par
-\noindent\hspace*{3em}\texttt{stack.extend(reversed(\_reports(node)))}\par
-\noindent\hspace*{1em}\texttt{else:}\par
-\noindent\hspace*{3em}\texttt{return 0}\par
-\noindent\hspace*{1em}\texttt{total, todo = 0, list(\_reports(node))}\par
-\noindent\hspace*{1em}\texttt{while todo:}\par
-\noindent\hspace*{3em}\texttt{total += 1}\par
-\noindent\hspace*{3em}\texttt{todo.extend(\_reports(todo.pop()))}\par
-\noindent\hspace*{1em}\texttt{return total}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def random\_org(rng, depth=1, max\_depth=6, counter=None):}\par
-\noindent\hspace*{1em}\texttt{counter = counter if counter is not None else [0]}\par
-\noindent\hspace*{1em}\texttt{node = \{"name": f"n\{counter[0]\}", "cost": rng.randint(1, 9), "reports": []\}}\par
-\noindent\hspace*{1em}\texttt{counter[0] += 1}\par
-\noindent\hspace*{1em}\texttt{if depth \ensuremath{<} max\_depth:}\par
-\noindent\hspace*{3em}\texttt{node["reports"] = [random\_org(rng, depth + 1, max\_depth, counter)}\par
-\noindent\hspace*{12em}\texttt{for \_ in range(rng.randint(0, 3))]}\par
-\noindent\hspace*{1em}\texttt{return node}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def check\_equivalence(trials=50, seed=1):}\par
-\noindent\hspace*{1em}\texttt{rng = random.Random(seed)}\par
-\noindent\hspace*{1em}\texttt{for \_ in range(trials):}\par
-\noindent\hspace*{3em}\texttt{org = random\_org(rng)}\par
-\noindent\hspace*{3em}\texttt{for manager in (rng.choice(flatten\_org(org)), "nobody"):}\par
-\noindent\hspace*{5em}\texttt{assert count\_reports(org, manager) == count\_reports\_iterative(org, manager), manager}\par
-\noindent\hspace*{1em}\texttt{return trials}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{import random}
+\codeline{0.0em}{}
+\codeline{0.0em}{def count\_reports\_iterative(org, manager):}
+\codeline{1.8em}{stack = [org]}
+\codeline{1.8em}{while stack:}
+\codeline{3.6em}{node = stack.pop()}
+\codeline{3.6em}{if node["name"] == manager:}
+\codeline{5.4em}{break}
+\codeline{3.6em}{stack.extend(reversed(\_reports(node)))}
+\codeline{1.8em}{else:}
+\codeline{3.6em}{return 0}
+\codeline{1.8em}{total, todo = 0, list(\_reports(node))}
+\codeline{1.8em}{while todo:}
+\codeline{3.6em}{total += 1}
+\codeline{3.6em}{todo.extend(\_reports(todo.pop()))}
+\codeline{1.8em}{return total}
+\codeline{0.0em}{}
+\codeline{0.0em}{def random\_org(rng, depth=1, max\_depth=6, counter=None):}
+\codeline{1.8em}{counter = counter if counter is not None else [0]}
+\codeline{1.8em}{node = \{"name": f"n\{counter[0]\}", "cost": rng.randint(1, 9), "reports": []\}}
+\codeline{1.8em}{counter[0] += 1}
+\codeline{1.8em}{if depth \ensuremath{<} max\_depth:}
+\codeline{3.6em}{node["reports"] = [random\_org(rng, depth + 1, max\_depth, counter)}
+\codeline{12.15em}{for \_ in range(rng.randint(0, 3))]}
+\codeline{1.8em}{return node}
+\codeline{0.0em}{}
+\codeline{0.0em}{def check\_equivalence(trials=50, seed=1):}
+\codeline{1.8em}{rng = random.Random(seed)}
+\codeline{1.8em}{for \_ in range(trials):}
+\codeline{3.6em}{org = random\_org(rng)}
+\codeline{3.6em}{for manager in (rng.choice(flatten\_org(org)), "nobody"):}
+\codeline{5.4em}{assert count\_reports(org, manager) == count\_reports\_iterative(org, manager), manager}
+\codeline{1.8em}{return trials}
+\end{codeblock}
 \item Check: \texttt{check\_equivalence()} passes 50 trials; the iterative count of a 200-person chain from its head is 199.
 \end{enumerate}
 \end{workedbox}
@@ -543,25 +546,25 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Task 10: Flatten into a lookup dict}
 
 \begin{workedbox}{Task 10 \ensuremath{\cdot} worked solution}
-\Needspace{15\baselineskip}
 \begin{enumerate}
 \item Finding one person in the nested chart means walking the tree. A dict keyed by name answers “where is X?” in constant time on average.
 \item Walk the chart once, passing the depth down (0 at the root), and store each person's depth and the names of their direct reports.
 \item Store names, not the nested dicts, so the table is small and independent of the original structure.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def to\_iterable\_dict(org):}\par
-\noindent\hspace*{1em}\texttt{table = \{\}}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def walk(node, depth):}\par
-\noindent\hspace*{3em}\texttt{table[node["name"]] = \{"depth": depth, "reports": [r["name"] for r in \_reports(node)]\}}\par
-\noindent\hspace*{3em}\texttt{for r in \_reports(node):}\par
-\noindent\hspace*{5em}\texttt{walk(r, depth + 1)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{walk(org, 0)}\par
-\noindent\hspace*{1em}\texttt{return table}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def to\_iterable\_dict(org):}
+\codeline{1.8em}{table = \{\}}
+\codeline{0.0em}{}
+\codeline{1.8em}{def walk(node, depth):}
+\codeline{3.6em}{table[node["name"]] = \{"depth": depth, "reports": [r["name"] for r in \_reports(node)]\}}
+\codeline{3.6em}{for r in \_reports(node):}
+\codeline{5.4em}{walk(r, depth + 1)}
+\codeline{0.0em}{}
+\codeline{1.8em}{walk(org, 0)}
+\codeline{1.8em}{return table}
+\end{codeblock}
 \item Check: the CEO has depth 0 and reports \texttt{['A', 'B']}; A1 has depth 2 and no reports; every name in the chart is a key.
 \end{enumerate}
 \end{workedbox}
@@ -570,7 +573,6 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \begin{keepsection}\subsection{Written justification}
 
 \begin{workedbox}{Written justification \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item Use your own personalized chart (or sequence): the tree shape differs for each learner, so the counts below are only a pattern to follow.
 \item Count calls with a one-item list passed through the recursion, once for the naive version and once for the memoized version with one shared cache, over the same queries.
@@ -578,17 +580,18 @@ Try first: Pick one subtree in your own chart or sequence and predict which call
 \item The justification uses \texttt{naive\_subtree\_cost}, the same cost recursion without a cache: \texttt{calls[0] += 1}, then \texttt{node.get("cost", 1) + sum(naive\_subtree\_cost(r, calls) for r in \_reports(node))}.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{\# Run on your own data and quote the numbers you get.}\par
-\noindent\hspace*{0em}\texttt{names = flatten\_org(org)}\par
-\noindent\hspace*{0em}\texttt{naive = [0]}\par
-\noindent\hspace*{0em}\texttt{for n in names:}\par
-\noindent\hspace*{1em}\texttt{naive\_subtree\_cost(\_find\_in([org], n), naive)}\par
-\noindent\hspace*{0em}\texttt{memo, cache = [0], \{\}}\par
-\noindent\hspace*{0em}\texttt{for n in names:}\par
-\noindent\hspace*{1em}\texttt{memoized\_subtree\_cost(org, n, cache, memo)}\par
-\noindent\hspace*{0em}\texttt{print("naive", naive[0], "memoized", memo[0])}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{\# Run on your own data and quote the numbers you get.}
+\codeline{0.0em}{names = flatten\_org(org)}
+\codeline{0.0em}{naive = [0]}
+\codeline{0.0em}{for n in names:}
+\codeline{1.8em}{naive\_subtree\_cost(\_find\_in([org], n), naive)}
+\codeline{0.0em}{memo, cache = [0], \{\}}
+\codeline{0.0em}{for n in names:}
+\codeline{1.8em}{memoized\_subtree\_cost(org, n, cache, memo)}
+\codeline{0.0em}{print("naive", naive[0], "memoized", memo[0])}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 

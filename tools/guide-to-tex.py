@@ -1213,8 +1213,10 @@ class Conv:
             for line in k.text().rstrip("\n").splitlines():
                 indent = len(line) - len(line.lstrip(" "))
                 code = tex_text(line.lstrip(" "))
-                lines.append(r"\noindent\hspace*{%dem}\texttt{%s}\par" % (indent * 0.45, code))
-            return r"\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy" + "\n" + "\n".join(lines) + "\n" + r"\end{tcolorbox}" + "\n"
+                lines.append(r"\codeline{%sem}{%s}" % (indent * 0.45, code))
+            # One shaded box per line, so a long sample can break across pages
+            # (tcolorbox cannot break a box nested inside a worked box).
+            return "\n\\begin{codeblock}\n" + "\n".join(lines) + "\n\\end{codeblock}\n"
         if t == "ol":
             return self.keep(k) + "\n\\begin{enumerate}\n%s\\end{enumerate}\n" % self.items(k)
         if t == "ul":
@@ -1264,8 +1266,8 @@ class Conv:
     def keep(self, lst):
         """Ask for room for a short list so it moves to the next page whole instead of splitting."""
         items = [x for x in lst.kids if isinstance(x, Node) and x.tag == "li"]
-        if len(items) > 8:
-            return ""
+        if len(items) > 8 or any(find(x, lambda n: n.tag == "pre") for x in items):
+            return ""  # a list holding a code sample may run long; let it break
         lines = sum(1 + len(x.text()) // 95 for x in items) + len(items) // 2 + 1
         return "\n\\Needspace{%d\\baselineskip}" % lines
 
@@ -1329,7 +1331,7 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -1345,12 +1347,15 @@ PREAMBLE = r"""\documentclass[11pt]{article}
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}

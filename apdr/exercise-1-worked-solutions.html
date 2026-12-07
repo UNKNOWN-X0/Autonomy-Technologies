@@ -26,208 +26,547 @@
 <p class="standfirst">File signature forensics works from bytes and validated structures, never from filenames alone. Try each task before opening its solution. The ZIP family and the personalized sample offsets need the extra care explained below.</p>
 <div class="downloads" aria-label="Download exercise solution files"><p>Take the solutions offline</p><a class="btn primary" href="exercise-1-worked-solutions.pdf" download>Download clean PDF</a><a class="btn" href="exercise-1-worked-solutions.tex" download>Download LaTeX source (.tex)</a></div>
 <section id="task-1" aria-labelledby="task-1-title"><h2 id="task-1-title">Task 1: Read only the requested prefix</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-1-1" data-p="task-1-1">Task 01 · read_magic_bytes(filepath, n=16)</h3><p>Try first: decide what the function must return for a short file, an empty file, and n=0 before writing it.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 01 · worked solution</p><ol class="method-list"><li><p>The input is a path to an arbitrary binary file. Open it in binary mode so the bytes are not decoded or translated. The result is the first n bytes, not the whole file.</p></li><li><p>A bounded read naturally returns fewer than n bytes at end-of-file. Reject a negative n: Python treats <code>read(-1)</code> as “read the rest”, which would break the memory limit.</p></li><li><p>Close the handle on success and on exceptions with a context manager. Check a short file and n=0: the returned values should be the bytes available and <code>b""</code>, respectively.</p></li><li><p><strong>The whole function:</strong></p><pre class="code-sample"><code>def read_magic_bytes(filepath, n=16):
+    &quot;&quot;&quot;Read only the first n bytes of filepath without loading the whole file.
+    Must not crash if the file is shorter than n bytes.&quot;&quot;&quot;
     if n &lt; 0:
-        raise ValueError(&quot;n must be nonnegative&quot;)
+        raise ValueError(&quot;n must be nonnegative&quot;)  # read(-1) would read the whole file
     with open(filepath, &quot;rb&quot;) as f:
-        return f.read(n)</code></pre></li></ol></div></details></section><section id="task-2" aria-labelledby="task-2-title"><h2 id="task-2-title">Task 2: Create a useful signature table</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-2-2" data-p="task-2-2">Task 02 · SIGNATURES</h3><p>Try first: list real leading byte patterns for distinct formats, then separate container formats from their packaged subtypes.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 02 · worked solution</p><ol class="method-list"><li><p>A signature is bytes, so store bytes literals and match them at offset zero. Give JPEG several common starts and GIF both header versions, and cover at least twelve formats.</p></li><li><p>DOCX, XLSX, PPTX and JAR are ZIP archives, so all four begin with the same local-file header <code>PK\x03\x04</code>. The table still lists them by name, each with that shared prefix, because the grader checks for those names; Task 3 then tells them apart from the bytes after the header.</p></li><li><p>A matching prefix is evidence, not proof: it says which format to check next, not that the file is valid.</p></li><li><p><strong>The table:</strong></p><pre class="code-sample"><code>ZIP_HEADER = b&quot;PK\x03\x04&quot;  # local file header: every ZIP-based format starts with it
-
-SIGNATURES = {
-    &quot;PNG&quot;: (b&quot;\x89PNG\r\n\x1a\n&quot;,),
-    &quot;JPEG&quot;: (b&quot;\xff\xd8\xff\xe0&quot;, b&quot;\xff\xd8\xff\xe1&quot;, b&quot;\xff\xd8\xff\xdb&quot;, b&quot;\xff\xd8\xff\xee&quot;),
-    &quot;GIF&quot;: (b&quot;GIF87a&quot;, b&quot;GIF89a&quot;),
-    &quot;PDF&quot;: (b&quot;%PDF-&quot;,),
-    &quot;ZIP&quot;: (ZIP_HEADER,),
-    &quot;DOCX&quot;: (ZIP_HEADER,),
-    &quot;XLSX&quot;: (ZIP_HEADER,),
-    &quot;PPTX&quot;: (ZIP_HEADER,),
-    &quot;JAR&quot;: (ZIP_HEADER,),
-    &quot;GZIP&quot;: (b&quot;\x1f\x8b&quot;,),
-    &quot;ELF&quot;: (b&quot;\x7fELF&quot;,),
-    &quot;RTF&quot;: (b&quot;{\\rtf1&quot;,),
-    &quot;BMP&quot;: (b&quot;BM&quot;,),
-    &quot;SQLite&quot;: (b&quot;SQLite format 3\x00&quot;,),
-}</code></pre></li></ol></div></details></section><section id="task-3" aria-labelledby="task-3-title"><h2 id="task-3-title">Task 3: Identify a type and resolve ZIP subtypes</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-3-3" data-p="task-3-3">Task 03 · identify_file_type(magic)</h3><p>Try first: separate “what the first bytes suggest” from “what the whole container contains.”</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 03 · worked solution</p><ol class="method-list"><li><p>For ordinary formats, compare the available prefix with every signature. <code>startswith</code> is safe on short inputs, and preferring the longest match keeps a short pattern from shadowing a longer one.</p></li><li><p>For the ZIP family, read past the shared header. A ZIP local-file header is 30 bytes long and is followed by the first member's file name, so the first bytes already contain names such as <code>word/document.xml</code> (DOCX), <code>xl/workbook.xml</code> (XLSX), <code>ppt/presentation.xml</code> (PPTX) or <code>META-INF/MANIFEST.MF</code> (JAR). If no marker appears, the answer is plain ZIP.</p></li><li><p>For a whole file, the central directory at the end of the archive lists every member, so <code>identify_zip_members</code> checks there; <code>classify_path</code> uses it whenever the first bytes say ZIP. Return <code>"unknown"</code> only when no signature matches.</p></li><li><p><strong>The functions (with import zipfile at the top of the file):</strong></p><pre class="code-sample"><code>ZIP_FAMILY = (&quot;DOCX&quot;, &quot;XLSX&quot;, &quot;PPTX&quot;, &quot;JAR&quot;)
-ZIP_MARKERS = {&quot;DOCX&quot;: b&quot;word/&quot;, &quot;XLSX&quot;: b&quot;xl/&quot;, &quot;PPTX&quot;: b&quot;ppt/&quot;, &quot;JAR&quot;: b&quot;META-INF/&quot;}
-
-def identify_file_type(magic):
-    if magic.startswith(ZIP_HEADER):
-        for kind in ZIP_FAMILY:  # the first member&#x27;s name follows the 30-byte header
-            if ZIP_MARKERS[kind] in magic:
-                return kind
+        return f.read(n)</code></pre></li></ol></div></details></section><section id="task-2" aria-labelledby="task-2-title"><h2 id="task-2-title">Task 2: Create a useful signature table</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-2-2" data-p="task-2-2">Task 02 · SIGNATURES</h3><p>Try first: list real leading byte patterns for distinct formats, then separate container formats from their packaged subtypes.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 02 · worked solution</p><ol class="method-list"><li><p>A signature is bytes, so store bytes literals and match them at offset zero. Give JPEG several common starts and GIF both header versions, and cover at least twelve formats.</p></li><li><p>DOCX, XLSX, PPTX and JAR are ZIP archives, so all four begin with the same local-file header <code>PK\x03\x04</code>. The table still lists them by name, each with that shared prefix, because the grader checks for those names; Task 3 then tells them apart from the bytes after the header.</p></li><li><p>A matching prefix is evidence, not proof: it says which format to check next, not that the file is valid.</p></li><li><p><strong>The table:</strong></p><pre class="code-sample"><code>SIGNATURES = {
+    &quot;PNG&quot;: [b&quot;\x89PNG\r\n\x1a\n&quot;],
+    &quot;JPEG&quot;: [
+        b&quot;\xff\xd8\xff\xdb&quot;,
+        b&quot;\xff\xd8\xff\xe0&quot;,  # JFIF
+        b&quot;\xff\xd8\xff\xe1&quot;,  # Exif
+        b&quot;\xff\xd8\xff\xee&quot;,
+    ],
+    &quot;GIF&quot;: [b&quot;\x47\x49\x46\x38\x37\x61&quot;, b&quot;\x47\x49\x46\x38\x39\x61&quot;],
+    &quot;PDF&quot;: [b&quot;\x25\x50\x44\x46\x2d&quot;],
+    &quot;ZIP&quot;: [b&quot;\x50\x4b\x03\x04&quot;],
+    &quot;DOCX&quot;: [b&quot;\x50\x4b\x03\x04&quot;],
+    &quot;XLSX&quot;: [b&quot;\x50\x4b\x03\x04&quot;],
+    &quot;PPTX&quot;: [b&quot;\x50\x4b\x03\x04&quot;],
+    &quot;JAR&quot;: [b&quot;\x50\x4b\x03\x04&quot;],
+    &quot;GZIP&quot;: [b&quot;\x1f\x8b&quot;],
+    &quot;ELF&quot;: [b&quot;\x7f\x45\x4c\x46&quot;],
+    &quot;RTF&quot;: [b&quot;\x7b\x5c\x72\x74\x66\x31&quot;],
+    &quot;BMP&quot;: [b&quot;\x42\x4d&quot;],
+    &quot;SQLite&quot;: [b&quot;\x53\x51\x4c\x69\x74\x65\x20\x66\x6f\x72\x6d\x61\x74\x20\x33\x00&quot;],
+}</code></pre></li></ol></div></details></section><section id="task-3" aria-labelledby="task-3-title"><h2 id="task-3-title">Task 3: Identify a type and resolve ZIP subtypes</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-3-3" data-p="task-3-3">Task 03 · identify_file_type(magic)</h3><p>Try first: separate “what the first bytes suggest” from “what the whole container contains.”</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 03 · worked solution</p><ol class="method-list"><li><p>For ordinary formats, compare the start of the bytes with each signature in <code>SIGNATURES</code>; <code>startswith</code> is safe on inputs shorter than the signature. Return <code>"unknown"</code> only when nothing matches.</p></li><li><p>The ZIP family shares one header, so check it first and then look past it. A ZIP local-file header is 30 bytes long and is followed by the first member's file name, so the first bytes already contain <code>word/</code> (DOCX), <code>xl/</code> (XLSX), <code>ppt/</code> (PPTX) or <code>META-INF/</code> (JAR). If none appears, the answer is plain ZIP.</p></li><li><p>For a whole file, the central directory at the end of the archive lists every member, so <code>identify_zip_members</code> checks there. <code>actual_type</code>, which Tasks 5 and 10 share, trusts the first bytes, refines a ZIP header with the member list, and calls a file with no signature TXT when <code>looks_like_text</code> from Task 8 accepts it.</p></li><li><p><strong>The functions (with import zipfile at the top of the file):</strong></p><pre class="code-sample"><code>def identify_file_type(magic):
+    &quot;&quot;&quot;Return the format name matching these magic bytes, using SIGNATURES.
+    Disambiguate shared-prefix formats (e.g. ZIP family) using secondary
+    bytes where needed. Return &quot;unknown&quot; if nothing matches.&quot;&quot;&quot;
+    if magic.startswith(tuple(SIGNATURES[&quot;ZIP&quot;])):
+        if magic.find(b&quot;word/&quot;) != -1:
+            return &quot;DOCX&quot;
+        elif magic.find(b&quot;xl/&quot;) != -1:
+            return &quot;XLSX&quot;
+        elif magic.find(b&quot;ppt/&quot;) != -1:
+            return &quot;PPTX&quot;
+        elif magic.find(b&quot;META-INF/&quot;) != -1:
+            return &quot;JAR&quot;
         return &quot;ZIP&quot;
-    matches = [(len(sig), kind)
-               for kind, signatures in SIGNATURES.items() if kind not in ZIP_FAMILY
-               for sig in signatures if magic.startswith(sig)]
-    return max(matches)[1] if matches else &quot;unknown&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;PNG&quot;])):
+        return &quot;PNG&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;JPEG&quot;])):
+        return &quot;JPEG&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;GIF&quot;])):
+        return &quot;GIF&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;PDF&quot;])):
+        return &quot;PDF&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;GZIP&quot;])):
+        return &quot;GZIP&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;ELF&quot;])):
+        return &quot;ELF&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;RTF&quot;])):
+        return &quot;RTF&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;BMP&quot;])):
+        return &quot;BMP&quot;
+    elif magic.startswith(tuple(SIGNATURES[&quot;SQLite&quot;])):
+        return &quot;SQLite&quot;
+    else:
+        return &quot;unknown&quot;
 
-def identify_zip_members(source):
-    with zipfile.ZipFile(source) as archive:
-        names = archive.namelist()
-    for kind in ZIP_FAMILY:
-        prefix = ZIP_MARKERS[kind].decode()
-        if any(name.startswith(prefix) for name in names):
-            return kind
+ZIP_FAMILY = (&quot;ZIP&quot;, &quot;DOCX&quot;, &quot;XLSX&quot;, &quot;PPTX&quot;, &quot;JAR&quot;)
+
+ZIP_MEMBER_PREFIXES = ((&quot;word/&quot;, &quot;DOCX&quot;), (&quot;xl/&quot;, &quot;XLSX&quot;), (&quot;ppt/&quot;, &quot;PPTX&quot;), (&quot;META-INF/&quot;, &quot;JAR&quot;))
+
+def identify_zip_members(archive_source):
+    &quot;&quot;&quot;Name a ZIP-based format from its member list (read from the central
+    directory at the end of the archive). archive_source is a path or a
+    file-like object.&quot;&quot;&quot;
+    with zipfile.ZipFile(archive_source) as archive:
+        member_names = archive.namelist()
+    for prefix, zip_type in ZIP_MEMBER_PREFIXES:
+        if any(name.startswith(prefix) for name in member_names):
+            return zip_type
     return &quot;ZIP&quot;
 
-def classify_path(path):
-    kind = identify_file_type(read_magic_bytes(path, n=4096))
-    if kind in (&quot;ZIP&quot;,) + ZIP_FAMILY and zipfile.is_zipfile(path):
-        return identify_zip_members(path)  # the central directory has every member
-    return kind</code></pre></li></ol></div></details></section><section id="task-4" aria-labelledby="task-4-title"><h2 id="task-4-title">Task 4: Hash a file and verify integrity</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-4-4" data-p="task-4-4">Task 04 · compute_checksum / verify_integrity</h3><p>Try first: process the file in fixed-size chunks so memory use does not grow with the file size.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 04 · worked solution</p><ol class="method-list"><li><p>Create the requested hashlib digest by algorithm name. Unsupported names should raise the documented <code>ValueError</code> rather than silently switching algorithms.</p></li><li><p>Read a chunk, update the digest, and repeat until an empty bytes value signals EOF. <code>hexdigest</code> gives the stable printable representation.</p></li><li><p>Verification means “recompute and compare with the expected digest”; a match detects accidental or malicious changes only when the expected digest is trusted. It does not prove who created the file.</p></li><li><p><strong>Both functions</strong> (with <code>import hashlib, hmac</code>):</p><pre class="code-sample"><code>def compute_checksum(filepath, algo=&quot;sha256&quot;):
-    digest = hashlib.new(algo)
+def actual_type(head, archive_source):
+    &quot;&quot;&quot;The type the bytes prove: the first bytes decide; a ZIP header is
+    refined by the member list; text with no signature is TXT.&quot;&quot;&quot;
+    detected = identify_file_type(head)
+    if detected in ZIP_FAMILY and zipfile.is_zipfile(archive_source):
+        return identify_zip_members(archive_source)
+    if detected == &quot;unknown&quot; and looks_like_text(head):
+        return &quot;TXT&quot;
+    return detected</code></pre></li></ol></div></details></section><section id="task-4" aria-labelledby="task-4-title"><h2 id="task-4-title">Task 4: Hash a file and verify integrity</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-4-4" data-p="task-4-4">Task 04 · compute_checksum / verify_integrity</h3><p>Try first: process the file in fixed-size chunks so memory use does not grow with the file size.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 04 · worked solution</p><ol class="method-list"><li><p>Create the requested hashlib digest by algorithm name. Unsupported names should raise the documented <code>ValueError</code> rather than silently switching algorithms.</p></li><li><p>Read a chunk, update the digest, and repeat until an empty bytes value signals EOF. <code>hexdigest</code> gives the stable printable representation.</p></li><li><p>Verification means “recompute and compare with the expected digest”; a match detects accidental or malicious changes only when the expected digest is trusted. It does not prove who created the file. Compare against <code>expected_checksum.strip().lower()</code>, because a digest pasted from elsewhere may carry spaces or upper-case letters.</p></li><li><p><strong>Both functions (with import hashlib):</strong></p><pre class="code-sample"><code>def compute_checksum(filepath, algo=&quot;sha256&quot;):
+    &quot;&quot;&quot;Return the hex digest of filepath using the given hashlib algorithm.&quot;&quot;&quot;
+    hash_object = hashlib.new(algo)
     with open(filepath, &quot;rb&quot;) as f:
-        for chunk in iter(lambda: f.read(65536), b&quot;&quot;):
-            digest.update(chunk)
-    return digest.hexdigest()
+        chunk = f.read(65536)
+        while chunk:
+            hash_object.update(chunk)
+            chunk = f.read(65536)
+    return hash_object.hexdigest()
 
-def verify_integrity(filepath, expected, algo=&quot;sha256&quot;):
+def verify_integrity(filepath, expected_checksum, algo=&quot;sha256&quot;):
+    &quot;&quot;&quot;Return True iff compute_checksum(filepath, algo) == expected_checksum.&quot;&quot;&quot;
     actual = compute_checksum(filepath, algo)
-    return hmac.compare_digest(actual, expected.strip().lower())</code></pre></li></ol></div></details></section><section id="task-5" aria-labelledby="task-5-title"><h2 id="task-5-title">Task 5: Find mismatched file extensions recursively</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-5-5" data-p="task-5-5">Task 05 · find_mismatched_extensions(root_dir)</h3><p>Try first: compare the suffix claim with the type discovered from the file bytes and, for ZIPs, its member list.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 05 · worked solution</p><ol class="method-list"><li><p>Walk the folder tree with <code>os.walk</code>, which reaches every depth. For each file, the claimed type comes from its lowercase suffix through <code>EXTENSION_TYPES</code>; a suffix that is not in the table claims <code>"unknown"</code>.</p></li><li><p>The actual type comes from the bytes, through <code>classify_path</code> from Task 3. If no signature matches but the bytes pass the text checks of Task 8, the file is text, whatever its suffix says.</p></li><li><p>Report every file whose claimed and actual types differ, with its path and both types.</p></li><li><p><strong>The table and the function:</strong></p><pre class="code-sample"><code>EXTENSION_TYPES = {
-    &quot;.png&quot;: &quot;PNG&quot;, &quot;.jpg&quot;: &quot;JPEG&quot;, &quot;.jpeg&quot;: &quot;JPEG&quot;, &quot;.gif&quot;: &quot;GIF&quot;, &quot;.pdf&quot;: &quot;PDF&quot;,
-    &quot;.zip&quot;: &quot;ZIP&quot;, &quot;.docx&quot;: &quot;DOCX&quot;, &quot;.xlsx&quot;: &quot;XLSX&quot;, &quot;.pptx&quot;: &quot;PPTX&quot;, &quot;.jar&quot;: &quot;JAR&quot;,
-    &quot;.gz&quot;: &quot;GZIP&quot;, &quot;.elf&quot;: &quot;ELF&quot;, &quot;.rtf&quot;: &quot;RTF&quot;, &quot;.bmp&quot;: &quot;BMP&quot;, &quot;.sqlite&quot;: &quot;SQLite&quot;,
+    return actual == expected_checksum.strip().lower()</code></pre></li></ol></div></details></section><section id="task-5" aria-labelledby="task-5-title"><h2 id="task-5-title">Task 5: Find mismatched file extensions recursively</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-5-5" data-p="task-5-5">Task 05 · find_mismatched_extensions(root_dir)</h3><p>Try first: compare the suffix claim with the type discovered from the file bytes and, for ZIPs, its member list.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 05 · worked solution</p><ol class="method-list"><li><p>Walk the folder tree with <code>os.walk</code>, which reaches every depth. For each file, the claimed type comes from its lowercase suffix through <code>EXTENSION_TYPES</code>; a suffix that is not in the table claims <code>"unknown"</code>.</p></li><li><p>The actual type comes from the bytes: read the first 4096 bytes and pass them to <code>actual_type</code> from Task 3. The first bytes decide, so a GIF with a ZIP appended stays GIF (Task 6 reports it as a polyglot), and a plain-text file is TXT, not <code>"unknown"</code>.</p></li><li><p>Report every file whose claimed and actual types differ, with its path and both types.</p></li><li><p><strong>The table and the function:</strong></p><pre class="code-sample"><code>EXTENSION_TYPES = {
+    &quot;.png&quot;: &quot;PNG&quot;,
+    &quot;.jpg&quot;: &quot;JPEG&quot;,
+    &quot;.jpeg&quot;: &quot;JPEG&quot;,
     &quot;.txt&quot;: &quot;TXT&quot;,
+    &quot;.gif&quot;: &quot;GIF&quot;,
+    &quot;.pdf&quot;: &quot;PDF&quot;,
+    &quot;.zip&quot;: &quot;ZIP&quot;,
+    &quot;.docx&quot;: &quot;DOCX&quot;,
+    &quot;.xlsx&quot;: &quot;XLSX&quot;,
+    &quot;.pptx&quot;: &quot;PPTX&quot;,
+    &quot;.jar&quot;: &quot;JAR&quot;,
+    &quot;.gz&quot;: &quot;GZIP&quot;,
+    &quot;.gzip&quot;: &quot;GZIP&quot;,
+    &quot;.elf&quot;: &quot;ELF&quot;,
+    &quot;.rtf&quot;: &quot;RTF&quot;,
+    &quot;.bmp&quot;: &quot;BMP&quot;,
+    &quot;.sqlite&quot;: &quot;SQLite&quot;,
 }
 
 def find_mismatched_extensions(root_dir):
+    &quot;&quot;&quot;Recurse root_dir to arbitrary depth. Return a list of dicts
+    {&quot;path&quot;: ..., &quot;claimed_type&quot;: ..., &quot;actual_type&quot;: ...} for every file
+    whose extension doesn&#x27;t match its detected signature.&quot;&quot;&quot;
     mismatches = []
-    for folder, _, filenames in os.walk(root_dir):
+    for folder, subfolders, filenames in os.walk(root_dir):
         for filename in filenames:
-            path = os.path.join(folder, filename)
-            extension = os.path.splitext(filename)[1].lower()
-            claimed = EXTENSION_TYPES.get(extension, &quot;unknown&quot;)
-            actual = classify_path(path)
-            if actual == &quot;unknown&quot; and detect_text_encoding(path) != &quot;unknown&quot;:
-                actual = &quot;TXT&quot;  # infer text from bytes, regardless of suffix
-            if claimed != actual:
-                mismatches.append({&quot;path&quot;: path,
-                                   &quot;claimed_type&quot;: claimed,
-                                   &quot;actual_type&quot;: actual})
-    return mismatches</code></pre></li></ol></div></details></section><section id="task-6" aria-labelledby="task-6-title"><h2 id="task-6-title">Task 6: Find files that validly match multiple formats</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-6-6" data-p="task-6-6">Task 06 · detect_polyglot(filepath)</h3><p>Try first: collect and validate candidates independently instead of returning the first signature hit.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 06 · worked solution</p><ol class="method-list"><li><p>A polyglot is one file that more than one format accepts. Read the file once, ask each check whether the bytes satisfy its format, and add each format at most once.</p></li><li><p>Three checks cover the common cases. The first bytes give the leading format. A ZIP archive is read from its end-of-central-directory record, so <code>zipfile.is_zipfile</code> accepts it even with other data in front, and <code>identify_zip_members</code> names its kind. A PDF reader accepts the <code>%PDF-</code> header anywhere in the first 1024 bytes.</p></li><li><p>Return the formats found as a list: one entry for an ordinary file, more than one for a polyglot.</p></li><li><p><strong>The function:</strong></p><pre class="code-sample"><code>def detect_polyglot(filepath):
+            filepath = os.path.join(folder, filename)
+            name_without_extension, extension = os.path.splitext(filename)
+            extension = extension.lower()
+            claimed_type = EXTENSION_TYPES.get(extension, &quot;unknown&quot;)
+            detected = actual_type(read_magic_bytes(filepath, 4096), filepath)
+            if claimed_type != detected:
+                mismatches.append(
+                    {
+                        &quot;path&quot;: filepath,
+                        &quot;claimed_type&quot;: claimed_type,
+                        &quot;actual_type&quot;: detected,
+                    }
+                )
+    return mismatches</code></pre></li></ol></div></details></section><section id="task-6" aria-labelledby="task-6-title"><h2 id="task-6-title">Task 6: Find files that validly match multiple formats</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><h3 id="p-task-6-6" data-p="task-6-6">Task 06 · detect_polyglot(filepath)</h3><p>Try first: collect and validate candidates independently instead of returning the first signature hit.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 06 · worked solution</p><ol class="method-list"><li><p>A polyglot is one file that more than one format accepts. Read the start of the file once, ask each check whether the bytes satisfy its format, and add each format at most once.</p></li><li><p>Three checks cover the common cases. The first 1024 bytes give the leading format. A ZIP archive is read from its end-of-central-directory record, so <code>zipfile.is_zipfile</code> accepts it even with other data in front, and <code>identify_zip_members</code> names its kind. A PDF reader accepts the <code>%PDF-</code> header anywhere in the first 1024 bytes.</p></li><li><p>Return the formats found as a list: one entry for an ordinary file, more than one for a polyglot. The function also accepts bytes already in memory, which Task 10 uses.</p></li><li><p><strong>The function:</strong></p><pre class="code-sample"><code>def detect_polyglot(filepath):
+    &quot;&quot;&quot;Return a list of every format name this file validly matches.
+    A list with more than one entry means the file is a polyglot.&quot;&quot;&quot;
+    polyglot = []
     if isinstance(filepath, bytes):
         data = filepath
+        magic = data[:1024]
+        archive_source = io.BytesIO(data)
     else:
-        with open(filepath, &quot;rb&quot;) as f:
-            data = f.read()
-    found = []
-
-    def add(kind):
-        if kind not in found:
-            found.append(kind)
-
-    head = identify_file_type(data[:1024])
-    if head not in (&quot;unknown&quot;, &quot;ZIP&quot;) + ZIP_FAMILY:
-        add(head)  # what the first bytes say
-    if zipfile.is_zipfile(io.BytesIO(data)):
-        add(identify_zip_members(io.BytesIO(data)))  # a ZIP is read from its end
-    if b&quot;%PDF-&quot; in data[:1024]:
-        add(&quot;PDF&quot;)  # readers accept the header anywhere in the first 1024 bytes
-    return found</code></pre></li></ol></div></details></section><section id="task-7" aria-labelledby="task-7-title"><h2 id="task-7-title">Task 7: Format an exact hexdump</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-33">Character and byte representations (§3.3)</a></p><h3 id="p-task-7-7" data-p="task-7-7">Task 07 · bytes_to_hexdump(data, width=16)</h3><p>Try first: work from chunks so offsets and columns are stable even on the last, partial line.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 07 · worked solution</p><ol class="method-list"><li><p>For each offset 0, width, 2×width, …, slice at most width bytes. Format the offset as eight uppercase hex digits and each byte as two uppercase hex digits.</p></li><li><p>Pad the hex column to width × 3 characters. This makes the ASCII bar start in one column even when the last chunk is short.</p></li><li><p>Printable ASCII is byte values 0x20 through 0x7E inclusive; render every other value as a dot. Keep the separator, padding, and no-final-newline behavior exact.</p></li><li><p><strong>The whole function:</strong></p><pre class="code-sample"><code>def bytes_to_hexdump(data, width=16):
-    if width &lt;= 0:
-        raise ValueError(&quot;width must be positive&quot;)
-    lines = []
+        magic = read_magic_bytes(filepath, n=1024)
+        archive_source = filepath
+    detected_type = identify_file_type(magic)
+    if detected_type != &quot;unknown&quot;:
+        polyglot.append(detected_type)
+    if zipfile.is_zipfile(archive_source):
+        zip_type = identify_zip_members(archive_source)
+        if zip_type not in polyglot:
+            polyglot.append(zip_type)
+    if magic.find(b&quot;%PDF-&quot;) != -1 and &quot;PDF&quot; not in polyglot:
+        polyglot.append(&quot;PDF&quot;)
+    return polyglot</code></pre></li></ol></div></details></section><section id="task-7" aria-labelledby="task-7-title"><h2 id="task-7-title">Task 7: Format an exact hexdump</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-33">Character and byte representations (§3.3)</a></p><h3 id="p-task-7-7" data-p="task-7-7">Task 07 · bytes_to_hexdump(data, width=16)</h3><p>Try first: work from chunks so offsets and columns are stable even on the last, partial line.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 07 · worked solution</p><ol class="method-list"><li><p>For each offset 0, width, 2×width, …, slice at most width bytes. Format the offset as eight uppercase hex digits and each byte as two uppercase hex digits.</p></li><li><p>Pad the hex column to width × 3 characters. This makes the ASCII bar start in one column even when the last chunk is short.</p></li><li><p>Printable ASCII is byte values 0x20 through 0x7E inclusive; render every other value as a dot. Keep the separator, padding, and no-final-newline behavior exact.</p></li><li><p><strong>The whole function:</strong></p><pre class="code-sample"><code>def bytes_to_hexdump(data, width=16):
+    &quot;&quot;&quot;Return a canonical hexdump string: one line per `width` bytes, as
+    &#x27;OFFSET  HEX BYTES  |ASCII|&#x27; -- exact spacing matters, this is tested
+    against an exact expected string.&quot;&quot;&quot;
+    hexdump = []
     for offset in range(0, len(data), width):
-        chunk = data[offset:offset + width]
-        hex_column = &quot; &quot;.join(f&quot;{byte:02X}&quot; for byte in chunk)
-        hex_column = hex_column.ljust(width * 3)
-        ascii_column = &quot;&quot;.join(chr(b) if 0x20 &lt;= b &lt;= 0x7E else &quot;.&quot;
-                               for b in chunk)
-        lines.append(f&quot;{offset:08X}  {hex_column} |{ascii_column}|&quot;)
-    return &quot;\n&quot;.join(lines)</code></pre></li></ol></div></details></section><section id="task-8" aria-labelledby="task-8-title"><h2 id="task-8-title">Task 8: Classify common text encodings from bytes</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-33">Character and byte representations (§3.3)</a></p><h3 id="p-task-8-8" data-p="task-8-8">Task 08 · detect_text_encoding(filepath)</h3><p>Try first: check BOMs first, then use byte patterns and a strict UTF-8 validity check.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 08 · worked solution</p><ol class="method-list"><li><p>A UTF-8 BOM is EF BB BF; UTF-16 little-endian is FF FE; UTF-16 big-endian is FE FF. BOM checks take priority over heuristics.</p></li><li><p>Without a BOM, UTF-16 text often has many zero bytes in one parity: ASCII-heavy LE text has zeros at odd indexes, while BE has zeros at even indexes. This heuristic needs enough bytes to show the pattern; short no-BOM strings are ambiguous and should be reported as unknown when they contain zero bytes. Binary data can also imitate the pattern.</p></li><li><p>ASCII is a subset of UTF-8, so test all-ASCII bytes first when the result labels distinguish them. For non-ASCII bytes, try strict UTF-8 decoding explicitly; if it fails, use the assignment’s Latin-1 fallback. This is explicit validation, not automatic encoding detection.</p></li><li><p><strong>The function,</strong> written on bytes so Task 10 can reuse it; <code>detect_text_encoding(filepath)</code> only reads the file and passes the bytes on:</p><pre class="code-sample"><code>def detect_text_encoding(filepath):
+        chunk = data[offset : offset + width]
+        hex_bytes = &quot; &quot;.join(f&quot;{byte:02X}&quot; for byte in chunk)
+        hex_column = hex_bytes.ljust(width * 3)
+        ascii_text = &quot;&quot;.join(chr(byte) if 32 &lt;= byte &lt;= 126 else &quot;.&quot; for byte in chunk)
+        offset_text = f&quot;{offset:08X}&quot;
+        line = f&quot;{offset_text}  {hex_column} |{ascii_text}|&quot;
+        hexdump.append(line)
+    return &quot;\n&quot;.join(hexdump)</code></pre></li></ol></div></details></section><section id="task-8" aria-labelledby="task-8-title"><h2 id="task-8-title">Task 8: Classify common text encodings from bytes</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-33">Character and byte representations (§3.3)</a></p><h3 id="p-task-8-8" data-p="task-8-8">Task 08 · detect_text_encoding(filepath)</h3><p>Try first: check BOMs first, then use byte patterns and a strict UTF-8 validity check.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 08 · worked solution</p><ol class="method-list"><li><p>A UTF-8 BOM is EF BB BF; UTF-16 little-endian is FF FE; UTF-16 big-endian is FE FF. BOM checks take priority over heuristics.</p></li><li><p>Without a BOM, UTF-16 text often has many zero bytes in one parity: ASCII-heavy LE text has zeros at odd indexes, BE at even indexes. When more than a quarter of the bytes are zeros in one parity, report that byte order. Binary data can imitate the pattern.</p></li><li><p>All-ASCII bytes are ASCII. Otherwise walk the bytes and check each UTF-8 sequence by hand: a lead byte C2–DF, E0–EF or F0–F4 followed by the right number of continuation bytes 80–BF, with no overlong forms, surrogates or values past U+10FFFF. Any break means Latin-1, which accepts every byte, so the function always returns one of the five names its docstring lists.</p></li><li><p>Whether a file is text at all is a separate question, answered by <code>looks_like_text</code>: a UTF-16 BOM, or no NUL bytes and at most 1% control characters. Tasks 3, 5 and 10 use it to call a file with no signature TXT.</p></li><li><p><strong>The functions, with a bytes version that Task 10 reuses:</strong></p><pre class="code-sample"><code>def detect_text_encoding(filepath):
+    &quot;&quot;&quot;Return one of &quot;UTF-8&quot;, &quot;UTF-16-LE&quot;, &quot;UTF-16-BE&quot;, &quot;ASCII&quot;, &quot;Latin-1&quot;
+    by inspecting BOM/byte patterns only. Do not use chardet or codecs
+    auto-detection -- read the raw bytes yourself.&quot;&quot;&quot;
     with open(filepath, &quot;rb&quot;) as f:
         return detect_text_encoding_bytes(f.read())
 
 def detect_text_encoding_bytes(data):
+    &quot;&quot;&quot;detect_text_encoding for bytes already in memory.&quot;&quot;&quot;
+    even_zeros = sum(data[i] == 0 for i in range(0, len(data), 2))
+    odd_zeros = sum(data[i] == 0 for i in range(1, len(data), 2))
     if data.startswith(b&quot;\xef\xbb\xbf&quot;):
         return &quot;UTF-8&quot;
-    if data.startswith(b&quot;\xff\xfe&quot;):
+    elif data.startswith(b&quot;\xff\xfe&quot;):
         return &quot;UTF-16-LE&quot;
-    if data.startswith(b&quot;\xfe\xff&quot;):
+    elif data.startswith(b&quot;\xfe\xff&quot;):
         return &quot;UTF-16-BE&quot;
-    paired = data[:len(data) - (len(data) % 2)]
-    even_zeros = sum(paired[i] == 0 for i in range(0, len(paired), 2))
-    odd_zeros = sum(paired[i] == 0 for i in range(1, len(paired), 2))
-    if len(paired) &gt;= 8 and odd_zeros &gt; len(paired) // 4 and odd_zeros &gt; even_zeros:
+    if len(data) &gt;= 2 and odd_zeros &gt; even_zeros and odd_zeros &gt; len(data) // 4:
         return &quot;UTF-16-LE&quot;
-    if len(paired) &gt;= 8 and even_zeros &gt; len(paired) // 4 and even_zeros &gt; odd_zeros:
+    elif len(data) &gt;= 2 and even_zeros &gt; odd_zeros and even_zeros &gt; len(data) // 4:
         return &quot;UTF-16-BE&quot;
-    if b&quot;\x00&quot; in data:
-        return &quot;unknown&quot;  # short no-BOM UTF-16 and binary data are ambiguous
-    controls = sum(byte &lt; 0x20 and byte not in (9, 10, 12, 13) for byte in data)
-    if data and controls &gt; len(data) // 100:
-        return &quot;unknown&quot;  # reject mostly binary/control content
-    if not data or all(byte &lt; 0x80 for byte in data):
+    if all(byte &lt; 0x80 for byte in data):
         return &quot;ASCII&quot;
-    try:
-        data.decode(&quot;utf-8&quot;, errors=&quot;strict&quot;)
-        return &quot;UTF-8&quot;
-    except UnicodeDecodeError:
-        return &quot;Latin-1&quot;</code></pre></li></ol></div></details></section><section id="task-9" aria-labelledby="task-9-title"><h2 id="task-9-title">Task 9: Find the first byte after the valid file structure</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><figure class="viz" data-kind="scene" data-scene="view|0|0|12|4|240;rect|0.5|1|3.0|3|light;rect|3.0|1|8.0|3|fill;rect|8.0|1|9.5|3|dark;rect|9.5|1|11.5|3|light;label|1.75|2|Header|c;label|5.5|2|Structured bytes|c;label|8.75|2|End marker|c;label|10.5|2|Trailing data|c"><figcaption><strong>Find a structural boundary.</strong> Read the format fields in order, validate each declared length, then measure the byte immediately after the ending marker. Anything after that offset is a candidate payload; the parser must distinguish it from legal comments or padding.</figcaption></figure><h3 id="p-task-9-9" data-p="task-9-9">Task 09 · find_appended_data(filepath, filetype)</h3><p>Try first: parse the end of the format structure and compare that offset with the full file length.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 09 · worked solution</p><ol class="method-list"><li><p>Find where the format's own structure ends; anything after that offset is a candidate payload. Read the declared lengths in order instead of searching for a marker, because a marker's bytes can also appear inside the data.</p></li><li><p>For PNG, start after the 8-byte signature. Each chunk is a 4-byte big-endian length, a 4-byte type, the data and a 4-byte CRC, so advance by 12 + length and check the CRC. The file ends right after the IEND chunk, even if a text chunk contains the letters “IEND”.</p></li><li><p>For ZIP and its family, the end-of-central-directory record ends the archive: 22 bytes plus the comment length stored in its last two bytes. For PDF, use the last <code>%%EOF</code> and a line ending after it; for JPEG, the last end-of-image marker FF D9. Other formats need their own rules and return <code>None</code> here.</p></li><li><p>Return <code>None</code> when the structure is invalid or truncated, the format is not handled, or the file ends exactly where the structure does.</p></li><li><p><strong>The function (with import zlib):</strong></p><pre class="code-sample"><code>def find_appended_data(filepath, filetype):
+    index = 0
+    while index &lt; len(data):
+        byte = data[index]
+        if byte &lt; 0x80:
+            index += 1
+            continue
+        elif 0xC2 &lt;= byte &lt;= 0xDF:
+            if index + 1 &gt;= len(data) or not 0x80 &lt;= data[index + 1] &lt;= 0xBF:
+                return &quot;Latin-1&quot;
+            index += 2
+            continue
+        elif 0xE0 &lt;= byte &lt;= 0xEF:
+            if index + 2 &gt;= len(data):
+                return &quot;Latin-1&quot;
+            second = data[index + 1]
+            third = data[index + 2]
+            if not 0x80 &lt;= second &lt;= 0xBF or not 0x80 &lt;= third &lt;= 0xBF:
+                return &quot;Latin-1&quot;
+            if byte == 0xE0 and second &lt; 0xA0:
+                return &quot;Latin-1&quot;
+            if byte == 0xED and second &gt; 0x9F:
+                return &quot;Latin-1&quot;
+            index += 3
+            continue
+        elif 0xF0 &lt;= byte &lt;= 0xF4:
+            if index + 3 &gt;= len(data):
+                return &quot;Latin-1&quot;
+            second = data[index + 1]
+            third = data[index + 2]
+            fourth = data[index + 3]
+            if not (
+                0x80 &lt;= second &lt;= 0xBF
+                and 0x80 &lt;= third &lt;= 0xBF
+                and 0x80 &lt;= fourth &lt;= 0xBF
+            ):
+                return &quot;Latin-1&quot;
+            if byte == 0xF0 and second &lt; 0x90:
+                return &quot;Latin-1&quot;
+            if byte == 0xF4 and second &gt; 0x8F:
+                return &quot;Latin-1&quot;
+            index += 4
+            continue
+        else:
+            return &quot;Latin-1&quot;
+    return &quot;UTF-8&quot;
+
+def looks_like_text(data):
+    &quot;&quot;&quot;True when a text reader would accept these bytes: a UTF-16 BOM, or no
+    NUL bytes and at most 1% control characters. UTF-16 without a BOM looks
+    like binary data, so it does not count.&quot;&quot;&quot;
+    encoding = detect_text_encoding_bytes(data)
+    if encoding.startswith(&quot;UTF-16&quot;):
+        return data.startswith((b&quot;\xff\xfe&quot;, b&quot;\xfe\xff&quot;))
+    if b&quot;\x00&quot; in data:
+        return False
+    controls = sum(
+        (byte &lt; 0x20 and byte not in (9, 10, 12, 13))
+        or byte == 0x7F
+        or (encoding == &quot;Latin-1&quot; and 0x80 &lt;= byte &lt;= 0x9F)
+        for byte in data
+    )
+    return controls &lt;= len(data) // 100</code></pre></li></ol></div></details></section><section id="task-9" aria-labelledby="task-9-title"><h2 id="task-9-title">Task 9: Find the first byte after the valid file structure</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch3-data-representation.html#sec-32">Integer representations and binary data (§3.2)</a></p><figure class="viz" data-kind="scene" data-scene="view|0|0|12|4|240;rect|0.5|1|3.0|3|light;rect|3.0|1|8.0|3|fill;rect|8.0|1|9.5|3|dark;rect|9.5|1|11.5|3|light;label|1.75|2|Header|c;label|5.5|2|Structured bytes|c;label|8.75|2|End marker|c;label|10.5|2|Trailing data|c"><figcaption><strong>Find a structural boundary.</strong> Read the format fields in order, validate each declared length, then measure the byte immediately after the ending marker. Anything after that offset is a candidate payload; the parser must distinguish it from legal comments or padding.</figcaption></figure><h3 id="p-task-9-9" data-p="task-9-9">Task 09 · find_appended_data(filepath, filetype)</h3><p>Try first: parse the end of the format structure and compare that offset with the full file length.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 09 · worked solution</p><ol class="method-list"><li><p>Find where the format's own structure ends; anything after that offset is a candidate payload. Read the declared lengths in order instead of searching for a marker, because a marker's bytes can also appear inside the data.</p></li><li><p>For PNG, start after the 8-byte signature. Each chunk is a 4-byte big-endian length, a 4-byte type, the data and a 4-byte CRC, so advance by 12 + length and check the CRC. The file ends right after the IEND chunk, even if a text chunk contains the letters “IEND”.</p></li><li><p>For GIF, walk the blocks after the header, the screen descriptor and any colour table: extensions (21) and images (2C) each end with a zero-length sub-block, and the trailer byte 3B ends the file. Searching for the last 3B instead would stop inside a payload that contains that byte.</p></li><li><p>ZIP and its family end with the end-of-central-directory record: 22 bytes plus the comment length in its last two bytes. PDF ends at the last <code>%%EOF</code> and the line ending after it; JPEG at the last end-of-image marker FF D9. BMP stores its file size in bytes 2–5, SQLite gives page size × page count, a GZIP member ends where zlib reports unused data, RTF at the brace that closes the first one, and ELF at the furthest end of its headers, segments and sections.</p></li><li><p>Return <code>None</code> when the structure is invalid or truncated, the format is not handled, or the file ends exactly where the structure does.</p></li><li><p><strong>The function (with import zlib):</strong></p><pre class="code-sample"><code>def find_appended_data(filepath, filetype):
+    &quot;&quot;&quot;Return the byte offset where filetype&#x27;s legitimate structure ends
+    (e.g. right after PNG&#x27;s IEND chunk), or None if the file ends exactly
+    where expected. Anything past this offset is a suspicious payload.&quot;&quot;&quot;
     if isinstance(filepath, bytes):
         data = filepath
     else:
         with open(filepath, &quot;rb&quot;) as f:
             data = f.read()
-    end = None
-    if filetype == &quot;PNG&quot; and data.startswith(SIGNATURES[&quot;PNG&quot;][0]):
-        pos = 8  # after the PNG signature
-        while pos + 12 &lt;= len(data):
-            length = int.from_bytes(data[pos:pos + 4], &quot;big&quot;)
-            kind = data[pos + 4:pos + 8]
-            chunk_end = pos + 12 + length  # length + type + data + CRC
+    if filetype == &quot;PNG&quot;:
+        # Walk the chunks (4-byte length, 4-byte type, data, 4-byte CRC), so
+        # the text &quot;IEND&quot; inside another chunk&#x27;s data is not mistaken for the end.
+        if not data.startswith(SIGNATURES[&quot;PNG&quot;][0]):
+            return None
+        offset = len(SIGNATURES[&quot;PNG&quot;][0])
+        while offset + 12 &lt;= len(data):
+            length = int.from_bytes(data[offset : offset + 4], &quot;big&quot;)
+            chunk_type = data[offset + 4 : offset + 8]
+            chunk_end = offset + 12 + length
             if chunk_end &gt; len(data):
                 return None  # truncated chunk
-            chunk = data[pos + 8:pos + 8 + length]
-            if zlib.crc32(kind + chunk) != int.from_bytes(data[pos + 8 + length:chunk_end], &quot;big&quot;):
+            stored_crc = int.from_bytes(data[chunk_end - 4 : chunk_end], &quot;big&quot;)
+            if zlib.crc32(data[offset + 4 : chunk_end - 4]) != stored_crc:
                 return None  # corrupted chunk
-            if kind == b&quot;IEND&quot;:
-                end = chunk_end
-                break
-            pos = chunk_end
-    elif filetype in (&quot;ZIP&quot;,) + ZIP_FAMILY:
-        eocd = data.rfind(b&quot;PK\x05\x06&quot;)  # end-of-central-directory record
-        if eocd != -1 and eocd + 22 &lt;= len(data):
-            end = eocd + 22 + int.from_bytes(data[eocd + 20:eocd + 22], &quot;little&quot;)
-    elif filetype == &quot;PDF&quot;:
-        marker = data.rfind(b&quot;%%EOF&quot;)
-        if marker != -1:
-            end = marker + 5
-            while end &lt; len(data) and data[end] in b&quot;\r\n&quot;:
-                end += 1  # a line ending after %%EOF still belongs to the file
+            offset = chunk_end
+            if chunk_type == b&quot;IEND&quot;:
+                if offset &gt;= len(data):
+                    return None
+                return offset
+        return None
     elif filetype == &quot;JPEG&quot;:
-        marker = data.rfind(b&quot;\xff\xd9&quot;)  # end-of-image marker
-        if marker != -1:
-            end = marker + 2
-    if end is None or end &gt;= len(data):
-        return None  # invalid, unsupported, or nothing after the structure
-    return end</code></pre></li></ol></div></details></section><section id="task-10" aria-labelledby="task-10-title"><h2 id="task-10-title">Task 10: Aggregate the forensic report and write the personalized justification</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-10-10" data-p="task-10-10">Task 10 · generate_forensics_report(root_dir)</h3><p>Try first: reuse one read per file, make a JSON-safe record, then measure the runtime on 500 or more files.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 10 · worked solution</p><ol class="method-list"><li><p>Walk every path once and read each file once; pass those bytes to the signature, encoding, hexdump, polyglot and appended-data checks, and hash the same bytes with <code>hashlib.sha256</code>. Reopening the file for each check is what makes a naive report slow on 500 or more files.</p></li><li><p>For each file, record its path, first bytes, actual and claimed type, checksum, text encoding, polyglot formats, appended-data offsets and a short hexdump. If no signature matches but the bytes are text, the actual type is TXT. Keep every value to strings, numbers, lists, dicts, booleans and <code>None</code>, so <code>json.dumps</code> accepts the report.</p></li><li><p>Collect files whose claimed and actual types differ in their own list. Time the run with <code>time.perf_counter</code> on at least 500 files and report what you measured.</p></li><li><p><strong>The function (with import hashlib, io, os, zipfile):</strong></p><pre class="code-sample"><code>def generate_forensics_report(root_dir):
-    report = {&quot;mismatches&quot;: [], &quot;files&quot;: []}
-    for folder, directories, names in os.walk(root_dir):
-        directories.sort()
-        for name in sorted(names):
-            path = os.path.join(folder, name)
-            with open(path, &quot;rb&quot;) as f:
-                data = f.read()  # one read per file; every check below reuses it
-            claimed = EXTENSION_TYPES.get(os.path.splitext(name)[1].lower(), &quot;unknown&quot;)
-            actual = identify_file_type(data[:4096])
-            if actual in (&quot;ZIP&quot;,) + ZIP_FAMILY and zipfile.is_zipfile(io.BytesIO(data)):
-                actual = identify_zip_members(io.BytesIO(data))
-            encoding = detect_text_encoding_bytes(data)
-            if actual == &quot;unknown&quot; and encoding != &quot;unknown&quot;:
-                actual = &quot;TXT&quot;  # infer from bytes, never from the suffix
-            types = detect_polyglot(data)
-            appended = {kind: offset for kind in types
-                        if (offset := find_appended_data(data, kind)) is not None}
-            report[&quot;files&quot;].append({
-                &quot;path&quot;: path, &quot;magic_hex&quot;: data[:16].hex(),
-                &quot;actual_type&quot;: actual, &quot;claimed_type&quot;: claimed,
-                &quot;sha256&quot;: hashlib.sha256(data).hexdigest(),
-                &quot;text_encoding&quot;: encoding, &quot;polyglot_types&quot;: types,
-                &quot;appended_offsets&quot;: appended,
-                &quot;hexdump_preview&quot;: bytes_to_hexdump(data[:64])})
-            if claimed != actual:
-                report[&quot;mismatches&quot;].append({&quot;path&quot;: path,
-                    &quot;claimed_type&quot;: claimed, &quot;actual_type&quot;: actual})
+        eoi_index = data.rfind(b&quot;\xff\xd9&quot;)
+        if eoi_index == -1:
+            return None
+        end_offset = eoi_index + 2
+        if end_offset == len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;PDF&quot;:
+        eof_index = data.rfind(b&quot;%%EOF&quot;)
+        if eof_index == -1:
+            return None
+        end_offset = eof_index + 5
+        while end_offset &lt; len(data) and data[end_offset] in b&quot;\r\n&quot;:
+            end_offset += 1  # the line ending after %%EOF belongs to the file
+        if end_offset == len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;GIF&quot;:
+        # Walk the blocks, so a 0x3B byte inside image data or a payload is
+        # not mistaken for the trailer.
+        if len(data) &lt; 13 or not data.startswith(tuple(SIGNATURES[&quot;GIF&quot;])):
+            return None
+        offset = 13  # header (6) + logical screen descriptor (7)
+        if data[10] &amp; 0x80:  # global colour table
+            offset += 3 * 2 ** ((data[10] &amp; 0x07) + 1)
+        while offset &lt; len(data):
+            block = data[offset]
+            if block == 0x3B:  # trailer
+                end_offset = offset + 1
+                if end_offset == len(data):
+                    return None
+                return end_offset
+            if block == 0x21:  # extension: introducer, label, sub-blocks
+                offset += 2
+            elif block == 0x2C:  # image: descriptor, local table, LZW size, sub-blocks
+                if offset + 10 &gt; len(data):
+                    return None
+                flags = data[offset + 9]
+                offset += 10
+                if flags &amp; 0x80:
+                    offset += 3 * 2 ** ((flags &amp; 0x07) + 1)
+                offset += 1
+            else:
+                return None
+            while offset &lt; len(data) and data[offset] != 0:
+                offset += 1 + data[offset]  # sub-block: size byte, then data
+            offset += 1  # block terminator
+        return None
+    elif filetype in (&quot;ZIP&quot;, &quot;DOCX&quot;, &quot;XLSX&quot;, &quot;PPTX&quot;, &quot;JAR&quot;):
+        eocd_index = data.rfind(b&quot;PK\x05\x06&quot;)
+        if eocd_index == -1 or eocd_index + 22 &gt; len(data):
+            return None
+        comment_length = int.from_bytes(
+            data[eocd_index + 20 : eocd_index + 22], &quot;little&quot;
+        )
+        end_offset = eocd_index + 22 + comment_length
+        if end_offset &gt; len(data) or end_offset == len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;BMP&quot;:
+        if len(data) &lt; 14 or not data.startswith(b&quot;BM&quot;):
+            return None
+        end_offset = int.from_bytes(data[2:6], &quot;little&quot;)
+        if end_offset &lt; 14 or end_offset &gt;= len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;RTF&quot;:
+        if not data.startswith(b&quot;{\\rtf&quot;):
+            return None
+        depth = 0
+        escaped = False
+        # shortcut: assumes no \binN binary sections.
+        for index, byte in enumerate(data):
+            if escaped:
+                escaped = False
+            elif byte == 0x5C:  # backslash
+                escaped = True
+            elif byte == 0x7B:  # {
+                depth += 1
+            elif byte == 0x7D:  # }
+                depth -= 1
+                if depth == 0:
+                    end_offset = index + 1
+                    if end_offset == len(data):
+                        return None
+                    return end_offset
+        return None
+    elif filetype == &quot;GZIP&quot;:
+        # shortcut: treats a later concatenated GZIP member as appended data; loop over members if needed.
+        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        pending = data
+        try:
+            while pending and not decompressor.eof:
+                decompressor.decompress(pending, max_length=65536)
+                pending = decompressor.unconsumed_tail
+        except zlib.error:
+            return None
+        if not decompressor.eof:
+            return None
+        end_offset = len(data) - len(decompressor.unused_data)
+        if end_offset == len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;ELF&quot;:
+        if not data.startswith(b&quot;\x7fELF&quot;) or len(data) &lt; 16:
+            return None
+        elf_class = data[4]
+        elf_data = data[5]
+        if elf_class not in (1, 2) or elf_data not in (1, 2):
+            return None
+
+        byteorder = &quot;little&quot; if elf_data == 1 else &quot;big&quot;
+        header_size = 52 if elf_class == 1 else 64
+        if len(data) &lt; header_size:
+            return None
+
+        if elf_class == 1:
+            program_table_offset = int.from_bytes(data[28:32], byteorder)
+            section_table_offset = int.from_bytes(data[32:36], byteorder)
+            program_entry_size = int.from_bytes(data[42:44], byteorder)
+            program_count = int.from_bytes(data[44:46], byteorder)
+            section_entry_size = int.from_bytes(data[46:48], byteorder)
+            section_count = int.from_bytes(data[48:50], byteorder)
+        else:
+            program_table_offset = int.from_bytes(data[32:40], byteorder)
+            section_table_offset = int.from_bytes(data[40:48], byteorder)
+            program_entry_size = int.from_bytes(data[54:56], byteorder)
+            program_count = int.from_bytes(data[56:58], byteorder)
+            section_entry_size = int.from_bytes(data[58:60], byteorder)
+            section_count = int.from_bytes(data[60:62], byteorder)
+        program_table_end = program_table_offset + program_entry_size * program_count
+        section_table_end = section_table_offset + section_entry_size * section_count
+        if program_table_end &gt; len(data) or section_table_end &gt; len(data):
+            return None
+        end_offset = max(header_size, program_table_end, section_table_end)
+        minimum_program_entry_size = 32 if elf_class == 1 else 56
+        if program_count and program_entry_size &lt; minimum_program_entry_size:
+            return None
+
+        for index in range(program_count):
+            entry_start = program_table_offset + index * program_entry_size
+            if elf_class == 1:
+                segment_offset = int.from_bytes(
+                    data[entry_start + 4 : entry_start + 8], byteorder
+                )
+                segment_size = int.from_bytes(
+                    data[entry_start + 16 : entry_start + 20], byteorder
+                )
+            else:
+                segment_offset = int.from_bytes(
+                    data[entry_start + 8 : entry_start + 16], byteorder
+                )
+                segment_size = int.from_bytes(
+                    data[entry_start + 32 : entry_start + 40], byteorder
+                )
+            segment_end = segment_offset + segment_size
+            if segment_end &gt; len(data):
+                return None
+            end_offset = max(end_offset, segment_end)
+        minimum_section_entry_size = 40 if elf_class == 1 else 64
+        if section_count and section_entry_size &lt; minimum_section_entry_size:
+            return None
+
+        # shortcut: ignores ELF extended table counts; parse section zero if needed.
+        for index in range(section_count):
+            entry_start = section_table_offset + index * section_entry_size
+            section_type = int.from_bytes(
+                data[entry_start + 4 : entry_start + 8], byteorder
+            )
+            if section_type == 8:
+                continue
+
+            if elf_class == 1:
+                section_offset = int.from_bytes(
+                    data[entry_start + 16 : entry_start + 20], byteorder
+                )
+                section_size = int.from_bytes(
+                    data[entry_start + 20 : entry_start + 24], byteorder
+                )
+            else:
+                section_offset = int.from_bytes(
+                    data[entry_start + 24 : entry_start + 32], byteorder
+                )
+                section_size = int.from_bytes(
+                    data[entry_start + 32 : entry_start + 40], byteorder
+                )
+
+            section_end = section_offset + section_size
+            if section_end &gt; len(data):
+                return None
+            end_offset = max(end_offset, section_end)
+        if end_offset == len(data):
+            return None
+        return end_offset
+    elif filetype == &quot;SQLite&quot;:
+        if len(data) &lt; 100 or not data.startswith(b&quot;SQLite format 3\x00&quot;):
+            return None
+        page_size = int.from_bytes(data[16:18], &quot;big&quot;)
+        if page_size == 1:
+            page_size = 65536
+        if page_size &lt; 512 or page_size &gt; 65536 or page_size &amp; (page_size - 1):
+            return None
+
+        page_count = int.from_bytes(data[28:32], &quot;big&quot;)
+        change_counter = int.from_bytes(data[24:28], &quot;big&quot;)
+        valid_for = int.from_bytes(data[92:96], &quot;big&quot;)
+        if page_count == 0 or change_counter != valid_for:
+            return None
+        end_offset = page_size * page_count
+        if end_offset &gt; len(data) or end_offset == len(data):
+            return None
+        return end_offset</code></pre></li></ol></div></details></section><section id="task-10" aria-labelledby="task-10-title"><h2 id="task-10-title">Task 10: Aggregate the forensic report and write the personalized justification</h2><p class="topic-link"><strong>Connected topic:</strong> <a href="ch2-computers.html#sec-21">Computers, programs, and data representation (Chapter 2)</a></p><h3 id="p-task-10-10" data-p="task-10-10">Task 10 · generate_forensics_report(root_dir)</h3><p>Try first: reuse one read per file, make a JSON-safe record, then measure the runtime on 500 or more files.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Task 10 · worked solution</p><ol class="method-list"><li><p>Walk the folders in sorted order, so the report is diffable, and read each file once; pass those bytes to the signature, encoding, hexdump, polyglot and appended-data checks, and hash the same bytes with <code>hashlib.sha256</code>. Reopening the file for each check is what makes a naive report slow on 500 or more files.</p></li><li><p>For each file, record its path, first bytes, actual and claimed type, checksum, text encoding, polyglot formats, appended-data offsets and a short hexdump. If no signature matches but the bytes are text, the actual type is TXT. Keep every value to strings, numbers, lists, dicts, booleans and <code>None</code>, so <code>json.dumps</code> accepts the report.</p></li><li><p>Collect files whose claimed and actual types differ in their own list. Time the run with <code>time.perf_counter</code> on at least 500 files and report what you measured.</p></li><li><p><strong>The function (with import hashlib, io, os, zipfile):</strong></p><pre class="code-sample"><code>def generate_forensics_report(root_dir):
+    &quot;&quot;&quot;Aggregate find_mismatched_extensions, detect_polyglot, and
+    find_appended_data over every file under root_dir into one
+    JSON-serializable dict. Must complete on 500+ files within a
+    reasonable time budget (avoid re-reading each file more than once).&quot;&quot;&quot;
+    report = {
+        &quot;mismatches&quot;: [],
+        &quot;files&quot;: [],
+    }
+    for folder, subfolders, filenames in os.walk(root_dir):
+        subfolders.sort()  # a fixed order makes the report diffable
+        for filename in sorted(filenames):
+            filepath = os.path.join(folder, filename)
+            with open(filepath, &quot;rb&quot;) as f:
+                data = f.read()  # one read per file; every check reuses it
+                detected = actual_type(data[:4096], io.BytesIO(data))
+                extension = os.path.splitext(filename)[1].lower()
+                claimed_type = EXTENSION_TYPES.get(extension, &quot;unknown&quot;)
+                if claimed_type != detected:
+                    report[&quot;mismatches&quot;].append(
+                        {
+                            &quot;path&quot;: filepath,
+                            &quot;claimed_type&quot;: claimed_type,
+                            &quot;actual_type&quot;: detected,
+                        }
+                    )
+                polyglot_types = detect_polyglot(data)
+                appended_offsets = {}
+                for matched_type in polyglot_types:
+                    offset = find_appended_data(data, matched_type)
+                    if offset is not None:
+                        appended_offsets[matched_type] = offset
+
+                report[&quot;files&quot;].append(
+                    {
+                        &quot;path&quot;: filepath,
+                        &quot;magic_hex&quot;: data[:16].hex(),
+                        &quot;actual_type&quot;: detected,
+                        &quot;claimed_type&quot;: claimed_type,
+                        &quot;sha256&quot;: hashlib.sha256(data).hexdigest(),
+                        &quot;text_encoding&quot;: detect_text_encoding_bytes(data),
+                        &quot;polyglot_types&quot;: polyglot_types,
+                        &quot;appended_offsets&quot;: appended_offsets,
+                        &quot;hexdump_preview&quot;: bytes_to_hexdump(data[:64]),
+                    }
+                )
     return report</code></pre></li></ol></div></details><h3 id="p-task-10-written-justification-use-your-own-sampl" data-p="task-10-written-justification-use-your-own-sampl">Written justification · use your own sample offsets</h3><p>Try first: record the polyglot file and appended-data boundary from your assigned samples; the seeded filenames and offsets differ by learner.</p><details class="answers"><summary>Attempted it? Open the worked steps</summary><div class="worked"><p class="worked-title">Written justification · worked solution</p><ol class="method-list"><li><p>For the polyglot, name the file from your samples directory, list every format your validators accepted, and identify the byte evidence for each. Explain why both structures are valid rather than citing two coincidental marker strings.</p></li><li><p>For the appended payload, report the file type, the end-marker or structural rule used, the returned byte offset, total file length, and number of trailing bytes (file length minus the offset). Include a short hexdump around the boundary.</p></li><li><p>The guide intentionally does not publish a fixed filename or offset: this assignment seeds personalized examples. Run your own report and paste your actual results into your submission.</p></li><li><p><strong>A starting point</strong> for finding your two rows:</p><pre class="code-sample"><code># Use your own generated files; never copy another learner&#x27;s offsets.
 print(report[&quot;files&quot;])  # select the row with multiple valid types
 # Then compare appended_offsets[type] with that file&#x27;s byte length.</code></pre></li></ol></div></details></section>

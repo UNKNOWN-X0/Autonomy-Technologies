@@ -1,17 +1,17 @@
-# Graph Report - Autonomy-Technologies  (2026-12-02)
+# Graph Report - Autonomy-Technologies  (2026-12-07)
 
 ## Corpus Check
-- 128 files · ~553,095 words
+- 128 files · ~561,685 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .css 5, (none) 3, .woff2 1)
 
 ## Summary
-- 1792 nodes · 3313 edges · 104 communities (88 shown, 16 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 387 edges (avg confidence: 0.85)
+- 1792 nodes · 3316 edges · 104 communities (88 shown, 16 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 389 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c1b3563`
+- Built from commit: `184fa93b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -394,7 +394,7 @@ Cohesion: 0.21
 Nodes (10): assert, context(), fake(), fs, loadExperiments(), path, ROOT, runEngine() (+2 more)
 
 ### Community 68 - "guide-to-tex.py"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (5): Conv, est(), find(), grow_delims(), main()
 
 ### Community 69 - "APDR Chapter 9 lab"
@@ -431,7 +431,7 @@ Nodes (3): mount(), challenge(), paint()
 
 ### Community 79 - "build-search.py"
 Cohesion: 0.16
-Nodes (7): build(), add(), clean(), descendants(), Element, main(), PageParser
+Nodes (6): build(), clean(), descendants(), Element, main(), PageParser
 
 ### Community 84 - "Markup and notation standard"
 Cohesion: 0.29
@@ -482,8 +482,8 @@ Cohesion: 0.36
 Nodes (8): assetResponse(), fetchPage(), isSaved(), keepSaved(), pageResponse(), pagesAvailable(), SHELL, tellClients()
 
 ### Community 99 - "coord_pieces"
-Cohesion: 0.32
-Nodes (5): coord_pieces(), axis(), fit(), tip_label(), vec()
+Cohesion: 0.31
+Nodes (6): add(), coord_pieces(), axis(), fit(), tip_label(), vec()
 
 ### Community 101 - "content-error.yml"
 Cohesion: 0.15
@@ -515,7 +515,7 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Lab standard` connect `Lab standard` to `Project docs map`?**
-  _High betweenness centrality (0.188) - this node is a cross-community bridge._
+  _High betweenness centrality (0.209) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `run()` (e.g. with `ch7-physics.js` and `str()`) actually correct?**
   _`run()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `Study Pages preview showing Electrical Engineering 1 and Mathematics for Engineers I course cards`, `Jekyll site CI` to the rest of the system?**
