@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -264,7 +267,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 1: IEEE 754 bit fields}
 
 \begin{workedbox}{Task 01 \ensuremath{\cdot} worked solution}
-\Needspace{18\baselineskip}
 \begin{enumerate}
 \item The function returns three fields separated by spaces: one sign bit, eleven exponent bits, and 52 fraction bits. The stored exponent uses bias 1023; the leading 1 of a normal number is implicit and is not part of the fraction field.
 \item For \textit{x} = 13.25, the binary value is 1101.01\textsubscript{2} = 1.10101\textsubscript{2} \ensuremath{\times} 2\textsuperscript{3}. The sign is 0, the stored exponent is 3 + 1023 = 1026 = 10000000010\textsubscript{2}, and the fraction begins 10101 followed by zeroes to make 52 bits.
@@ -272,15 +274,16 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Check that the three returned field lengths are 1, 11, and 52 and that concatenating them gives exactly 64 bits. The fraction starts after the leading normalized 1; do not include that hidden bit.
 \item \Needspace{3\baselineskip}
 \textbf{The function} (with \texttt{import struct}):
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def to\_ieee754\_bits(x):}\par
-\noindent\hspace*{1em}\texttt{raw = struct.pack("!d", x)}\par
-\noindent\hspace*{1em}\texttt{bits = f"\{int.from\_bytes(raw, 'big'):064b\}"}\par
-\noindent\hspace*{1em}\texttt{sign = bits[:1]}\par
-\noindent\hspace*{1em}\texttt{exponent = bits[1:12]}\par
-\noindent\hspace*{1em}\texttt{mantissa = bits[12:]}\par
-\noindent\hspace*{1em}\texttt{return f"\{sign\} \{exponent\} \{mantissa\}"}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def to\_ieee754\_bits(x):}
+\codeline{1.8em}{raw = struct.pack("!d", x)}
+\codeline{1.8em}{bits = f"\{int.from\_bytes(raw, 'big'):064b\}"}
+\codeline{1.8em}{sign = bits[:1]}
+\codeline{1.8em}{exponent = bits[1:12]}
+\codeline{1.8em}{mantissa = bits[12:]}
+\codeline{1.8em}{return f"\{sign\} \{exponent\} \{mantissa\}"}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -288,7 +291,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 2: Classify IEEE 754 values}
 
 \begin{workedbox}{Task 02 \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item Use the sign/exponent/fraction fields from Task 1. The sign does not change whether a value is zero, subnormal, normal, infinity or NaN.
 \item If all 11 exponent bits are zero, an all-zero fraction means zero and a nonzero fraction means subnormal. If all exponent bits are one, an all-zero fraction means infinity and a nonzero fraction means NaN. Every other exponent pattern is normal.
@@ -296,15 +298,16 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Check representatives: 0.0 \ensuremath{\to} zero; the smallest positive subnormal \ensuremath{\to} subnormal; 1.0 \ensuremath{\to} normal; positive infinity \ensuremath{\to} inf; and a NaN \ensuremath{\to} nan. A negative zero must still classify as zero.
 \item \Needspace{3\baselineskip}
 \textbf{The function,} built on Task 1:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def classify\_float(x):}\par
-\noindent\hspace*{1em}\texttt{sign, exponent, fraction = to\_ieee754\_bits(x).split()}\par
-\noindent\hspace*{1em}\texttt{if exponent == "0" * 11:}\par
-\noindent\hspace*{3em}\texttt{return "zero" if fraction == "0" * 52 else "subnormal"}\par
-\noindent\hspace*{1em}\texttt{if exponent == "1" * 11:}\par
-\noindent\hspace*{3em}\texttt{return "inf" if fraction == "0" * 52 else "nan"}\par
-\noindent\hspace*{1em}\texttt{return "normal"}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def classify\_float(x):}
+\codeline{1.8em}{sign, exponent, fraction = to\_ieee754\_bits(x).split()}
+\codeline{1.8em}{if exponent == "0" * 11:}
+\codeline{3.6em}{return "zero" if fraction == "0" * 52 else "subnormal"}
+\codeline{1.8em}{if exponent == "1" * 11:}
+\codeline{3.6em}{return "inf" if fraction == "0" * 52 else "nan"}
+\codeline{1.8em}{return "normal"}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -312,7 +315,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 3: Count representable floats between two values}
 
 \begin{workedbox}{Task 03 \ensuremath{\cdot} worked solution}
-\Needspace{20\baselineskip}
 \begin{enumerate}
 \item Raw IEEE bit patterns do not sort numerically across the sign boundary: negative values have the sign bit set and their magnitude ordering runs backward. First map each pattern to a monotonic integer key.
 \item For a negative pattern, invert every bit and add one; for a nonnegative pattern, set the sign bit. The added one maps negative zero onto positive zero, so the two encodings share one numeric key. Then the absolute difference counts representable steps. Treat NaNs as unordered and define the behavior explicitly; this solution raises \texttt{ValueError} for them.
@@ -320,20 +322,21 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Check adjacent values with \texttt{math.nextafter} in both the positive and negative regions: their distance should be one. Check symmetry by swapping the arguments. Do not subtract the floats themselves; that measures numeric separation, not ULP steps.
 \item \Needspace{3\baselineskip}
 \textbf{The ordering key and the distance:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def \_ordered\_key(x):}\par
-\noindent\hspace*{1em}\texttt{if classify\_float(x) == "nan":}\par
-\noindent\hspace*{3em}\texttt{raise ValueError("ULP distance is undefined for NaN")}\par
-\noindent\hspace*{1em}\texttt{raw = int(to\_ieee754\_bits(x).replace(" ", ""), 2)}\par
-\noindent\hspace*{1em}\texttt{sign = 1 \ensuremath{<}\ensuremath{<} 63}\par
-\noindent\hspace*{1em}\texttt{mask = (1 \ensuremath{<}\ensuremath{<} 64) - 1}\par
-\noindent\hspace*{1em}\texttt{return ((~raw \& mask) + 1) if raw \& sign else (raw | sign)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def ulp\_distance(a, b):}\par
-\noindent\hspace*{1em}\texttt{if a == b: \# includes +0.0 and -0.0}\par
-\noindent\hspace*{3em}\texttt{return 0}\par
-\noindent\hspace*{1em}\texttt{return abs(\_ordered\_key(a) - \_ordered\_key(b))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def \_ordered\_key(x):}
+\codeline{1.8em}{if classify\_float(x) == "nan":}
+\codeline{3.6em}{raise ValueError("ULP distance is undefined for NaN")}
+\codeline{1.8em}{raw = int(to\_ieee754\_bits(x).replace(" ", ""), 2)}
+\codeline{1.8em}{sign = 1 \ensuremath{<}\ensuremath{<} 63}
+\codeline{1.8em}{mask = (1 \ensuremath{<}\ensuremath{<} 64) - 1}
+\codeline{1.8em}{return ((~raw \& mask) + 1) if raw \& sign else (raw | sign)}
+\codeline{0.0em}{}
+\codeline{0.0em}{def ulp\_distance(a, b):}
+\codeline{1.8em}{if a == b: \# includes +0.0 and -0.0}
+\codeline{3.6em}{return 0}
+\codeline{1.8em}{return abs(\_ordered\_key(a) - \_ordered\_key(b))}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -341,7 +344,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 4: Compare ordinary and compensated sums}
 
 \begin{workedbox}{Task 04 \ensuremath{\cdot} worked solution}
-\Needspace{20\baselineskip}
 \begin{enumerate}
 \item A floating-point addition aligns exponents, adds significands, and rounds the result back to the available precision. In binary64, a value that is too small to affect a much larger running total can disappear during that rounding.
 \item The naive version performs the specified left-to-right accumulation from 0.0. Its answer can depend on order; cancellation can expose rounding errors introduced earlier.
@@ -349,13 +351,14 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Use this small example to validate behavior, but calculate the exact drift for your own assigned dataset separately. The assignment asks for the naive-versus-Kahan difference in cents: compute \texttt{100 * abs(naive\_total - kahan\_total)} because the transaction amounts are in dollars, and report the full result in cents with the input order. For the exact difference between the two stored float results, subtract their \texttt{Decimal.from\_float(...)} values before multiplying by 100; do not round it to a few guessed decimal places.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def naive\_sum(values):}\par
-\noindent\hspace*{1em}\texttt{total = 0.0}\par
-\noindent\hspace*{1em}\texttt{for value in values:}\par
-\noindent\hspace*{3em}\texttt{total += value}\par
-\noindent\hspace*{1em}\texttt{return total}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def naive\_sum(values):}
+\codeline{1.8em}{total = 0.0}
+\codeline{1.8em}{for value in values:}
+\codeline{3.6em}{total += value}
+\codeline{1.8em}{return total}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -363,7 +366,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 5: Implement Kahan compensated summation}
 
 \begin{workedbox}{Task 05 \ensuremath{\cdot} worked solution}
-\Needspace{17\baselineskip}
 \begin{enumerate}
 \item Kahan summation keeps a running total and a compensation for low-order bits lost in the previous addition. The correction is not an extra exact accumulator; it recovers some information that ordinary addition rounded away.
 \item For each value, subtract the saved correction to form adjusted. Add adjusted to the total, then estimate the new lost part as (updated - total) - adjusted. Save that amount for the next iteration.
@@ -371,17 +373,18 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Check the empty input returns 0.0 and compare the adversarial example from Task 4 with \texttt{naive\_sum}. Kahan often improves accuracy, but it does not guarantee the correctly rounded exact sum for every sequence.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def kahan\_sum(values):}\par
-\noindent\hspace*{1em}\texttt{total = 0.0}\par
-\noindent\hspace*{1em}\texttt{correction = 0.0}\par
-\noindent\hspace*{1em}\texttt{for value in values:}\par
-\noindent\hspace*{3em}\texttt{adjusted = value - correction}\par
-\noindent\hspace*{3em}\texttt{updated = total + adjusted}\par
-\noindent\hspace*{3em}\texttt{correction = (updated - total) - adjusted}\par
-\noindent\hspace*{3em}\texttt{total = updated}\par
-\noindent\hspace*{1em}\texttt{return total}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def kahan\_sum(values):}
+\codeline{1.8em}{total = 0.0}
+\codeline{1.8em}{correction = 0.0}
+\codeline{1.8em}{for value in values:}
+\codeline{3.6em}{adjusted = value - correction}
+\codeline{3.6em}{updated = total + adjusted}
+\codeline{3.6em}{correction = (updated - total) - adjusted}
+\codeline{3.6em}{total = updated}
+\codeline{1.8em}{return total}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -389,7 +392,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 6: Detect likely catastrophic cancellation}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{18\baselineskip}
 \begin{enumerate}
 \item Subtracting two large, nearly equal values cancels their leading digits, so the result keeps far fewer reliable significant digits than either input. The exercise uses a practical test: flag the subtraction when |\textit{a} \ensuremath{-} \textit{b}| \ensuremath{\leq} max(|\textit{a}|, |\textit{b}|) \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}52} and \textit{a} \ensuremath{\neq} \textit{b}.
 \item Reject NaN and infinity first, so that infinity minus infinity cannot produce a misleading comparison. Then return \texttt{False} for equal operands: their difference is exactly 0, nothing is lost, and 10\textsuperscript{20} \ensuremath{-} 10\textsuperscript{20} must not be flagged.
@@ -397,17 +399,18 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item The test flags a risk; it does not measure the actual error. Subtracting two nearby stored floats can itself be exact, while both operands already carry rounding error from earlier steps.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def detect\_catastrophic\_cancellation(a, b):}\par
-\noindent\hspace*{1em}\texttt{if classify\_float(a) not in \{"zero", "subnormal", "normal"\}:}\par
-\noindent\hspace*{3em}\texttt{return False}\par
-\noindent\hspace*{1em}\texttt{if classify\_float(b) not in \{"zero", "subnormal", "normal"\}:}\par
-\noindent\hspace*{3em}\texttt{return False}\par
-\noindent\hspace*{1em}\texttt{if a == b:}\par
-\noindent\hspace*{3em}\texttt{return False \# exactly 0: nothing is lost}\par
-\noindent\hspace*{1em}\texttt{scale = max(abs(a), abs(b))}\par
-\noindent\hspace*{1em}\texttt{return abs(a - b) \ensuremath{<}= scale * 2**-52}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def detect\_catastrophic\_cancellation(a, b):}
+\codeline{1.8em}{if classify\_float(a) not in \{"zero", "subnormal", "normal"\}:}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{if classify\_float(b) not in \{"zero", "subnormal", "normal"\}:}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{if a == b:}
+\codeline{3.6em}{return False \# exactly 0: nothing is lost}
+\codeline{1.8em}{scale = max(abs(a), abs(b))}
+\codeline{1.8em}{return abs(a - b) \ensuremath{<}= scale * 2**-52}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -415,7 +418,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 7: Compare floats with a relative tolerance}
 
 \begin{workedbox}{Task 07 \ensuremath{\cdot} worked solution}
-\Needspace{17\baselineskip}
 \begin{enumerate}
 \item Exact equality is too strict for computed results, because rounding leaves small differences. Compare the difference with a tolerance instead.
 \item NaN equals nothing, not even itself. Two infinities are equal only when both are infinite with the same sign; do not compare them with finite arithmetic.
@@ -423,17 +425,18 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item The rule is symmetric, because max and the absolute difference do not depend on the order: swapping \textit{a} and \textit{b} gives the same answer.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def safe\_float\_equal(a, b, tol=1e-9):}\par
-\noindent\hspace*{1em}\texttt{kind\_a = classify\_float(a)}\par
-\noindent\hspace*{1em}\texttt{kind\_b = classify\_float(b)}\par
-\noindent\hspace*{1em}\texttt{if kind\_a == "nan" or kind\_b == "nan":}\par
-\noindent\hspace*{3em}\texttt{return False}\par
-\noindent\hspace*{1em}\texttt{if kind\_a == "inf" or kind\_b == "inf":}\par
-\noindent\hspace*{3em}\texttt{return kind\_a == kind\_b and ((a \ensuremath{>} 0) == (b \ensuremath{>} 0))}\par
-\noindent\hspace*{1em}\texttt{scale = max(abs(a), abs(b), 1.0) \# below 1, tol acts as an absolute bound}\par
-\noindent\hspace*{1em}\texttt{return abs(a - b) \ensuremath{<}= tol * scale}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def safe\_float\_equal(a, b, tol=1e-9):}
+\codeline{1.8em}{kind\_a = classify\_float(a)}
+\codeline{1.8em}{kind\_b = classify\_float(b)}
+\codeline{1.8em}{if kind\_a == "nan" or kind\_b == "nan":}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{if kind\_a == "inf" or kind\_b == "inf":}
+\codeline{3.6em}{return kind\_a == kind\_b and ((a \ensuremath{>} 0) == (b \ensuremath{>} 0))}
+\codeline{1.8em}{scale = max(abs(a), abs(b), 1.0) \# below 1, tol acts as an absolute bound}
+\codeline{1.8em}{return abs(a - b) \ensuremath{<}= tol * scale}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -441,7 +444,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 8: Represent money as integer cents}
 
 \begin{workedbox}{Task 08 \ensuremath{\cdot} worked solution}
-\Needspace{26\baselineskip}
 \begin{enumerate}
 \item Binary floating point cannot store most decimal fractions exactly, so money is kept as a whole number of cents; addition and subtraction then use exact integer arithmetic.
 \item An \texttt{int} argument is a cent count. A \texttt{float} argument is a dollar amount: convert it through its shortest decimal text, \texttt{Decimal(repr(x))}, multiply by 100 and round half up to whole cents. \texttt{int(x * 100)} would be wrong, because 0.29 \ensuremath{\cdot} 100 is 28.999… in binary and truncates to 28.
@@ -449,34 +451,35 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item For the text form, split \texttt{abs(cents)} with \texttt{divmod(..., 100)}, put the sign in front and always print two digits after the point, so \ensuremath{-}5 cents reads \ensuremath{-}\$0.05.
 \item \Needspace{3\baselineskip}
 \textbf{The class:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{from decimal import Decimal, ROUND\_HALF\_UP}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{class FixedPointCents:}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, amount):}\par
-\noindent\hspace*{3em}\texttt{if isinstance(amount, float): \# a float is dollars: round half up to cents}\par
-\noindent\hspace*{5em}\texttt{amount = int((Decimal(repr(amount)) * 100).quantize(Decimal(1), ROUND\_HALF\_UP))}\par
-\noindent\hspace*{3em}\texttt{self.cents = int(amount)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_add\_\_(self, other):}\par
-\noindent\hspace*{3em}\texttt{if not isinstance(other, FixedPointCents):}\par
-\noindent\hspace*{5em}\texttt{return NotImplemented}\par
-\noindent\hspace*{3em}\texttt{return FixedPointCents(self.cents + other.cents)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_sub\_\_(self, other):}\par
-\noindent\hspace*{3em}\texttt{if not isinstance(other, FixedPointCents):}\par
-\noindent\hspace*{5em}\texttt{return NotImplemented}\par
-\noindent\hspace*{3em}\texttt{return FixedPointCents(self.cents - other.cents)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_eq\_\_(self, other):}\par
-\noindent\hspace*{3em}\texttt{return (isinstance(other, FixedPointCents)}\par
-\noindent\hspace*{7em}\texttt{and self.cents == other.cents)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_repr\_\_(self):}\par
-\noindent\hspace*{3em}\texttt{sign = "-" if self.cents \ensuremath{<} 0 else ""}\par
-\noindent\hspace*{3em}\texttt{dollars, cents = divmod(abs(self.cents), 100)}\par
-\noindent\hspace*{3em}\texttt{return f"\{sign\}\$\{dollars\}.\{cents:02d\}"}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{from decimal import Decimal, ROUND\_HALF\_UP}
+\codeline{0.0em}{}
+\codeline{0.0em}{class FixedPointCents:}
+\codeline{1.8em}{def \_\_init\_\_(self, amount):}
+\codeline{3.6em}{if isinstance(amount, float): \# a float is dollars: round half up to cents}
+\codeline{5.4em}{amount = int((Decimal(repr(amount)) * 100).quantize(Decimal(1), ROUND\_HALF\_UP))}
+\codeline{3.6em}{self.cents = int(amount)}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_add\_\_(self, other):}
+\codeline{3.6em}{if not isinstance(other, FixedPointCents):}
+\codeline{5.4em}{return NotImplemented}
+\codeline{3.6em}{return FixedPointCents(self.cents + other.cents)}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_sub\_\_(self, other):}
+\codeline{3.6em}{if not isinstance(other, FixedPointCents):}
+\codeline{5.4em}{return NotImplemented}
+\codeline{3.6em}{return FixedPointCents(self.cents - other.cents)}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_eq\_\_(self, other):}
+\codeline{3.6em}{return (isinstance(other, FixedPointCents)}
+\codeline{7.2em}{and self.cents == other.cents)}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_repr\_\_(self):}
+\codeline{3.6em}{sign = "-" if self.cents \ensuremath{<} 0 else ""}
+\codeline{3.6em}{dollars, cents = divmod(abs(self.cents), 100)}
+\codeline{3.6em}{return f"\{sign\}\$\{dollars\}.\{cents:02d\}"}
+\end{codeblock}
 \item Check: \texttt{FixedPointCents(0.1) + FixedPointCents(0.2)} has 30 cents; 1234 cents reads \$12.34; \ensuremath{-}5 cents reads \ensuremath{-}\$0.05.
 \end{enumerate}
 \end{workedbox}
@@ -485,7 +488,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 9: Audit cumulative transaction drift}
 
 \begin{workedbox}{Task 09 \ensuremath{\cdot} worked solution}
-\Needspace{26\baselineskip}
 \begin{enumerate}
 \item Normalize each input record first: the sheet allows dictionaries with an amount field or raw numeric amounts. Use that same ordered list for \texttt{naive\_sum}, \texttt{kahan\_sum} and the running comparison.
 \item Convert each stated decimal amount to integer cents using \texttt{Decimal(\texttt{str(amount)})} and an explicit rounding rule (here, half-even to two decimal places). This prevents the conversion itself from adding a binary-float artifact to the exact ledger total.
@@ -493,31 +495,32 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Return the totals and the first zero-based index, or \texttt{None} if the threshold is never crossed. Validate on a tiny hand-calculated list, then run your own assigned CSV. The written justification must report your dataset’s actual drift; do not reuse another learner’s result.
 \item \Needspace{3\baselineskip}
 \textbf{The function,} built on Tasks 4, 5 and 8:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{from decimal import Decimal, ROUND\_HALF\_EVEN}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def audit\_drift(transactions):}\par
-\noindent\hspace*{1em}\texttt{amounts = [item["amount"] if isinstance(item, dict) else item}\par
-\noindent\hspace*{6em}\texttt{for item in transactions]}\par
-\noindent\hspace*{1em}\texttt{naive\_total = naive\_sum(amounts)}\par
-\noindent\hspace*{1em}\texttt{kahan\_total = kahan\_sum(amounts)}\par
-\noindent\hspace*{1em}\texttt{fixed = FixedPointCents(0)}\par
-\noindent\hspace*{1em}\texttt{running = 0.0}\par
-\noindent\hspace*{1em}\texttt{first\_index = None}\par
-\noindent\hspace*{1em}\texttt{for index, amount in enumerate(amounts):}\par
-\noindent\hspace*{3em}\texttt{running += amount}\par
-\noindent\hspace*{3em}\texttt{cents = int((Decimal(str(amount)) * 100).quantize(}\par
-\noindent\hspace*{5em}\texttt{Decimal("1"), rounding=ROUND\_HALF\_EVEN))}\par
-\noindent\hspace*{3em}\texttt{fixed += FixedPointCents(cents)}\par
-\noindent\hspace*{3em}\texttt{numerator, denominator = running.as\_integer\_ratio()}\par
-\noindent\hspace*{3em}\texttt{error\_num = abs(numerator * 100 - fixed.cents * denominator)}\par
-\noindent\hspace*{3em}\texttt{if first\_index is None and error\_num \ensuremath{>} denominator:}\par
-\noindent\hspace*{5em}\texttt{first\_index = index}\par
-\noindent\hspace*{1em}\texttt{return \{"naive\_total": naive\_total,}\par
-\noindent\hspace*{5em}\texttt{"kahan\_total": kahan\_total,}\par
-\noindent\hspace*{5em}\texttt{"fixed\_total\_cents": fixed.cents,}\par
-\noindent\hspace*{5em}\texttt{"first\_index\_error\_exceeds\_cent": first\_index\}}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{from decimal import Decimal, ROUND\_HALF\_EVEN}
+\codeline{0.0em}{}
+\codeline{0.0em}{def audit\_drift(transactions):}
+\codeline{1.8em}{amounts = [item["amount"] if isinstance(item, dict) else item}
+\codeline{6.75em}{for item in transactions]}
+\codeline{1.8em}{naive\_total = naive\_sum(amounts)}
+\codeline{1.8em}{kahan\_total = kahan\_sum(amounts)}
+\codeline{1.8em}{fixed = FixedPointCents(0)}
+\codeline{1.8em}{running = 0.0}
+\codeline{1.8em}{first\_index = None}
+\codeline{1.8em}{for index, amount in enumerate(amounts):}
+\codeline{3.6em}{running += amount}
+\codeline{3.6em}{cents = int((Decimal(str(amount)) * 100).quantize(}
+\codeline{5.4em}{Decimal("1"), rounding=ROUND\_HALF\_EVEN))}
+\codeline{3.6em}{fixed += FixedPointCents(cents)}
+\codeline{3.6em}{numerator, denominator = running.as\_integer\_ratio()}
+\codeline{3.6em}{error\_num = abs(numerator * 100 - fixed.cents * denominator)}
+\codeline{3.6em}{if first\_index is None and error\_num \ensuremath{>} denominator:}
+\codeline{5.4em}{first\_index = index}
+\codeline{1.8em}{return \{"naive\_total": naive\_total,}
+\codeline{5.4em}{"kahan\_total": kahan\_total,}
+\codeline{5.4em}{"fixed\_total\_cents": fixed.cents,}
+\codeline{5.4em}{"first\_index\_error\_exceeds\_cent": first\_index\}}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -525,7 +528,6 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Task 10: Generate a summation stress case}
 
 \begin{workedbox}{Task 10 \ensuremath{\cdot} worked solution}
-\Needspace{20\baselineskip}
 \begin{enumerate}
 \item Choose a large number whose ULP is larger than 1.0, such as 10\textsuperscript{16} in binary64, where the ULP is 2. Adding 1.0 to that running total lands exactly halfway between two floats, and the tie rounds back to 10\textsuperscript{16}, so each small term is lost.
 \item Place \ensuremath{-}10\textsuperscript{16} last. The large terms cancel, while the naive sum has already discarded the intervening ones. From \textit{n} = 3 the naive sum loses every 1.0. Kahan summation recovers the exact total from \textit{n} = 4 on; at \textit{n} = 3 it also returns 0, because its one stored correction is rounded away when it meets \ensuremath{-}10\textsuperscript{16}. For \textit{n} = 0 or 1 return an empty or zero-valued list, and for \textit{n} = 2 the pair cancels.
@@ -533,14 +535,15 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \item Check lengths 0, 1, 2, 3 and a larger \textit{n}. For \textit{n} \ensuremath{\geq} 2, the exact sum is \textit{n} \ensuremath{-} 2; for \textit{n} = 0 or 1, the returned zero-valued list sums to zero. Confirm that \texttt{naive\_sum} and \texttt{kahan\_sum} differ for \textit{n} \ensuremath{\geq} 4, for example 0.0 and 8.0 at \textit{n} = 10.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def generate\_adversarial\_case(n):}\par
-\noindent\hspace*{1em}\texttt{if n \ensuremath{<} 0:}\par
-\noindent\hspace*{3em}\texttt{raise ValueError("n must be nonnegative")}\par
-\noindent\hspace*{1em}\texttt{if n \ensuremath{<} 2:}\par
-\noindent\hspace*{3em}\texttt{return [0.0] * n}\par
-\noindent\hspace*{1em}\texttt{return [1e16] + [1.0] * (n - 2) + [-1e16]}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def generate\_adversarial\_case(n):}
+\codeline{1.8em}{if n \ensuremath{<} 0:}
+\codeline{3.6em}{raise ValueError("n must be nonnegative")}
+\codeline{1.8em}{if n \ensuremath{<} 2:}
+\codeline{3.6em}{return [0.0] * n}
+\codeline{1.8em}{return [1e16] + [1.0] * (n - 2) + [-1e16]}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -548,18 +551,18 @@ Try first: Run \texttt{audit\_drift} on your own transactions and note the naive
 \begin{keepsection}\subsection{Written justification}
 
 \begin{workedbox}{Written justification \ensuremath{\cdot} worked solution}
-\Needspace{14\baselineskip}
 \begin{enumerate}
 \item Your transactions are personalized, so report your own numbers: the naive total, the Kahan total, and their difference in cents, (naive \ensuremath{-} Kahan) \ensuremath{\times} 100, together with the index where the two running totals first differ.
 \item Explain the error with the format: a double keeps 53 significant bits, and the running total's exponent sets the gap between neighbouring representable values (one ULP). Once the total is large, an addend smaller than half that gap is rounded away, partly or completely.
 \item Point to the part of your sequence where that happens (for example, many small amounts after a large one) and say how Kahan summation recovers it: it keeps the rounded-off low part in a compensation term and adds it back on the next step.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{\# Your own data; quote the printed numbers in your answer.}\par
-\noindent\hspace*{0em}\texttt{report = audit\_drift(transactions)}\par
-\noindent\hspace*{0em}\texttt{print(report)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{\# Your own data; quote the printed numbers in your answer.}
+\codeline{0.0em}{report = audit\_drift(transactions)}
+\codeline{0.0em}{print(report)}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
