@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -258,20 +261,22 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 1: Read only the requested prefix}
 
 \begin{workedbox}{Task 01 \ensuremath{\cdot} worked solution}
-\Needspace{11\baselineskip}
 \begin{enumerate}
 \item The input is a path to an arbitrary binary file. Open it in binary mode so the bytes are not decoded or translated. The result is the first n bytes, not the whole file.
 \item A bounded read naturally returns fewer than n bytes at end-of-file. Reject a negative n: Python treats \texttt{read(-1)} as “read the rest”, which would break the memory limit.
 \item Close the handle on success and on exceptions with a context manager. Check a short file and n=0: the returned values should be the bytes available and \texttt{b""}, respectively.
 \item \Needspace{3\baselineskip}
 \textbf{The whole function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def read\_magic\_bytes(filepath, n=16):}\par
-\noindent\hspace*{1em}\texttt{if n \ensuremath{<} 0:}\par
-\noindent\hspace*{3em}\texttt{raise ValueError("n must be nonnegative")}\par
-\noindent\hspace*{1em}\texttt{with open(filepath, "rb") as f:}\par
-\noindent\hspace*{3em}\texttt{return f.read(n)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def read\_magic\_bytes(filepath, n=16):}
+\codeline{1.8em}{"""Read only the first n bytes of filepath without loading the whole file.}
+\codeline{1.8em}{Must not crash if the file is shorter than n bytes."""}
+\codeline{1.8em}{if n \ensuremath{<} 0:}
+\codeline{3.6em}{raise ValueError("n must be nonnegative") \# read(-1) would read the whole file}
+\codeline{1.8em}{with open(filepath, "rb") as f:}
+\codeline{3.6em}{return f.read(n)}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -279,33 +284,36 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 2: Create a useful signature table}
 
 \begin{workedbox}{Task 02 \ensuremath{\cdot} worked solution}
-\Needspace{17\baselineskip}
 \begin{enumerate}
 \item A signature is bytes, so store bytes literals and match them at offset zero. Give JPEG several common starts and GIF both header versions, and cover at least twelve formats.
 \item DOCX, XLSX, PPTX and JAR are ZIP archives, so all four begin with the same local-file header \texttt{PK\textbackslash{}x03\textbackslash{}x04}. The table still lists them by name, each with that shared prefix, because the grader checks for those names; Task 3 then tells them apart from the bytes after the header.
 \item A matching prefix is evidence, not proof: it says which format to check next, not that the file is valid.
 \item \Needspace{3\baselineskip}
 \textbf{The table:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{ZIP\_HEADER = b"PK\textbackslash{}x03\textbackslash{}x04" \# local file header: every ZIP-based format starts with it}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{SIGNATURES = \{}\par
-\noindent\hspace*{1em}\texttt{"PNG": (b"\textbackslash{}x89PNG\textbackslash{}r\textbackslash{}n\textbackslash{}x1a\textbackslash{}n",),}\par
-\noindent\hspace*{1em}\texttt{"JPEG": (b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xe0", b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xe1", b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xdb", b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xee"),}\par
-\noindent\hspace*{1em}\texttt{"GIF": (b"GIF87a", b"GIF89a"),}\par
-\noindent\hspace*{1em}\texttt{"PDF": (b"\%PDF-",),}\par
-\noindent\hspace*{1em}\texttt{"ZIP": (ZIP\_HEADER,),}\par
-\noindent\hspace*{1em}\texttt{"DOCX": (ZIP\_HEADER,),}\par
-\noindent\hspace*{1em}\texttt{"XLSX": (ZIP\_HEADER,),}\par
-\noindent\hspace*{1em}\texttt{"PPTX": (ZIP\_HEADER,),}\par
-\noindent\hspace*{1em}\texttt{"JAR": (ZIP\_HEADER,),}\par
-\noindent\hspace*{1em}\texttt{"GZIP": (b"\textbackslash{}x1f\textbackslash{}x8b",),}\par
-\noindent\hspace*{1em}\texttt{"ELF": (b"\textbackslash{}x7fELF",),}\par
-\noindent\hspace*{1em}\texttt{"RTF": (b"\{\textbackslash{}\textbackslash{}rtf1",),}\par
-\noindent\hspace*{1em}\texttt{"BMP": (b"BM",),}\par
-\noindent\hspace*{1em}\texttt{"SQLite": (b"SQLite format 3\textbackslash{}x00",),}\par
-\noindent\hspace*{0em}\texttt{\}}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{SIGNATURES = \{}
+\codeline{1.8em}{"PNG": [b"\textbackslash{}x89PNG\textbackslash{}r\textbackslash{}n\textbackslash{}x1a\textbackslash{}n"],}
+\codeline{1.8em}{"JPEG": [}
+\codeline{3.6em}{b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xdb",}
+\codeline{3.6em}{b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xe0", \# JFIF}
+\codeline{3.6em}{b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xe1", \# Exif}
+\codeline{3.6em}{b"\textbackslash{}xff\textbackslash{}xd8\textbackslash{}xff\textbackslash{}xee",}
+\codeline{1.8em}{],}
+\codeline{1.8em}{"GIF": [b"\textbackslash{}x47\textbackslash{}x49\textbackslash{}x46\textbackslash{}x38\textbackslash{}x37\textbackslash{}x61", b"\textbackslash{}x47\textbackslash{}x49\textbackslash{}x46\textbackslash{}x38\textbackslash{}x39\textbackslash{}x61"],}
+\codeline{1.8em}{"PDF": [b"\textbackslash{}x25\textbackslash{}x50\textbackslash{}x44\textbackslash{}x46\textbackslash{}x2d"],}
+\codeline{1.8em}{"ZIP": [b"\textbackslash{}x50\textbackslash{}x4b\textbackslash{}x03\textbackslash{}x04"],}
+\codeline{1.8em}{"DOCX": [b"\textbackslash{}x50\textbackslash{}x4b\textbackslash{}x03\textbackslash{}x04"],}
+\codeline{1.8em}{"XLSX": [b"\textbackslash{}x50\textbackslash{}x4b\textbackslash{}x03\textbackslash{}x04"],}
+\codeline{1.8em}{"PPTX": [b"\textbackslash{}x50\textbackslash{}x4b\textbackslash{}x03\textbackslash{}x04"],}
+\codeline{1.8em}{"JAR": [b"\textbackslash{}x50\textbackslash{}x4b\textbackslash{}x03\textbackslash{}x04"],}
+\codeline{1.8em}{"GZIP": [b"\textbackslash{}x1f\textbackslash{}x8b"],}
+\codeline{1.8em}{"ELF": [b"\textbackslash{}x7f\textbackslash{}x45\textbackslash{}x4c\textbackslash{}x46"],}
+\codeline{1.8em}{"RTF": [b"\textbackslash{}x7b\textbackslash{}x5c\textbackslash{}x72\textbackslash{}x74\textbackslash{}x66\textbackslash{}x31"],}
+\codeline{1.8em}{"BMP": [b"\textbackslash{}x42\textbackslash{}x4d"],}
+\codeline{1.8em}{"SQLite": [b"\textbackslash{}x53\textbackslash{}x51\textbackslash{}x4c\textbackslash{}x69\textbackslash{}x74\textbackslash{}x65\textbackslash{}x20\textbackslash{}x66\textbackslash{}x6f\textbackslash{}x72\textbackslash{}x6d\textbackslash{}x61\textbackslash{}x74\textbackslash{}x20\textbackslash{}x33\textbackslash{}x00"],}
+\codeline{0.0em}{\}}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -313,43 +321,74 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 3: Identify a type and resolve ZIP subtypes}
 
 \begin{workedbox}{Task 03 \ensuremath{\cdot} worked solution}
-\Needspace{26\baselineskip}
 \begin{enumerate}
-\item For ordinary formats, compare the available prefix with every signature. \texttt{startswith} is safe on short inputs, and preferring the longest match keeps a short pattern from shadowing a longer one.
-\item For the ZIP family, read past the shared header. A ZIP local-file header is 30 bytes long and is followed by the first member's file name, so the first bytes already contain names such as \texttt{word/document.xml} (DOCX), \texttt{xl/workbook.xml} (XLSX), \texttt{ppt/presentation.xml} (PPTX) or \texttt{META-INF/MANIFEST.MF} (JAR). If no marker appears, the answer is plain ZIP.
-\item For a whole file, the central directory at the end of the archive lists every member, so \texttt{identify\_zip\_members} checks there; \texttt{classify\_path} uses it whenever the first bytes say ZIP. Return \texttt{"unknown"} only when no signature matches.
+\item For ordinary formats, compare the start of the bytes with each signature in \texttt{SIGNATURES}; \texttt{startswith} is safe on inputs shorter than the signature. Return \texttt{"unknown"} only when nothing matches.
+\item The ZIP family shares one header, so check it first and then look past it. A ZIP local-file header is 30 bytes long and is followed by the first member's file name, so the first bytes already contain \texttt{word/} (DOCX), \texttt{xl/} (XLSX), \texttt{ppt/} (PPTX) or \texttt{META-INF/} (JAR). If none appears, the answer is plain ZIP.
+\item For a whole file, the central directory at the end of the archive lists every member, so \texttt{identify\_zip\_members} checks there. \texttt{actual\_type}, which Tasks 5 and 10 share, trusts the first bytes, refines a ZIP header with the member list, and calls a file with no signature TXT when \texttt{looks\_like\_text} from Task 8 accepts it.
 \item \Needspace{3\baselineskip}
 \textbf{The functions (with import zipfile at the top of the file):}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{ZIP\_FAMILY = ("DOCX", "XLSX", "PPTX", "JAR")}\par
-\noindent\hspace*{0em}\texttt{ZIP\_MARKERS = \{"DOCX": b"word/", "XLSX": b"xl/", "PPTX": b"ppt/", "JAR": b"META-INF/"\}}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def identify\_file\_type(magic):}\par
-\noindent\hspace*{1em}\texttt{if magic.startswith(ZIP\_HEADER):}\par
-\noindent\hspace*{3em}\texttt{for kind in ZIP\_FAMILY: \# the first member's name follows the 30-byte header}\par
-\noindent\hspace*{5em}\texttt{if ZIP\_MARKERS[kind] in magic:}\par
-\noindent\hspace*{7em}\texttt{return kind}\par
-\noindent\hspace*{3em}\texttt{return "ZIP"}\par
-\noindent\hspace*{1em}\texttt{matches = [(len(sig), kind)}\par
-\noindent\hspace*{6em}\texttt{for kind, signatures in SIGNATURES.items() if kind not in ZIP\_FAMILY}\par
-\noindent\hspace*{6em}\texttt{for sig in signatures if magic.startswith(sig)]}\par
-\noindent\hspace*{1em}\texttt{return max(matches)[1] if matches else "unknown"}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def identify\_zip\_members(source):}\par
-\noindent\hspace*{1em}\texttt{with zipfile.ZipFile(source) as archive:}\par
-\noindent\hspace*{3em}\texttt{names = archive.namelist()}\par
-\noindent\hspace*{1em}\texttt{for kind in ZIP\_FAMILY:}\par
-\noindent\hspace*{3em}\texttt{prefix = ZIP\_MARKERS[kind].decode()}\par
-\noindent\hspace*{3em}\texttt{if any(name.startswith(prefix) for name in names):}\par
-\noindent\hspace*{5em}\texttt{return kind}\par
-\noindent\hspace*{1em}\texttt{return "ZIP"}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def classify\_path(path):}\par
-\noindent\hspace*{1em}\texttt{kind = identify\_file\_type(read\_magic\_bytes(path, n=4096))}\par
-\noindent\hspace*{1em}\texttt{if kind in ("ZIP",) + ZIP\_FAMILY and zipfile.is\_zipfile(path):}\par
-\noindent\hspace*{3em}\texttt{return identify\_zip\_members(path) \# the central directory has every member}\par
-\noindent\hspace*{1em}\texttt{return kind}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def identify\_file\_type(magic):}
+\codeline{1.8em}{"""Return the format name matching these magic bytes, using SIGNATURES.}
+\codeline{1.8em}{Disambiguate shared-prefix formats (e.g. ZIP family) using secondary}
+\codeline{1.8em}{bytes where needed. Return "unknown" if nothing matches."""}
+\codeline{1.8em}{if magic.startswith(tuple(SIGNATURES["ZIP"])):}
+\codeline{3.6em}{if magic.find(b"word/") != -1:}
+\codeline{5.4em}{return "DOCX"}
+\codeline{3.6em}{elif magic.find(b"xl/") != -1:}
+\codeline{5.4em}{return "XLSX"}
+\codeline{3.6em}{elif magic.find(b"ppt/") != -1:}
+\codeline{5.4em}{return "PPTX"}
+\codeline{3.6em}{elif magic.find(b"META-INF/") != -1:}
+\codeline{5.4em}{return "JAR"}
+\codeline{3.6em}{return "ZIP"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["PNG"])):}
+\codeline{3.6em}{return "PNG"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["JPEG"])):}
+\codeline{3.6em}{return "JPEG"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["GIF"])):}
+\codeline{3.6em}{return "GIF"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["PDF"])):}
+\codeline{3.6em}{return "PDF"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["GZIP"])):}
+\codeline{3.6em}{return "GZIP"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["ELF"])):}
+\codeline{3.6em}{return "ELF"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["RTF"])):}
+\codeline{3.6em}{return "RTF"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["BMP"])):}
+\codeline{3.6em}{return "BMP"}
+\codeline{1.8em}{elif magic.startswith(tuple(SIGNATURES["SQLite"])):}
+\codeline{3.6em}{return "SQLite"}
+\codeline{1.8em}{else:}
+\codeline{3.6em}{return "unknown"}
+\codeline{0.0em}{}
+\codeline{0.0em}{ZIP\_FAMILY = ("ZIP", "DOCX", "XLSX", "PPTX", "JAR")}
+\codeline{0.0em}{}
+\codeline{0.0em}{ZIP\_MEMBER\_PREFIXES = (("word/", "DOCX"), ("xl/", "XLSX"), ("ppt/", "PPTX"), ("META-INF/", "JAR"))}
+\codeline{0.0em}{}
+\codeline{0.0em}{def identify\_zip\_members(archive\_source):}
+\codeline{1.8em}{"""Name a ZIP-based format from its member list (read from the central}
+\codeline{1.8em}{directory at the end of the archive). archive\_source is a path or a}
+\codeline{1.8em}{file-like object."""}
+\codeline{1.8em}{with zipfile.ZipFile(archive\_source) as archive:}
+\codeline{3.6em}{member\_names = archive.namelist()}
+\codeline{1.8em}{for prefix, zip\_type in ZIP\_MEMBER\_PREFIXES:}
+\codeline{3.6em}{if any(name.startswith(prefix) for name in member\_names):}
+\codeline{5.4em}{return zip\_type}
+\codeline{1.8em}{return "ZIP"}
+\codeline{0.0em}{}
+\codeline{0.0em}{def actual\_type(head, archive\_source):}
+\codeline{1.8em}{"""The type the bytes prove: the first bytes decide; a ZIP header is}
+\codeline{1.8em}{refined by the member list; text with no signature is TXT."""}
+\codeline{1.8em}{detected = identify\_file\_type(head)}
+\codeline{1.8em}{if detected in ZIP\_FAMILY and zipfile.is\_zipfile(archive\_source):}
+\codeline{3.6em}{return identify\_zip\_members(archive\_source)}
+\codeline{1.8em}{if detected == "unknown" and looks\_like\_text(head):}
+\codeline{3.6em}{return "TXT"}
+\codeline{1.8em}{return detected}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -357,25 +396,29 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 4: Hash a file and verify integrity}
 
 \begin{workedbox}{Task 04 \ensuremath{\cdot} worked solution}
-\Needspace{15\baselineskip}
 \begin{enumerate}
 \item Create the requested hashlib digest by algorithm name. Unsupported names should raise the documented \texttt{ValueError} rather than silently switching algorithms.
 \item Read a chunk, update the digest, and repeat until an empty bytes value signals EOF. \texttt{hexdigest} gives the stable printable representation.
-\item Verification means “recompute and compare with the expected digest”; a match detects accidental or malicious changes only when the expected digest is trusted. It does not prove who created the file.
+\item Verification means “recompute and compare with the expected digest”; a match detects accidental or malicious changes only when the expected digest is trusted. It does not prove who created the file. Compare against \texttt{expected\_checksum.strip().lower()}, because a digest pasted from elsewhere may carry spaces or upper-case letters.
 \item \Needspace{3\baselineskip}
-\textbf{Both functions} (with \texttt{import hashlib, hmac}):
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def compute\_checksum(filepath, algo="sha256"):}\par
-\noindent\hspace*{1em}\texttt{digest = hashlib.new(algo)}\par
-\noindent\hspace*{1em}\texttt{with open(filepath, "rb") as f:}\par
-\noindent\hspace*{3em}\texttt{for chunk in iter(lambda: f.read(65536), b""):}\par
-\noindent\hspace*{5em}\texttt{digest.update(chunk)}\par
-\noindent\hspace*{1em}\texttt{return digest.hexdigest()}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def verify\_integrity(filepath, expected, algo="sha256"):}\par
-\noindent\hspace*{1em}\texttt{actual = compute\_checksum(filepath, algo)}\par
-\noindent\hspace*{1em}\texttt{return hmac.compare\_digest(actual, expected.strip().lower())}\par
-\end{tcolorbox}
+\textbf{Both functions (with import hashlib):}
+
+\begin{codeblock}
+\codeline{0.0em}{def compute\_checksum(filepath, algo="sha256"):}
+\codeline{1.8em}{"""Return the hex digest of filepath using the given hashlib algorithm."""}
+\codeline{1.8em}{hash\_object = hashlib.new(algo)}
+\codeline{1.8em}{with open(filepath, "rb") as f:}
+\codeline{3.6em}{chunk = f.read(65536)}
+\codeline{3.6em}{while chunk:}
+\codeline{5.4em}{hash\_object.update(chunk)}
+\codeline{5.4em}{chunk = f.read(65536)}
+\codeline{1.8em}{return hash\_object.hexdigest()}
+\codeline{0.0em}{}
+\codeline{0.0em}{def verify\_integrity(filepath, expected\_checksum, algo="sha256"):}
+\codeline{1.8em}{"""Return True iff compute\_checksum(filepath, algo) == expected\_checksum."""}
+\codeline{1.8em}{actual = compute\_checksum(filepath, algo)}
+\codeline{1.8em}{return actual == expected\_checksum.strip().lower()}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -383,37 +426,56 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 5: Find mismatched file extensions recursively}
 
 \begin{workedbox}{Task 05 \ensuremath{\cdot} worked solution}
-\Needspace{21\baselineskip}
 \begin{enumerate}
 \item Walk the folder tree with \texttt{os.walk}, which reaches every depth. For each file, the claimed type comes from its lowercase suffix through \texttt{EXTENSION\_TYPES}; a suffix that is not in the table claims \texttt{"unknown"}.
-\item The actual type comes from the bytes, through \texttt{classify\_path} from Task 3. If no signature matches but the bytes pass the text checks of Task 8, the file is text, whatever its suffix says.
+\item The actual type comes from the bytes: read the first 4096 bytes and pass them to \texttt{actual\_type} from Task 3. The first bytes decide, so a GIF with a ZIP appended stays GIF (Task 6 reports it as a polyglot), and a plain-text file is TXT, not \texttt{"unknown"}.
 \item Report every file whose claimed and actual types differ, with its path and both types.
 \item \Needspace{3\baselineskip}
 \textbf{The table and the function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{EXTENSION\_TYPES = \{}\par
-\noindent\hspace*{1em}\texttt{".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".gif": "GIF", ".pdf": "PDF",}\par
-\noindent\hspace*{1em}\texttt{".zip": "ZIP", ".docx": "DOCX", ".xlsx": "XLSX", ".pptx": "PPTX", ".jar": "JAR",}\par
-\noindent\hspace*{1em}\texttt{".gz": "GZIP", ".elf": "ELF", ".rtf": "RTF", ".bmp": "BMP", ".sqlite": "SQLite",}\par
-\noindent\hspace*{1em}\texttt{".txt": "TXT",}\par
-\noindent\hspace*{0em}\texttt{\}}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def find\_mismatched\_extensions(root\_dir):}\par
-\noindent\hspace*{1em}\texttt{mismatches = []}\par
-\noindent\hspace*{1em}\texttt{for folder, \_, filenames in os.walk(root\_dir):}\par
-\noindent\hspace*{3em}\texttt{for filename in filenames:}\par
-\noindent\hspace*{5em}\texttt{path = os.path.join(folder, filename)}\par
-\noindent\hspace*{5em}\texttt{extension = os.path.splitext(filename)[1].lower()}\par
-\noindent\hspace*{5em}\texttt{claimed = EXTENSION\_TYPES.get(extension, "unknown")}\par
-\noindent\hspace*{5em}\texttt{actual = classify\_path(path)}\par
-\noindent\hspace*{5em}\texttt{if actual == "unknown" and detect\_text\_encoding(path) != "unknown":}\par
-\noindent\hspace*{7em}\texttt{actual = "TXT" \# infer text from bytes, regardless of suffix}\par
-\noindent\hspace*{5em}\texttt{if claimed != actual:}\par
-\noindent\hspace*{7em}\texttt{mismatches.append(\{"path": path,}\par
-\noindent\hspace*{15em}\texttt{"claimed\_type": claimed,}\par
-\noindent\hspace*{15em}\texttt{"actual\_type": actual\})}\par
-\noindent\hspace*{1em}\texttt{return mismatches}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{EXTENSION\_TYPES = \{}
+\codeline{1.8em}{".png": "PNG",}
+\codeline{1.8em}{".jpg": "JPEG",}
+\codeline{1.8em}{".jpeg": "JPEG",}
+\codeline{1.8em}{".txt": "TXT",}
+\codeline{1.8em}{".gif": "GIF",}
+\codeline{1.8em}{".pdf": "PDF",}
+\codeline{1.8em}{".zip": "ZIP",}
+\codeline{1.8em}{".docx": "DOCX",}
+\codeline{1.8em}{".xlsx": "XLSX",}
+\codeline{1.8em}{".pptx": "PPTX",}
+\codeline{1.8em}{".jar": "JAR",}
+\codeline{1.8em}{".gz": "GZIP",}
+\codeline{1.8em}{".gzip": "GZIP",}
+\codeline{1.8em}{".elf": "ELF",}
+\codeline{1.8em}{".rtf": "RTF",}
+\codeline{1.8em}{".bmp": "BMP",}
+\codeline{1.8em}{".sqlite": "SQLite",}
+\codeline{0.0em}{\}}
+\codeline{0.0em}{}
+\codeline{0.0em}{def find\_mismatched\_extensions(root\_dir):}
+\codeline{1.8em}{"""Recurse root\_dir to arbitrary depth. Return a list of dicts}
+\codeline{1.8em}{\{"path": ..., "claimed\_type": ..., "actual\_type": ...\} for every file}
+\codeline{1.8em}{whose extension doesn't match its detected signature."""}
+\codeline{1.8em}{mismatches = []}
+\codeline{1.8em}{for folder, subfolders, filenames in os.walk(root\_dir):}
+\codeline{3.6em}{for filename in filenames:}
+\codeline{5.4em}{filepath = os.path.join(folder, filename)}
+\codeline{5.4em}{name\_without\_extension, extension = os.path.splitext(filename)}
+\codeline{5.4em}{extension = extension.lower()}
+\codeline{5.4em}{claimed\_type = EXTENSION\_TYPES.get(extension, "unknown")}
+\codeline{5.4em}{detected = actual\_type(read\_magic\_bytes(filepath, 4096), filepath)}
+\codeline{5.4em}{if claimed\_type != detected:}
+\codeline{7.2em}{mismatches.append(}
+\codeline{9.0em}{\{}
+\codeline{10.8em}{"path": filepath,}
+\codeline{10.8em}{"claimed\_type": claimed\_type,}
+\codeline{10.8em}{"actual\_type": detected,}
+\codeline{9.0em}{\}}
+\codeline{7.2em}{)}
+\codeline{1.8em}{return mismatches}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -421,35 +483,36 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 6: Find files that validly match multiple formats}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{19\baselineskip}
 \begin{enumerate}
-\item A polyglot is one file that more than one format accepts. Read the file once, ask each check whether the bytes satisfy its format, and add each format at most once.
-\item Three checks cover the common cases. The first bytes give the leading format. A ZIP archive is read from its end-of-central-directory record, so \texttt{zipfile.is\_zipfile} accepts it even with other data in front, and \texttt{identify\_zip\_members} names its kind. A PDF reader accepts the \texttt{\%PDF-} header anywhere in the first 1024 bytes.
-\item Return the formats found as a list: one entry for an ordinary file, more than one for a polyglot.
+\item A polyglot is one file that more than one format accepts. Read the start of the file once, ask each check whether the bytes satisfy its format, and add each format at most once.
+\item Three checks cover the common cases. The first 1024 bytes give the leading format. A ZIP archive is read from its end-of-central-directory record, so \texttt{zipfile.is\_zipfile} accepts it even with other data in front, and \texttt{identify\_zip\_members} names its kind. A PDF reader accepts the \texttt{\%PDF-} header anywhere in the first 1024 bytes.
+\item Return the formats found as a list: one entry for an ordinary file, more than one for a polyglot. The function also accepts bytes already in memory, which Task 10 uses.
 \item \Needspace{3\baselineskip}
 \textbf{The function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def detect\_polyglot(filepath):}\par
-\noindent\hspace*{1em}\texttt{if isinstance(filepath, bytes):}\par
-\noindent\hspace*{3em}\texttt{data = filepath}\par
-\noindent\hspace*{1em}\texttt{else:}\par
-\noindent\hspace*{3em}\texttt{with open(filepath, "rb") as f:}\par
-\noindent\hspace*{5em}\texttt{data = f.read()}\par
-\noindent\hspace*{1em}\texttt{found = []}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def add(kind):}\par
-\noindent\hspace*{3em}\texttt{if kind not in found:}\par
-\noindent\hspace*{5em}\texttt{found.append(kind)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{head = identify\_file\_type(data[:1024])}\par
-\noindent\hspace*{1em}\texttt{if head not in ("unknown", "ZIP") + ZIP\_FAMILY:}\par
-\noindent\hspace*{3em}\texttt{add(head) \# what the first bytes say}\par
-\noindent\hspace*{1em}\texttt{if zipfile.is\_zipfile(io.BytesIO(data)):}\par
-\noindent\hspace*{3em}\texttt{add(identify\_zip\_members(io.BytesIO(data))) \# a ZIP is read from its end}\par
-\noindent\hspace*{1em}\texttt{if b"\%PDF-" in data[:1024]:}\par
-\noindent\hspace*{3em}\texttt{add("PDF") \# readers accept the header anywhere in the first 1024 bytes}\par
-\noindent\hspace*{1em}\texttt{return found}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def detect\_polyglot(filepath):}
+\codeline{1.8em}{"""Return a list of every format name this file validly matches.}
+\codeline{1.8em}{A list with more than one entry means the file is a polyglot."""}
+\codeline{1.8em}{polyglot = []}
+\codeline{1.8em}{if isinstance(filepath, bytes):}
+\codeline{3.6em}{data = filepath}
+\codeline{3.6em}{magic = data[:1024]}
+\codeline{3.6em}{archive\_source = io.BytesIO(data)}
+\codeline{1.8em}{else:}
+\codeline{3.6em}{magic = read\_magic\_bytes(filepath, n=1024)}
+\codeline{3.6em}{archive\_source = filepath}
+\codeline{1.8em}{detected\_type = identify\_file\_type(magic)}
+\codeline{1.8em}{if detected\_type != "unknown":}
+\codeline{3.6em}{polyglot.append(detected\_type)}
+\codeline{1.8em}{if zipfile.is\_zipfile(archive\_source):}
+\codeline{3.6em}{zip\_type = identify\_zip\_members(archive\_source)}
+\codeline{3.6em}{if zip\_type not in polyglot:}
+\codeline{5.4em}{polyglot.append(zip\_type)}
+\codeline{1.8em}{if magic.find(b"\%PDF-") != -1 and "PDF" not in polyglot:}
+\codeline{3.6em}{polyglot.append("PDF")}
+\codeline{1.8em}{return polyglot}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -457,27 +520,29 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 7: Format an exact hexdump}
 
 \begin{workedbox}{Task 07 \ensuremath{\cdot} worked solution}
-\Needspace{15\baselineskip}
 \begin{enumerate}
 \item For each offset 0, width, 2\ensuremath{\times}width, …, slice at most width bytes. Format the offset as eight uppercase hex digits and each byte as two uppercase hex digits.
 \item Pad the hex column to width \ensuremath{\times} 3 characters. This makes the ASCII bar start in one column even when the last chunk is short.
 \item Printable ASCII is byte values 0x20 through 0x7E inclusive; render every other value as a dot. Keep the separator, padding, and no-final-newline behavior exact.
 \item \Needspace{3\baselineskip}
 \textbf{The whole function:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def bytes\_to\_hexdump(data, width=16):}\par
-\noindent\hspace*{1em}\texttt{if width \ensuremath{<}= 0:}\par
-\noindent\hspace*{3em}\texttt{raise ValueError("width must be positive")}\par
-\noindent\hspace*{1em}\texttt{lines = []}\par
-\noindent\hspace*{1em}\texttt{for offset in range(0, len(data), width):}\par
-\noindent\hspace*{3em}\texttt{chunk = data[offset:offset + width]}\par
-\noindent\hspace*{3em}\texttt{hex\_column = " ".join(f"\{byte:02X\}" for byte in chunk)}\par
-\noindent\hspace*{3em}\texttt{hex\_column = hex\_column.ljust(width * 3)}\par
-\noindent\hspace*{3em}\texttt{ascii\_column = "".join(chr(b) if 0x20 \ensuremath{<}= b \ensuremath{<}= 0x7E else "."}\par
-\noindent\hspace*{13em}\texttt{for b in chunk)}\par
-\noindent\hspace*{3em}\texttt{lines.append(f"\{offset:08X\} \{hex\_column\} |\{ascii\_column\}|")}\par
-\noindent\hspace*{1em}\texttt{return "\textbackslash{}n".join(lines)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def bytes\_to\_hexdump(data, width=16):}
+\codeline{1.8em}{"""Return a canonical hexdump string: one line per `width` bytes, as}
+\codeline{1.8em}{'OFFSET HEX BYTES |ASCII|' -- exact spacing matters, this is tested}
+\codeline{1.8em}{against an exact expected string."""}
+\codeline{1.8em}{hexdump = []}
+\codeline{1.8em}{for offset in range(0, len(data), width):}
+\codeline{3.6em}{chunk = data[offset : offset + width]}
+\codeline{3.6em}{hex\_bytes = " ".join(f"\{byte:02X\}" for byte in chunk)}
+\codeline{3.6em}{hex\_column = hex\_bytes.ljust(width * 3)}
+\codeline{3.6em}{ascii\_text = "".join(chr(byte) if 32 \ensuremath{<}= byte \ensuremath{<}= 126 else "." for byte in chunk)}
+\codeline{3.6em}{offset\_text = f"\{offset:08X\}"}
+\codeline{3.6em}{line = f"\{offset\_text\} \{hex\_column\} |\{ascii\_text\}|"}
+\codeline{3.6em}{hexdump.append(line)}
+\codeline{1.8em}{return "\textbackslash{}n".join(hexdump)}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -485,45 +550,101 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 8: Classify common text encodings from bytes}
 
 \begin{workedbox}{Task 08 \ensuremath{\cdot} worked solution}
-\Needspace{27\baselineskip}
 \begin{enumerate}
 \item A UTF-8 BOM is EF BB BF; UTF-16 little-endian is FF FE; UTF-16 big-endian is FE FF. BOM checks take priority over heuristics.
-\item Without a BOM, UTF-16 text often has many zero bytes in one parity: ASCII-heavy LE text has zeros at odd indexes, while BE has zeros at even indexes. This heuristic needs enough bytes to show the pattern; short no-BOM strings are ambiguous and should be reported as unknown when they contain zero bytes. Binary data can also imitate the pattern.
-\item ASCII is a subset of UTF-8, so test all-ASCII bytes first when the result labels distinguish them. For non-ASCII bytes, try strict UTF-8 decoding explicitly; if it fails, use the assignment’s Latin-1 fallback. This is explicit validation, not automatic encoding detection.
-\item \Needspace{4\baselineskip}
-\textbf{The function,} written on bytes so Task 10 can reuse it; \texttt{detect\_text\_encoding(filepath)} only reads the file and passes the bytes on:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def detect\_text\_encoding(filepath):}\par
-\noindent\hspace*{1em}\texttt{with open(filepath, "rb") as f:}\par
-\noindent\hspace*{3em}\texttt{return detect\_text\_encoding\_bytes(f.read())}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def detect\_text\_encoding\_bytes(data):}\par
-\noindent\hspace*{1em}\texttt{if data.startswith(b"\textbackslash{}xef\textbackslash{}xbb\textbackslash{}xbf"):}\par
-\noindent\hspace*{3em}\texttt{return "UTF-8"}\par
-\noindent\hspace*{1em}\texttt{if data.startswith(b"\textbackslash{}xff\textbackslash{}xfe"):}\par
-\noindent\hspace*{3em}\texttt{return "UTF-16-LE"}\par
-\noindent\hspace*{1em}\texttt{if data.startswith(b"\textbackslash{}xfe\textbackslash{}xff"):}\par
-\noindent\hspace*{3em}\texttt{return "UTF-16-BE"}\par
-\noindent\hspace*{1em}\texttt{paired = data[:len(data) - (len(data) \% 2)]}\par
-\noindent\hspace*{1em}\texttt{even\_zeros = sum(paired[i] == 0 for i in range(0, len(paired), 2))}\par
-\noindent\hspace*{1em}\texttt{odd\_zeros = sum(paired[i] == 0 for i in range(1, len(paired), 2))}\par
-\noindent\hspace*{1em}\texttt{if len(paired) \ensuremath{>}= 8 and odd\_zeros \ensuremath{>} len(paired) // 4 and odd\_zeros \ensuremath{>} even\_zeros:}\par
-\noindent\hspace*{3em}\texttt{return "UTF-16-LE"}\par
-\noindent\hspace*{1em}\texttt{if len(paired) \ensuremath{>}= 8 and even\_zeros \ensuremath{>} len(paired) // 4 and even\_zeros \ensuremath{>} odd\_zeros:}\par
-\noindent\hspace*{3em}\texttt{return "UTF-16-BE"}\par
-\noindent\hspace*{1em}\texttt{if b"\textbackslash{}x00" in data:}\par
-\noindent\hspace*{3em}\texttt{return "unknown" \# short no-BOM UTF-16 and binary data are ambiguous}\par
-\noindent\hspace*{1em}\texttt{controls = sum(byte \ensuremath{<} 0x20 and byte not in (9, 10, 12, 13) for byte in data)}\par
-\noindent\hspace*{1em}\texttt{if data and controls \ensuremath{>} len(data) // 100:}\par
-\noindent\hspace*{3em}\texttt{return "unknown" \# reject mostly binary/control content}\par
-\noindent\hspace*{1em}\texttt{if not data or all(byte \ensuremath{<} 0x80 for byte in data):}\par
-\noindent\hspace*{3em}\texttt{return "ASCII"}\par
-\noindent\hspace*{1em}\texttt{try:}\par
-\noindent\hspace*{3em}\texttt{data.decode("utf-8", errors="strict")}\par
-\noindent\hspace*{3em}\texttt{return "UTF-8"}\par
-\noindent\hspace*{1em}\texttt{except UnicodeDecodeError:}\par
-\noindent\hspace*{3em}\texttt{return "Latin-1"}\par
-\end{tcolorbox}
+\item Without a BOM, UTF-16 text often has many zero bytes in one parity: ASCII-heavy LE text has zeros at odd indexes, BE at even indexes. When more than a quarter of the bytes are zeros in one parity, report that byte order. Binary data can imitate the pattern.
+\item All-ASCII bytes are ASCII. Otherwise walk the bytes and check each UTF-8 sequence by hand: a lead byte C2–DF, E0–EF or F0–F4 followed by the right number of continuation bytes 80–BF, with no overlong forms, surrogates or values past U+10FFFF. Any break means Latin-1, which accepts every byte, so the function always returns one of the five names its docstring lists.
+\item Whether a file is text at all is a separate question, answered by \texttt{looks\_like\_text}: a UTF-16 BOM, or no NUL bytes and at most 1\% control characters. Tasks 3, 5 and 10 use it to call a file with no signature TXT.
+\item \Needspace{3\baselineskip}
+\textbf{The functions, with a bytes version that Task 10 reuses:}
+
+\begin{codeblock}
+\codeline{0.0em}{def detect\_text\_encoding(filepath):}
+\codeline{1.8em}{"""Return one of "UTF-8", "UTF-16-LE", "UTF-16-BE", "ASCII", "Latin-1"}
+\codeline{1.8em}{by inspecting BOM/byte patterns only. Do not use chardet or codecs}
+\codeline{1.8em}{auto-detection -- read the raw bytes yourself."""}
+\codeline{1.8em}{with open(filepath, "rb") as f:}
+\codeline{3.6em}{return detect\_text\_encoding\_bytes(f.read())}
+\codeline{0.0em}{}
+\codeline{0.0em}{def detect\_text\_encoding\_bytes(data):}
+\codeline{1.8em}{"""detect\_text\_encoding for bytes already in memory."""}
+\codeline{1.8em}{even\_zeros = sum(data[i] == 0 for i in range(0, len(data), 2))}
+\codeline{1.8em}{odd\_zeros = sum(data[i] == 0 for i in range(1, len(data), 2))}
+\codeline{1.8em}{if data.startswith(b"\textbackslash{}xef\textbackslash{}xbb\textbackslash{}xbf"):}
+\codeline{3.6em}{return "UTF-8"}
+\codeline{1.8em}{elif data.startswith(b"\textbackslash{}xff\textbackslash{}xfe"):}
+\codeline{3.6em}{return "UTF-16-LE"}
+\codeline{1.8em}{elif data.startswith(b"\textbackslash{}xfe\textbackslash{}xff"):}
+\codeline{3.6em}{return "UTF-16-BE"}
+\codeline{1.8em}{if len(data) \ensuremath{>}= 2 and odd\_zeros \ensuremath{>} even\_zeros and odd\_zeros \ensuremath{>} len(data) // 4:}
+\codeline{3.6em}{return "UTF-16-LE"}
+\codeline{1.8em}{elif len(data) \ensuremath{>}= 2 and even\_zeros \ensuremath{>} odd\_zeros and even\_zeros \ensuremath{>} len(data) // 4:}
+\codeline{3.6em}{return "UTF-16-BE"}
+\codeline{1.8em}{if all(byte \ensuremath{<} 0x80 for byte in data):}
+\codeline{3.6em}{return "ASCII"}
+\codeline{1.8em}{index = 0}
+\codeline{1.8em}{while index \ensuremath{<} len(data):}
+\codeline{3.6em}{byte = data[index]}
+\codeline{3.6em}{if byte \ensuremath{<} 0x80:}
+\codeline{5.4em}{index += 1}
+\codeline{5.4em}{continue}
+\codeline{3.6em}{elif 0xC2 \ensuremath{<}= byte \ensuremath{<}= 0xDF:}
+\codeline{5.4em}{if index + 1 \ensuremath{>}= len(data) or not 0x80 \ensuremath{<}= data[index + 1] \ensuremath{<}= 0xBF:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{index += 2}
+\codeline{5.4em}{continue}
+\codeline{3.6em}{elif 0xE0 \ensuremath{<}= byte \ensuremath{<}= 0xEF:}
+\codeline{5.4em}{if index + 2 \ensuremath{>}= len(data):}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{second = data[index + 1]}
+\codeline{5.4em}{third = data[index + 2]}
+\codeline{5.4em}{if not 0x80 \ensuremath{<}= second \ensuremath{<}= 0xBF or not 0x80 \ensuremath{<}= third \ensuremath{<}= 0xBF:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{if byte == 0xE0 and second \ensuremath{<} 0xA0:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{if byte == 0xED and second \ensuremath{>} 0x9F:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{index += 3}
+\codeline{5.4em}{continue}
+\codeline{3.6em}{elif 0xF0 \ensuremath{<}= byte \ensuremath{<}= 0xF4:}
+\codeline{5.4em}{if index + 3 \ensuremath{>}= len(data):}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{second = data[index + 1]}
+\codeline{5.4em}{third = data[index + 2]}
+\codeline{5.4em}{fourth = data[index + 3]}
+\codeline{5.4em}{if not (}
+\codeline{7.2em}{0x80 \ensuremath{<}= second \ensuremath{<}= 0xBF}
+\codeline{7.2em}{and 0x80 \ensuremath{<}= third \ensuremath{<}= 0xBF}
+\codeline{7.2em}{and 0x80 \ensuremath{<}= fourth \ensuremath{<}= 0xBF}
+\codeline{5.4em}{):}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{if byte == 0xF0 and second \ensuremath{<} 0x90:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{if byte == 0xF4 and second \ensuremath{>} 0x8F:}
+\codeline{7.2em}{return "Latin-1"}
+\codeline{5.4em}{index += 4}
+\codeline{5.4em}{continue}
+\codeline{3.6em}{else:}
+\codeline{5.4em}{return "Latin-1"}
+\codeline{1.8em}{return "UTF-8"}
+\codeline{0.0em}{}
+\codeline{0.0em}{def looks\_like\_text(data):}
+\codeline{1.8em}{"""True when a text reader would accept these bytes: a UTF-16 BOM, or no}
+\codeline{1.8em}{NUL bytes and at most 1\% control characters. UTF-16 without a BOM looks}
+\codeline{1.8em}{like binary data, so it does not count."""}
+\codeline{1.8em}{encoding = detect\_text\_encoding\_bytes(data)}
+\codeline{1.8em}{if encoding.startswith("UTF-16"):}
+\codeline{3.6em}{return data.startswith((b"\textbackslash{}xff\textbackslash{}xfe", b"\textbackslash{}xfe\textbackslash{}xff"))}
+\codeline{1.8em}{if b"\textbackslash{}x00" in data:}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{controls = sum(}
+\codeline{3.6em}{(byte \ensuremath{<} 0x20 and byte not in (9, 10, 12, 13))}
+\codeline{3.6em}{or byte == 0x7F}
+\codeline{3.6em}{or (encoding == "Latin-1" and 0x80 \ensuremath{<}= byte \ensuremath{<}= 0x9F)}
+\codeline{3.6em}{for byte in data}
+\codeline{1.8em}{)}
+\codeline{1.8em}{return controls \ensuremath{<}= len(data) // 100}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -531,55 +652,260 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 9: Find the first byte after the valid file structure}
 
 \begin{workedbox}{Task 09 \ensuremath{\cdot} worked solution}
-\Needspace{34\baselineskip}
 \begin{enumerate}
 \item Find where the format's own structure ends; anything after that offset is a candidate payload. Read the declared lengths in order instead of searching for a marker, because a marker's bytes can also appear inside the data.
 \item For PNG, start after the 8-byte signature. Each chunk is a 4-byte big-endian length, a 4-byte type, the data and a 4-byte CRC, so advance by 12 + length and check the CRC. The file ends right after the IEND chunk, even if a text chunk contains the letters “IEND”.
-\item For ZIP and its family, the end-of-central-directory record ends the archive: 22 bytes plus the comment length stored in its last two bytes. For PDF, use the last \texttt{\%\%EOF} and a line ending after it; for JPEG, the last end-of-image marker FF D9. Other formats need their own rules and return \texttt{None} here.
+\item For GIF, walk the blocks after the header, the screen descriptor and any colour table: extensions (21) and images (2C) each end with a zero-length sub-block, and the trailer byte 3B ends the file. Searching for the last 3B instead would stop inside a payload that contains that byte.
+\item ZIP and its family end with the end-of-central-directory record: 22 bytes plus the comment length in its last two bytes. PDF ends at the last \texttt{\%\%EOF} and the line ending after it; JPEG at the last end-of-image marker FF D9. BMP stores its file size in bytes 2–5, SQLite gives page size \ensuremath{\times} page count, a GZIP member ends where zlib reports unused data, RTF at the brace that closes the first one, and ELF at the furthest end of its headers, segments and sections.
 \item Return \texttt{None} when the structure is invalid or truncated, the format is not handled, or the file ends exactly where the structure does.
 \item \Needspace{3\baselineskip}
 \textbf{The function (with import zlib):}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def find\_appended\_data(filepath, filetype):}\par
-\noindent\hspace*{1em}\texttt{if isinstance(filepath, bytes):}\par
-\noindent\hspace*{3em}\texttt{data = filepath}\par
-\noindent\hspace*{1em}\texttt{else:}\par
-\noindent\hspace*{3em}\texttt{with open(filepath, "rb") as f:}\par
-\noindent\hspace*{5em}\texttt{data = f.read()}\par
-\noindent\hspace*{1em}\texttt{end = None}\par
-\noindent\hspace*{1em}\texttt{if filetype == "PNG" and data.startswith(SIGNATURES["PNG"][0]):}\par
-\noindent\hspace*{3em}\texttt{pos = 8 \# after the PNG signature}\par
-\noindent\hspace*{3em}\texttt{while pos + 12 \ensuremath{<}= len(data):}\par
-\noindent\hspace*{5em}\texttt{length = int.from\_bytes(data[pos:pos + 4], "big")}\par
-\noindent\hspace*{5em}\texttt{kind = data[pos + 4:pos + 8]}\par
-\noindent\hspace*{5em}\texttt{chunk\_end = pos + 12 + length \# length + type + data + CRC}\par
-\noindent\hspace*{5em}\texttt{if chunk\_end \ensuremath{>} len(data):}\par
-\noindent\hspace*{7em}\texttt{return None \# truncated chunk}\par
-\noindent\hspace*{5em}\texttt{chunk = data[pos + 8:pos + 8 + length]}\par
-\noindent\hspace*{5em}\texttt{if zlib.crc32(kind + chunk) != int.from\_bytes(data[pos + 8 + length:chunk\_end], "big"):}\par
-\noindent\hspace*{7em}\texttt{return None \# corrupted chunk}\par
-\noindent\hspace*{5em}\texttt{if kind == b"IEND":}\par
-\noindent\hspace*{7em}\texttt{end = chunk\_end}\par
-\noindent\hspace*{7em}\texttt{break}\par
-\noindent\hspace*{5em}\texttt{pos = chunk\_end}\par
-\noindent\hspace*{1em}\texttt{elif filetype in ("ZIP",) + ZIP\_FAMILY:}\par
-\noindent\hspace*{3em}\texttt{eocd = data.rfind(b"PK\textbackslash{}x05\textbackslash{}x06") \# end-of-central-directory record}\par
-\noindent\hspace*{3em}\texttt{if eocd != -1 and eocd + 22 \ensuremath{<}= len(data):}\par
-\noindent\hspace*{5em}\texttt{end = eocd + 22 + int.from\_bytes(data[eocd + 20:eocd + 22], "little")}\par
-\noindent\hspace*{1em}\texttt{elif filetype == "PDF":}\par
-\noindent\hspace*{3em}\texttt{marker = data.rfind(b"\%\%EOF")}\par
-\noindent\hspace*{3em}\texttt{if marker != -1:}\par
-\noindent\hspace*{5em}\texttt{end = marker + 5}\par
-\noindent\hspace*{5em}\texttt{while end \ensuremath{<} len(data) and data[end] in b"\textbackslash{}r\textbackslash{}n":}\par
-\noindent\hspace*{7em}\texttt{end += 1 \# a line ending after \%\%EOF still belongs to the file}\par
-\noindent\hspace*{1em}\texttt{elif filetype == "JPEG":}\par
-\noindent\hspace*{3em}\texttt{marker = data.rfind(b"\textbackslash{}xff\textbackslash{}xd9") \# end-of-image marker}\par
-\noindent\hspace*{3em}\texttt{if marker != -1:}\par
-\noindent\hspace*{5em}\texttt{end = marker + 2}\par
-\noindent\hspace*{1em}\texttt{if end is None or end \ensuremath{>}= len(data):}\par
-\noindent\hspace*{3em}\texttt{return None \# invalid, unsupported, or nothing after the structure}\par
-\noindent\hspace*{1em}\texttt{return end}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def find\_appended\_data(filepath, filetype):}
+\codeline{1.8em}{"""Return the byte offset where filetype's legitimate structure ends}
+\codeline{1.8em}{(e.g. right after PNG's IEND chunk), or None if the file ends exactly}
+\codeline{1.8em}{where expected. Anything past this offset is a suspicious payload."""}
+\codeline{1.8em}{if isinstance(filepath, bytes):}
+\codeline{3.6em}{data = filepath}
+\codeline{1.8em}{else:}
+\codeline{3.6em}{with open(filepath, "rb") as f:}
+\codeline{5.4em}{data = f.read()}
+\codeline{1.8em}{if filetype == "PNG":}
+\codeline{3.6em}{\# Walk the chunks (4-byte length, 4-byte type, data, 4-byte CRC), so}
+\codeline{3.6em}{\# the text "IEND" inside another chunk's data is not mistaken for the end.}
+\codeline{3.6em}{if not data.startswith(SIGNATURES["PNG"][0]):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{offset = len(SIGNATURES["PNG"][0])}
+\codeline{3.6em}{while offset + 12 \ensuremath{<}= len(data):}
+\codeline{5.4em}{length = int.from\_bytes(data[offset : offset + 4], "big")}
+\codeline{5.4em}{chunk\_type = data[offset + 4 : offset + 8]}
+\codeline{5.4em}{chunk\_end = offset + 12 + length}
+\codeline{5.4em}{if chunk\_end \ensuremath{>} len(data):}
+\codeline{7.2em}{return None \# truncated chunk}
+\codeline{5.4em}{stored\_crc = int.from\_bytes(data[chunk\_end - 4 : chunk\_end], "big")}
+\codeline{5.4em}{if zlib.crc32(data[offset + 4 : chunk\_end - 4]) != stored\_crc:}
+\codeline{7.2em}{return None \# corrupted chunk}
+\codeline{5.4em}{offset = chunk\_end}
+\codeline{5.4em}{if chunk\_type == b"IEND":}
+\codeline{7.2em}{if offset \ensuremath{>}= len(data):}
+\codeline{9.0em}{return None}
+\codeline{7.2em}{return offset}
+\codeline{3.6em}{return None}
+\codeline{1.8em}{elif filetype == "JPEG":}
+\codeline{3.6em}{eoi\_index = data.rfind(b"\textbackslash{}xff\textbackslash{}xd9")}
+\codeline{3.6em}{if eoi\_index == -1:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = eoi\_index + 2}
+\codeline{3.6em}{if end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "PDF":}
+\codeline{3.6em}{eof\_index = data.rfind(b"\%\%EOF")}
+\codeline{3.6em}{if eof\_index == -1:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = eof\_index + 5}
+\codeline{3.6em}{while end\_offset \ensuremath{<} len(data) and data[end\_offset] in b"\textbackslash{}r\textbackslash{}n":}
+\codeline{5.4em}{end\_offset += 1 \# the line ending after \%\%EOF belongs to the file}
+\codeline{3.6em}{if end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "GIF":}
+\codeline{3.6em}{\# Walk the blocks, so a 0x3B byte inside image data or a payload is}
+\codeline{3.6em}{\# not mistaken for the trailer.}
+\codeline{3.6em}{if len(data) \ensuremath{<} 13 or not data.startswith(tuple(SIGNATURES["GIF"])):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{offset = 13 \# header (6) + logical screen descriptor (7)}
+\codeline{3.6em}{if data[10] \& 0x80: \# global colour table}
+\codeline{5.4em}{offset += 3 * 2 ** ((data[10] \& 0x07) + 1)}
+\codeline{3.6em}{while offset \ensuremath{<} len(data):}
+\codeline{5.4em}{block = data[offset]}
+\codeline{5.4em}{if block == 0x3B: \# trailer}
+\codeline{7.2em}{end\_offset = offset + 1}
+\codeline{7.2em}{if end\_offset == len(data):}
+\codeline{9.0em}{return None}
+\codeline{7.2em}{return end\_offset}
+\codeline{5.4em}{if block == 0x21: \# extension: introducer, label, sub-blocks}
+\codeline{7.2em}{offset += 2}
+\codeline{5.4em}{elif block == 0x2C: \# image: descriptor, local table, LZW size, sub-blocks}
+\codeline{7.2em}{if offset + 10 \ensuremath{>} len(data):}
+\codeline{9.0em}{return None}
+\codeline{7.2em}{flags = data[offset + 9]}
+\codeline{7.2em}{offset += 10}
+\codeline{7.2em}{if flags \& 0x80:}
+\codeline{9.0em}{offset += 3 * 2 ** ((flags \& 0x07) + 1)}
+\codeline{7.2em}{offset += 1}
+\codeline{5.4em}{else:}
+\codeline{7.2em}{return None}
+\codeline{5.4em}{while offset \ensuremath{<} len(data) and data[offset] != 0:}
+\codeline{7.2em}{offset += 1 + data[offset] \# sub-block: size byte, then data}
+\codeline{5.4em}{offset += 1 \# block terminator}
+\codeline{3.6em}{return None}
+\codeline{1.8em}{elif filetype in ("ZIP", "DOCX", "XLSX", "PPTX", "JAR"):}
+\codeline{3.6em}{eocd\_index = data.rfind(b"PK\textbackslash{}x05\textbackslash{}x06")}
+\codeline{3.6em}{if eocd\_index == -1 or eocd\_index + 22 \ensuremath{>} len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{comment\_length = int.from\_bytes(}
+\codeline{5.4em}{data[eocd\_index + 20 : eocd\_index + 22], "little"}
+\codeline{3.6em}{)}
+\codeline{3.6em}{end\_offset = eocd\_index + 22 + comment\_length}
+\codeline{3.6em}{if end\_offset \ensuremath{>} len(data) or end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "BMP":}
+\codeline{3.6em}{if len(data) \ensuremath{<} 14 or not data.startswith(b"BM"):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = int.from\_bytes(data[2:6], "little")}
+\codeline{3.6em}{if end\_offset \ensuremath{<} 14 or end\_offset \ensuremath{>}= len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "RTF":}
+\codeline{3.6em}{if not data.startswith(b"\{\textbackslash{}\textbackslash{}rtf"):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{depth = 0}
+\codeline{3.6em}{escaped = False}
+\codeline{3.6em}{\# shortcut: assumes no \textbackslash{}binN binary sections.}
+\codeline{3.6em}{for index, byte in enumerate(data):}
+\codeline{5.4em}{if escaped:}
+\codeline{7.2em}{escaped = False}
+\codeline{5.4em}{elif byte == 0x5C: \# backslash}
+\codeline{7.2em}{escaped = True}
+\codeline{5.4em}{elif byte == 0x7B: \# \{}
+\codeline{7.2em}{depth += 1}
+\codeline{5.4em}{elif byte == 0x7D: \# \}}
+\codeline{7.2em}{depth -= 1}
+\codeline{7.2em}{if depth == 0:}
+\codeline{9.0em}{end\_offset = index + 1}
+\codeline{9.0em}{if end\_offset == len(data):}
+\codeline{10.8em}{return None}
+\codeline{9.0em}{return end\_offset}
+\codeline{3.6em}{return None}
+\codeline{1.8em}{elif filetype == "GZIP":}
+\codeline{3.6em}{\# shortcut: treats a later concatenated GZIP member as appended data; loop over members if needed.}
+\codeline{3.6em}{decompressor = zlib.decompressobj(16 + zlib.MAX\_WBITS)}
+\codeline{3.6em}{pending = data}
+\codeline{3.6em}{try:}
+\codeline{5.4em}{while pending and not decompressor.eof:}
+\codeline{7.2em}{decompressor.decompress(pending, max\_length=65536)}
+\codeline{7.2em}{pending = decompressor.unconsumed\_tail}
+\codeline{3.6em}{except zlib.error:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{if not decompressor.eof:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = len(data) - len(decompressor.unused\_data)}
+\codeline{3.6em}{if end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "ELF":}
+\codeline{3.6em}{if not data.startswith(b"\textbackslash{}x7fELF") or len(data) \ensuremath{<} 16:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{elf\_class = data[4]}
+\codeline{3.6em}{elf\_data = data[5]}
+\codeline{3.6em}{if elf\_class not in (1, 2) or elf\_data not in (1, 2):}
+\codeline{5.4em}{return None}
+\codeline{0.0em}{}
+\codeline{3.6em}{byteorder = "little" if elf\_data == 1 else "big"}
+\codeline{3.6em}{header\_size = 52 if elf\_class == 1 else 64}
+\codeline{3.6em}{if len(data) \ensuremath{<} header\_size:}
+\codeline{5.4em}{return None}
+\codeline{0.0em}{}
+\codeline{3.6em}{if elf\_class == 1:}
+\codeline{5.4em}{program\_table\_offset = int.from\_bytes(data[28:32], byteorder)}
+\codeline{5.4em}{section\_table\_offset = int.from\_bytes(data[32:36], byteorder)}
+\codeline{5.4em}{program\_entry\_size = int.from\_bytes(data[42:44], byteorder)}
+\codeline{5.4em}{program\_count = int.from\_bytes(data[44:46], byteorder)}
+\codeline{5.4em}{section\_entry\_size = int.from\_bytes(data[46:48], byteorder)}
+\codeline{5.4em}{section\_count = int.from\_bytes(data[48:50], byteorder)}
+\codeline{3.6em}{else:}
+\codeline{5.4em}{program\_table\_offset = int.from\_bytes(data[32:40], byteorder)}
+\codeline{5.4em}{section\_table\_offset = int.from\_bytes(data[40:48], byteorder)}
+\codeline{5.4em}{program\_entry\_size = int.from\_bytes(data[54:56], byteorder)}
+\codeline{5.4em}{program\_count = int.from\_bytes(data[56:58], byteorder)}
+\codeline{5.4em}{section\_entry\_size = int.from\_bytes(data[58:60], byteorder)}
+\codeline{5.4em}{section\_count = int.from\_bytes(data[60:62], byteorder)}
+\codeline{3.6em}{program\_table\_end = program\_table\_offset + program\_entry\_size * program\_count}
+\codeline{3.6em}{section\_table\_end = section\_table\_offset + section\_entry\_size * section\_count}
+\codeline{3.6em}{if program\_table\_end \ensuremath{>} len(data) or section\_table\_end \ensuremath{>} len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = max(header\_size, program\_table\_end, section\_table\_end)}
+\codeline{3.6em}{minimum\_program\_entry\_size = 32 if elf\_class == 1 else 56}
+\codeline{3.6em}{if program\_count and program\_entry\_size \ensuremath{<} minimum\_program\_entry\_size:}
+\codeline{5.4em}{return None}
+\codeline{0.0em}{}
+\codeline{3.6em}{for index in range(program\_count):}
+\codeline{5.4em}{entry\_start = program\_table\_offset + index * program\_entry\_size}
+\codeline{5.4em}{if elf\_class == 1:}
+\codeline{7.2em}{segment\_offset = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 4 : entry\_start + 8], byteorder}
+\codeline{7.2em}{)}
+\codeline{7.2em}{segment\_size = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 16 : entry\_start + 20], byteorder}
+\codeline{7.2em}{)}
+\codeline{5.4em}{else:}
+\codeline{7.2em}{segment\_offset = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 8 : entry\_start + 16], byteorder}
+\codeline{7.2em}{)}
+\codeline{7.2em}{segment\_size = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 32 : entry\_start + 40], byteorder}
+\codeline{7.2em}{)}
+\codeline{5.4em}{segment\_end = segment\_offset + segment\_size}
+\codeline{5.4em}{if segment\_end \ensuremath{>} len(data):}
+\codeline{7.2em}{return None}
+\codeline{5.4em}{end\_offset = max(end\_offset, segment\_end)}
+\codeline{3.6em}{minimum\_section\_entry\_size = 40 if elf\_class == 1 else 64}
+\codeline{3.6em}{if section\_count and section\_entry\_size \ensuremath{<} minimum\_section\_entry\_size:}
+\codeline{5.4em}{return None}
+\codeline{0.0em}{}
+\codeline{3.6em}{\# shortcut: ignores ELF extended table counts; parse section zero if needed.}
+\codeline{3.6em}{for index in range(section\_count):}
+\codeline{5.4em}{entry\_start = section\_table\_offset + index * section\_entry\_size}
+\codeline{5.4em}{section\_type = int.from\_bytes(}
+\codeline{7.2em}{data[entry\_start + 4 : entry\_start + 8], byteorder}
+\codeline{5.4em}{)}
+\codeline{5.4em}{if section\_type == 8:}
+\codeline{7.2em}{continue}
+\codeline{0.0em}{}
+\codeline{5.4em}{if elf\_class == 1:}
+\codeline{7.2em}{section\_offset = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 16 : entry\_start + 20], byteorder}
+\codeline{7.2em}{)}
+\codeline{7.2em}{section\_size = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 20 : entry\_start + 24], byteorder}
+\codeline{7.2em}{)}
+\codeline{5.4em}{else:}
+\codeline{7.2em}{section\_offset = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 24 : entry\_start + 32], byteorder}
+\codeline{7.2em}{)}
+\codeline{7.2em}{section\_size = int.from\_bytes(}
+\codeline{9.0em}{data[entry\_start + 32 : entry\_start + 40], byteorder}
+\codeline{7.2em}{)}
+\codeline{0.0em}{}
+\codeline{5.4em}{section\_end = section\_offset + section\_size}
+\codeline{5.4em}{if section\_end \ensuremath{>} len(data):}
+\codeline{7.2em}{return None}
+\codeline{5.4em}{end\_offset = max(end\_offset, section\_end)}
+\codeline{3.6em}{if end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\codeline{1.8em}{elif filetype == "SQLite":}
+\codeline{3.6em}{if len(data) \ensuremath{<} 100 or not data.startswith(b"SQLite format 3\textbackslash{}x00"):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{page\_size = int.from\_bytes(data[16:18], "big")}
+\codeline{3.6em}{if page\_size == 1:}
+\codeline{5.4em}{page\_size = 65536}
+\codeline{3.6em}{if page\_size \ensuremath{<} 512 or page\_size \ensuremath{>} 65536 or page\_size \& (page\_size - 1):}
+\codeline{5.4em}{return None}
+\codeline{0.0em}{}
+\codeline{3.6em}{page\_count = int.from\_bytes(data[28:32], "big")}
+\codeline{3.6em}{change\_counter = int.from\_bytes(data[24:28], "big")}
+\codeline{3.6em}{valid\_for = int.from\_bytes(data[92:96], "big")}
+\codeline{3.6em}{if page\_count == 0 or change\_counter != valid\_for:}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{end\_offset = page\_size * page\_count}
+\codeline{3.6em}{if end\_offset \ensuremath{>} len(data) or end\_offset == len(data):}
+\codeline{5.4em}{return None}
+\codeline{3.6em}{return end\_offset}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -587,44 +913,62 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 10: Aggregate the forensic report and write the personalized justification}
 
 \begin{workedbox}{Task 10 \ensuremath{\cdot} worked solution}
-\Needspace{30\baselineskip}
 \begin{enumerate}
-\item Walk every path once and read each file once; pass those bytes to the signature, encoding, hexdump, polyglot and appended-data checks, and hash the same bytes with \texttt{hashlib.sha256}. Reopening the file for each check is what makes a naive report slow on 500 or more files.
+\item Walk the folders in sorted order, so the report is diffable, and read each file once; pass those bytes to the signature, encoding, hexdump, polyglot and appended-data checks, and hash the same bytes with \texttt{hashlib.sha256}. Reopening the file for each check is what makes a naive report slow on 500 or more files.
 \item For each file, record its path, first bytes, actual and claimed type, checksum, text encoding, polyglot formats, appended-data offsets and a short hexdump. If no signature matches but the bytes are text, the actual type is TXT. Keep every value to strings, numbers, lists, dicts, booleans and \texttt{None}, so \texttt{json.dumps} accepts the report.
 \item Collect files whose claimed and actual types differ in their own list. Time the run with \texttt{time.perf\_counter} on at least 500 files and report what you measured.
 \item \Needspace{3\baselineskip}
 \textbf{The function (with import hashlib, io, os, zipfile):}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def generate\_forensics\_report(root\_dir):}\par
-\noindent\hspace*{1em}\texttt{report = \{"mismatches": [], "files": []\}}\par
-\noindent\hspace*{1em}\texttt{for folder, directories, names in os.walk(root\_dir):}\par
-\noindent\hspace*{3em}\texttt{directories.sort()}\par
-\noindent\hspace*{3em}\texttt{for name in sorted(names):}\par
-\noindent\hspace*{5em}\texttt{path = os.path.join(folder, name)}\par
-\noindent\hspace*{5em}\texttt{with open(path, "rb") as f:}\par
-\noindent\hspace*{7em}\texttt{data = f.read() \# one read per file; every check below reuses it}\par
-\noindent\hspace*{5em}\texttt{claimed = EXTENSION\_TYPES.get(os.path.splitext(name)[1].lower(), "unknown")}\par
-\noindent\hspace*{5em}\texttt{actual = identify\_file\_type(data[:4096])}\par
-\noindent\hspace*{5em}\texttt{if actual in ("ZIP",) + ZIP\_FAMILY and zipfile.is\_zipfile(io.BytesIO(data)):}\par
-\noindent\hspace*{7em}\texttt{actual = identify\_zip\_members(io.BytesIO(data))}\par
-\noindent\hspace*{5em}\texttt{encoding = detect\_text\_encoding\_bytes(data)}\par
-\noindent\hspace*{5em}\texttt{if actual == "unknown" and encoding != "unknown":}\par
-\noindent\hspace*{7em}\texttt{actual = "TXT" \# infer from bytes, never from the suffix}\par
-\noindent\hspace*{5em}\texttt{types = detect\_polyglot(data)}\par
-\noindent\hspace*{5em}\texttt{appended = \{kind: offset for kind in types}\par
-\noindent\hspace*{10em}\texttt{if (offset := find\_appended\_data(data, kind)) is not None\}}\par
-\noindent\hspace*{5em}\texttt{report["files"].append(\{}\par
-\noindent\hspace*{7em}\texttt{"path": path, "magic\_hex": data[:16].hex(),}\par
-\noindent\hspace*{7em}\texttt{"actual\_type": actual, "claimed\_type": claimed,}\par
-\noindent\hspace*{7em}\texttt{"sha256": hashlib.sha256(data).hexdigest(),}\par
-\noindent\hspace*{7em}\texttt{"text\_encoding": encoding, "polyglot\_types": types,}\par
-\noindent\hspace*{7em}\texttt{"appended\_offsets": appended,}\par
-\noindent\hspace*{7em}\texttt{"hexdump\_preview": bytes\_to\_hexdump(data[:64])\})}\par
-\noindent\hspace*{5em}\texttt{if claimed != actual:}\par
-\noindent\hspace*{7em}\texttt{report["mismatches"].append(\{"path": path,}\par
-\noindent\hspace*{9em}\texttt{"claimed\_type": claimed, "actual\_type": actual\})}\par
-\noindent\hspace*{1em}\texttt{return report}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def generate\_forensics\_report(root\_dir):}
+\codeline{1.8em}{"""Aggregate find\_mismatched\_extensions, detect\_polyglot, and}
+\codeline{1.8em}{find\_appended\_data over every file under root\_dir into one}
+\codeline{1.8em}{JSON-serializable dict. Must complete on 500+ files within a}
+\codeline{1.8em}{reasonable time budget (avoid re-reading each file more than once)."""}
+\codeline{1.8em}{report = \{}
+\codeline{3.6em}{"mismatches": [],}
+\codeline{3.6em}{"files": [],}
+\codeline{1.8em}{\}}
+\codeline{1.8em}{for folder, subfolders, filenames in os.walk(root\_dir):}
+\codeline{3.6em}{subfolders.sort() \# a fixed order makes the report diffable}
+\codeline{3.6em}{for filename in sorted(filenames):}
+\codeline{5.4em}{filepath = os.path.join(folder, filename)}
+\codeline{5.4em}{with open(filepath, "rb") as f:}
+\codeline{7.2em}{data = f.read() \# one read per file; every check reuses it}
+\codeline{7.2em}{detected = actual\_type(data[:4096], io.BytesIO(data))}
+\codeline{7.2em}{extension = os.path.splitext(filename)[1].lower()}
+\codeline{7.2em}{claimed\_type = EXTENSION\_TYPES.get(extension, "unknown")}
+\codeline{7.2em}{if claimed\_type != detected:}
+\codeline{9.0em}{report["mismatches"].append(}
+\codeline{10.8em}{\{}
+\codeline{12.6em}{"path": filepath,}
+\codeline{12.6em}{"claimed\_type": claimed\_type,}
+\codeline{12.6em}{"actual\_type": detected,}
+\codeline{10.8em}{\}}
+\codeline{9.0em}{)}
+\codeline{7.2em}{polyglot\_types = detect\_polyglot(data)}
+\codeline{7.2em}{appended\_offsets = \{\}}
+\codeline{7.2em}{for matched\_type in polyglot\_types:}
+\codeline{9.0em}{offset = find\_appended\_data(data, matched\_type)}
+\codeline{9.0em}{if offset is not None:}
+\codeline{10.8em}{appended\_offsets[matched\_type] = offset}
+\codeline{0.0em}{}
+\codeline{7.2em}{report["files"].append(}
+\codeline{9.0em}{\{}
+\codeline{10.8em}{"path": filepath,}
+\codeline{10.8em}{"magic\_hex": data[:16].hex(),}
+\codeline{10.8em}{"actual\_type": detected,}
+\codeline{10.8em}{"claimed\_type": claimed\_type,}
+\codeline{10.8em}{"sha256": hashlib.sha256(data).hexdigest(),}
+\codeline{10.8em}{"text\_encoding": detect\_text\_encoding\_bytes(data),}
+\codeline{10.8em}{"polyglot\_types": polyglot\_types,}
+\codeline{10.8em}{"appended\_offsets": appended\_offsets,}
+\codeline{10.8em}{"hexdump\_preview": bytes\_to\_hexdump(data[:64]),}
+\codeline{9.0em}{\}}
+\codeline{7.2em}{)}
+\codeline{1.8em}{return report}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -632,18 +976,18 @@ Try first: record the polyglot file and appended-data boundary from your assigne
 \begin{keepsection}\subsection{Task 10: Aggregate the forensic report and write the personalized justification}
 
 \begin{workedbox}{Written justification \ensuremath{\cdot} worked solution}
-\Needspace{14\baselineskip}
 \begin{enumerate}
 \item For the polyglot, name the file from your samples directory, list every format your validators accepted, and identify the byte evidence for each. Explain why both structures are valid rather than citing two coincidental marker strings.
 \item For the appended payload, report the file type, the end-marker or structural rule used, the returned byte offset, total file length, and number of trailing bytes (file length minus the offset). Include a short hexdump around the boundary.
 \item The guide intentionally does not publish a fixed filename or offset: this assignment seeds personalized examples. Run your own report and paste your actual results into your submission.
 \item \Needspace{3\baselineskip}
 \textbf{A starting point} for finding your two rows:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{\# Use your own generated files; never copy another learner's offsets.}\par
-\noindent\hspace*{0em}\texttt{print(report["files"]) \# select the row with multiple valid types}\par
-\noindent\hspace*{0em}\texttt{\# Then compare appended\_offsets[type] with that file's byte length.}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{\# Use your own generated files; never copy another learner's offsets.}
+\codeline{0.0em}{print(report["files"]) \# select the row with multiple valid types}
+\codeline{0.0em}{\# Then compare appended\_offsets[type] with that file's byte length.}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 

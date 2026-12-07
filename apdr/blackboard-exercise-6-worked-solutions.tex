@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -79,18 +82,19 @@ Read the shared vector class, then distinguish a class definition from the state
 
 \Needspace{4\baselineskip}
 Use this class for all five parts. The two instances in parts 2–4 are \texttt{v1 = Vector2D(3, 4)} and \texttt{v2 = Vector2D(6, 8)}.
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Vector2D(object):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, x, y):}\par
-\noindent\hspace*{3em}\texttt{self.x = x}\par
-\noindent\hspace*{3em}\texttt{self.y = y}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def length(self):}\par
-\noindent\hspace*{3em}\texttt{return (self.x**2 + self.y**2)**0.5}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
-\noindent\hspace*{3em}\texttt{return "\ensuremath{<}" + str(self.x) + "," + str(self.y) + "\ensuremath{>}"}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Vector2D(object):}
+\codeline{1.8em}{def \_\_init\_\_(self, x, y):}
+\codeline{3.6em}{self.x = x}
+\codeline{3.6em}{self.y = y}
+\codeline{0.0em}{}
+\codeline{1.8em}{def length(self):}
+\codeline{3.6em}{return (self.x**2 + self.y**2)**0.5}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_str\_\_(self):}
+\codeline{3.6em}{return "\ensuremath{<}" + str(self.x) + "," + str(self.y) + "\ensuremath{>}"}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{6\baselineskip}
@@ -161,17 +165,18 @@ Test what direct attribute access can break, then add a guarded withdrawal.
 
 \Needspace{3\baselineskip}
 Use this account class. Assume balances and transaction amounts are numeric.
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Account(object):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, balance):}\par
-\noindent\hspace*{3em}\texttt{self.balance = balance}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def get\_balance(self):}\par
-\noindent\hspace*{3em}\texttt{return self.balance}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def deposit(self, amount):}\par
-\noindent\hspace*{3em}\texttt{self.balance += amount}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Account(object):}
+\codeline{1.8em}{def \_\_init\_\_(self, balance):}
+\codeline{3.6em}{self.balance = balance}
+\codeline{0.0em}{}
+\codeline{1.8em}{def get\_balance(self):}
+\codeline{3.6em}{return self.balance}
+\codeline{0.0em}{}
+\codeline{1.8em}{def deposit(self, amount):}
+\codeline{3.6em}{self.balance += amount}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{7\baselineskip}
@@ -235,30 +240,31 @@ Trace constructor calls and method lookup through three classes.
 
 \Needspace{3\baselineskip}
 Use the following hierarchy for all seven parts. Let \texttt{s = Square('S1', 5)}.
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Shape(object):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name):}\par
-\noindent\hspace*{3em}\texttt{self.name = name}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def describe(self):}\par
-\noindent\hspace*{3em}\texttt{return "Shape: " + self.name}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{class Rectangle(Shape):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, width, height):}\par
-\noindent\hspace*{3em}\texttt{Shape.\_\_init\_\_(self, name)}\par
-\noindent\hspace*{3em}\texttt{self.width = width}\par
-\noindent\hspace*{3em}\texttt{self.height = height}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def area(self):}\par
-\noindent\hspace*{3em}\texttt{return self.width * self.height}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{class Square(Rectangle):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, side):}\par
-\noindent\hspace*{3em}\texttt{Rectangle.\_\_init\_\_(self, name, side, side)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def describe(self):}\par
-\noindent\hspace*{3em}\texttt{return "Square: " + self.name}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Shape(object):}
+\codeline{1.8em}{def \_\_init\_\_(self, name):}
+\codeline{3.6em}{self.name = name}
+\codeline{0.0em}{}
+\codeline{1.8em}{def describe(self):}
+\codeline{3.6em}{return "Shape: " + self.name}
+\codeline{0.0em}{}
+\codeline{0.0em}{class Rectangle(Shape):}
+\codeline{1.8em}{def \_\_init\_\_(self, name, width, height):}
+\codeline{3.6em}{Shape.\_\_init\_\_(self, name)}
+\codeline{3.6em}{self.width = width}
+\codeline{3.6em}{self.height = height}
+\codeline{0.0em}{}
+\codeline{1.8em}{def area(self):}
+\codeline{3.6em}{return self.width * self.height}
+\codeline{0.0em}{}
+\codeline{0.0em}{class Square(Rectangle):}
+\codeline{1.8em}{def \_\_init\_\_(self, name, side):}
+\codeline{3.6em}{Rectangle.\_\_init\_\_(self, name, side, side)}
+\codeline{0.0em}{}
+\codeline{1.8em}{def describe(self):}
+\codeline{3.6em}{return "Square: " + self.name}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{6\baselineskip}
@@ -352,30 +358,31 @@ Diagnose signatures, missing attributes, constructor chaining, and string conver
 
 \Needspace{4\baselineskip}
 This intentionally faulty program should create a student and print the age, semester and object:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Person(object):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(name, age):}\par
-\noindent\hspace*{3em}\texttt{self.name = name}\par
-\noindent\hspace*{3em}\texttt{age = age}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def get\_age():}\par
-\noindent\hspace*{3em}\texttt{return self.age}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
-\noindent\hspace*{3em}\texttt{print(self.name + ": " + str(self.age))}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{class Student(Person):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name, age, semester):}\par
-\noindent\hspace*{3em}\texttt{self.semester = semester}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def get\_semester(self):}\par
-\noindent\hspace*{3em}\texttt{return semester}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{s = Student("Anna", 22, 3)}\par
-\noindent\hspace*{0em}\texttt{print(s.get\_age())}\par
-\noindent\hspace*{0em}\texttt{print(s.get\_semester())}\par
-\noindent\hspace*{0em}\texttt{print(s)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Person(object):}
+\codeline{1.8em}{def \_\_init\_\_(name, age):}
+\codeline{3.6em}{self.name = name}
+\codeline{3.6em}{age = age}
+\codeline{0.0em}{}
+\codeline{1.8em}{def get\_age():}
+\codeline{3.6em}{return self.age}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_str\_\_(self):}
+\codeline{3.6em}{print(self.name + ": " + str(self.age))}
+\codeline{0.0em}{}
+\codeline{0.0em}{class Student(Person):}
+\codeline{1.8em}{def \_\_init\_\_(self, name, age, semester):}
+\codeline{3.6em}{self.semester = semester}
+\codeline{0.0em}{}
+\codeline{1.8em}{def get\_semester(self):}
+\codeline{3.6em}{return semester}
+\codeline{0.0em}{}
+\codeline{0.0em}{s = Student("Anna", 22, 3)}
+\codeline{0.0em}{print(s.get\_age())}
+\codeline{0.0em}{print(s.get\_semester())}
+\codeline{0.0em}{print(s)}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{7\baselineskip}
@@ -430,15 +437,16 @@ Track a counter shared by all items and IDs stored separately on each object.
 
 \Needspace{3\baselineskip}
 Use this class, starting with \texttt{Item.counter == 0}:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Item(object):}\par
-\noindent\hspace*{1em}\texttt{counter = 0}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, name):}\par
-\noindent\hspace*{3em}\texttt{Item.counter += 1}\par
-\noindent\hspace*{3em}\texttt{self.name = name}\par
-\noindent\hspace*{3em}\texttt{self.id = Item.counter}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Item(object):}
+\codeline{1.8em}{counter = 0}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_init\_\_(self, name):}
+\codeline{3.6em}{Item.counter += 1}
+\codeline{3.6em}{self.name = name}
+\codeline{3.6em}{self.id = Item.counter}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{7\baselineskip}
@@ -499,15 +507,16 @@ Use Python’s special methods to make a fraction class support arithmetic and e
 
 \Needspace{4\baselineskip}
 Assume each denominator is nonzero. Start with this class; the operator methods are to be added inside it.
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{class Fraction(object):}\par
-\noindent\hspace*{1em}\texttt{def \_\_init\_\_(self, numerator, denominator):}\par
-\noindent\hspace*{3em}\texttt{self.numerator = numerator}\par
-\noindent\hspace*{3em}\texttt{self.denominator = denominator}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def \_\_str\_\_(self):}\par
-\noindent\hspace*{3em}\texttt{return str(self.numerator) + "/" + str(self.denominator)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{class Fraction(object):}
+\codeline{1.8em}{def \_\_init\_\_(self, numerator, denominator):}
+\codeline{3.6em}{self.numerator = numerator}
+\codeline{3.6em}{self.denominator = denominator}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_str\_\_(self):}
+\codeline{3.6em}{return str(self.numerator) + "/" + str(self.denominator)}
+\end{codeblock}
 
 \begin{keepsection}
 \Needspace{7\baselineskip}
@@ -583,16 +592,16 @@ Try first: Identify the invoked method and its output type for each operator.
 \begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
 
 \begin{workedbox}{6.1.2 Predict the printed values}
-\Needspace{6\baselineskip}
 \begin{enumerate}
 \item For \texttt{v1}, \texttt{\_\_str\_\_} joins 3 and 4 without spaces to give \texttt{\ensuremath{<}3,4\ensuremath{>}}. The length is (3² + 4²)\textsuperscript{0.5} = 5.0.
 \item \Needspace{3\baselineskip}
 For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The three \texttt{print} calls therefore output:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{\ensuremath{<}3,4\ensuremath{>}}\par
-\noindent\hspace*{0em}\texttt{5.0}\par
-\noindent\hspace*{0em}\texttt{10.0}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{\ensuremath{<}3,4\ensuremath{>}}
+\codeline{0.0em}{5.0}
+\codeline{0.0em}{10.0}
+\end{codeblock}
 \item Check: the second vector doubles both coordinates, so its length doubles from 5.0 to 10.0.
 \end{enumerate}
 \end{workedbox}
@@ -623,7 +632,6 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
 
 \begin{workedbox}{6.1.5 Implement distance}
-\Needspace{8\baselineskip}
 \begin{enumerate}
 \item For two points, the horizontal and vertical differences are \texttt{self.x - other.x} and \texttt{self.y - other.y}. Square both, add, and take the square root.
 \item \texttt{def distance(self, other): dx = self.x - other.x dy = self.y - other.y return (dx**2 + dy**2)**0.5}
@@ -646,7 +654,6 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.2: Information hiding}
 
 \begin{workedbox}{6.2.2 Implement a guarded withdrawal}
-\Needspace{9\baselineskip}
 \begin{enumerate}
 \item A withdrawal is valid only when \texttt{0 \ensuremath{<} amount \ensuremath{<}= self.balance}. Reject every other numeric amount first, including a NaN value for which that comparison is false.
 \item \texttt{def withdraw(self, amount): if not (0 \ensuremath{<} amount \ensuremath{<}= self.balance): return False self.balance -= amount return True}
@@ -680,7 +687,6 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
 
 \begin{workedbox}{6.3.1 Draw the class hierarchy}
-\Needspace{7\baselineskip}
 \begin{enumerate}
 \item \texttt{Rectangle(Shape)} makes \texttt{Shape} the direct parent of \texttt{Rectangle}. \texttt{Square(Rectangle)} makes \texttt{Rectangle} the direct parent of \texttt{Square}.
 \item \texttt{Shape ↑ Rectangle ↑ Square}
@@ -703,15 +709,15 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
 
 \begin{workedbox}{6.3.3 Predict the output}
-\Needspace{5\baselineskip}
 \begin{enumerate}
 \item \texttt{Square.\_\_init\_\_} passes side 5 as both width and height. \texttt{Rectangle.area} multiplies them to obtain 25.
 \item \Needspace{3\baselineskip}
 \texttt{Square.describe} prefixes the stored name with \texttt{Square: }. The outputs are:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{25}\par
-\noindent\hspace*{0em}\texttt{Square: S1}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{25}
+\codeline{0.0em}{Square: S1}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -741,7 +747,6 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.3: Classes and inheritance}
 
 \begin{workedbox}{6.3.6 Add a string form to Rectangle}
-\Needspace{6\baselineskip}
 \begin{enumerate}
 \item The object already stores \texttt{name}, \texttt{width} and \texttt{height}. Format them in the requested order.
 \item \texttt{def \_\_str\_\_(self): return f"Rectangle \{self.name\}: \{self.width\} x \{self.height\}"}
@@ -776,7 +781,6 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
 
 \begin{workedbox}{6.4.2 Correct the implementation}
-\Needspace{11\baselineskip}
 \begin{enumerate}
 \item Give each instance method a \texttt{self} parameter, assign the age to the instance, and return a string from \texttt{\_\_str\_\_}.
 \item \texttt{class Person(object): def \_\_init\_\_(self, name, age): self.name = name self.age = age def get\_age(self): return self.age def \_\_str\_\_(self): return f"\{self.name\}: \{self.age\}" class Student(Person): def \_\_init\_\_(self, name, age, semester): super().\_\_init\_\_(name, age) self.semester = semester def get\_semester(self): return self.semester}
@@ -810,17 +814,17 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.5: Class variables}
 
 \begin{workedbox}{6.5.1 Predict the IDs and counter}
-\Needspace{6\baselineskip}
 \begin{enumerate}
 \item Each construction increments \texttt{Item.counter} once, then copies its current value into the new instance’s \texttt{id}. The IDs become 1, 2 and 3.
 \item \Needspace{3\baselineskip}
 After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")}, the four prints produce:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{1}\par
-\noindent\hspace*{0em}\texttt{2}\par
-\noindent\hspace*{0em}\texttt{3}\par
-\noindent\hspace*{0em}\texttt{3}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{1}
+\codeline{0.0em}{2}
+\codeline{0.0em}{3}
+\codeline{0.0em}{3}
+\end{codeblock}
 \item Check: the last value is the class counter, not the ID of a fourth object.
 \end{enumerate}
 \end{workedbox}
@@ -851,7 +855,6 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{keepsection}\subsection{Exercise 6.5: Class variables}
 
 \begin{workedbox}{6.5.4 Format a three-digit ID}
-\Needspace{6\baselineskip}
 \begin{enumerate}
 \item The numeric \texttt{id} is already stored on each instance; formatting should not change it.
 \item \texttt{def get\_id(self): return str(self.id).zfill(3)}
@@ -863,7 +866,6 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
 
 \begin{workedbox}{6.6.1 Implement fraction addition}
-\Needspace{9\baselineskip}
 \begin{enumerate}
 \item If the first fraction is a over b and the second is c over d, the sum has numerator \texttt{a*d + b*c} and denominator \texttt{b*d}. The result should be a new Fraction rather than changing either operand.
 \item \texttt{def \_\_add\_\_(self, other): numerator = self.numerator * other.denominator + other.numerator * self.denominator denominator = self.denominator * other.denominator return Fraction(numerator, denominator)}
@@ -875,7 +877,6 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{keepsection}\subsection{Exercise 6.6: Working with your own types}
 
 \begin{workedbox}{6.6.2 Compare equivalent fractions}
-\Needspace{8\baselineskip}
 \begin{enumerate}
 \item With nonzero denominators, \texttt{a/b == c/d} exactly when \texttt{a*d == c*b}. This also works when the stored numerator and denominator are not simplified.
 \item \texttt{def \_\_eq\_\_(self, other): if not isinstance(other, Fraction): return NotImplemented return self.numerator * other.denominator == other.numerator * self.denominator}

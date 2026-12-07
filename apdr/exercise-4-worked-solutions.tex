@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -264,31 +267,31 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 1: Parse wearable log rows}
 
 \begin{workedbox}{Task 01 \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item Split each line on commas and trim whitespace. Accept exactly three fields and require a timestamp.
 \item Map blank, NA, None, and NaN readings to None. Convert other readings to float; if conversion fails, skip the malformed row.
 \item Do not discard a row merely because one sensor reading is missing. Test blank fields, malformed numeric text, and wrong field counts.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def parse\_log(raw\_lines):}\par
-\noindent\hspace*{1em}\texttt{rows = []}\par
-\noindent\hspace*{1em}\texttt{for line in raw\_lines:}\par
-\noindent\hspace*{3em}\texttt{fields = [part.strip() for part in line.split(",")]}\par
-\noindent\hspace*{3em}\texttt{if len(fields) != 3 or not fields[0]: continue}\par
-\noindent\hspace*{3em}\texttt{try:}\par
-\noindent\hspace*{5em}\texttt{values = []}\par
-\noindent\hspace*{5em}\texttt{for field in fields[1:]:}\par
-\noindent\hspace*{7em}\texttt{if not field or field.lower() in ("nan", "na", "none"): values.append(None)}\par
-\noindent\hspace*{7em}\texttt{else:}\par
-\noindent\hspace*{9em}\texttt{value = float(field)}\par
-\noindent\hspace*{9em}\texttt{values.append(None if value != value else value)}\par
-\noindent\hspace*{5em}\texttt{rows.append((fields[0], *values))}\par
-\noindent\hspace*{3em}\texttt{except (TypeError, ValueError):}\par
-\noindent\hspace*{5em}\texttt{continue}\par
-\noindent\hspace*{1em}\texttt{return rows}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def parse\_log(raw\_lines):}
+\codeline{1.8em}{rows = []}
+\codeline{1.8em}{for line in raw\_lines:}
+\codeline{3.6em}{fields = [part.strip() for part in line.split(",")]}
+\codeline{3.6em}{if len(fields) != 3 or not fields[0]: continue}
+\codeline{3.6em}{try:}
+\codeline{5.4em}{values = []}
+\codeline{5.4em}{for field in fields[1:]:}
+\codeline{7.2em}{if not field or field.lower() in ("nan", "na", "none"): values.append(None)}
+\codeline{7.2em}{else:}
+\codeline{9.0em}{value = float(field)}
+\codeline{9.0em}{values.append(None if value != value else value)}
+\codeline{5.4em}{rows.append((fields[0], *values))}
+\codeline{3.6em}{except (TypeError, ValueError):}
+\codeline{5.4em}{continue}
+\codeline{1.8em}{return rows}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -296,17 +299,17 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 2: Flag instantaneous heart-rate anomalies}
 
 \begin{workedbox}{Task 02 \ensuremath{\cdot} worked solution}
-\Needspace{9\baselineskip}
 \begin{enumerate}
 \item Enumerate the ordered log so results refer to the original row positions.
 \item A reading qualifies when it is not None and is at least 180. A missing reading is not an anomaly.
 \item Check values 179, 180, and None to confirm the inclusive boundary.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def flag\_instant\_anomalies(log):}\par
-\noindent\hspace*{1em}\texttt{return [i for i, row in enumerate(log) if row[1] is not None and row[1] \ensuremath{>}= 180]}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def flag\_instant\_anomalies(log):}
+\codeline{1.8em}{return [i for i, row in enumerate(log) if row[1] is not None and row[1] \ensuremath{>}= 180]}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -314,37 +317,37 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 3: Find sustained high-heart-rate intervals}
 
 \begin{workedbox}{Task 03 \ensuremath{\cdot} worked solution}
-\Needspace{21\baselineskip}
 \begin{enumerate}
 \item Start a run when heart rate first reaches the threshold. A below-threshold or missing row closes it; never join across a gap.
 \item With parseable timestamps, duration is elapsed time from the first qualifying reading to the last. For ordinal timestamps only, the fallback counts one minute per row; this assumes one-minute sampling. For example, timestamps 00:00, 00:01, and 00:02 span two elapsed minutes, while three ordinal samples count as three minutes under that fallback.
 \item Return inclusive (start, end) pairs only when duration meets the requested minimum. Also close a run that reaches the final row.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{from datetime import datetime}\par
-\noindent\hspace*{0em}\texttt{def flag\_sustained\_anomalies(log, threshold, min\_duration\_min):}\par
-\noindent\hspace*{1em}\texttt{if len(log) \ensuremath{<} 2:}\par
-\noindent\hspace*{3em}\texttt{return []}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{1em}\texttt{def keep\_if\_long(result, start, end):}\par
-\noindent\hspace*{3em}\texttt{try:}\par
-\noindent\hspace*{5em}\texttt{a = datetime.fromisoformat(str(log[start][0]))}\par
-\noindent\hspace*{5em}\texttt{b = datetime.fromisoformat(str(log[end][0]))}\par
-\noindent\hspace*{5em}\texttt{duration = (b - a).total\_seconds() / 60}\par
-\noindent\hspace*{3em}\texttt{except (TypeError, ValueError):}\par
-\noindent\hspace*{5em}\texttt{duration = end - start + 1 \# assumes one-minute sample spacing}\par
-\noindent\hspace*{3em}\texttt{if duration \ensuremath{>}= min\_duration\_min: result.append((start, end))}\par
-\noindent\hspace*{1em}\texttt{result, start = [], None}\par
-\noindent\hspace*{1em}\texttt{for i, row in enumerate(log):}\par
-\noindent\hspace*{3em}\texttt{if row[1] is not None and row[1] \ensuremath{>}= threshold:}\par
-\noindent\hspace*{5em}\texttt{if start is None: start = i}\par
-\noindent\hspace*{3em}\texttt{elif start is not None:}\par
-\noindent\hspace*{5em}\texttt{keep\_if\_long(result, start, i - 1)}\par
-\noindent\hspace*{5em}\texttt{start = None}\par
-\noindent\hspace*{1em}\texttt{if start is not None: keep\_if\_long(result, start, len(log) - 1)}\par
-\noindent\hspace*{1em}\texttt{return result}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{from datetime import datetime}
+\codeline{0.0em}{def flag\_sustained\_anomalies(log, threshold, min\_duration\_min):}
+\codeline{1.8em}{if len(log) \ensuremath{<} 2:}
+\codeline{3.6em}{return []}
+\codeline{0.0em}{}
+\codeline{1.8em}{def keep\_if\_long(result, start, end):}
+\codeline{3.6em}{try:}
+\codeline{5.4em}{a = datetime.fromisoformat(str(log[start][0]))}
+\codeline{5.4em}{b = datetime.fromisoformat(str(log[end][0]))}
+\codeline{5.4em}{duration = (b - a).total\_seconds() / 60}
+\codeline{3.6em}{except (TypeError, ValueError):}
+\codeline{5.4em}{duration = end - start + 1 \# assumes one-minute sample spacing}
+\codeline{3.6em}{if duration \ensuremath{>}= min\_duration\_min: result.append((start, end))}
+\codeline{1.8em}{result, start = [], None}
+\codeline{1.8em}{for i, row in enumerate(log):}
+\codeline{3.6em}{if row[1] is not None and row[1] \ensuremath{>}= threshold:}
+\codeline{5.4em}{if start is None: start = i}
+\codeline{3.6em}{elif start is not None:}
+\codeline{5.4em}{keep\_if\_long(result, start, i - 1)}
+\codeline{5.4em}{start = None}
+\codeline{1.8em}{if start is not None: keep\_if\_long(result, start, len(log) - 1)}
+\codeline{1.8em}{return result}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -352,23 +355,23 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 4: Classify a day with ordered rules}
 
 \begin{workedbox}{Task 04 \ensuremath{\cdot} worked solution}
-\Needspace{12\baselineskip}
 \begin{enumerate}
 \item Collect valid heart-rate readings and sum steps, treating missing steps as zero.
 \item Return overtrained if there are at least three instantaneous anomalies or the valid-reading mean is at least 130. This precedence must come before active/rest.
 \item Otherwise, no valid heart-rate readings means rest. With readings, at least 5000 steps means active; otherwise rest.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def classify\_day(log):}\par
-\noindent\hspace*{1em}\texttt{hrs = [row[1] for row in log if row[1] is not None]}\par
-\noindent\hspace*{1em}\texttt{steps = sum(row[2] or 0 for row in log)}\par
-\noindent\hspace*{1em}\texttt{if len(flag\_instant\_anomalies(log)) \ensuremath{>}= 3 or (hrs and sum(hrs)/len(hrs) \ensuremath{>}= 130):}\par
-\noindent\hspace*{3em}\texttt{return "overtrained"}\par
-\noindent\hspace*{1em}\texttt{if not hrs: return "rest"}\par
-\noindent\hspace*{1em}\texttt{if steps \ensuremath{>}= 5000: return "active"}\par
-\noindent\hspace*{1em}\texttt{return "rest"}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def classify\_day(log):}
+\codeline{1.8em}{hrs = [row[1] for row in log if row[1] is not None]}
+\codeline{1.8em}{steps = sum(row[2] or 0 for row in log)}
+\codeline{1.8em}{if len(flag\_instant\_anomalies(log)) \ensuremath{>}= 3 or (hrs and sum(hrs)/len(hrs) \ensuremath{>}= 130):}
+\codeline{3.6em}{return "overtrained"}
+\codeline{1.8em}{if not hrs: return "rest"}
+\codeline{1.8em}{if steps \ensuremath{>}= 5000: return "active"}
+\codeline{1.8em}{return "rest"}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -376,29 +379,29 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 5: Interpolate short missing runs}
 
 \begin{workedbox}{Task 05 \ensuremath{\cdot} worked solution}
-\Needspace{15\baselineskip}
 \begin{enumerate}
 \item Find each consecutive missing run and count its length. Leave leading, trailing, and runs longer than three unchanged.
 \item For m missing values between left and right, fill offset j (1 through m) with left + (right \ensuremath{-} left) \ensuremath{\times} {\small\ensuremath{\dfrac{\mathrm{j}}{\mathrm{m}\, +\, 1}}}.
 \item Preserve timestamps and step counts. Return new tuples so the input rows are not mutated.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def interpolate\_missing(log):}\par
-\noindent\hspace*{1em}\texttt{out = [list(row) for row in log]}\par
-\noindent\hspace*{1em}\texttt{i = 0}\par
-\noindent\hspace*{1em}\texttt{while i \ensuremath{<} len(out):}\par
-\noindent\hspace*{3em}\texttt{if out[i][1] is not None: i += 1; continue}\par
-\noindent\hspace*{3em}\texttt{start = i}\par
-\noindent\hspace*{3em}\texttt{while i \ensuremath{<} len(out) and out[i][1] is None: i += 1}\par
-\noindent\hspace*{3em}\texttt{count = i - start}\par
-\noindent\hspace*{3em}\texttt{if (count \ensuremath{<}= 3 and start \ensuremath{>} 0 and i \ensuremath{<} len(out)}\par
-\noindent\hspace*{7em}\texttt{and out[start-1][1] is not None and out[i][1] is not None):}\par
-\noindent\hspace*{5em}\texttt{left, right = out[start-1][1], out[i][1]}\par
-\noindent\hspace*{5em}\texttt{for j in range(count):}\par
-\noindent\hspace*{7em}\texttt{out[start+j][1] = left + (right-left)*(j+1)/(count+1)}\par
-\noindent\hspace*{1em}\texttt{return [tuple(row) for row in out]}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def interpolate\_missing(log):}
+\codeline{1.8em}{out = [list(row) for row in log]}
+\codeline{1.8em}{i = 0}
+\codeline{1.8em}{while i \ensuremath{<} len(out):}
+\codeline{3.6em}{if out[i][1] is not None: i += 1; continue}
+\codeline{3.6em}{start = i}
+\codeline{3.6em}{while i \ensuremath{<} len(out) and out[i][1] is None: i += 1}
+\codeline{3.6em}{count = i - start}
+\codeline{3.6em}{if (count \ensuremath{<}= 3 and start \ensuremath{>} 0 and i \ensuremath{<} len(out)}
+\codeline{7.2em}{and out[start-1][1] is not None and out[i][1] is not None):}
+\codeline{5.4em}{left, right = out[start-1][1], out[i][1]}
+\codeline{5.4em}{for j in range(count):}
+\codeline{7.2em}{out[start+j][1] = left + (right-left)*(j+1)/(count+1)}
+\codeline{1.8em}{return [tuple(row) for row in out]}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -406,25 +409,25 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 6: Summarize a week}
 
 \begin{workedbox}{Task 06 \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item For each day, calculate that day’s steps, classification, and number of readings. Store the daily steps value in that day’s record.
 \item Separately accumulate weekly steps and increment exactly one classification count per day. Do not put the running weekly total into each daily record.
 \item Check that daily steps sum to the weekly total and the three class counts sum to the number of days. The supplied student.py stores cumulative steps in the daily field; this solution corrects it.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def weekly\_summary(week\_logs):}\par
-\noindent\hspace*{1em}\texttt{days, total = [], 0}\par
-\noindent\hspace*{1em}\texttt{counts = \{"rest": 0, "active": 0, "overtrained": 0\}}\par
-\noindent\hspace*{1em}\texttt{for log in week\_logs:}\par
-\noindent\hspace*{3em}\texttt{steps = sum(row[2] or 0 for row in log)}\par
-\noindent\hspace*{3em}\texttt{label = classify\_day(log)}\par
-\noindent\hspace*{3em}\texttt{total += steps}\par
-\noindent\hspace*{3em}\texttt{counts[label] += 1}\par
-\noindent\hspace*{3em}\texttt{days.append(\{"total\_steps": steps, "classification": label, "readings": len(log)\})}\par
-\noindent\hspace*{1em}\texttt{return \{"days": days, "total\_steps": total, "rest\_days": counts["rest"], "active\_days": counts["active"], "overtrained\_days": counts["overtrained"]\}}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def weekly\_summary(week\_logs):}
+\codeline{1.8em}{days, total = [], 0}
+\codeline{1.8em}{counts = \{"rest": 0, "active": 0, "overtrained": 0\}}
+\codeline{1.8em}{for log in week\_logs:}
+\codeline{3.6em}{steps = sum(row[2] or 0 for row in log)}
+\codeline{3.6em}{label = classify\_day(log)}
+\codeline{3.6em}{total += steps}
+\codeline{3.6em}{counts[label] += 1}
+\codeline{3.6em}{days.append(\{"total\_steps": steps, "classification": label, "readings": len(log)\})}
+\codeline{1.8em}{return \{"days": days, "total\_steps": total, "rest\_days": counts["rest"], "active\_days": counts["active"], "overtrained\_days": counts["overtrained"]\}}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -432,21 +435,21 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 7: Detect a recovery trend}
 
 \begin{workedbox}{Task 07 \ensuremath{\cdot} worked solution}
-\Needspace{12\baselineskip}
 \begin{enumerate}
 \item Compute one mean per day with at least one valid heart-rate value. Skip empty days rather than treating their mean as zero.
 \item Require at least three means. A strict recovery trend holds only if every successive mean is lower than the previous one.
 \item Test a descending sequence, a tie, an increase, and fewer than three valid days.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def detect\_recovery\_trend(week\_logs):}\par
-\noindent\hspace*{1em}\texttt{means = []}\par
-\noindent\hspace*{1em}\texttt{for log in week\_logs:}\par
-\noindent\hspace*{3em}\texttt{values = [row[1] for row in log if row[1] is not None]}\par
-\noindent\hspace*{3em}\texttt{if values: means.append(sum(values) / len(values))}\par
-\noindent\hspace*{1em}\texttt{return len(means) \ensuremath{>}= 3 and all(a \ensuremath{>} b for a, b in zip(means, means[1:]))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def detect\_recovery\_trend(week\_logs):}
+\codeline{1.8em}{means = []}
+\codeline{1.8em}{for log in week\_logs:}
+\codeline{3.6em}{values = [row[1] for row in log if row[1] is not None]}
+\codeline{3.6em}{if values: means.append(sum(values) / len(values))}
+\codeline{1.8em}{return len(means) \ensuremath{>}= 3 and all(a \ensuremath{>} b for a, b in zip(means, means[1:]))}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
@@ -478,23 +481,23 @@ Try first: Before writing, decide which part of the sustained-duration rule cont
 \begin{keepsection}\subsection{Task 10: Integrate the alert report}
 
 \begin{workedbox}{Task 10 \ensuremath{\cdot} worked solution}
-\Needspace{14\baselineskip}
 \begin{enumerate}
 \item For each daily log, store instant anomaly indices, sustained intervals using the specified threshold and duration, and its classification.
 \item Add weekly\_summary and detect\_recovery\_trend results under stable top-level keys. Keep tuple intervals; the JSON encoder serializes tuples as arrays.
 \item Check an empty week and a small synthetic week. Ensure each daily alert aligns with its input day.
 \item \Needspace{3\baselineskip}
 \textbf{Reference implementation:}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def generate\_alert\_report(week\_logs):}\par
-\noindent\hspace*{1em}\texttt{alerts = []}\par
-\noindent\hspace*{1em}\texttt{for log in week\_logs:}\par
-\noindent\hspace*{3em}\texttt{alerts.append(\{"instant\_anomalies": flag\_instant\_anomalies(log),}\par
-\noindent\hspace*{10em}\texttt{"sustained\_anomalies": flag\_sustained\_anomalies(log, 160, 3),}\par
-\noindent\hspace*{10em}\texttt{"classification": classify\_day(log)\})}\par
-\noindent\hspace*{1em}\texttt{return \{"daily\_alerts": alerts, "summary": weekly\_summary(week\_logs),}\par
-\noindent\hspace*{5em}\texttt{"recovery\_trend": detect\_recovery\_trend(week\_logs)\}}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def generate\_alert\_report(week\_logs):}
+\codeline{1.8em}{alerts = []}
+\codeline{1.8em}{for log in week\_logs:}
+\codeline{3.6em}{alerts.append(\{"instant\_anomalies": flag\_instant\_anomalies(log),}
+\codeline{10.35em}{"sustained\_anomalies": flag\_sustained\_anomalies(log, 160, 3),}
+\codeline{10.35em}{"classification": classify\_day(log)\})}
+\codeline{1.8em}{return \{"daily\_alerts": alerts, "summary": weekly\_summary(week\_logs),}
+\codeline{5.4em}{"recovery\_trend": detect\_recovery\_trend(week\_logs)\}}
+\end{codeblock}
 \end{enumerate}
 \end{workedbox}
 
