@@ -1,0 +1,792 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MEI · Chapter 5}
+\fancyhead[R]{\small\sffamily Vector Spaces}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Vector Spaces}
+\author{Mathematics for Engineers I \ensuremath{\cdot} Module 62765 \ensuremath{\cdot} Chapter 5\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{10\baselineskip}
+{\large Vectors give magnitude and direction to quantities such as velocity and force. This guide builds from vector-space rules to bases, geometry and equations for lines and planes. Site §§5.1–5.5 follow lecture Chapter II, topic 1, §§1.1–1.5 in order; the opening vector-space definitions precede source §1.1 here in §5.1.}
+
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Start from memory}
+
+\Needspace{10\baselineskip}
+Write a guess before opening the answers.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item How do you add two coordinate vectors?
+\item What would make two vectors dependent?
+\item What does a basis do?
+\item What is the geometric meaning of a dot product of zero?
+\item Which vector is perpendicular to two independent vectors in three dimensions?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How to use this guide}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} Do the cold start; study §5.1 and draw the vector sums in its lab.
+\item \textbf{Day 1:} Rebuild the independence proof, then work §§5.2–5.3 and practice 1–8.
+\item \textbf{Day 3:} Study §5.4, compare three norms and project vectors before looking at worked steps.
+\item \textbf{About day 7:} Study §5.5, solve practice 9–20 in mixed order and use the cross-product lab.
+\item \textbf{About day 14:} Rebuild every derivation and redo errors without notes.
+\item \textbf{Before the exam:} Attempt both chained problems in about 20 minutes each; revisit the cited sections.
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{15\baselineskip}
+The vector-space rules make combinations possible. Independence removes redundancy, bases assign coordinates, scalar products measure geometry, and cross products supply normals for lines and planes.
+
+\Needspace{8\baselineskip}
+\subsection{Measured \ensuremath{\cdot} quantities and components}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Vectors} \hfill{\small\color{FAUblue}§5.1}
+
+\Needspace{4\baselineskip}
+x + y = (x\textsubscript{1}+y\textsubscript{1}, x\textsubscript{2}+y\textsubscript{2})
+
+Rests on: componentwise addition and scalar multiplication.
+\item \Needspace{4\baselineskip}
+\textbf{Length} \hfill{\small\color{FAUblue}§5.4}
+
+\Needspace{4\baselineskip}
+‖x‖\textsubscript{2} = \ensuremath{\sqrt{\text{dot}(\mathrm{x},\mathrm{x})}}
+
+Rests on: components and the scalar product.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\subsection{Defined \ensuremath{\cdot} structure}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Independence} \hfill{\small\color{FAUblue}§5.1}
+
+\Needspace{4\baselineskip}
+$\sum $αᵢaᵢ=0 \ensuremath{\Rightarrow} all αᵢ=0
+
+Rests on: linear combinations.
+\item \Needspace{4\baselineskip}
+\textbf{Basis} \hfill{\small\color{FAUblue}§5.2}
+
+\Needspace{4\baselineskip}
+independent + spanning
+
+Rests on: independence and span.
+\item \Needspace{4\baselineskip}
+\textbf{Subspace} \hfill{\small\color{FAUblue}§5.3}
+
+\Needspace{4\baselineskip}
+αx+βy \ensuremath{\in} U
+
+Rests on: closure under the two vector operations.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\subsection{Derived \ensuremath{\cdot} geometry}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Projection} \hfill{\small\color{FAUblue}§5.4}
+
+\Needspace{4\baselineskip}
+xᵧ=dot(x,y)y if ‖y‖=1
+
+Rests on: scalar product and an orthonormal direction.
+\item \Needspace{4\baselineskip}
+\textbf{Cross product} \hfill{\small\color{FAUblue}§5.5}
+
+\Needspace{4\baselineskip}
+x\ensuremath{\times}y is perpendicular to x,y
+
+Rests on: three-dimensional perpendicularity.
+\item \Needspace{4\baselineskip}
+\textbf{Plane equation} \hfill{\small\color{FAUblue}§5.5}
+
+\Needspace{4\baselineskip}
+dot(n,x)=b
+
+Rests on: a normal to two spanning directions.
+\end{itemize}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Choose a tool}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Can a vector be made from others? & Set up a linear combination; test independence or span. \\
+What are its coordinates? & Solve in the chosen basis; project if orthonormal. \\
+How far apart or at what angle? & Norm, distance and scalar product. \\
+What equation describes a plane? & Cross two direction vectors to obtain a normal. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{5.1 Vector spaces and linear independence}
+
+\Needspace{8\baselineskip}
+The opening of lecture topic 1 defines the operations; source §1.1 asks whether a collection contains redundant directions.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} a \textbf{vector} can be moved without changing its length or direction. Adding arrows tip to tail and stretching them by a \textbf{scalar} produces more vectors. A \textbf{vector space} keeps these operations inside the set. A collection is \textbf{independent} if none of its arrows can be built from the others; its \textbf{span} is everything you can build from them.\end{plainbox}
+
+\begin{equationcard}{Operations and axioms}
+\[ \begin{gathered} \mathrm{x}+\mathrm{y}=(\mathrm{x}_{1}+\mathrm{y}_{1},…,\mathrm{x}ₙ+\mathrm{y}ₙ), α\mathrm{x}=(α\mathrm{x}_{1},…,α\mathrm{x}ₙ) \end{gathered} \]
+{\small \emph{Read it as: add or scale every component separately.}\par Over a field K such as \ensuremath{\mathbb{R}} or \ensuremath{\mathbb{C}}, the eight axioms give associativity and commutativity of addition, a zero and additive inverses, two distributive laws, scalar associativity and 1x=x. Functions and polynomials can also be vectors.}
+\end{equationcard}
+
+\begin{equationcard}{Independence and span}
+\[ \begin{gathered} α_{1}\mathrm{a}_{1}+⋯+αₙ\mathrm{a}ₙ=0\, \Rightarrow \, α_{1}=⋯=αₙ=0 \\ \text{span}(\mathrm{a}_{1},…,\mathrm{a}ₙ)=\{α_{1}\mathrm{a}_{1}+⋯+αₙ\mathrm{a}ₙ\, :\, αᵢ\in \mathrm{K}\} \end{gathered} \]
+{\small \emph{Read it as: only the all-zero coefficients give zero; span is every linear combination.}\par A non-zero coefficient solution proves dependence. Equivalently, one vector can be made from the others.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.167) -- (4.572,-2.167);
+\draw[-{Stealth[length=4pt]},black!80] (1.454,-2.628) -- (1.454,-0.180);
+\draw[FAUblue,line width=1.6pt] (1.454,-2.167) -- (2.923,-1.706);
+\draw[black!85,line width=1pt] (1.454,-2.167) -- (2.189,-1.246);
+\draw[black!55,dashed] (2.923,-1.706) -- (3.658,-0.785);
+\draw[black!55,dashed] (2.189,-1.246) -- (3.658,-0.785);
+\fill[FAUblue] (2.923,-1.706) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.067,-1.706) {a};
+\fill[FAUblue] (2.189,-1.246) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.333,-1.066) {b};
+\fill[FAUblue] (3.658,-0.785) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.802,-0.785) {a+b};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.455) {\textit{x\textsubscript{1}}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (1.310,-0.288) {\textit{x\textsubscript{2}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright Two independent arrows span the plane; their sum is the diagonal of the parallelogram.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} detect dependence}
+Take a=(1,2), b=(2,1), c=(3,3).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Compute a+b=(3,3)=c.
+\item Hence a+b\ensuremath{-}c=0 has coefficients (1,1,\ensuremath{-}1), not all zero; the three are dependent.
+\item For a and b alone, αa+βb=0 gives α+2β=0 and 2α+β=0, hence α=β=0. They span \ensuremath{\mathbb{R}}².
+\end{enumerate}
+
+Check: c adds no new direction to the pair.
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the all-zero coefficients always solve the zero combination; dependence requires another solution.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a and 2a point along the same line, so they cannot span the plane. Add a non-parallel vector to get two independent directions.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why are (1,0) and (0,1) independent?
+\item What does a+b\ensuremath{-}c=0 with non-zero coefficients prove?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Vector spaces and linear independence” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{5.2 Basis and dimension}
+
+\Needspace{7\baselineskip}
+Independence prevents duplicate directions; spanning ensures none are missing. Together they make coordinates unambiguous.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} a \textbf{generating system} can make every vector in a space. A \textbf{basis} is a generating system with no redundant members. Its number of vectors is the \textbf{dimension}. Changing basis changes coordinates but not the vector itself.\end{plainbox}
+
+\begin{equationcard}{Basis representation}
+\[ \begin{gathered} \mathrm{x}=α_{1}\mathrm{b}_{1}+⋯+αₙ\mathrm{b}ₙ \\ \text{dim}(\mathrm{K}ⁿ)=\mathrm{n} \end{gathered} \]
+{\small \emph{Read it as: x is one unique combination of basis vectors.}\par Every basis of a finite-dimensional space has the same size. In Kⁿ the standard basis vectors each have one 1 and otherwise zeros. \ensuremath{\mathbb{C}} has dimension 1 over \ensuremath{\mathbb{C}}, but dimension 2 over \ensuremath{\mathbb{R}}.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} new coordinates}
+Use b\textsubscript{1}=(0,1), b\textsubscript{2}=(1,1) as a basis of \ensuremath{\mathbb{R}}². Write x=(4,7).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Set x=αb\textsubscript{1}+βb\textsubscript{2}=(β,α+β).
+\item Match components: β=4 and α+β=7, hence α=3.
+\item Therefore x=3b\textsubscript{1}+4b\textsubscript{2}. Check: (0,3)+(4,4)=(4,7).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+Uniqueness follows because two representations subtract to a zero combination of basis vectors; independence forces each coefficient difference to zero.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} a generating set can contain too many vectors; count alone does not prove a basis.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} \{(1,0),(2,0)\} has two vectors in \ensuremath{\mathbb{R}}² but is dependent and misses the vertical direction. Replace the second by (0,1).\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which two properties define a basis?
+\item Why are coordinates unique in a basis?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Basis and dimension” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{5.3 Subspaces}
+
+\Needspace{6\baselineskip}
+A smaller collection can obey the same vector rules as its parent space.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} a \textbf{subspace} is a set of vectors that stays inside itself when you add members or scale one. It must include the zero vector. A line or plane through the origin is a familiar picture; shifting it away from the origin breaks the rule.\end{plainbox}
+
+\begin{equationcard}{Closure test}
+\[ \begin{gathered} \mathrm{x},\mathrm{y}\in \mathrm{U}\, \text{and}\, α,β\in \mathrm{K}\, \Rightarrow \, α\mathrm{x}+β\mathrm{y}\in \mathrm{U} \end{gathered} \]
+{\small \emph{Read it as: every linear combination of two members stays in the set.}\par The set must be nonempty. Every span is a subspace. The zero set and the whole space are subspaces too.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a line through the origin}
+Let U=\{(t,t):t\ensuremath{\in}\ensuremath{\mathbb{R}}\}.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Zero belongs: t=0 gives (0,0).
+\item If x=(s,s) and y=(t,t), then αx+βy=(αs+βt,αs+βt), still in U.
+\item Hence U is a subspace, namely span((1,1)).
+\end{enumerate}
+
+Check: a shifted line \{(t,t+1)\} does not contain zero.
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} checking just two example vectors does not establish closure for all members.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} the line x\textsubscript{2}=x\textsubscript{1}+1 is parallel to a subspace but misses zero. Remove the +1 to obtain a subspace.\end{notebox}
+
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why must a subspace contain zero?
+\item Is span(a,b) always a subspace?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “5.3 Subspaces” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{5.4 Norm, scalar product and angle}
+
+\Needspace{7\baselineskip}
+After the algebraic rules, the lecture adds length, distance, angles and projections.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} a \textbf{norm} measures a vector's length; different norms measure it differently. A \textbf{scalar product} measures alignment and returns a number. Dividing it by both lengths gives the \textbf{angle}. A \textbf{projection} is the part of one vector lying along another, and \textbf{orthogonal} vectors meet at a right angle.\end{plainbox}
+
+\begin{equationcard}{Norm and distance}
+\[ \begin{gathered} ‖\mathrm{x}‖\infty =\text{max}\, |\mathrm{x}ᵢ|, ‖\mathrm{x}‖_{1}=\sum |\mathrm{x}ᵢ|, ‖\mathrm{x}‖_{2}=\sqrt{\sum \mathrm{x}ᵢ²} \\ \mathrm{d}(\mathrm{x},\mathrm{y})=‖\mathrm{x}-\mathrm{y}‖ \end{gathered} \]
+{\small \emph{Read it as: maximum component, sum of absolute components, Euclidean length; distance is the length of the difference.}\par A norm is non-negative, zero only for zero, homogeneous under |α|, and obeys the triangle inequality.}
+\end{equationcard}
+
+\begin{equationcard}{Scalar product, angle and projection}
+\[ \begin{gathered} \text{dot}(\mathrm{x},\mathrm{y})=\sum \mathrm{x}ᵢ\mathrm{y}ᵢ=‖\mathrm{x}‖_{2}‖\mathrm{y}‖_{2}\, \cos \, φ \\ |\text{dot}(\mathrm{x},\mathrm{y})|\leq ‖\mathrm{x}‖_{2}‖\mathrm{y}‖_{2} \\ \text{proj}ᵧ\, \mathrm{x}=\text{dot}(\mathrm{x},\mathrm{y})\mathrm{y}\, \text{if}\, ‖\mathrm{y}‖_{2}=1 \end{gathered} \]
+{\small \emph{Read it as: the dot product is the sum of component products; Cauchy–Schwarz bounds it by the product of lengths.}\par Here φ\ensuremath{\in}[0,π] for non-zero real vectors. The complex product in the notes conjugates the second argument: dot(u,v)=$\sum $uᵢvᵢ, so dot(u,u)\ensuremath{\geq}0. Orthonormal basis vectors have unit norm and pairwise zero products; x=$\sum $dot(x,bᵢ)bᵢ.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.167) -- (4.572,-2.167);
+\draw[-{Stealth[length=4pt]},black!80] (1.454,-2.628) -- (1.454,-0.180);
+\draw[FAUblue,line width=1.6pt] (1.454,-2.167) -- (3.658,-1.246);
+\draw[black!85,line width=1pt] (1.454,-2.167) -- (3.658,-2.167);
+\draw[black!55,dashed] (3.658,-2.167) -- (3.658,-1.246);
+\fill[FAUblue] (3.658,-1.246) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.802,-1.246) {x};
+\fill[FAUblue] (3.658,-2.167) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.802,-2.167) {projection};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.455) {\textit{x\textsubscript{1}}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (1.310,-0.288) {\textit{x\textsubscript{2}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright The horizontal projection keeps only the component of x along the horizontal unit direction.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} norms and projection}
+Let x=(3,4), y=(1,0).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Compute ‖x‖\ensuremath{\infty}=4, ‖x‖\textsubscript{1}=7 and ‖x‖\textsubscript{2}=5.
+\item Dot product dot(x,y)=3 and ‖y‖\textsubscript{2}=1, so cos φ={\small\ensuremath{\dfrac{3}{5}}} and φ\ensuremath{\approx}53.1°.
+\item Projection is dot(x,y)y=3(1,0)=(3,0). The remainder (0,4) has dot product zero with y.
+\end{enumerate}
+
+Check: 3²+4²=5², matching the right triangle.
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+The Cauchy–Schwarz bound follows by requiring ‖x\ensuremath{-}ty‖\textsubscript{2}²\ensuremath{\geq}0 for every real t, then choosing t=dot(x,y)/‖y‖\textsubscript{2}². It proves that the cosine formula stays between \ensuremath{-}1 and 1 and gives the Euclidean triangle inequality.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the complex scalar product needs a conjugate; without it dot(u,u) can be negative or non-real.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} the dot product zero with a zero vector does not give a meaningful angle, because the cosine formula divides by zero. Require both vectors non-zero.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why can cos φ be calculated from the dot product?
+\item What is the projection onto a unit vector y?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “5.4 Norm, scalar product and angle” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{5.5 Vector product, lines and planes}
+
+\Needspace{8\baselineskip}
+The dot product gives angles; in three dimensions the cross product gives a perpendicular vector and an area.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} the \textbf{cross product} of two three-dimensional vectors is perpendicular to both, with direction fixed by the right-hand rule. It supplies a \textbf{normal} to a plane. A \textbf{line} needs a point and one direction; a \textbf{plane} needs a point and two independent directions, or one perpendicular normal.\end{plainbox}
+
+\begin{equationcard}{Cross product}
+\[ \begin{gathered} \mathrm{x}\times \mathrm{y}=(\mathrm{x}_{2}\mathrm{y}_{3}-\mathrm{x}_{3}\mathrm{y}_{2},\, \mathrm{x}_{3}\mathrm{y}_{1}-\mathrm{x}_{1}\mathrm{y}_{3},\, \mathrm{x}_{1}\mathrm{y}_{2}-\mathrm{x}_{2}\mathrm{y}_{1}) \\ ‖\mathrm{x}\times \mathrm{y}‖_{2}=‖\mathrm{x}‖_{2}‖\mathrm{y}‖_{2}\, \sin \, φ \end{gathered} \]
+{\small \emph{Read it as: cross x with y to make a vector perpendicular to both; its length is the parallelogram area.}\par x\ensuremath{\times}y=\ensuremath{-}y\ensuremath{\times}x. It vanishes exactly for dependent vectors. The lecture applies it to Lorentz force F=q(v\ensuremath{\times}B).}
+\end{equationcard}
+
+\begin{equationcard}{Line, plane and distance}
+\[ \begin{gathered} \mathrm{L}=\{\mathrm{u}+λ\mathrm{v}:λ\in \mathbb{R}\}, \mathrm{v}≠0 \\ \mathrm{E}=\{\mathrm{u}+λ\mathrm{v}+μ\mathrm{w}:λ,μ\in \mathbb{R}\}, \mathrm{v}\times \mathrm{w}≠0 \\ \mathrm{n}=(\mathrm{v}\times \mathrm{w})/‖\mathrm{v}\times \mathrm{w}‖_{2}, \text{dot}(\mathrm{n},\mathrm{x})=\text{dot}(\mathrm{n},\mathrm{u}) \\ \mathrm{d}(\mathrm{x}_{0},\mathrm{L})=‖(\mathrm{u}-\mathrm{x}_{0})\times \mathrm{v}‖_{2}/‖\mathrm{v}‖_{2}; \mathrm{d}(\mathrm{x}_{0},\mathrm{E})=|\text{dot}(\mathrm{u}-\mathrm{x}_{0},\mathrm{n})| \end{gathered} \]
+{\small \emph{Read it as: move from u along one direction for a line or two for a plane; divide the cross-product length by direction length for point-to-line distance.}\par In \ensuremath{\mathbb{R}}² a line has one coordinate equation a\textsubscript{1}x\textsubscript{1}+a\textsubscript{2}x\textsubscript{2}=b with non-zero normal a. In \ensuremath{\mathbb{R}}³ a single such equation describes a plane; a line needs two independent plane equations.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} plane from directions}
+Take u=(1,0,2), v=(1,0,0), w=(0,1,0).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Cross v\ensuremath{\times}w=(0,0,1); it is already a unit normal.
+\item Compute b=dot(n,u)=2, so the plane is x\textsubscript{3}=2.
+\item For x\textsubscript{0}=(4,\ensuremath{-}1,5), distance is |dot(u\ensuremath{-}x\textsubscript{0},n)|=|\ensuremath{-}3|=3.
+\end{enumerate}
+
+Check: x\textsubscript{0} has third coordinate 5, three units above height 2.
+\end{workedbox}
+
+A plane through the origin is a subspace; an offset plane such as x\textsubscript{3}=2 is an affine plane and fails the zero test from §5.3.
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Application \ensuremath{\cdot} Fourier series as orthogonal coordinates}
+
+\Needspace{11\baselineskip}
+The lecture ends topic 1 with periodic signals. On functions of period 2π, it defines dot(f,g) as the integral of f(x)g(x) from \ensuremath{-}π to π, scaled by the reciprocal of π. The constant basis function is 1 over the square root of 2; sin(kx) and cos(kx), for positive integer k, have unit length and are pairwise orthogonal in this product. A Fourier coefficient is a projection: a\textsubscript{k}=dot(f,cos(k\ensuremath{\cdot})) and b\textsubscript{k}=dot(f,sin(k\ensuremath{\cdot})). For f in their span, adding these basis contributions reconstructs f. The notes leave the questions of broader convergence and membership in the span open.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} x\ensuremath{\times}y changes sign if you swap the order. The area does not, but the normal direction does.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} v and 2v do not define a plane: their cross product is zero. Choose two independent direction vectors.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item How do you obtain a normal from two plane directions?
+\item What does x\ensuremath{\times}y=0 say about x and y?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “5.5 Vector product, lines and planes” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\section{Formula map and units}
+
+\Needspace{18\baselineskip}
+Pure coordinate vectors and their scalar products are dimensionless here. For physical vectors, each component of a vector has its quantity’s SI unit; a dot or cross product carries the product of its input units, and a normalised direction has no unit.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Tool} & \textbf{Relation} & \textbf{Check} \\ \midrule
+Combination & $\sum $αᵢaᵢ & Same vector space and compatible units \\
+Euclidean length & ‖x‖\textsubscript{2}=\ensuremath{\sqrt{\sum }}xᵢ² & Same unit as x \\
+Distance & d(x,y)=‖x\ensuremath{-}y‖ & Same unit as x and y \\
+Dot product & dot(x,y)=$\sum $xᵢyᵢ & Product of input units \\
+Angle & cos φ={\small\ensuremath{\dfrac{\text{dot}(\mathrm{x},\mathrm{y})}{‖\mathrm{x}‖_{2}‖\mathrm{y}‖_{2}}}} & Dimensionless; both inputs non-zero \\
+Cross product & ‖x\ensuremath{\times}y‖\textsubscript{2}=‖x‖\textsubscript{2}‖y‖\textsubscript{2} sin φ & Product of input units \\
+Plane & dot(n,x)=b & Normal non-zero \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Derive it cold}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Show that dependence means one vector is a combination of the others. \hfill{\small\color{FAUblue}§5.1}
+\item Subtract two basis representations to prove coordinate uniqueness. \hfill{\small\color{FAUblue}§5.2}
+\item Expand two span elements to prove span closure. \hfill{\small\color{FAUblue}§5.3}
+\item Use non-negativity of ‖x\ensuremath{-}ty‖\textsubscript{2}² to obtain Cauchy–Schwarz. \hfill{\small\color{FAUblue}§5.4}
+\item Use v\ensuremath{\times}w as a plane normal and derive its coordinate equation. \hfill{\small\color{FAUblue}§5.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Explain it}
+
+\Needspace{15\baselineskip}
+Answer aloud before opening the model answer.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why does a non-trivial zero combination reveal redundancy?
+\item Why does every basis yield unique coordinates?
+\item Why is a shifted line not a subspace?
+\item Why are there several useful norms?
+\item Why is complex conjugation needed in the scalar product?
+\item When is the angle between two vectors undefined?
+\item Why does swapping a cross product reverse the normal?
+\item Why does a single equation in \ensuremath{\mathbb{R}}³ usually describe a plane?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+Try all 20 questions before opening the key. Topics alternate; choose the method yourself.
+
+\begin{enumerate}
+\item Are (1,0) and (2,0) independent?
+\item Find the coordinates of (5,8) in basis (0,1),(1,1).
+\item Is \{(t,2t):t\ensuremath{\in}\ensuremath{\mathbb{R}}\} a subspace?
+\item Find ‖(\ensuremath{-}2,3)‖\textsubscript{1} and ‖(\ensuremath{-}2,3)‖\ensuremath{\infty}.
+\item Compute (1,2,0)\ensuremath{\times}(0,1,3).
+\item Does \{(1,0),(0,1),(1,1)\} form a basis of \ensuremath{\mathbb{R}}²?
+\item Compute (1,2)+2(3,\ensuremath{-}1).
+\item Is \{(t,t+3):t\ensuremath{\in}\ensuremath{\mathbb{R}}\} a subspace?
+\item Find the distance between (1,2) and (4,6) with Euclidean norm.
+\item For a=(1,0,0), b=(0,2,0), what is ‖a\ensuremath{\times}b‖?
+\item What coefficients express (7,\ensuremath{-}2) in the standard basis of \ensuremath{\mathbb{R}}²?
+\item What is dot((2,\ensuremath{-}1),(3,4))?
+\item Do (1,1) and (1,\ensuremath{-}1) span \ensuremath{\mathbb{R}}²?
+\item Find the equation of the plane through (0,0,4) with normal (0,0,1).
+\item Find the projection of (2,5) onto unit vector (1,0).
+\item Is the set of polynomials of degree at most 2 closed under addition?
+\item For a=(1,2), b=(2,4), write a non-trivial zero combination.
+\item What is the angle between (1,0) and (0,\ensuremath{-}2)?
+\item Find the distance from (1,2,7) to plane x\textsubscript{3}=3.
+\item If v\ensuremath{\times}w=0, can v,w be two plane directions?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each. Work every part before checking.
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Problem A \ensuremath{\cdot} coordinates to geometry}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Show that a=(1,1) and b=(1,\ensuremath{-}1) form a basis of \ensuremath{\mathbb{R}}².
+\item Express x=(4,2) in this basis.
+\item Find ‖x‖\textsubscript{2} and the projection of x onto a/‖a‖\textsubscript{2}.
+\item Is span(a) a subspace?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Problem B \ensuremath{\cdot} a plane and its normal}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Let u=(1,1,2), v=(1,0,0), w=(0,2,0). Find v\ensuremath{\times}w.
+\item Give a unit normal and a coordinate equation for the plane u+\ensuremath{\mathbb{R}}v+\ensuremath{\mathbb{R}}w.
+\item Find its distance from x\textsubscript{0}=(4,2,\ensuremath{-}1).
+\item Does this plane form a subspace of \ensuremath{\mathbb{R}}³?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a skill only on a later day after proving it without notes. Numbers in brackets name practice evidence.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\ I can add and scale coordinate vectors (7).
+\item $\mdlgwhtsquare$\ I can test independence with a zero combination (1, 13, 17).
+\item $\mdlgwhtsquare$\ I can describe a span geometrically (13).
+\item $\mdlgwhtsquare$\ I can test a basis (2, 6, 11).
+\item $\mdlgwhtsquare$\ I can find coordinates in a new basis (2, 11).
+\item $\mdlgwhtsquare$\ I can apply the zero and closure tests (3, 8, 16).
+\item $\mdlgwhtsquare$\ I can calculate the 1 and maximum norms (4).
+\item $\mdlgwhtsquare$\ I can calculate Euclidean length and distance (9, 18).
+\item $\mdlgwhtsquare$\ I can compute a scalar product (12, 18).
+\item $\mdlgwhtsquare$\ I can find or reject an angle (18).
+\item $\mdlgwhtsquare$\ I can project onto a unit direction (15).
+\item $\mdlgwhtsquare$\ I can compute a cross product and area (5, 10).
+\item $\mdlgwhtsquare$\ I can obtain a plane normal and equation (14, 20).
+\item $\mdlgwhtsquare$\ I can find point-to-plane distance (19).
+\item $\mdlgwhtsquare$\ I can rebuild the derivation list (derivations).
+\item $\mdlgwhtsquare$\ I can solve both chained problems (exam problems).
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Add matching components. \hfill{\small\color{FAUblue}§5.1}
+\item One is a linear combination of the others. \hfill{\small\color{FAUblue}§5.1}
+\item It spans the space without redundant vectors, giving unique coordinates. \hfill{\small\color{FAUblue}§5.2}
+\item They are orthogonal. \hfill{\small\color{FAUblue}§5.4}
+\item Their cross product. \hfill{\small\color{FAUblue}§5.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.1 Vector spaces and linear independence}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The zero combination requires both coefficients zero, component by component. \hfill{\small\color{FAUblue}§5.1}
+\item The set \{a,b,c\} is dependent. \hfill{\small\color{FAUblue}§5.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Basis and dimension}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Spanning and linear independence. \hfill{\small\color{FAUblue}§5.2}
+\item Two representations would give a non-trivial zero combination, contradicting independence. \hfill{\small\color{FAUblue}§5.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.3 Subspaces}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Scale any member by zero; closure puts zero in the set. \hfill{\small\color{FAUblue}§5.3}
+\item Yes; sums and scalar multiples of combinations remain combinations. \hfill{\small\color{FAUblue}§5.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.4 Norm, scalar product and angle}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Cauchy–Schwarz bounds the quotient by 1 in magnitude. \hfill{\small\color{FAUblue}§5.4}
+\item dot(x,y)y; subtract it to leave a perpendicular remainder. \hfill{\small\color{FAUblue}§5.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.5 Vector product, lines and planes}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Take v\ensuremath{\times}w and normalise it if a unit normal is needed. \hfill{\small\color{FAUblue}§5.5}
+\item They are linearly dependent, including the zero-vector case. \hfill{\small\color{FAUblue}§5.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{19\baselineskip}
+\begin{enumerate}
+\item Solve for any vector with a non-zero coefficient; it becomes a combination of the rest. \hfill{\small\color{FAUblue}§5.1}
+\item The difference of two representations is a zero combination. Independence makes every coefficient difference zero. \hfill{\small\color{FAUblue}§5.2}
+\item It misses zero unless the shift lies along the original line. Closure under scaling by zero would require zero. \hfill{\small\color{FAUblue}§5.3}
+\item They measure different aspects of size: largest component, total absolute magnitude, or Euclidean length. All obey the norm axioms. \hfill{\small\color{FAUblue}§5.4}
+\item It makes dot(u,u) a sum of squared absolute values, real and non-negative. Without conjugation this can fail. \hfill{\small\color{FAUblue}§5.4}
+\item If either vector is zero, the cosine formula divides by zero; zero has no direction. \hfill{\small\color{FAUblue}§5.4}
+\item The component formula is antisymmetric, so y\ensuremath{\times}x=\ensuremath{-}x\ensuremath{\times}y. The right-hand rule confirms the flip. \hfill{\small\color{FAUblue}§5.5}
+\item One independent linear equation removes one degree of freedom from three, leaving two free directions. \hfill{\small\color{FAUblue}§5.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item No. 2(1,0)\ensuremath{-}(2,0)=0 is non-trivial. \hfill{\small\color{FAUblue}§5.1}
+\item β=5, α+β=8, so (α,β)=(3,5). \hfill{\small\color{FAUblue}§5.2}
+\item Yes. It is span((1,2)), so it contains zero and is closed. \hfill{\small\color{FAUblue}§5.3}
+\item 2+3=5; max(2,3)=3. \hfill{\small\color{FAUblue}§5.4}
+\item (6,\ensuremath{-}3,1) by the component formula. \hfill{\small\color{FAUblue}§5.5}
+\item No. The third is the sum of the first two, so the set is dependent. \hfill{\small\color{FAUblue}§5.2}
+\item Add components: (1,2)+(6,\ensuremath{-}2)=(7,0). \hfill{\small\color{FAUblue}§5.1}
+\item No. It does not contain (0,0). \hfill{\small\color{FAUblue}§5.3}
+\item Difference (\ensuremath{-}3,\ensuremath{-}4); distance \ensuremath{\sqrt{9+16}}=5. \hfill{\small\color{FAUblue}§5.4}
+\item a\ensuremath{\times}b=(0,0,2), so the area is 2. \hfill{\small\color{FAUblue}§5.5}
+\item 7 and \ensuremath{-}2, since (7,\ensuremath{-}2)=7e\textsubscript{1}\ensuremath{-}2e\textsubscript{2}. \hfill{\small\color{FAUblue}§5.2}
+\item 2\ensuremath{\cdot}3+(\ensuremath{-}1)\ensuremath{\cdot}4=2. \hfill{\small\color{FAUblue}§5.4}
+\item Yes. A zero combination gives α+β=0 and α\ensuremath{-}β=0, hence both zero; two independent vectors form a basis of \ensuremath{\mathbb{R}}². \hfill{\small\color{FAUblue}§5.1}
+\item dot(n,x)=dot(n,u) gives x\textsubscript{3}=4. \hfill{\small\color{FAUblue}§5.5}
+\item Dot product 2; projection 2(1,0)=(2,0). \hfill{\small\color{FAUblue}§5.4}
+\item Yes. Adding two such polynomials cannot create a term above x²; it is a subspace. \hfill{\small\color{FAUblue}§5.3}
+\item 2a\ensuremath{-}b=(0,0). \hfill{\small\color{FAUblue}§5.1}
+\item Dot product 0 and both non-zero, so φ={\small\ensuremath{\dfrac{π}{2}}} or 90°. \hfill{\small\color{FAUblue}§5.4}
+\item The unit normal is (0,0,1); distance |7\ensuremath{-}3|=4. \hfill{\small\color{FAUblue}§5.5}
+\item No. They are dependent and span at most a line. \hfill{\small\color{FAUblue}§5.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item αa+βb=0 implies α+β=0 and α\ensuremath{-}β=0, so α=β=0. Two independent vectors span \ensuremath{\mathbb{R}}².
+\item α+β=4, α\ensuremath{-}β=2 give α=3, β=1.
+\item ‖x‖\textsubscript{2}=\ensuremath{\sqrt{20}}=2\ensuremath{\sqrt{5}}. Unit u={\small\ensuremath{\dfrac{\mathrm{a}}{\sqrt{2}}}}, so dot(x,u)={\small\ensuremath{\dfrac{6}{\sqrt{2}}}}=3\ensuremath{\sqrt{2}} and projection is 3a=(3,3).
+\item Yes. Every span is closed under linear combinations.
+\end{enumerate}
+
+\hfill{\small\color{FAUblue}§§5.1–5.4}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item v\ensuremath{\times}w=(0,0,2), so the directions are independent.
+\item Choose n=(0,0,1); dot(n,u)=2, hence x\textsubscript{3}=2.
+\item |dot(u\ensuremath{-}x\textsubscript{0},n)|=|2\ensuremath{-}(\ensuremath{-}1)|=3.
+\item No. It misses zero, because every point has third coordinate 2.
+\end{enumerate}
+
+\hfill{\small\color{FAUblue}§§5.3–5.5}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on \emph{Mathematics for Engineers I, Chapter II: Linear Algebra, topic 1 Vector Spaces}, printed pp. 53–75, written in my own words; no lecture pages or figures are reproduced. Site §§5.1–5.5 map to source §§1.1–1.5, with the opening definitions included before source §1.1 in site §5.1. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

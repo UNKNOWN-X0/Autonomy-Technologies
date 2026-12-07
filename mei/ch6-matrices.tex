@@ -1,0 +1,959 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MEI · Chapter 6}
+\fancyhead[R]{\small\sffamily Matrices and Linear Maps}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Matrices and Linear Maps}
+\author{Mathematics for Engineers I \ensuremath{\cdot} Module 62765 \ensuremath{\cdot} Chapter 6\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Learn to organise linear equations as matrices, test when they can be solved, understand the transformations they describe, and fit a model when data disagree. Site §§6.1–6.7 follow lecture §§2.1–2.7 in the same order.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Start from memory}
+
+\Needspace{12\baselineskip}
+Attempt these before reading.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item What must match for AB to exist?
+\item What does a zero pivot row with nonzero right side mean?
+\item What does det A=0 mean geometrically?
+\item How does a matrix reveal the image of a basis vector?
+\item What remains unchanged about an eigenvector under A?
+\item What is minimised in least squares?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How to use this guide}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} Do the cold start, then §§6.1–6.2 and their recall checks.
+\item \textbf{Day 1:} Rebuild elimination and inverse steps from memory; study §§6.3–6.4 and try mixed problems 1–8.
+\item \textbf{Day 3:} Study §§6.5–6.6. Draw the kernel and eigenvector directions, then try mixed problems 9–16.
+\item \textbf{About day 7:} Study §6.7 and the normal-equation derivation; shuffle all 24 mixed problems.
+\item \textbf{About day 14:} Redo marked problems and both exam-style problems without the guide.
+\item \textbf{Before the exam:} Explain each method aloud and tick only skills demonstrated unaided.
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{11\baselineskip}
+Shapes permit products; row operations reveal rank; rank and determinant govern invertibility. Linear maps explain eigenvectors and the geometry of least squares.
+
+\Needspace{5\baselineskip}
+\subsection{Measured}
+
+\Needspace{2\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Matrix shape} \hfill{\small\color{FAUblue}§6.1}
+
+\Needspace{4\baselineskip}
+rows \ensuremath{\times} columns
+
+Rests on: the data and their order.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\subsection{Defined}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Rank} \hfill{\small\color{FAUblue}§6.2}
+
+\Needspace{4\baselineskip}
+number of pivots
+
+Rests on: row reduction.
+\item \Needspace{4\baselineskip}
+\textbf{Determinant} \hfill{\small\color{FAUblue}§6.4}
+
+\Needspace{4\baselineskip}
+det A
+
+Rests on: square matrices and row operations.
+\item \Needspace{4\baselineskip}
+\textbf{Linear map} \hfill{\small\color{FAUblue}§6.5}
+
+\Needspace{4\baselineskip}
+f(x)=Ax
+
+Rests on: images of basis vectors.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\subsection{Derived}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Inverse} \hfill{\small\color{FAUblue}§6.3}
+
+\Needspace{4\baselineskip}
+AA\textsuperscript{\ensuremath{-}1}=I
+
+Rests on: full rank.
+\item \Needspace{4\baselineskip}
+\textbf{Eigenpair} \hfill{\small\color{FAUblue}§6.6}
+
+\Needspace{4\baselineskip}
+Av=λv
+
+Rests on: invariant directions.
+\item \Needspace{4\baselineskip}
+\textbf{Least squares} \hfill{\small\color{FAUblue}§6.7}
+
+\Needspace{4\baselineskip}
+AᵀAx=Aᵀb
+
+Rests on: orthogonal residuals.
+\end{itemize}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Choose a tool}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If you need…} & \textbf{Use…} \\ \midrule
+A matrix product & Shape check and row by column products. \\
+Exact solutions & Gaussian elimination and rank of the augmented matrix. \\
+Invertibility & Full rank or nonzero determinant. \\
+Unchanged directions & The characteristic polynomial and eigenspaces. \\
+A fit to inconsistent data & Normal equations and the residual orthogonality check. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{6.1 Matrices}
+
+\Needspace{6\baselineskip}
+Matrix shape determines every later calculation: a product is possible only when the inner sizes agree.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A matrix arranges numbers in rows and columns. Its shape controls which operations make sense; a product encodes a sequence of weighted sums.\end{plainbox}
+
+\begin{equationcard}{Matrix entries and products}
+\[ \begin{gathered} \mathrm{A}\, \in \, \mathbb{R}^{\mathrm{m}\times \mathrm{n}};\, (\text{AB})_{\text{ij}}\, =\, ∑_{\mathrm{k}=1}^{\mathrm{n}}\, \mathrm{a}_{\text{ik}}\mathrm{b}_{\text{kj}} \end{gathered} \]
+{\small \emph{Read it as: matrix entries and products.}\par A is m by n and B is n by p; AB is m by p. Addition needs equal shapes. The identity I leaves a compatible matrix unchanged.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Special matrices and powers}
+
+\Needspace{10\baselineskip}
+A diagonal matrix has nonzero entries only on its main diagonal; an upper or lower triangular matrix has zeros on one side of it. Equal matrices have the same shape and equal corresponding entries. The matrix power A\textsuperscript{k} is a product of k copies and requires A to be square.
+
+\begin{equationcard}{Rules for products}
+\[ \begin{gathered} \mathrm{A}(\text{BC})=(\text{AB})\mathrm{C};\, \mathrm{A}(\mathrm{B}+\mathrm{C})=\text{AB}+\text{AC};\, \mathrm{A}^{0}=\mathrm{I} \end{gathered} \]
+{\small The shapes must permit each expression. Matrix multiplication is associative and distributive, but AB need not equal BA.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} matrix entries and products}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item Let A = [[1,2],[0,1]] and B = [[2,0],[3,1]]. Row 1 against column 1 gives 1\ensuremath{\cdot}2+2\ensuremath{\cdot}3=8; the other entries give AB = [[8,2],[3,1]]. Check: both factors are 2\ensuremath{\times}2, so the result must be 2\ensuremath{\times}2.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} AB generally differs from BA: here BA = [[2,4],[3,7]].\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} [[1,2]] is 1\ensuremath{\times}2 and [[1],[2]] is 2\ensuremath{\times}1: both products exist, but one is 1\ensuremath{\times}1 and the other 2\ensuremath{\times}2.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What shape is a 3\ensuremath{\times}2 matrix times a 2\ensuremath{\times}4 matrix?
+\item Does AB = BA for every square pair?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.1 Matrices” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.2 Linear Systems of Equations}
+
+\Needspace{5\baselineskip}
+A matrix product encodes a system; elimination then reveals its pivots and any contradiction.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A linear system asks for inputs whose weighted sums match given outputs. Row operations preserve its solution set and expose pivots, free variables and contradictions.\end{plainbox}
+
+\begin{equationcard}{Elimination and rank}
+\[ \begin{gathered} \text{Ax}\, =\, \mathrm{b};\, \text{rank}(\mathrm{A})\, =\, \text{rank}([\mathrm{A}|\mathrm{b}])\, \text{for}\, \text{consistency} \end{gathered} \]
+{\small \emph{Read it as: elimination and rank.}\par A is the coefficient matrix, b the right side, and [A|b] the augmented matrix. A consistent system has one solution when every unknown is a pivot; otherwise it has free variables.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Classify every system before solving}
+
+\Needspace{13\baselineskip}
+Gaussian elimination changes the augmented matrix into row echelon form using row exchanges, nonzero row scaling and adding multiples of rows. The number of nonzero rows in echelon form is its rank. If rank A differs from rank [A|b], the system is inconsistent. If the ranks agree, the system is solvable; it is unique only when rank A equals the number of unknowns.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} row reduction in the augmented matrix}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Start with x+y=3 and 2x\ensuremath{-}y=0: [1 1 | 3], [2 \ensuremath{-}1 | 0].
+\item Replace row 2 by row 2 minus twice row 1: [1 1 | 3], [0 \ensuremath{-}3 | \ensuremath{-}6]. This reversible operation keeps the solution set.
+\item Divide row 2 by \ensuremath{-}3: [0 1 | 2]. Subtract it from row 1: [1 0 | 1]. Both columns pivot, so rank A=rank[A|b]=2 and the unique solution is (1,2).
+\item Substitute: 1+2=3 and 2\ensuremath{\cdot}1\ensuremath{-}2=0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{equationcard}{Homogeneous systems}
+\[ \begin{gathered} \text{Ax}=0 \end{gathered} \]
+{\small The zero vector always solves a homogeneous system. A nonzero solution exists when rank A is smaller than the number of columns.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} elimination and rank}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item Solve x+y=3 and 2x\ensuremath{-}y=0. Subtract twice row 1 from row 2 to get \ensuremath{-}3y=\ensuremath{-}6, so y=2 and x=1. Check both originals: 1+2=3 and 2\ensuremath{-}2=0.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} A row [0 0 | 1] means 0=1 and proves inconsistency, not a free variable.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} The equations x+y=2 and 2x+2y=4 are consistent but do not determine one point: rank 1 leaves one free variable.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What row proves that a system has no solution?
+\item When is a consistent 2-unknown system unique?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Linear Systems of Equations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.3 Inverse and Transposed Matrix}
+
+\Needspace{5\baselineskip}
+An inverse reverses an exact linear map, while a transpose reorganises its rows and columns.
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An inverse undoes a square matrix transformation. A transpose swaps rows with columns; with complex entries the adjoint also conjugates.\end{plainbox}
+
+\begin{equationcard}{Undoing and transposing}
+\[ \begin{gathered} \text{AA}^{-1}\, =\, \mathrm{I};\, (\text{AB})^{-1}\, =\, \mathrm{B}^{-1}\mathrm{A}^{-1};\, (\text{AB})^{\mathrm{T}}\, =\, \mathrm{B}^{\mathrm{T}}\mathrm{A}^{\mathrm{T}} \end{gathered} \]
+{\small \emph{Read it as: undoing and transposing.}\par A must be square and invertible for A\textsuperscript{\ensuremath{-}1} to exist. For complex A, A\textsuperscript{∗} = (Ā)\textsuperscript{T}; Hermitian means A=A\textsuperscript{∗}.}
+\end{equationcard}
+
+A must be square and invertible for A\textsuperscript{\ensuremath{-}1} to exist. For complex A, A\textsuperscript{∗} = (Ā)\textsuperscript{T}; Hermitian means A=A\textsuperscript{∗}.
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Transpose, symmetry and complex matrices}
+
+\Needspace{11\baselineskip}
+The transpose turns an m\ensuremath{\times}n matrix into an n\ensuremath{\times}m matrix. A real symmetric matrix satisfies A\textsuperscript{T}=A; a real skew-symmetric matrix satisfies A\textsuperscript{T}=\ensuremath{-}A. For complex entries, first conjugate each entry and then transpose to get the adjoint A\textsuperscript{∗}. A Hermitian matrix satisfies A\textsuperscript{∗}=A; its diagonal entries are real.
+
+\begin{equationcard}{Adjoint of a product}
+\[ \begin{gathered} (\text{AB})^{∗}=\mathrm{B}^{∗}\mathrm{A}^{∗} \end{gathered} \]
+{\small Use the same reverse order as for an ordinary transpose. Complex conjugation does not change matrix shape.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} undoing and transposing}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item For A=[[1,2],[0,1]], augment [A|I] and subtract twice row 2 from row 1. This gives A\textsuperscript{\ensuremath{-}1}=[[1,\ensuremath{-}2],[0,1]]. Check AA\textsuperscript{\ensuremath{-}1}=I.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Order reverses when inverting a product: first undo B, then undo A.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A=[[1,0],[0,0]] is square but singular. Its second input component disappears, so no inverse can restore it.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What is (AB)\textsuperscript{T}?
+\item When does a square matrix have an inverse?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Inverse and Transposed Matrix” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.4 Determinants}
+
+\Needspace{5\baselineskip}
+The determinant turns the full-rank question into a single number for square matrices.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A determinant measures signed area or volume scaling of a square map. Zero means some direction collapses and the matrix cannot be inverted.\end{plainbox}
+
+\begin{equationcard}{Area scaling and invertibility}
+\[ \begin{gathered} \text{det}[[\mathrm{a},\mathrm{b}],[\mathrm{c},\mathrm{d}]]\, =\, \text{ad}-\text{bc};\, \text{det}(\text{AB})=\text{det}(\mathrm{A})\text{det}(\mathrm{B}) \end{gathered} \]
+{\small \emph{Read it as: area scaling and invertibility.}\par For a triangular matrix, multiply its diagonal entries. Swapping two rows changes the sign; adding a multiple of one row to another leaves det unchanged.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Cofactors and Cramer’s rule}
+
+\Needspace{10\baselineskip}
+For a larger square matrix, delete row i and column j to form a submatrix. Its signed determinant is the cofactor C\textsubscript{ij}=(\ensuremath{-}1)\textsuperscript{i+j}det A\textsubscript{ij}. Expanding along any row or column gives the same determinant. Cramer’s rule replaces column j of A by b and divides the new determinant by det A.
+
+\begin{equationcard}{Laplace expansion and Cramer}
+\[ \begin{gathered} \text{det}\, \mathrm{A}=\sum_{\mathrm{j}=1}^{\mathrm{n}} \mathrm{a}_{\text{ij}}\mathrm{C}_{\text{ij}};\, \mathrm{x}_{\mathrm{j}}=\text{det}\, \mathrm{A}_{\mathrm{j}}(\mathrm{b})/\text{det}\, \mathrm{A} \end{gathered} \]
+{\small A must be square; Cramer requires det A \ensuremath{\neq} 0. For a triangular matrix, det A is the product of diagonal entries.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} area scaling and invertibility}
+\Needspace{2\baselineskip}
+\begin{enumerate}
+\item For A=[[2,1],[1,3]], det A=2\ensuremath{\cdot}3\ensuremath{-}1\ensuremath{\cdot}1=5. A\textsuperscript{\ensuremath{-}1}=({\small\ensuremath{\dfrac{1}{5}}})[[3,\ensuremath{-}1],[\ensuremath{-}1,2]]. Check the product is I.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} expand a 3\ensuremath{\times}3 determinant}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item For C=[[1,2,0],[0,3,1],[0,0,4]], expand along row 1. The first minor has determinant 12 and the second minor has determinant 0, so det C=1\ensuremath{\cdot}12\ensuremath{-}2\ensuremath{\cdot}0=12.
+\item C is upper triangular, giving the independent check 1\ensuremath{\cdot}3\ensuremath{\cdot}4=12.
+\item For A=[[2,1],[1,3]] and b=(4,5), Cramer’s rule gives x=det[[4,1],[5,3]]/det A={\small\ensuremath{\dfrac{12-5}{5}}}={\small\ensuremath{\dfrac{7}{5}}} and y=det[[2,4],[1,5]]/5={\small\ensuremath{\dfrac{10-4}{5}}}={\small\ensuremath{\dfrac{6}{5}}}. Check Ax=(4,5).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Cramer’s rule uses det A in the denominator, so it only applies when det A \ensuremath{\neq} 0.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A=[[1,2],[2,4]] has det 0. The rows are dependent, so neither Cramer’s rule nor the inverse applies.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What happens to det A after swapping two rows?
+\item What does det A=0 say about a square system?
+\item When may you use Cramer’s rule?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.4 Determinants” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.5 Linear Maps}
+
+\Needspace{5\baselineskip}
+With matrix operations established, a linear map explains kernel, image and basis coordinates.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A linear map preserves addition and scalar multiplication. Its kernel is what disappears; its image is what can be reached. A matrix records the map on basis vectors.\end{plainbox}
+
+\begin{equationcard}{Kernel, image and basis}
+\[ \begin{gathered} \mathrm{f}(\mathrm{x}+\mathrm{y})=\mathrm{f}(\mathrm{x})+\mathrm{f}(\mathrm{y});\, \mathrm{f}(λ\mathrm{x})=λ\mathrm{f}(\mathrm{x});\, \text{dim}\, \text{ker}\, \mathrm{f}\, +\, \text{rank}\, \mathrm{f}\, =\, \text{dim}\, \text{domain} \end{gathered} \]
+{\small \emph{Read it as: kernel, image and basis.}\par For a matrix A, ker A=\{x:Ax=0\} and Im A=\{Ax:x in the domain\}. The columns are images of the standard basis vectors. An orthogonal square matrix obeys Q\textsuperscript{T}Q=I and preserves lengths.}
+\end{equationcard}
+
+For a matrix A, ker A=\{x:Ax=0\} and Im A=\{Ax:x in the domain\}. The columns are images of the standard basis vectors. An orthogonal square matrix obeys Q\textsuperscript{T}Q=I and preserves lengths.
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Composition and orthogonal maps}
+
+\Needspace{11\baselineskip}
+If f(x)=Ax and g(y)=By, then g\ensuremath{\circ}f is represented by BA: the rightmost map acts first. A linear map is determined by its values on a basis, because it preserves linear combinations. An orthogonal square matrix Q has Q\textsuperscript{T}Q=I, so ||Qx||\textsubscript{2}=||x||\textsubscript{2} and angles are preserved. Reflections and rotations are examples.
+
+\begin{equationcard}{Rank-nullity}
+\[ \begin{gathered} \text{dim}\, \text{ker}\, \mathrm{f}\, +\, \text{dim}\, \text{Im}\, \mathrm{f}\, =\, \text{dim}\, \mathrm{V} \end{gathered} \]
+{\small V is the domain, and dim Im f is the rank. Injectivity means ker f=\{0\}; surjectivity means Im f equals the codomain.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} kernel, image and basis}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item Let A=[[1,1],[0,0]]. Then A(x,y)=(x+y,0). The kernel is \{(t,\ensuremath{-}t)\} and image is the horizontal axis; their dimensions 1+1=2 match the domain. Check A(1,\ensuremath{-}1)=0.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Trap:} An injective map has zero kernel; a surjective map reaches its whole codomain.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} f(x,y)=(x,0) is linear but not injective because every (0,y) maps to zero.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What are the columns of the matrix of a linear map?
+\item What does rank-nullity count?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.5 Linear Maps” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.6 Eigenvalues and Eigenvectors}
+
+\Needspace{5\baselineskip}
+Eigenvectors reveal directions a linear map leaves on their own lines.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An eigenvector keeps its line under a square map; its eigenvalue gives the stretch or sign reversal. Diagonalisation describes a map in a basis of such directions.\end{plainbox}
+
+\begin{equationcard}{Invariant directions}
+\[ \begin{gathered} \text{Av}=λ\mathrm{v}\, (\mathrm{v}≠0);\, \text{det}(\mathrm{A}-λ\mathrm{I})=0;\, \mathrm{A}=\text{SDS}^{-1} \end{gathered} \]
+{\small \emph{Read it as: invariant directions.}\par The characteristic polynomial gives eigenvalues. Geometric multiplicity is eigenspace dimension; algebraic multiplicity counts roots of the polynomial. A real symmetric matrix has an orthonormal eigenbasis and real eigenvalues.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Multiplicity, similarity and quadratic forms}
+
+\Needspace{13\baselineskip}
+The trace is the sum of diagonal entries and also the sum of eigenvalues counted with algebraic multiplicity. Similar matrices B=S\textsuperscript{\ensuremath{-}1}AS describe one map in two bases and share its characteristic polynomial. Diagonalisation needs a full basis of eigenvectors. A real symmetric matrix always supplies an orthonormal eigenbasis.
+
+\begin{equationcard}{Quadratic form and positive definiteness}
+\[ \begin{gathered} \mathrm{q}(\mathrm{x})=\mathrm{x}^{\mathrm{T}}\text{Ax};\, \mathrm{q}(\mathrm{x})>0\, \text{for}\, \text{every}\, \mathrm{x}≠0 \end{gathered} \]
+{\small For real symmetric A, positive definiteness is equivalent to all eigenvalues being positive, or to all leading principal minors being positive. Negative definiteness requires all eigenvalues negative; mixed signs mean indefinite. A zero eigenvalue gives a semidefinite possibility. Zero or negative values in an eigen-direction rule out positive definiteness.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} invariant directions}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item For A=[[2,0],[0,3]], det(A\ensuremath{-}λI)=(2\ensuremath{-}λ)(3\ensuremath{-}λ). Eigenvalues are 2 and 3, with eigenvectors (1,0) and (0,1). Check A(0,1)=(0,3)=3(0,1).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{For symmetric A} & \textbf{Eigenvalue sign test} \\ \midrule
+Positive definite & All strictly positive. \\
+Positive semidefinite & All nonnegative, at least one zero. \\
+Negative definite & All strictly negative. \\
+Negative semidefinite & All nonpositive, at least one zero. \\
+Indefinite & At least one positive and one negative. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Principal axes and matrix powers}
+
+\Needspace{15\baselineskip}
+For a real symmetric A, choose orthonormal eigenvectors as columns of S. Then S\textsuperscript{T}AS=D, a diagonal matrix. In new coordinates y=S\textsuperscript{T}x, the quadratic form becomes y\textsuperscript{T}Dy=\ensuremath{\textstyle\sum} λ\textsubscript{i}y\textsubscript{i}\textsuperscript{2}. Positive eigenvalues in two dimensions give an ellipse at level 1; one positive and one negative give a hyperbola. This is the principal-axis transformation of the lecture. The same diagonalisation makes powers easy: A\textsuperscript{k}=SD\textsuperscript{k}S\textsuperscript{\ensuremath{-}1}. For a symmetric matrix S\textsuperscript{\ensuremath{-}1}=S\textsuperscript{T}.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} quadratic form and principal axes}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Take A=[[2,1],[1,2]]. Its characteristic polynomial is (2\ensuremath{-}λ)²\ensuremath{-}1, so λ=3 and λ=1.
+\item Both eigenvalues are positive; q(x,y)=2x²+2xy+2y² is positive for every nonzero vector. In coordinates along the normalised eigenvectors (1,1) and (1,\ensuremath{-}1), q=3u²+v².
+\item The curve q=1 is an ellipse with semiaxis lengths {\small\ensuremath{\dfrac{1}{\sqrt{3}}}} and 1. Its axes point along the two eigenvectors. Check q(1,0)=2 and 3({\small\ensuremath{\dfrac{1}{\sqrt{2}}}})²+({\small\ensuremath{\dfrac{1}{\sqrt{2}}}})²=2.
+\item For a matrix power, A\textsuperscript{k}=SD\textsuperscript{k}S\textsuperscript{T}. Hence its eigenvalues become 3\textsuperscript{k} and 1, with the same eigen-directions.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+The lecture also uses eigen-directions as principal inertia axes of a rotating body and as vibration modes of a coupled spring system: decoupling the directions turns a matrix problem into independent scalar ones.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A repeated eigenvalue need not supply enough independent eigenvectors; test each eigenspace before claiming diagonalisation.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A=[[1,1],[0,1]] has eigenvalue 1 twice but only vectors (t,0) as eigenvectors, so it is not diagonalizable.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What equation finds an eigenvalue?
+\item When is A diagonalizable?
+\item How do the eigenvalues classify a real symmetric quadratic form?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.6 Eigenvalues and Eigenvectors” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{6.7 Least Squares Method}
+
+\Needspace{5\baselineskip}
+After exact systems, least squares handles data for which no exact parameter vector works.
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Measurements usually do not land exactly on one model. Least squares chooses parameters whose prediction is closest to the data in Euclidean distance.\end{plainbox}
+
+\begin{equationcard}{Best fit when equations disagree}
+\[ \begin{gathered} \text{min}_{\mathrm{x}}\, ||\text{Ax}-\mathrm{b}||_{2}^{2};\, \mathrm{A}^{\mathrm{T}}\text{Ax}^{∗}=\mathrm{A}^{\mathrm{T}}\mathrm{b} \end{gathered} \]
+{\small \emph{Read it as: best fit when equations disagree.}\par The residual r=Ax\textsuperscript{∗}\ensuremath{-}b is perpendicular to Im A. A solution exists; the parameter vector is unique exactly when rank A=n. For Ohm’s law U=RI, R\textsuperscript{∗}={\small\ensuremath{\dfrac{\sum \, \mathrm{I}_{\mathrm{i}}\mathrm{U}_{\mathrm{i}}}{\sum \, \mathrm{I}_{\mathrm{i}}^{2}}}} when current is not all zero.}
+\end{equationcard}
+
+The residual r=Ax\textsuperscript{∗}\ensuremath{-}b is perpendicular to Im A. A solution exists; the parameter vector is unique exactly when rank A=n. For Ohm’s law U=RI, R\textsuperscript{∗}={\small\ensuremath{\dfrac{\sum \, \mathrm{I}_{\mathrm{i}}\mathrm{U}_{\mathrm{i}}}{\sum \, \mathrm{I}_{\mathrm{i}}^{2}}}} when current is not all zero.
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Existence, uniqueness and geometry}
+
+\Needspace{12\baselineskip}
+Every finite-dimensional least-squares problem has a minimiser, even when Ax=b is inconsistent. All minimisers produce the same fitted vector Ax\textsuperscript{∗}, hence the same residual. The parameter x\textsuperscript{∗} itself is unique only when A has full column rank. For the lecture’s three points (0,0), (1,2), (2,1), the best constant is 1, the best line is {\small\ensuremath{\dfrac{\mathrm{x}+1}{2}}}, and the degree-two polynomial {\small\ensuremath{\dfrac{7\mathrm{x}}{2}}}\ensuremath{-}{\small\ensuremath{\dfrac{3\mathrm{x}²}{2}}} fits exactly.
+
+\begin{equationcard}{Normal equations}
+\[ \begin{gathered} \mathrm{A}^{\mathrm{T}}(\text{Ax}^{∗}-\mathrm{b})=0 \end{gathered} \]
+{\small This says the residual is perpendicular to every column of A. It holds whether or not the exact system has a solution.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} best fit when equations disagree}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Fit U=RI to measurements (I,U)=(1,2),(2,5). The numerator \ensuremath{\textstyle\sum}IU=2+10=12 and denominator \ensuremath{\textstyle\sum}I²=1+4=5, so R\textsuperscript{∗}={\small\ensuremath{\dfrac{12}{5}}}=2.4. Predicted voltages are 2.4 and 4.8; residuals 0.4 and \ensuremath{-}0.2. Check 1\ensuremath{\cdot}0.4+2\ensuremath{\cdot}(\ensuremath{-}0.2)=0.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Normal equations may have multiple parameter solutions when A lacks full column rank, although the fitted vector Ax\textsuperscript{∗} is still unique.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} With all currents zero, every R predicts zero; measurements cannot identify one resistance.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall check \ensuremath{\cdot} answer before opening}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What is the geometric condition on the best-fit residual?
+\item When is the least-squares parameter unique?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.7 Least Squares Method” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Formula map and units}
+
+\Needspace{15\baselineskip}
+All entries here are pure numbers in the lecture’s linear-algebra treatment. In applications, assign units to each input, coefficient and output before adding quantities.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Relation} & \textbf{Use and condition} \\ \midrule
+(AB)\textsubscript{ij}=\ensuremath{\textstyle\sum} a\textsubscript{ik}b\textsubscript{kj} & Inner dimensions agree. \\
+rank(A)=rank([A|b]) & Exact system is consistent. \\
+AA\textsuperscript{\ensuremath{-}1}=I, det A \ensuremath{\neq} 0 & Square, invertible A. \\
+dim ker A+rank A=n & n columns / domain dimension. \\
+det(A\ensuremath{-}λI)=0 & Eigenvalue of square A. \\
+A\textsuperscript{T}Ax\textsuperscript{∗}=A\textsuperscript{T}b & Least-squares minimiser. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Derive it cold}
+
+\Needspace{13\baselineskip}
+Cover the guide and rebuild each result on blank paper.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Build the matrix product from a row and a column. \hfill{\small\color{FAUblue}§6.1}
+\item Use row operations to classify an augmented system by rank. \hfill{\small\color{FAUblue}§6.2}
+\item Reverse the order in an inverse or transpose of a product. \hfill{\small\color{FAUblue}§6.3}
+\item Derive the 2\ensuremath{\times}2 inverse from det A and verify by multiplication. \hfill{\small\color{FAUblue}§6.4}
+\item Use basis images and rank-nullity to find kernel and image. \hfill{\small\color{FAUblue}§6.5}
+\item Solve det(A\ensuremath{-}λI)=0 and test each eigenspace. \hfill{\small\color{FAUblue}§6.6}
+\item Set the residual perpendicular to Im A to obtain the normal equations. \hfill{\small\color{FAUblue}§6.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+Say your answer aloud before opening the model.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why must the inner matrix dimensions match?
+\item Why does adding a multiple of one equation preserve solutions?
+\item Why does an inverse require full rank?
+\item Why does det A=0 prevent a unique solution?
+\item Why do basis images determine a linear map?
+\item Why is every eigenvector nonzero?
+\item Why is the least-squares residual perpendicular to the image?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 28 problems in order without notes. All entries are dimensionless unless a measurement is named; exact answers are preferred.
+
+\begin{enumerate}
+\item Find [[1,2],[3,4]][[0,1],[1,0]].
+\item Solve x+y=4, x\ensuremath{-}y=2.
+\item Find det [[3,1],[2,2]].
+\item For A=[[2,0],[0,1]], find its eigenvalues.
+\item If A is 2\ensuremath{\times}3 and B is 3\ensuremath{\times}4, what shape is AB?
+\item Are x+y=1 and 2x+2y=3 consistent?
+\item Find the kernel of f(x,y)=(x+y,0).
+\item What happens to det A if two rows are exchanged?
+\item Invert [[2,0],[0,3]].
+\item Fit U=RI to (I,U)=(1,1),(2,4): find R.
+\item Is [[1,1],[0,1]] diagonalizable?
+\item Compute (AB)ᵀ in terms of Aᵀ and Bᵀ.
+\item What is rank of [[1,2],[2,4]]?
+\item For A=[[1,0],[0,\ensuremath{-}1]], give det and its geometric sign.
+\item If f(e\textsubscript{1})=(1,2), f(e\textsubscript{2})=(3,4), what is its matrix?
+\item How many columns can a 4\ensuremath{\times}2 matrix image span at most?
+\item If all currents I\textsubscript{i} are zero, can Ohm-law data determine R?
+\item Find eigenvectors for λ=3 of diag(1,3).
+\item Does [[1,2],[2,4]] have an inverse?
+\item For A=[[1,0],[0,0]], describe Im A.
+\item A least-squares residual is r=(1,\ensuremath{-}1), model column a=(1,1). Is it orthogonal?
+\item If A is upper triangular with diagonal 2,\ensuremath{-}1,4, find det A.
+\item A 3-unknown consistent system has rank 2. How many free parameters?
+\item For A=[[1,0],[0,1]] and b=(2,3), find least-squares x\textsuperscript{∗}.
+\item For symmetric A=diag(2,\ensuremath{-}1), classify x\textsuperscript{T}Ax.
+\item Use Cramer’s rule for [[2,0],[0,3]]x=(4,9): find x\textsubscript{1}.
+\item For A=diag(2,3), find the eigenvalues of A\textsuperscript{4}.
+\item In which directions are the principal axes of 3x²+y²=1?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each. Show each step and check the final answer.
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{1 \ensuremath{\cdot} An exact linear map}
+
+\Needspace{9\baselineskip}
+Let A=[[2,1],[1,2]] and b=(3,0).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Find det A and decide if A is invertible.
+\item Find A\textsuperscript{\ensuremath{-}1} and solve Ax=b.
+\item Find the eigenvalues and two independent eigenvectors.
+\item Explain the image and kernel of x\ensuremath{\mapsto}Ax.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{2 \ensuremath{\cdot} Measurements and best fit}
+
+\Needspace{9\baselineskip}
+A resistor is measured at (I,U)=(1,2),(2,5),(3,7), with the model U=RI.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write A and b for Ax\ensuremath{\approx}b.
+\item Find R using the normal equations.
+\item Compute the residual vector and verify orthogonality.
+\item Would a unique R remain if all currents were zero? Explain.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick a skill after demonstrating it without notes on a later day.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\ Check shapes and multiply matrices (1, 5, 16).
+\item $\mdlgwhtsquare$\ Reduce a system and find its solution class (2, 6, 23).
+\item $\mdlgwhtsquare$\ Find rank and pivots (13, 23).
+\item $\mdlgwhtsquare$\ Invert a square matrix when possible (9, 19).
+\item $\mdlgwhtsquare$\ Reverse order under transpose and inverse (12).
+\item $\mdlgwhtsquare$\ Calculate determinants and row effects (3, 8, 22).
+\item $\mdlgwhtsquare$\ Find kernel and image (7, 20).
+\item $\mdlgwhtsquare$\ Build a map matrix from basis images (15).
+\item $\mdlgwhtsquare$\ Find eigenvalues from a characteristic polynomial (4, 18).
+\item $\mdlgwhtsquare$\ Find eigenvectors and test diagonalisation (11, 18).
+\item $\mdlgwhtsquare$\ Explain orthogonal-map length preservation (derive it cold).
+\item $\mdlgwhtsquare$\ Solve a least-squares fit (10, 17).
+\item $\mdlgwhtsquare$\ Test residual orthogonality (21).
+\item $\mdlgwhtsquare$\ Rebuild the derivation list from memory (derive it cold).
+\item $\mdlgwhtsquare$\ Complete both chained exam-style problems (exam 1, 2).
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The number of columns of A and rows of B. §6.1
+\item The system is inconsistent. §6.2
+\item The map collapses some nonzero direction. §6.4
+\item It is the corresponding column. §6.5
+\item Its direction line. §6.6
+\item The squared Euclidean length of the residual Ax\ensuremath{-}b. §6.7
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.1 Matrices}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item 3\ensuremath{\times}4: the inner sizes agree and the outer sizes survive. \hfill{\small\color{FAUblue}§6.1}
+\item No. Matrix multiplication is generally noncommutative. \hfill{\small\color{FAUblue}§6.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Linear Systems of Equations}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item An augmented row with zero coefficients and a nonzero right side. \hfill{\small\color{FAUblue}§6.2}
+\item When its coefficient matrix has rank 2. \hfill{\small\color{FAUblue}§6.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Inverse and Transposed Matrix}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item B\textsuperscript{T}A\textsuperscript{T}: transpose reverses order. \hfill{\small\color{FAUblue}§6.3}
+\item Exactly when it has full rank; equivalently determinant nonzero. \hfill{\small\color{FAUblue}§6.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.4 Determinants}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item It changes sign. \hfill{\small\color{FAUblue}§6.4}
+\item A is singular; Ax=b cannot have a unique solution for every b. \hfill{\small\color{FAUblue}§6.4}
+\item Only for a square system with det A\ensuremath{\neq}0; replace the required column by b and divide its determinant by det A. \hfill{\small\color{FAUblue}§6.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.5 Linear Maps}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The images of the domain basis vectors, expressed in the codomain basis. \hfill{\small\color{FAUblue}§6.5}
+\item Image dimension plus kernel dimension equals domain dimension. \hfill{\small\color{FAUblue}§6.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.6 Eigenvalues and Eigenvectors}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item det(A\ensuremath{-}λI)=0. \hfill{\small\color{FAUblue}§6.6}
+\item When its eigenvectors contain a basis of the whole space. \hfill{\small\color{FAUblue}§6.6}
+\item All positive means positive definite; all negative means negative definite; mixed signs mean indefinite. \hfill{\small\color{FAUblue}§6.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.7 Least Squares Method}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item It is perpendicular to every column of A. \hfill{\small\color{FAUblue}§6.7}
+\item Exactly when A has full column rank n. \hfill{\small\color{FAUblue}§6.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Each output entry pairs one row with one column; they need the same count of components. \hfill{\small\color{FAUblue}§6.1}
+\item Any solution of the old equations also satisfies that combination; the operation can be reversed. \hfill{\small\color{FAUblue}§6.2}
+\item A lost input direction would map to zero, so the output could not identify that input. \hfill{\small\color{FAUblue}§6.3}
+\item The map collapses area or volume, hence some nonzero direction lands at zero. \hfill{\small\color{FAUblue}§6.4}
+\item Every input is a linear combination of basis vectors, and linearity fixes its image. \hfill{\small\color{FAUblue}§6.5}
+\item The zero vector satisfies Av=λv for every λ and would identify no invariant direction. \hfill{\small\color{FAUblue}§6.6}
+\item A component along the image could be removed by changing the model prediction and would shorten the residual. \hfill{\small\color{FAUblue}§6.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item Columns swap: [[2,1],[4,3]]. \hfill{\small\color{FAUblue}§6.1}
+\item Add equations: 2x=6, x=3 and y=1. \hfill{\small\color{FAUblue}§6.2}
+\item 3\ensuremath{\cdot}2\ensuremath{-}1\ensuremath{\cdot}2=4. \hfill{\small\color{FAUblue}§6.4}
+\item The characteristic polynomial is (2\ensuremath{-}λ)(1\ensuremath{-}λ), so 2 and 1. \hfill{\small\color{FAUblue}§6.6}
+\item The inner 3s match; result is 2\ensuremath{\times}4. \hfill{\small\color{FAUblue}§6.1}
+\item No. Twice the first left side equals the second, but 2\ensuremath{\neq}3. \hfill{\small\color{FAUblue}§6.2}
+\item x+y=0, so ker f=\{(t,\ensuremath{-}t):t\ensuremath{\in}\ensuremath{\mathbb{R}}\}. \hfill{\small\color{FAUblue}§6.5}
+\item It changes sign. \hfill{\small\color{FAUblue}§6.4}
+\item The inverse is [[{\small\ensuremath{\dfrac{1}{2}}},0],[0,{\small\ensuremath{\dfrac{1}{3}}}]], verified by multiplication. \hfill{\small\color{FAUblue}§6.3}
+\item \ensuremath{\textstyle\sum}IU=1+8=9; \ensuremath{\textstyle\sum}I²=1+4=5; R={\small\ensuremath{\dfrac{9}{5}}}. \hfill{\small\color{FAUblue}§6.7}
+\item No. λ=1 has algebraic multiplicity 2 but only one independent eigenvector. \hfill{\small\color{FAUblue}§6.6}
+\item (AB)ᵀ=BᵀAᵀ; row/column roles reverse. \hfill{\small\color{FAUblue}§6.3}
+\item Row 2 is twice row 1, so one pivot and rank 1. \hfill{\small\color{FAUblue}§6.2}
+\item det A=\ensuremath{-}1: unit area preserved, orientation reversed. \hfill{\small\color{FAUblue}§6.4}
+\item Use basis images as columns: [[1,3],[2,4]]. \hfill{\small\color{FAUblue}§6.5}
+\item At most 2 independent columns, so rank at most 2. \hfill{\small\color{FAUblue}§6.1}
+\item No. \ensuremath{\textstyle\sum}I\textsubscript{i}²=0; every R gives the same predicted zero voltages. \hfill{\small\color{FAUblue}§6.7}
+\item Solve (A\ensuremath{-}3I)v=0: first component 0, second arbitrary nonzero. \hfill{\small\color{FAUblue}§6.6}
+\item No; determinant 4\ensuremath{-}4=0. \hfill{\small\color{FAUblue}§6.3}
+\item Im A=\{(x,0)\}: the horizontal axis, dimension 1. \hfill{\small\color{FAUblue}§6.5}
+\item aᵀr=1\ensuremath{-}1=0, yes. \hfill{\small\color{FAUblue}§6.7}
+\item Multiply diagonal entries: \ensuremath{-}8. \hfill{\small\color{FAUblue}§6.4}
+\item 3\ensuremath{-}2=1 free parameter, so infinitely many solutions. \hfill{\small\color{FAUblue}§6.2}
+\item The exact fit x\textsuperscript{∗}=b=(2,3) makes residual zero, the minimum possible. \hfill{\small\color{FAUblue}§6.7}
+\item Mixed eigenvalue signs 2 and \ensuremath{-}1 mean the form is indefinite. \hfill{\small\color{FAUblue}§6.6}
+\item det A=6, replacing column 1 gives determinant 4\ensuremath{\cdot}3=12, so x\textsubscript{1}={\small\ensuremath{\dfrac{12}{6}}}=2. \hfill{\small\color{FAUblue}§6.4}
+\item The eigenvalues of A\textsuperscript{4} are 2\textsuperscript{4}=16 and 3\textsuperscript{4}=81. \hfill{\small\color{FAUblue}§6.6}
+\item They are the coordinate axes, eigenvector directions of diag(3,1). \hfill{\small\color{FAUblue}§6.5} \hfill{\small\color{FAUblue}§6.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item det A=4\ensuremath{-}1=3\ensuremath{\neq}0. \hfill{\small\color{FAUblue}§6.4}
+\item A\textsuperscript{\ensuremath{-}1}=({\small\ensuremath{\dfrac{1}{3}}})[[2,\ensuremath{-}1],[\ensuremath{-}1,2]], so x=(2,\ensuremath{-}1); Ax=(3,0) checks. \hfill{\small\color{FAUblue}§6.2} \hfill{\small\color{FAUblue}§6.3}
+\item det(A\ensuremath{-}λI)=(2\ensuremath{-}λ)²\ensuremath{-}1=(1\ensuremath{-}λ)(3\ensuremath{-}λ). λ=3 has vector (1,1); λ=1 has (1,\ensuremath{-}1). \hfill{\small\color{FAUblue}§6.6}
+\item Full rank 2 gives image \ensuremath{\mathbb{R}}² and kernel \{0\}. \hfill{\small\color{FAUblue}§6.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item A=(1,2,3)\textsuperscript{T}, b=(2,5,7)\textsuperscript{T}. \hfill{\small\color{FAUblue}§6.7}
+\item A\textsuperscript{T}A=1+4+9=14 and A\textsuperscript{T}b=2+10+21=33, so R={\small\ensuremath{\dfrac{33}{14}}}. \hfill{\small\color{FAUblue}§6.7}
+\item r=AR\ensuremath{-}b=({\small\ensuremath{\dfrac{5}{14}}},\ensuremath{-}{\small\ensuremath{\dfrac{2}{7}}},{\small\ensuremath{\dfrac{1}{14}}}). A\textsuperscript{T}r={\small\ensuremath{\dfrac{5}{14}}}\ensuremath{-}{\small\ensuremath{\dfrac{4}{7}}}+{\small\ensuremath{\dfrac{3}{14}}}=0. \hfill{\small\color{FAUblue}§6.7}
+\item No. Then rank A=0, so the normal equation reads 0=0 for every R. \hfill{\small\color{FAUblue}§6.2} \hfill{\small\color{FAUblue}§6.7}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on Mathematics for Engineers I lecture notes, Chapter II.2 “Matrices, Linear Systems of Equations, Linear Maps” (printed pages 76–119), by Rhoslyn Coles and Cornelia Schneider. Site §§6.1–6.7 map to lecture §§2.1–2.7. Written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
