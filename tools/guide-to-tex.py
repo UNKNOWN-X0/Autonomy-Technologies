@@ -74,7 +74,7 @@ TEXT_MATH = {"′": r"{}^{\prime}", "∑": r"\textstyle\sum", "∏": r"\textstyl
              "∈": r"\in", "∉": r"\notin", "⊂": r"\subset", "⊆": r"\subseteq", "⊊": r"\subsetneq",
              "∪": r"\cup", "∩": r"\cap", "∅": r"\emptyset", "ℕ": r"\mathbb{N}",
              "ℤ": r"\mathbb{Z}", "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}",
-             "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}", "<": "<", ">": ">"}
+             "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}", "⟨": r"\langle", "⟩": r"\rangle", "<": "<", ">": ">"}
 
 
 def tex_text(s):
@@ -138,7 +138,7 @@ MATH_MAP = {"′": "'", "−": "-", "∘": r"\circ ", "↦": r"\mapsto ", "·": 
             "∀": r"\forall ", "∃": r"\exists ", "∈": r"\in ", "∉": r"\notin ", "⊂": r"\subset ", "⊊": r"\subsetneq ",
             "∪": r"\cup ", "∩": r"\cap ", "∅": r"\emptyset ", "ℕ": r"\mathbb{N}", "ℤ": r"\mathbb{Z}",
             "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}", "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}",
-            "{": r"\{", "}": r"\}", "%": r"\%", "&": r"\&", "#": r"\#"}
+            "⟨": r"\langle", "⟩": r"\rangle", "{": r"\{", "}": r"\}", "%": r"\%", "&": r"\&", "#": r"\#"}
 
 
 OPERATOR_NAMES = {"sin", "cos", "tan", "ln", "log", "exp", "arcsin", "arccos", "arctan"}
