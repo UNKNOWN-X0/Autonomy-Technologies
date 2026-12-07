@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -276,17 +279,18 @@ A function is the tool for decomposition; you need to know its parts and when it
 \[ \begin{gathered} \texttt{def name(p1, p2):}\, \text{docstring},\, \text{then}\, \text{the}\, \text{body} \\ \texttt{name(a1, a2)}:\, \text{bind}\, \texttt{p1}\, \text{to}\, \texttt{a1},\, \texttt{p2}\, \text{to}\, \texttt{a2},\, \text{run}\, \text{the}\, \text{body} \end{gathered} \]
 {\small \emph{Read it as: “define name with parameters p1 and p2; call name with arguments a1 and a2”.}\par  The number of arguments must match the number of parameters, or the call raises a \texttt{TypeError}.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def is\_even(i):}\par
-\noindent\hspace*{1em}\texttt{"""}\par
-\noindent\hspace*{1em}\texttt{Input: i, a positive int}\par
-\noindent\hspace*{1em}\texttt{Returns True if i is even, otherwise False}\par
-\noindent\hspace*{1em}\texttt{"""}\par
-\noindent\hspace*{1em}\texttt{print("We are inside is\_even")}\par
-\noindent\hspace*{1em}\texttt{return i \% 2 == 0}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{is\_even(3)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def is\_even(i):}
+\codeline{1.8em}{"""}
+\codeline{1.8em}{Input: i, a positive int}
+\codeline{1.8em}{Returns True if i is even, otherwise False}
+\codeline{1.8em}{"""}
+\codeline{1.8em}{print("We are inside is\_even")}
+\codeline{1.8em}{return i \% 2 == 0}
+\codeline{0.0em}{}
+\codeline{0.0em}{is\_even(3)}
+\end{codeblock}
 
 \Needspace{13\baselineskip}
 The lecture lists five characteristics: a function has a name, has parameters (0 or more), has a docstring (optional but recommended), has a body, and returns something. The docstring is a string in triple quotes as the first line of the body; Python ignores it when running, but it is the function’s specification.
@@ -428,15 +432,16 @@ Functions use names too; you need to know which names a function sees and which 
 \node[,inner sep=1pt,font=\small] at (2.844,-2.340) {4};
 \end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After the lecture’s \texttt{z = f(x)}.} The parameter \texttt{x} in \texttt{f}’s frame started as 3 and was rebound to 4; the main program’s \texttt{x} is still 3, and \texttt{z} holds the returned 4.\par}\end{minipage}
 \end{center}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def f(x):}\par
-\noindent\hspace*{1em}\texttt{x = x + 1}\par
-\noindent\hspace*{1em}\texttt{print('in f(x): x =', x)}\par
-\noindent\hspace*{1em}\texttt{return x}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{x = 3}\par
-\noindent\hspace*{0em}\texttt{z = f(x)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def f(x):}
+\codeline{1.8em}{x = x + 1}
+\codeline{1.8em}{print('in f(x): x =', x)}
+\codeline{1.8em}{return x}
+\codeline{0.0em}{}
+\codeline{0.0em}{x = 3}
+\codeline{0.0em}{z = f(x)}
+\end{codeblock}
 
 \Needspace{14\baselineskip}
 The lecture’s three scope examples each start with \texttt{x = 5} and call a function with \texttt{x} as the argument. In \texttt{f}, the body assigns \texttt{x = 1} and \texttt{x += 1}: that \texttt{x} is local, so \texttt{f} prints 2 and the main program’s \texttt{x} stays 5. In \texttt{g}, the body only reads \texttt{x}, so it picks up the main program’s 5. In \texttt{h}, the body is \texttt{x += 1}, which assigns, so \texttt{x} is local, but it is read before it has a value: \texttt{UnboundLocalError}.
@@ -484,22 +489,23 @@ A function is an object like a number or a string, so it can be passed to anothe
 \[ \begin{gathered} \texttt{func\_c(func\_a)}:\, \text{the}\, \text{parameter}\, \texttt{z}\, \text{is}\, \text{bound}\, \text{to}\, \text{the}\, \text{function}\, \texttt{func\_a} \\ \texttt{z()}\, \text{inside}\, \texttt{func\_c}:\, \text{calls}\, \texttt{func\_a} \end{gathered} \]
 {\small \emph{Read it as: “give func\_c the function func\_a; func\_c calls it as z()”.}\par  \texttt{func\_c(func\_a())} would instead call \texttt{func\_a} first and pass its result.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def func\_a():}\par
-\noindent\hspace*{1em}\texttt{print('inside func\_a')}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def func\_b(y):}\par
-\noindent\hspace*{1em}\texttt{print('inside func\_b')}\par
-\noindent\hspace*{1em}\texttt{return y}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def func\_c(z):}\par
-\noindent\hspace*{1em}\texttt{print('inside func\_c')}\par
-\noindent\hspace*{1em}\texttt{return z()}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{print(func\_a())}\par
-\noindent\hspace*{0em}\texttt{print(5 + func\_b(2))}\par
-\noindent\hspace*{0em}\texttt{print(func\_c(func\_a))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def func\_a():}
+\codeline{1.8em}{print('inside func\_a')}
+\codeline{0.0em}{}
+\codeline{0.0em}{def func\_b(y):}
+\codeline{1.8em}{print('inside func\_b')}
+\codeline{1.8em}{return y}
+\codeline{0.0em}{}
+\codeline{0.0em}{def func\_c(z):}
+\codeline{1.8em}{print('inside func\_c')}
+\codeline{1.8em}{return z()}
+\codeline{0.0em}{}
+\codeline{0.0em}{print(func\_a())}
+\codeline{0.0em}{print(5 + func\_b(2))}
+\codeline{0.0em}{print(func\_c(func\_a))}
+\end{codeblock}
 
 \Needspace{12\baselineskip}
 \texttt{func\_a} takes no parameters, \texttt{func\_b} takes one, and \texttt{func\_c} takes one that is itself a function. The three \texttt{print} lines show the output of each call followed by its value.
@@ -604,17 +610,18 @@ Many tasks need a sequence that grows, shrinks and changes; the list is that seq
 \[ \begin{gathered} \texttt{L = [2, 1, 3]},\, \text{then}\, \texttt{L[1] = 5}:\, \texttt{L}\, \text{is}\, \texttt{[2, 5, 3]} \end{gathered} \]
 {\small \emph{Read it as: “bind position 1 of the list to 5”.}\par  No new list is made; every name pointing at this list sees the change (§7.9).}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{total = 0}\par
-\noindent\hspace*{0em}\texttt{for i in range(len(L)):}\par
-\noindent\hspace*{1em}\texttt{total += L[i]}\par
-\noindent\hspace*{0em}\texttt{print(total)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{total = 0}\par
-\noindent\hspace*{0em}\texttt{for i in L:}\par
-\noindent\hspace*{1em}\texttt{total += i}\par
-\noindent\hspace*{0em}\texttt{print(total)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{total = 0}
+\codeline{0.0em}{for i in range(len(L)):}
+\codeline{1.8em}{total += L[i]}
+\codeline{0.0em}{print(total)}
+\codeline{0.0em}{}
+\codeline{0.0em}{total = 0}
+\codeline{0.0em}{for i in L:}
+\codeline{1.8em}{total += i}
+\codeline{0.0em}{print(total)}
+\end{codeblock}
 
 \Needspace{12\baselineskip}
 Both loops sum the elements. The first walks the indices 0 to \texttt{len(L) - 1}, because \texttt{range(n)} goes from 0 to \textit{n} \ensuremath{-} 1; the second walks the elements directly, as \texttt{for char in s} does for a string. (The slide writes \texttt{print total}, which is Python 2; see the slips list.)
@@ -835,16 +842,17 @@ Changing a list while a \texttt{for} loop walks through it silently skips elemen
 \[ \begin{gathered} \texttt{for e in L1[:]:}\, …\, \texttt{L1.remove(e)} \end{gathered} \]
 {\small \emph{Read it as: “walk a snapshot of L1, and remove from the real L1”.}\par  The clone’s length never changes, so every element is visited once.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def remove\_dups(L1, L2):}\par
-\noindent\hspace*{1em}\texttt{for e in L1:}\par
-\noindent\hspace*{3em}\texttt{if e in L2:}\par
-\noindent\hspace*{5em}\texttt{L1.remove(e)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{L1 = [1, 2, 3, 4]}\par
-\noindent\hspace*{0em}\texttt{L2 = [1, 2, 5, 6]}\par
-\noindent\hspace*{0em}\texttt{remove\_dups(L1, L2)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def remove\_dups(L1, L2):}
+\codeline{1.8em}{for e in L1:}
+\codeline{3.6em}{if e in L2:}
+\codeline{5.4em}{L1.remove(e)}
+\codeline{0.0em}{}
+\codeline{0.0em}{L1 = [1, 2, 3, 4]}
+\codeline{0.0em}{L2 = [1, 2, 5, 6]}
+\codeline{0.0em}{remove\_dups(L1, L2)}
+\end{codeblock}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -997,17 +1005,18 @@ Try all 24 problems before opening the answers. The order mixes every section on
 \begin{keepsection}
 \Needspace{4\baselineskip}
 \subsection{1 \ensuremath{\cdot} A bonus that leaks \ensuremath{\cdot} 20 minutes}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def add\_bonus(scores, bonus):}\par
-\noindent\hspace*{1em}\texttt{for i in range(len(scores)):}\par
-\noindent\hspace*{3em}\texttt{scores[i] += bonus}\par
-\noindent\hspace*{1em}\texttt{return scores}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{base = [50, 70, 90]}\par
-\noindent\hspace*{0em}\texttt{new = add\_bonus(base, 5)}\par
-\noindent\hspace*{0em}\texttt{new.append(100)}\par
-\noindent\hspace*{0em}\texttt{print(base, len(base))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def add\_bonus(scores, bonus):}
+\codeline{1.8em}{for i in range(len(scores)):}
+\codeline{3.6em}{scores[i] += bonus}
+\codeline{1.8em}{return scores}
+\codeline{0.0em}{}
+\codeline{0.0em}{base = [50, 70, 90]}
+\codeline{0.0em}{new = add\_bonus(base, 5)}
+\codeline{0.0em}{new.append(100)}
+\codeline{0.0em}{print(base, len(base))}
+\end{codeblock}
 
 \Needspace{7\baselineskip}
 \begin{enumerate}
@@ -1023,22 +1032,23 @@ Try all 24 problems before opening the answers. The order mixes every section on
 \begin{keepsection}
 \Needspace{4\baselineskip}
 \subsection{2 \ensuremath{\cdot} Counting with tuples \ensuremath{\cdot} 20 minutes}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def split\_counts(pairs):}\par
-\noindent\hspace*{1em}\texttt{names = []}\par
-\noindent\hspace*{1em}\texttt{total = 0}\par
-\noindent\hspace*{1em}\texttt{for p in pairs:}\par
-\noindent\hspace*{3em}\texttt{if p[1] == 0:}\par
-\noindent\hspace*{5em}\texttt{pairs.remove(p)}\par
-\noindent\hspace*{3em}\texttt{else:}\par
-\noindent\hspace*{5em}\texttt{names.append(p[0])}\par
-\noindent\hspace*{5em}\texttt{total += p[1]}\par
-\noindent\hspace*{1em}\texttt{return (names, total)}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{data = [("ann", 2), ("bob", 0), ("cy", 0), ("dee", 3)]}\par
-\noindent\hspace*{0em}\texttt{(n, t) = split\_counts(data)}\par
-\noindent\hspace*{0em}\texttt{print(n, t, len(data))}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def split\_counts(pairs):}
+\codeline{1.8em}{names = []}
+\codeline{1.8em}{total = 0}
+\codeline{1.8em}{for p in pairs:}
+\codeline{3.6em}{if p[1] == 0:}
+\codeline{5.4em}{pairs.remove(p)}
+\codeline{3.6em}{else:}
+\codeline{5.4em}{names.append(p[0])}
+\codeline{5.4em}{total += p[1]}
+\codeline{1.8em}{return (names, total)}
+\codeline{0.0em}{}
+\codeline{0.0em}{data = [("ann", 2), ("bob", 0), ("cy", 0), ("dee", 3)]}
+\codeline{0.0em}{(n, t) = split\_counts(data)}
+\codeline{0.0em}{print(n, t, len(data))}
+\end{codeblock}
 
 \Needspace{7\baselineskip}
 \begin{enumerate}

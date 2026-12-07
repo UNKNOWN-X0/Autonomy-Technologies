@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -206,12 +209,13 @@ A loop repeats a block while its condition holds; recursion expresses repetition
 \[ \begin{gathered} \texttt{mult(a, 1) = a} \\ \texttt{mult(a, b) = a + mult(a, b \ensuremath{-} 1)}\, \text{for}\, \texttt{b \ensuremath{>} 1} \end{gathered} \]
 {\small \emph{Read it as: “multiply a by b by adding a to the product of a and one fewer than b”.}\par  This version assumes a positive integer \texttt{b}.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def mult(a, b):}\par
-\noindent\hspace*{1em}\texttt{if b == 1:}\par
-\noindent\hspace*{3em}\texttt{return a}\par
-\noindent\hspace*{1em}\texttt{return a + mult(a, b - 1)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def mult(a, b):}
+\codeline{1.8em}{if b == 1:}
+\codeline{3.6em}{return a}
+\codeline{1.8em}{return a + mult(a, b - 1)}
+\end{codeblock}
 
 \Needspace{9\baselineskip}
 For \texttt{mult(5, 4)}, the recursive calls ask for \texttt{mult(5, 3)}, then \texttt{mult(5, 2)}, then the base \texttt{mult(5, 1)}. The result returns as \texttt{5}, \texttt{10}, \texttt{15}, then \texttt{20}.
@@ -352,17 +356,18 @@ Some recursive definitions branch into more than one smaller call, so the same s
 \[ \begin{gathered} \texttt{fib(0) = 1}\, \text{and}\, \texttt{fib(1) = 1} \\ \texttt{fib(n) = fib(n \ensuremath{-} 1) + fib(n \ensuremath{-} 2)}\, \text{for}\, \texttt{n \ensuremath{\geq} 2} \end{gathered} \]
 {\small \emph{Read it as: “each later value is the sum of the previous two values”.}\par  This lecture indexes the first two values at 0 and 1, both equal to 1.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def fib(n, cache):}\par
-\noindent\hspace*{1em}\texttt{if n in cache:}\par
-\noindent\hspace*{3em}\texttt{return cache[n]}\par
-\noindent\hspace*{1em}\texttt{answer = fib(n - 1, cache) + fib(n - 2, cache)}\par
-\noindent\hspace*{1em}\texttt{cache[n] = answer}\par
-\noindent\hspace*{1em}\texttt{return answer}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{cache = \{0: 1, 1: 1\}}\par
-\noindent\hspace*{0em}\texttt{print(fib(6, cache)) \# 13}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def fib(n, cache):}
+\codeline{1.8em}{if n in cache:}
+\codeline{3.6em}{return cache[n]}
+\codeline{1.8em}{answer = fib(n - 1, cache) + fib(n - 2, cache)}
+\codeline{1.8em}{cache[n] = answer}
+\codeline{1.8em}{return answer}
+\codeline{0.0em}{}
+\codeline{0.0em}{cache = \{0: 1, 1: 1\}}
+\codeline{0.0em}{print(fib(6, cache)) \# 13}
+\end{codeblock}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} cache Fibonacci values}
 \Needspace{8\baselineskip}
@@ -504,16 +509,17 @@ Once a word can be used as a key, its value can record how many times it has app
 \[ \begin{gathered} \texttt{counts[word] = counts[word] + 1}\, \text{when}\, \text{the}\, \text{key}\, \text{exists} \\ \texttt{counts[word] = 1}\, \text{when}\, \text{it}\, \text{does}\, \text{not} \end{gathered} \]
 {\small \emph{Read it as: “increment the count for a repeated word; start a new word at one”.}\par }
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def lyrics\_to\_frequencies(words):}\par
-\noindent\hspace*{1em}\texttt{counts = \{\}}\par
-\noindent\hspace*{1em}\texttt{for word in words:}\par
-\noindent\hspace*{3em}\texttt{if word in counts:}\par
-\noindent\hspace*{5em}\texttt{counts[word] += 1}\par
-\noindent\hspace*{3em}\texttt{else:}\par
-\noindent\hspace*{5em}\texttt{counts[word] = 1}\par
-\noindent\hspace*{1em}\texttt{return counts}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def lyrics\_to\_frequencies(words):}
+\codeline{1.8em}{counts = \{\}}
+\codeline{1.8em}{for word in words:}
+\codeline{3.6em}{if word in counts:}
+\codeline{5.4em}{counts[word] += 1}
+\codeline{3.6em}{else:}
+\codeline{5.4em}{counts[word] = 1}
+\codeline{1.8em}{return counts}
+\end{codeblock}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} count and find a tie}
 \Needspace{7\baselineskip}

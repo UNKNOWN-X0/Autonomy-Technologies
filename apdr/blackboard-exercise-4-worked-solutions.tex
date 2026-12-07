@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -251,28 +254,28 @@ Service robot & Current table; order list; meal availability or status. & Move t
 \begin{keepsection}\subsection{Exercise 4.3: Functions}
 
 \begin{workedbox}{4.3.2 Write the functions in Python \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
 \begin{enumerate}
 \item Assume the robot and restaurant provide these interface helpers: \texttt{prepare\_meal(meal\_id)}, \texttt{deliver\_meal(customer, meal\_id)}, \texttt{price\_for(meal\_id)}, and \texttt{present\_bill(customer, total)}. Their hardware or restaurant-system internals are outside this exercise's abstraction.
 \item \Needspace{3\baselineskip}
 Use a \texttt{for} loop because the order is a finite collection of meal identifiers:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def serve(customer, customer\_order\_list):}\par
-\noindent\hspace*{1em}\texttt{served\_meals = []}\par
-\noindent\hspace*{1em}\texttt{for meal\_id in customer\_order\_list:}\par
-\noindent\hspace*{3em}\texttt{prepare\_meal(meal\_id)}\par
-\noindent\hspace*{3em}\texttt{deliver\_meal(customer, meal\_id)}\par
-\noindent\hspace*{3em}\texttt{served\_meals.append(meal\_id)}\par
-\noindent\hspace*{1em}\texttt{return served\_meals}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{def state\_account(customer, served\_meals):}\par
-\noindent\hspace*{1em}\texttt{total = 0}\par
-\noindent\hspace*{1em}\texttt{for meal\_id in served\_meals:}\par
-\noindent\hspace*{3em}\texttt{total += price\_for(meal\_id)}\par
-\noindent\hspace*{1em}\texttt{present\_bill(customer, total)}\par
-\noindent\hspace*{1em}\texttt{return total}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def serve(customer, customer\_order\_list):}
+\codeline{1.8em}{served\_meals = []}
+\codeline{1.8em}{for meal\_id in customer\_order\_list:}
+\codeline{3.6em}{prepare\_meal(meal\_id)}
+\codeline{3.6em}{deliver\_meal(customer, meal\_id)}
+\codeline{3.6em}{served\_meals.append(meal\_id)}
+\codeline{1.8em}{return served\_meals}
+\codeline{0.0em}{}
+\codeline{0.0em}{}
+\codeline{0.0em}{def state\_account(customer, served\_meals):}
+\codeline{1.8em}{total = 0}
+\codeline{1.8em}{for meal\_id in served\_meals:}
+\codeline{3.6em}{total += price\_for(meal\_id)}
+\codeline{1.8em}{present\_bill(customer, total)}
+\codeline{1.8em}{return total}
+\end{codeblock}
 \item The first function returns the meals it served. The second totals only those meals, presents the bill, and returns the amount so another function could use it.
 \item \textbf{Check:} if the list is empty, both loops do zero iterations; \texttt{serve} returns an empty list and \texttt{state\_account} presents a total of zero.
 \end{enumerate}
@@ -282,26 +285,26 @@ Use a \texttt{for} loop because the order is a finite collection of meal identif
 \begin{keepsection}\subsection{Exercise 4.4: Problem solving}
 
 \begin{workedbox}{4.4.1 Continue when a meal is unavailable \ensuremath{\cdot} worked solution}
-\Needspace{19\baselineskip}
 \begin{enumerate}
 \item Separate the decision for each meal: check availability, serve it if available, otherwise tell the customer and record it as unavailable. Then continue to the next meal rather than returning from the whole function.
 \item One decomposition is \texttt{check availability} \ensuremath{\to} \texttt{prepare and deliver available meal} or \texttt{notify customer and record unavailable meal} \ensuremath{\to} \texttt{continue order}. Ask before substituting a different meal; a replacement should not be chosen without the customer's agreement.
 \item \Needspace{3\baselineskip}
 Adapt \texttt{serve} to return both outcomes:
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{def serve(customer, customer\_order\_list):}\par
-\noindent\hspace*{1em}\texttt{served\_meals = []}\par
-\noindent\hspace*{1em}\texttt{unavailable\_meals = []}\par
-\noindent\hspace*{1em}\texttt{for meal\_id in customer\_order\_list:}\par
-\noindent\hspace*{3em}\texttt{if meal\_available(meal\_id):}\par
-\noindent\hspace*{5em}\texttt{prepare\_meal(meal\_id)}\par
-\noindent\hspace*{5em}\texttt{deliver\_meal(customer, meal\_id)}\par
-\noindent\hspace*{5em}\texttt{served\_meals.append(meal\_id)}\par
-\noindent\hspace*{3em}\texttt{else:}\par
-\noindent\hspace*{5em}\texttt{notify\_unavailable(customer, meal\_id)}\par
-\noindent\hspace*{5em}\texttt{unavailable\_meals.append(meal\_id)}\par
-\noindent\hspace*{1em}\texttt{return served\_meals, unavailable\_meals}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def serve(customer, customer\_order\_list):}
+\codeline{1.8em}{served\_meals = []}
+\codeline{1.8em}{unavailable\_meals = []}
+\codeline{1.8em}{for meal\_id in customer\_order\_list:}
+\codeline{3.6em}{if meal\_available(meal\_id):}
+\codeline{5.4em}{prepare\_meal(meal\_id)}
+\codeline{5.4em}{deliver\_meal(customer, meal\_id)}
+\codeline{5.4em}{served\_meals.append(meal\_id)}
+\codeline{3.6em}{else:}
+\codeline{5.4em}{notify\_unavailable(customer, meal\_id)}
+\codeline{5.4em}{unavailable\_meals.append(meal\_id)}
+\codeline{1.8em}{return served\_meals, unavailable\_meals}
+\end{codeblock}
 \item Use \texttt{state\_account(customer, served\_meals)} after serving. This bills the meals actually delivered; unavailable items are excluded. If the customer accepts a substitute, add its identifier to the served list only after it has been delivered.
 \item \textbf{Check:} the unavailable branch records and reports the item but does not exit the loop, so the next ordered meal is still checked.
 \end{enumerate}
