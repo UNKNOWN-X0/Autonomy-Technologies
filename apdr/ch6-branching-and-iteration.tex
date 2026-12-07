@@ -34,7 +34,7 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
 \newsavebox\measurebox
@@ -50,12 +50,15 @@
     \dimen@=\textheight
     \ifdim\pagegoal<\maxdimen
       \dimen@=\pagegoal \advance\dimen@-\pagetotal
-      \ifdim\dimen2>\dimen@ \clearpage \dimen@=\textheight \fi
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
     \fi
     % if it fits, nothing inside may force an early break
     \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
   \fi}
 \makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
 \newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 \newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
 \usetikzlibrary{arrows.meta}
@@ -631,19 +634,20 @@ With conditions in hand, a program can choose which block of lines to run.
 \[ \begin{gathered} \texttt{if c:}\, \text{block} \\ \texttt{if c:}\, \text{block}\, \texttt{else:}\, \text{block} \\ \texttt{if c1:}\, \text{block}\, \texttt{elif c2:}\, \text{block}\, \texttt{else:}\, \text{block} \end{gathered} \]
 {\small \emph{Read it as: “if c holds, run the block; with elif, try each condition in order; else runs when none held”.}\par  At most one block of an \texttt{if}/\texttt{elif}/\texttt{else} chain runs: the first whose condition is \texttt{True}.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{x = float(input("Enter a number for x: "))}\par
-\noindent\hspace*{0em}\texttt{y = float(input("Enter a number for y: "))}\par
-\noindent\hspace*{0em}\texttt{if x == y:}\par
-\noindent\hspace*{1em}\texttt{print("x and y are equal")}\par
-\noindent\hspace*{1em}\texttt{if y != 0:}\par
-\noindent\hspace*{3em}\texttt{print("therefore, x / y is", x/y)}\par
-\noindent\hspace*{0em}\texttt{elif x \ensuremath{<} y:}\par
-\noindent\hspace*{1em}\texttt{print("x is smaller")}\par
-\noindent\hspace*{0em}\texttt{else:}\par
-\noindent\hspace*{1em}\texttt{print("y is smaller")}\par
-\noindent\hspace*{0em}\texttt{print("thanks!")}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{x = float(input("Enter a number for x: "))}
+\codeline{0.0em}{y = float(input("Enter a number for y: "))}
+\codeline{0.0em}{if x == y:}
+\codeline{1.8em}{print("x and y are equal")}
+\codeline{1.8em}{if y != 0:}
+\codeline{3.6em}{print("therefore, x / y is", x/y)}
+\codeline{0.0em}{elif x \ensuremath{<} y:}
+\codeline{1.8em}{print("x is smaller")}
+\codeline{0.0em}{else:}
+\codeline{1.8em}{print("y is smaller")}
+\codeline{0.0em}{print("thanks!")}
+\end{codeblock}
 
 \Needspace{13\baselineskip}
 This is the lecture’s program. The two lines under \texttt{if x == y:} form one block; the inner \texttt{if} has its own, deeper block. The last line is not indented, so it runs whichever branch was taken. The condition uses \texttt{==}: writing \texttt{if x = y:} is a syntax error, because \texttt{=} is assignment, not comparison.
@@ -717,17 +721,18 @@ Branching runs a block once or not at all; a loop runs it again and again.
 \node[,inner sep=1pt,font=\scriptsize] at (8.172,-0.828) {leave the loop};
 \end{tikzpicture}\par\smallskip{\small\raggedright \textbf{A while loop.} The condition is tested before every round, so the last step is reached only when the test fails.\par}\end{minipage}
 \end{center}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{\# with while: set up, test and update the counter yourself}\par
-\noindent\hspace*{0em}\texttt{n = 0}\par
-\noindent\hspace*{0em}\texttt{while n \ensuremath{<} 5:}\par
-\noindent\hspace*{1em}\texttt{print(n)}\par
-\noindent\hspace*{1em}\texttt{n = n+1}\par
-\noindent\hspace*{0em}\texttt{}\par
-\noindent\hspace*{0em}\texttt{\# with for: range does the counting}\par
-\noindent\hspace*{0em}\texttt{for n in range(5):}\par
-\noindent\hspace*{1em}\texttt{print(n)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{\# with while: set up, test and update the counter yourself}
+\codeline{0.0em}{n = 0}
+\codeline{0.0em}{while n \ensuremath{<} 5:}
+\codeline{1.8em}{print(n)}
+\codeline{1.8em}{n = n+1}
+\codeline{0.0em}{}
+\codeline{0.0em}{\# with for: range does the counting}
+\codeline{0.0em}{for n in range(5):}
+\codeline{1.8em}{print(n)}
+\end{codeblock}
 
 \Needspace{12\baselineskip}
 Both loops print 0 to 4. The \texttt{for} version is shorter because \texttt{range} sets the start, the step and the end. A \texttt{for} loop is not limited to numbers: it can walk through any sequence, such as the characters of a string (§6.10).
@@ -773,15 +778,16 @@ Sometimes a loop should stop early or skip the rest of one round; two keywords d
 \[ \begin{gathered} \texttt{break}:\, \text{leave}\, \text{the}\, \text{innermost}\, \text{loop}\, \text{now} \\ \texttt{continue}:\, \text{skip}\, \text{the}\, \text{rest}\, \text{of}\, \text{this}\, \text{round},\, \text{start}\, \text{the}\, \text{next} \end{gathered} \]
 {\small \emph{Read it as: “break exits the loop; continue skips to the next round”.}\par  The lines after either keyword in the same block do not run in that round. A \texttt{break} in an inner loop leaves the outer loop running.}
 \end{equationcard}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{mysum = 0}\par
-\noindent\hspace*{0em}\texttt{for i in range(5, 11, 2):}\par
-\noindent\hspace*{1em}\texttt{mysum += i}\par
-\noindent\hspace*{1em}\texttt{if mysum == 5:}\par
-\noindent\hspace*{3em}\texttt{break \# or: continue}\par
-\noindent\hspace*{1em}\texttt{mysum += 1}\par
-\noindent\hspace*{0em}\texttt{print(mysum)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{mysum = 0}
+\codeline{0.0em}{for i in range(5, 11, 2):}
+\codeline{1.8em}{mysum += i}
+\codeline{1.8em}{if mysum == 5:}
+\codeline{3.6em}{break \# or: continue}
+\codeline{1.8em}{mysum += 1}
+\codeline{0.0em}{print(mysum)}
+\end{codeblock}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} the lecture’s break and continue programs}
 \Needspace{7\baselineskip}
@@ -964,20 +970,21 @@ Try all 24 problems before opening the answers. The order mixes every section on
 \begin{keepsection}
 \Needspace{4\baselineskip}
 \subsection{1 \ensuremath{\cdot} A score averager \ensuremath{\cdot} 20 minutes}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{total = 0}\par
-\noindent\hspace*{0em}\texttt{count = 0}\par
-\noindent\hspace*{0em}\texttt{while True:}\par
-\noindent\hspace*{1em}\texttt{entry = input("score (q to stop): ")}\par
-\noindent\hspace*{1em}\texttt{if entry == "q":}\par
-\noindent\hspace*{3em}\texttt{break}\par
-\noindent\hspace*{1em}\texttt{score = int(entry)}\par
-\noindent\hspace*{1em}\texttt{if score \ensuremath{<} 0 or score \ensuremath{>} 100:}\par
-\noindent\hspace*{3em}\texttt{continue}\par
-\noindent\hspace*{1em}\texttt{total += score}\par
-\noindent\hspace*{1em}\texttt{count += 1}\par
-\noindent\hspace*{0em}\texttt{print(count, total / count)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{total = 0}
+\codeline{0.0em}{count = 0}
+\codeline{0.0em}{while True:}
+\codeline{1.8em}{entry = input("score (q to stop): ")}
+\codeline{1.8em}{if entry == "q":}
+\codeline{3.6em}{break}
+\codeline{1.8em}{score = int(entry)}
+\codeline{1.8em}{if score \ensuremath{<} 0 or score \ensuremath{>} 100:}
+\codeline{3.6em}{continue}
+\codeline{1.8em}{total += score}
+\codeline{1.8em}{count += 1}
+\codeline{0.0em}{print(count, total / count)}
+\end{codeblock}
 
 \Needspace{7\baselineskip}
 \begin{enumerate}
@@ -993,17 +1000,18 @@ Try all 24 problems before opening the answers. The order mixes every section on
 \begin{keepsection}
 \Needspace{4\baselineskip}
 \subsection{2 \ensuremath{\cdot} A palindrome check \ensuremath{\cdot} 20 minutes}
-\begin{tcolorbox}[colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt]\small\sloppy
-\noindent\hspace*{0em}\texttt{word = "racecar"}\par
-\noindent\hspace*{0em}\texttt{i = 0}\par
-\noindent\hspace*{0em}\texttt{same = True}\par
-\noindent\hspace*{0em}\texttt{while i \ensuremath{<} len(word) // 2:}\par
-\noindent\hspace*{1em}\texttt{if word[i] != word[-1 - i]:}\par
-\noindent\hspace*{3em}\texttt{same = False}\par
-\noindent\hspace*{3em}\texttt{break}\par
-\noindent\hspace*{1em}\texttt{i += 1}\par
-\noindent\hspace*{0em}\texttt{print(same)}\par
-\end{tcolorbox}
+
+\begin{codeblock}
+\codeline{0.0em}{word = "racecar"}
+\codeline{0.0em}{i = 0}
+\codeline{0.0em}{same = True}
+\codeline{0.0em}{while i \ensuremath{<} len(word) // 2:}
+\codeline{1.8em}{if word[i] != word[-1 - i]:}
+\codeline{3.6em}{same = False}
+\codeline{3.6em}{break}
+\codeline{1.8em}{i += 1}
+\codeline{0.0em}{print(same)}
+\end{codeblock}
 
 \Needspace{8\baselineskip}
 \begin{enumerate}
