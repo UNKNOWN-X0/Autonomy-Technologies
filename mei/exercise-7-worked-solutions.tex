@@ -1,0 +1,1476 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MEI · Exercise Sheet 7}
+\fancyhead[R]{\small\sffamily Exercise 7: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 7: Worked solutions}
+\author{Mathematics for Engineers I \ensuremath{\cdot} Module 62765 \ensuremath{\cdot} Exercise Sheet 7\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 7.1: Complex functions}
+
+\Needspace{4\baselineskip}
+Use the chosen logarithm branch and check each complex equation by substitution.
+
+\textbf{Connected topics:} Complex functions (§4.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1 a) Zeros and both factorisations}
+
+\Needspace{4\baselineskip}
+P(z) = z\textsuperscript{4} + 2z³ + 6z² + 8z + 8.
+
+\Needspace{3\baselineskip}
+Try first: Set z = it and use the real and imaginary parts of P(it).
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Complex functions” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1 b) Exponential quadratic}
+
+\Needspace{4\baselineskip}
+e\textsuperscript{2z} \ensuremath{-} (1 + i)e\textsuperscript{z} + i = 0.
+
+\Needspace{3\baselineskip}
+Try first: Substitute t = e\textsuperscript{z} and remember t cannot be zero.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Complex functions” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1 c) Principal complex logarithms}
+
+\Needspace{4\baselineskip}
+Use ln z = ln|z| + iφ for 0 \ensuremath{\leq} φ \ensuremath{<} 2π.
+
+\Needspace{3\baselineskip}
+Try first: Reduce each angle to the required interval [0, 2π).
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Complex functions” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1 d) Why logarithms do not always add}
+
+\Needspace{4\baselineskip}
+Take the logarithm branch with 0 \ensuremath{\leq} arg z \ensuremath{<} 2π.
+
+\Needspace{3\baselineskip}
+Try first: Compare the selected arguments of z, w and zw.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Complex functions” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.1 e) A fourth power of ln z}
+
+\Needspace{4\baselineskip}
+(ln z)\textsuperscript{4} + 4 = 0, with 0 \ensuremath{\leq} Im(ln z) \ensuremath{<} 2π.
+
+\Needspace{3\baselineskip}
+Try first: Solve first for w = ln z, then enforce the branch of the logarithm.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.1: Complex functions” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 7.2: Linear independence}
+
+\Needspace{4\baselineskip}
+A zero combination detects dependence; a basis also has to span the space.
+
+\textbf{Connected topics:} Linear independence (§5.1) and basis (§5.2).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2 a-i) Dependent pair and its span}
+
+\Needspace{4\baselineskip}
+a = (\ensuremath{-}1,4,10), b = (2,\ensuremath{-}8,\ensuremath{-}20).
+
+\Needspace{3\baselineskip}
+Try first: Look for a scalar multiple between the two columns.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2 a-ii) Independent triple and its span}
+
+\Needspace{4\baselineskip}
+a = (2,1,2), b = (0,0,4), c = (5,0,\ensuremath{-}3).
+
+\Needspace{3\baselineskip}
+Try first: Use the second coordinate to eliminate the first coefficient.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.2 b) A polynomial basis and coordinates}
+
+\Needspace{4\baselineskip}
+B = \{1,1\ensuremath{-}x,(1\ensuremath{-}x)²\}; p(x) = 5x² + 2x + 1.
+
+\Needspace{3\baselineskip}
+Try first: Expand A+B(1\ensuremath{-}x)+C(1\ensuremath{-}x)² and compare coefficients.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.2: Linear independence” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 7.3: Rules for complex roots}
+
+\Needspace{5\baselineskip}
+For z,w\ensuremath{\neq}0 and n,m\ensuremath{\in}\ensuremath{\mathbb{N}}, let W\textsubscript{n}(z)=\{u\ensuremath{\in}\ensuremath{\mathbb{C}}:u\textsuperscript{n}=z\}; for sets A,B\ensuremath{\subset}\ensuremath{\mathbb{C}}, let A\ensuremath{\cdot}B=\{ab:a\ensuremath{\in}A,b\ensuremath{\in}B\}. Prove each identity in both directions.
+
+\textbf{Connected topics:} Complex roots (§4.2).
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.3 i) Products of root sets}
+
+\Needspace{3\baselineskip}
+Try first: Prove both inclusions; for the reverse choose one root of z.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.3: Rules for complex roots” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.3 ii) Nested roots}
+
+\Needspace{3\baselineskip}
+Try first: Rewrite the set condition as one power equation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.3: Rules for complex roots” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.3 iii) Every root differs by a root of unity}
+
+\Needspace{3\baselineskip}
+Try first: Divide any root v by a fixed nonzero root u.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.3: Rules for complex roots” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Exercise 7.4: Subspaces}
+
+\Needspace{4\baselineskip}
+Test zero and closure before looking for a basis.
+
+\textbf{Connected topics:} Subspaces (§5.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4 i) A homogeneous plane}
+
+\Needspace{4\baselineskip}
+U\textsubscript{1}=\{x\ensuremath{\in}\ensuremath{\mathbb{R}}³:x\textsubscript{1}+3x\textsubscript{2}+7x\textsubscript{3}=0\}.
+
+\Needspace{3\baselineskip}
+Try first: Check closure and solve for one coordinate.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Subspaces” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4 ii) A nonlinear zero set}
+
+\Needspace{4\baselineskip}
+U\textsubscript{2}=\{x\ensuremath{\in}\ensuremath{\mathbb{R}}³:x\textsubscript{1}\textsuperscript{3}\ensuremath{-}x\textsubscript{2}\textsuperscript{2}+x\textsubscript{3}=0\}.
+
+\Needspace{3\baselineskip}
+Try first: Test whether scaling preserves the defining equation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Subspaces” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.4 iii) Nonnegative polynomials}
+
+\Needspace{4\baselineskip}
+U\textsubscript{3}=\{p\ensuremath{\in}P\textsubscript{n}:p(x)=|p(x)| for every real x\}.
+
+\Needspace{3\baselineskip}
+Try first: Use a constant polynomial to test closure under negatives.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 7.4: Subspaces” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.5: Linear independence}
+
+\Needspace{4\baselineskip}
+Function values and coordinate equations expose nontrivial relations.
+
+\textbf{Connected topics:} Linear independence (§5.1).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 a-i) An independent pair}
+
+\Needspace{4\baselineskip}
+Vectors (3,0,\ensuremath{-}1) and (1,28,4) in \ensuremath{\mathbb{R}}³.
+
+\Needspace{3\baselineskip}
+Try first: Inspect the coordinate that only the second vector uses.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 a-ii) Four vectors in three dimensions}
+
+\Needspace{4\baselineskip}
+Vectors (1,1,\ensuremath{-}3), (\ensuremath{-}11,7,4), (8,\ensuremath{-}15,3) and (1,1,\ensuremath{-}1) in \ensuremath{\mathbb{R}}³.
+
+\Needspace{3\baselineskip}
+Try first: Compare the number of vectors with dim \ensuremath{\mathbb{R}}³, then exhibit a relation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{7.5 b) Parameter for dependence}
+
+\Needspace{5\baselineskip}
+b\textsubscript{1}=(1,1,2), b\textsubscript{2}=(1,0,a), b\textsubscript{3}=(1,2,3). Find real a making them dependent and express b\textsubscript{3} using b\textsubscript{1},b\textsubscript{2}.
+
+\Needspace{3\baselineskip}
+Try first: Put the three vectors into columns and set the determinant to zero.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 c-i) Independence of sine and cosine}
+
+\Needspace{4\baselineskip}
+Consider sin x and cos x as real-valued functions on [0,2π].
+
+\Needspace{3\baselineskip}
+Try first: Evaluate a zero combination at two easy arguments.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 c-ii) A shifted sine lies in the span}
+
+\Needspace{4\baselineskip}
+Express sin(x+{\small\ensuremath{\dfrac{π}{4}}}) as a real linear combination of cos x and sin x.
+
+\Needspace{3\baselineskip}
+Try first: Apply the sine addition formula.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 c-iii) A squared cosine is outside the span}
+
+\Needspace{4\baselineskip}
+Decide whether cos\textsuperscript{2}x belongs to span(cos x,sin x).
+
+\Needspace{3\baselineskip}
+Try first: Compare function values at 0 and π.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.5 d) Independence survives sum and difference}
+
+\Needspace{4\baselineskip}
+Assume u and v are linearly independent; test u\ensuremath{-}v and u+v.
+
+\Needspace{3\baselineskip}
+Try first: Expand a zero combination in the original independent vectors.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.5: Linear independence” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.6: Complex sine and cosine}
+
+\Needspace{4\baselineskip}
+The exponential definitions extend trigonometric functions to complex inputs.
+
+\textbf{Connected topics:} Complex sine and cosine (§4.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.6 a) Cosine at i and the real bound}
+
+\Needspace{4\baselineskip}
+Use cos z = (e\textsuperscript{iz}+e\textsuperscript{\ensuremath{-}iz})÷2 for complex z.
+
+\Needspace{3\baselineskip}
+Try first: Substitute z=i into the exponential definition.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.6: Complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.6 b) Every solution of cos z = 2}
+
+\Needspace{4\baselineskip}
+Solve cos z = 2 for every z\ensuremath{\in}\ensuremath{\mathbb{C}}.
+
+\Needspace{3\baselineskip}
+Try first: Set y=e\textsuperscript{iz} and solve a quadratic.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.6: Complex sine and cosine” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.7: The complex numbers as a vector space}
+
+\Needspace{4\baselineskip}
+Always name the scalar field before testing independence.
+
+\textbf{Connected topics:} Vector spaces (§5.1).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.7 a) Coordinates in a real complex basis}
+
+\Needspace{4\baselineskip}
+As a real vector space, \ensuremath{\mathbb{C}} has candidates 1+i and 1\ensuremath{-}i. Express 3+4i in this pair.
+
+\Needspace{3\baselineskip}
+Try first: Compare real and imaginary parts after expanding both coefficients.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.7: The complex numbers as a vector space” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.7 b) Real versus complex dimension}
+
+\Needspace{4\baselineskip}
+Compare the pair \{1,i\} over the scalar fields \ensuremath{\mathbb{R}} and \ensuremath{\mathbb{C}}.
+
+\Needspace{3\baselineskip}
+Try first: State which scalar field is allowed in the relation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.7: The complex numbers as a vector space” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.7 c) Two spans of complex-valued functions}
+
+\Needspace{4\baselineskip}
+Compare the \ensuremath{\mathbb{C}}-spans of \{sin x,cos x\} and \{e\textsuperscript{ix},e\textsuperscript{\ensuremath{-}ix}\} as functions \ensuremath{\mathbb{R}}\ensuremath{\to}\ensuremath{\mathbb{C}}.
+
+\Needspace{3\baselineskip}
+Try first: Write each pair of functions as complex linear combinations of the other pair.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.7: The complex numbers as a vector space” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.8: Subspace}
+
+\Needspace{4\baselineskip}
+Homogeneous equations and evenness behave differently from affine or nonlinear constraints.
+
+\textbf{Connected topics:} Subspaces (§5.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.8 i) An affine plane is not a subspace}
+
+\Needspace{4\baselineskip}
+U\textsubscript{1}=\{x\ensuremath{\in}\ensuremath{\mathbb{R}}³:5x\textsubscript{1}+4x\textsubscript{2}+8x\textsubscript{3}=1\}.
+
+\Needspace{3\baselineskip}
+Try first: Check whether the zero vector satisfies the defining equation.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.8: Subspace” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.8 ii) A union-like zero set fails closure}
+
+\Needspace{4\baselineskip}
+U\textsubscript{2}=\{x\ensuremath{\in}\ensuremath{\mathbb{R}}³:x\textsubscript{1}x\textsubscript{2}x\textsubscript{3}=0 and x\textsubscript{1}x\textsubscript{3}\ensuremath{\geq}0\}.
+
+\Needspace{3\baselineskip}
+Try first: Find two points with a zero coordinate whose sum has none.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.8: Subspace” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.8 iii) Even polynomials form a subspace}
+
+\Needspace{4\baselineskip}
+U\textsubscript{3}=\{p\ensuremath{\in}P\textsubscript{n}:p(x)=p(\ensuremath{-}x) for every real x\}.
+
+\Needspace{3\baselineskip}
+Try first: Use p(\ensuremath{-}x)=p(x) to eliminate odd powers.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.8: Subspace” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.9: Square roots of complex numbers}
+
+\Needspace{4\baselineskip}
+Solve square roots in normal form and build higher roots by repeated extraction.
+
+\textbf{Connected topics:} Complex roots (§4.2).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.9 a) Square roots of 3 + 4i}
+
+\Needspace{4\baselineskip}
+Find every square root of 3+4i by comparing the parts of (a+bi)\textsuperscript{2}.
+
+\Needspace{3\baselineskip}
+Try first: Set (a+bi)²=3+4i and solve real and imaginary equations.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.9: Square roots of complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.9 b) Square roots of i}
+
+\Needspace{4\baselineskip}
+Find every square root of i by comparing the parts of (a+bi)\textsuperscript{2}.
+
+\Needspace{3\baselineskip}
+Try first: Repeat the real and imaginary comparison for i.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.9: Square roots of complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.9 c) Eighth roots of unity without de Moivre}
+
+\Needspace{3\baselineskip}
+Try first: Start at 1 and take square roots three times.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.9: Square roots of complex numbers” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.10: A set and an equation}
+
+\Needspace{4\baselineskip}
+Write z=x+iy to expose the geometry.
+
+\textbf{Connected topics:} Complex plane (§4.1).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.10 a) Sketch the set Im(z²) \ensuremath{\leq} 2}
+
+\Needspace{4\baselineskip}
+M = \{z\ensuremath{\in}\ensuremath{\mathbb{C}} : Im(z²)\ensuremath{\leq}2\}.
+
+\Needspace{3\baselineskip}
+Try first: Write z=x+iy and identify the boundary before shading.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.10: A set and an equation” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.10 b) Solve z² + z conjugate(z) = 2}
+
+\Needspace{4\baselineskip}
+Solve z²+z z̅=2.
+
+\Needspace{3\baselineskip}
+Try first: Separate real and imaginary parts after setting z=x+iy.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.10: A set and an equation” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.11: More practice with complex numbers}
+
+\Needspace{4\baselineskip}
+Use conjugate pairs and polar angles to avoid unnecessary expansion.
+
+\textbf{Connected topics:} Powers and roots (§4.2).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.11 a-i) Product of conjugate cubes}
+
+\Needspace{4\baselineskip}
+Find Re, Im and modulus of (\ensuremath{-}1\ensuremath{-}i\ensuremath{\sqrt{3}})\textsuperscript{3}(\ensuremath{-}1+i\ensuremath{\sqrt{3}})\textsuperscript{3}.
+
+\Needspace{3\baselineskip}
+Try first: Pair the conjugates before taking powers.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.11: More practice with complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.11 a-ii) Sum of 101 powers of i}
+
+\Needspace{4\baselineskip}
+Find Re, Im and modulus of $\sum_{\mathrm{k}=0}^{100} $i\textsuperscript{k}.
+
+\Needspace{3\baselineskip}
+Try first: Group powers into blocks of four.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.11: More practice with complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.11 b-i) Fourth roots of 1 + i\ensuremath{\sqrt{3}}}
+
+\Needspace{3\baselineskip}
+Try first: Find its modulus and one angle, then divide arguments by four.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.11: More practice with complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.11 b-ii) Roots of z² + 2 = 0}
+
+\Needspace{3\baselineskip}
+Try first: Isolate z² and use i²=\ensuremath{-}1.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.11: More practice with complex numbers” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.11 b-iii) Cube roots of 8i}
+
+\Needspace{3\baselineskip}
+Try first: Write 8i in polar form.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.11: More practice with complex numbers” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\Needspace{5\baselineskip}
+The ambient scalar field is \ensuremath{\mathbb{R}}, so the subspace sketches are lines and regions in the complex plane.
+
+\textbf{Connected topics:} Subspaces (§5.3).
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.12 i) Real axis from conjugation}
+
+\Needspace{4\baselineskip}
+S=\{z\ensuremath{\in}\ensuremath{\mathbb{C}}:z̅=z\}, with \ensuremath{\mathbb{C}} viewed over \ensuremath{\mathbb{R}}.
+
+\Needspace{3\baselineskip}
+Try first: Write z=x+iy and compare z̅ with z.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.12 ii) Imaginary axis from conjugation}
+
+\Needspace{4\baselineskip}
+S=\{z\ensuremath{\in}\ensuremath{\mathbb{C}}:z̅=\ensuremath{-}z\}, with \ensuremath{\mathbb{C}} viewed over \ensuremath{\mathbb{R}}.
+
+\Needspace{3\baselineskip}
+Try first: Write z=x+iy and compare z̅ with \ensuremath{-}z.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.12 iii) A diagonal real line}
+
+\Needspace{4\baselineskip}
+S=\{z\ensuremath{\in}\ensuremath{\mathbb{C}}:Re z=Im z\}, with \ensuremath{\mathbb{C}} viewed over \ensuremath{\mathbb{R}}.
+
+\Needspace{3\baselineskip}
+Try first: Set Re z = Im z in x+iy.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.12 iv) A half-plane is not a subspace}
+
+\Needspace{4\baselineskip}
+S=\{z\ensuremath{\in}\ensuremath{\mathbb{C}}:Re z\ensuremath{\geq}0\}, with \ensuremath{\mathbb{C}} viewed over \ensuremath{\mathbb{R}}.
+
+\Needspace{3\baselineskip}
+Try first: Test closure under multiplication by \ensuremath{-}1.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.12 v) The unit circle is not a subspace}
+
+\Needspace{4\baselineskip}
+S=\{z\ensuremath{\in}\ensuremath{\mathbb{C}}:|z|=1\}, with \ensuremath{\mathbb{C}} viewed over \ensuremath{\mathbb{R}}.
+
+\Needspace{3\baselineskip}
+Try first: Check whether zero belongs.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-Study 7.13: From Apollonius to Möbius}
+
+\Needspace{4\baselineskip}
+A Möbius map is f(z)={\small\ensuremath{\dfrac{\text{az}+\mathrm{b}}{\text{cz}+\mathrm{d}}}} with ad\ensuremath{-}bc\ensuremath{\neq}0 and cz+d\ensuremath{\neq}0. Here T(z)={\small\ensuremath{\dfrac{\mathrm{z}-1}{\mathrm{z}+1}}}.
+
+\Needspace{4\baselineskip}
+From Exercise 6.10, A\textsubscript{k}=\{z:|z\ensuremath{-}1|=k|z+1|\} for k\ensuremath{>}0.
+
+\textbf{Connected topics:} Mappings (§3.4) and modulus (§4.1).
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{7.13 a) The map T and its inverse}
+
+\Needspace{3\baselineskip}
+Try first: Use the coefficient matrix and solve w=T(z) for z.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.13: From Apollonius to Möbius” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.13 b) Images of Apollonius sets}
+
+\Needspace{4\baselineskip}
+Determine T(A\textsubscript{k}) and specifically the image of A\textsubscript{1}.
+
+\Needspace{3\baselineskip}
+Try first: Use |T(z)| as a distance ratio.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.13: From Apollonius to Möbius” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.13 c) Inversion sends a line to a punctured circle}
+
+\Needspace{4\baselineskip}
+J(z)={\small\ensuremath{\dfrac{1}{\mathrm{z}}}} maps the line Re z=1. Determine its image, including excluded points.
+
+\Needspace{3\baselineskip}
+Try first: Set w=u+iv={\small\ensuremath{\dfrac{1}{\mathrm{z}}}} and rewrite Re({\small\ensuremath{\dfrac{1}{\mathrm{w}}}})=1.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.13: From Apollonius to Möbius” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{7.13 d) Decompose a general Möbius map}
+
+\Needspace{5\baselineskip}
+For c\ensuremath{\neq}0, decompose f(z)={\small\ensuremath{\dfrac{\text{az}+\mathrm{b}}{\text{cz}+\mathrm{d}}}} with ad\ensuremath{-}bc\ensuremath{\neq}0 into translations, a nonzero scaling and J(z)={\small\ensuremath{\dfrac{1}{\mathrm{z}}}}.
+
+\Needspace{3\baselineskip}
+Try first: Divide the numerator by the denominator and identify simple maps.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.13: From Apollonius to Möbius” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{7.13 e) Why the determinant must be nonzero}
+
+\Needspace{4\baselineskip}
+Explain why the definition of f(z)={\small\ensuremath{\dfrac{\text{az}+\mathrm{b}}{\text{cz}+\mathrm{d}}}} excludes ad\ensuremath{-}bc=0.
+
+\Needspace{3\baselineskip}
+Try first: Separate c\ensuremath{\neq}0 and c=0 to see what degenerates.
+
+\nopagebreak[4]{\small\itshape Answers: see “Self-Study 7.13: From Apollonius to Möbius” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Exercise 7.1: Complex functions}
+
+\begin{workedbox}{7.1 a) Zeros and both factorisations}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item With real coefficients, a purely imaginary zero it brings its conjugate \ensuremath{-}it. Substitution gives imaginary part \ensuremath{-}2t³ + 8t = \ensuremath{-}2t(t² \ensuremath{-} 4), so t = \ensuremath{\pm}2; the real part vanishes for t² = 4.
+\item \begin{equation*}\mathrm{P}(\mathrm{z})\, =\, (\mathrm{z}²\, +\, 4)(\mathrm{z}²\, +\, 2\mathrm{z}\, +\, 2)\, =\, (\mathrm{z}\, -\, 2\mathrm{i})(\mathrm{z}\, +\, 2\mathrm{i})(\mathrm{z}\, +\, 1\, -\, \mathrm{i})(\mathrm{z}\, +\, 1\, +\, \mathrm{i}).\end{equation*}
+\item The four zeros are \ensuremath{\pm}2i and \ensuremath{-}1 \ensuremath{\pm} i. Expanding the two real quadratics returns z\textsuperscript{4} + 2z³ + 6z² + 8z + 8.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Complex functions}
+
+\begin{workedbox}{7.1 b) Exponential quadratic}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\mathrm{t}²\, -\, (1\, +\, \mathrm{i})\mathrm{t}\, +\, \mathrm{i}\, =\, (\mathrm{t}\, -\, 1)(\mathrm{t}\, -\, \mathrm{i})\, =\, 0.\end{equation*}
+\item Thus e\textsuperscript{z} = 1 or i. All solutions are z = 2πik or z = i({\small\ensuremath{\dfrac{π}{2}}} + 2πk), k \ensuremath{\in} \ensuremath{\mathbb{Z}}.
+\item In 0 \ensuremath{\leq} Im z \ensuremath{<} 2π, only z = 0 and z = {\small\ensuremath{\dfrac{\mathrm{i}π}{2}}} occur. Substitution into the original equation checks both.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Complex functions}
+
+\begin{workedbox}{7.1 c) Principal complex logarithms}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\ln (-\mathrm{e})\, =\, 1\, +\, \mathrm{i}π; \ln (1\, -\, \mathrm{i})\, =\, \dfrac{\ln \, 2}{2}\, +\, \mathrm{i}\dfrac{7π}{4}; \ln (\mathrm{e}^{2+7\mathrm{i}})\, =\, 2\, +\, \mathrm{i}(7\, -\, 2π).\end{equation*}
+\item The last angle is 7 \ensuremath{-} 2π because 2π \ensuremath{<} 7 \ensuremath{<} 4π. The logarithm uses the argument of the resulting complex number, not the unreduced exponent.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Complex functions}
+
+\begin{workedbox}{7.1 d) Why logarithms do not always add}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For z = w = i, ln(zw) = ln(\ensuremath{-}1) = iπ and ln z + ln w = iπ, so the difference is 0.
+\item For z = w = \ensuremath{-}i, ln(zw) = iπ while ln z + ln w = 3πi, so the difference is \ensuremath{-}2πi.
+\item Generally φz, φw \ensuremath{\in} [0,2π), so their sum lies in [0,4π). The selected angle of zw is that sum or that sum minus 2π; moduli add under ln. Therefore the difference is 0 or \ensuremath{-}2πi.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.1: Complex functions}
+
+\begin{workedbox}{7.1 e) A fourth power of ln z}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item w\textsuperscript{4} = \ensuremath{-}4 has roots 1+i, \ensuremath{-}1+i, \ensuremath{-}1\ensuremath{-}i and 1\ensuremath{-}i, as squaring each gives \ensuremath{\pm}2i and fourth powers \ensuremath{-}4.
+\item The imaginary part of ln z lies in [0,2π); only w = 1+i and w = \ensuremath{-}1+i satisfy that. Exponentiating gives the complete solution set.
+\item \begin{equation*}\mathrm{z}\, \in \, \{\mathrm{e}\cdot \mathrm{e}^{\mathrm{i}},\, \mathrm{e}^{-1}\cdot \mathrm{e}^{\mathrm{i}}\}.\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Linear independence}
+
+\begin{workedbox}{7.2 a-i) Dependent pair and its span}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The second vector is \ensuremath{-}2 times the first: (2,\ensuremath{-}8,\ensuremath{-}20) = \ensuremath{-}2(\ensuremath{-}1,4,10). Hence the pair is dependent.
+\item \begin{equation*}\text{span}\{\mathrm{a},\mathrm{b}\}\, =\, \{\mathrm{t}(-1,4,10)\, :\, \mathrm{t}\, \in \, \mathbb{R}\}.\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Linear independence}
+
+\begin{workedbox}{7.2 a-ii) Independent triple and its span}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item If α(2,1,2)+β(0,0,4)+γ(5,0,\ensuremath{-}3)=0, its second coordinate gives α=0. The first then gives γ=0; the third gives β=0.
+\item The triple is independent. Three independent vectors in \ensuremath{\mathbb{R}}³ form a basis, so their span is all \ensuremath{\mathbb{R}}³.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.2: Linear independence}
+
+\begin{workedbox}{7.2 b) A polynomial basis and coordinates}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The three polynomials have distinct leading degrees 0, 1, 2, so a zero combination forces all coefficients zero. Since dim P\textsubscript{2} = 3, they form a basis.
+\item For 5x²+2x+1, the x² coefficient gives C=5; the x coefficient gives \ensuremath{-}B\ensuremath{-}2C=2, hence B=\ensuremath{-}12; the constant gives A+B+C=1, hence A=8.
+\item \begin{equation*}5\mathrm{x}²\, +\, 2\mathrm{x}\, +\, 1\, =\, 8\cdot 1\, -\, 12(1\, -\, \mathrm{x})\, +\, 5(1\, -\, \mathrm{x})².\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.3: Rules for complex roots}
+
+\begin{workedbox}{7.3 i) Products of root sets}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item If a\textsuperscript{n}=z and b\textsuperscript{n}=w, then (ab)\textsuperscript{n}=zw, so W\textsubscript{n}(z)\ensuremath{\cdot}W\textsubscript{n}(w) \ensuremath{\subseteq} W\textsubscript{n}(zw).
+\item Conversely let v\textsuperscript{n}=zw and choose a\textsuperscript{n}=z. Since z\ensuremath{\neq}0, a\ensuremath{\neq}0; put b=v/a. Then b\textsuperscript{n}=w and v=ab. Both inclusions give equality.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.3: Rules for complex roots}
+
+\begin{workedbox}{7.3 ii) Nested roots}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item By definition, v \ensuremath{\in} W\textsubscript{n}(W\textsubscript{m}(z)) exactly when v\textsuperscript{n} is an m-th root of z.
+\item \begin{equation*}(\mathrm{v}^{\mathrm{n}})^{\mathrm{m}}\, =\, \mathrm{z}\, \Leftrightarrow \, \mathrm{v}^{\text{nm}}\, =\, \mathrm{z}.\end{equation*}
+\item This is exactly v \ensuremath{\in} W\textsubscript{nm}(z); the two sets are equal.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.3: Rules for complex roots}
+
+\begin{workedbox}{7.3 iii) Every root differs by a root of unity}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item For u\textsuperscript{n}=z\ensuremath{\neq}0 and v\textsuperscript{n}=z, (v/u)\textsuperscript{n}=1. Thus v=uε with ε\ensuremath{\in}W\textsubscript{n}(1).
+\item Conversely (uε)\textsuperscript{n}=z\ensuremath{\cdot}1=z for every ε\ensuremath{\in}W\textsubscript{n}(1), giving the reverse inclusion.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Subspaces}
+
+\begin{workedbox}{7.4 i) A homogeneous plane}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The equation x\textsubscript{1}+3x\textsubscript{2}+7x\textsubscript{3}=0 is homogeneous; adding two solutions and scaling a solution preserves it.
+\item \begin{equation*}\mathrm{U}_{1}\, =\, \text{span}\{(-3,1,0),(-7,0,1)\}, \text{dim}\, \mathrm{U}_{1}\, =\, 2.\end{equation*}
+\item The two displayed vectors are independent because their second and third coordinates separate their coefficients.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Subspaces}
+
+\begin{workedbox}{7.4 ii) A nonlinear zero set}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The point (1,1,0) satisfies x\textsubscript{1}³\ensuremath{-}x\textsubscript{2}²+x\textsubscript{3}=0. Twice that point, (2,2,0), gives 8\ensuremath{-}4+0=4\ensuremath{\neq}0.
+\item Therefore U\textsubscript{2} is not closed under scalar multiplication and is not a subspace; no basis or vector-space dimension applies.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 7.4: Subspaces}
+
+\begin{workedbox}{7.4 iii) Nonnegative polynomials}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item p(x)=|p(x)| for every real x means p is everywhere nonnegative. The constant polynomial 1 belongs, but \ensuremath{-}1 does not.
+\item U\textsubscript{3} is not closed under multiplication by \ensuremath{-}1, so it is not a subspace and has no basis or vector-space dimension.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 a-i) An independent pair}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item In α(3,0,\ensuremath{-}1)+β(1,28,4)=0, the second coordinate gives 28β=0, so β=0. The first gives 3α=0.
+\item Only the trivial relation exists; the vectors are independent.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 a-ii) Four vectors in three dimensions}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Any four vectors in \ensuremath{\mathbb{R}}³ are dependent. Here an explicit nonzero relation confirms it:
+\item \begin{equation*}37(1,1,-3)\, +\, 46(-11,7,4)\, +\, 36(8,-15,3)\, +\, 181(1,1,-1)\, =\, (0,0,0).\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 b) Parameter for dependence}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The determinant of the column matrix is 1\ensuremath{-}a, so dependence occurs exactly at a=1.
+\item \begin{equation*}\mathrm{b}_{3}\, =\, 2\mathrm{b}_{1}\, -\, \mathrm{b}_{2}\, =\, 2(1,1,2)\, -\, (1,0,1)\, =\, (1,2,3).\end{equation*}
+\item The second coordinates force the coefficient 2, and the first then forces \ensuremath{-}1; the third checks.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 c-i) Independence of sine and cosine}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item If A sin x + B cos x = 0 for every x\ensuremath{\in}[0,2π], x=0 gives B=0 and x={\small\ensuremath{\dfrac{π}{2}}} gives A=0.
+\item Thus sin x and cos x are independent as functions.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 c-ii) A shifted sine lies in the span}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\sin \left(\mathrm{x}\, +\, \dfrac{π}{4}\right)\, =\, \dfrac{1}{\sqrt{2}}\sin \, \mathrm{x}\, +\, \dfrac{1}{\sqrt{2}}\cos \, \mathrm{x}.\end{equation*}
+\item Both coefficients are real constants, so the function belongs to span(cos x,sin x).
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 c-iii) A squared cosine is outside the span}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Suppose cos²x=A cos x+B sin x. At x=0 this gives A=1. At x=π it gives 1=\ensuremath{-}A, a contradiction.
+\item Therefore cos²x is not in the span. The square is on cos, not on its argument.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.5: Linear independence}
+
+\begin{workedbox}{7.5 d) Independence survives sum and difference}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item If α(u\ensuremath{-}v)+β(u+v)=0, then (α+β)u+(\ensuremath{-}α+β)v=0. Independence of u,v gives α+β=0 and \ensuremath{-}α+β=0.
+\item Hence α=β=0, so u\ensuremath{-}v and u+v are independent over \ensuremath{\mathbb{R}}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.6: Complex sine and cosine}
+
+\begin{workedbox}{7.6 a) Cosine at i and the real bound}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\cos (\mathrm{i})\, =\, \dfrac{\mathrm{e}^{-1}\, +\, \mathrm{e}}{2}\, >\, 1.\end{equation*}
+\item Both exponential terms are positive and e+e\textsuperscript{\ensuremath{-}1} \ensuremath{>} 2 (strict AM–GM). Thus |cos z|\ensuremath{\leq}1, true on the real axis, fails for complex z.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.6: Complex sine and cosine}
+
+\begin{workedbox}{7.6 b) Every solution of cos z = 2}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\mathrm{y}\, +\, \mathrm{y}^{-1}\, =\, 4\, \Leftrightarrow \, \mathrm{y}²\, -\, 4\mathrm{y}\, +\, 1\, =\, 0\, \Leftrightarrow \, \mathrm{y}\, =\, 2\, \pm \, \sqrt{3}.\end{equation*}
+\item Both roots are positive, reciprocal real numbers. Taking e\textsuperscript{iz}=y gives iz=ln y+2πik.
+\item \begin{equation*}\mathrm{z}\, =\, 2π\mathrm{k}\, \pm \, \mathrm{i}\, \ln (2\, +\, \sqrt{3}), \mathrm{k}\, \in \, \mathbb{Z}.\end{equation*}
+\item The signs arise because 2\ensuremath{-}\ensuremath{\sqrt{3}} is the reciprocal of 2+\ensuremath{\sqrt{3}}; substituting y+y\textsuperscript{\ensuremath{-}1}=4 checks both families.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.7: The complex numbers as a vector space}
+
+\begin{workedbox}{7.7 a) Coordinates in a real complex basis}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item A real zero combination A(1+i)+B(1\ensuremath{-}i)=0 yields A+B=0 and A\ensuremath{-}B=0, hence A=B=0.
+\item For 3+4i, solve A+B=3 and A\ensuremath{-}B=4: A={\small\ensuremath{\dfrac{7}{2}}} and B=\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+\item \begin{equation*}3\, +\, 4\mathrm{i}\, =\, \dfrac{7}{2}(1\, +\, \mathrm{i})\, -\, \dfrac{1}{2}(1\, -\, \mathrm{i}).\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.7: The complex numbers as a vector space}
+
+\begin{workedbox}{7.7 b) Real versus complex dimension}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Over \ensuremath{\mathbb{R}}, A+B i=0 forces A=B=0 because its real and imaginary parts vanish separately. Thus \{1,i\} is a real basis and dim\textsubscript{\ensuremath{\mathbb{R}}}\ensuremath{\mathbb{C}}=2.
+\item Over \ensuremath{\mathbb{C}}, i\ensuremath{\cdot}1\ensuremath{-}1\ensuremath{\cdot}i=0 is nontrivial. The one-element set \{1\} spans \ensuremath{\mathbb{C}} over itself, so dim\textsubscript{\ensuremath{\mathbb{C}}}\ensuremath{\mathbb{C}}=1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.7: The complex numbers as a vector space}
+
+\begin{workedbox}{7.7 c) Two spans of complex-valued functions}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\cos \, \mathrm{x}\, =\, \dfrac{\mathrm{e}^{\text{ix}}\, +\, \mathrm{e}^{-\text{ix}}}{2}, \sin \, \mathrm{x}\, =\, \dfrac{\mathrm{e}^{\text{ix}}\, -\, \mathrm{e}^{-\text{ix}}}{2\mathrm{i}}.\end{equation*}
+\item \begin{equation*}\mathrm{e}^{\text{ix}}\, =\, \cos \, \mathrm{x}\, +\, \mathrm{i}\, \sin \, \mathrm{x}, \mathrm{e}^{-\text{ix}}\, =\, \cos \, \mathrm{x}\, -\, \mathrm{i}\, \sin \, \mathrm{x}.\end{equation*}
+\item Each inclusion of spans follows from one displayed pair of identities; therefore the spans over \ensuremath{\mathbb{C}} are equal.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.8: Subspace}
+
+\begin{workedbox}{7.8 i) An affine plane is not a subspace}
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item At 0 the left side 5x\textsubscript{1}+4x\textsubscript{2}+8x\textsubscript{3} is 0, not 1. Hence U\textsubscript{1} does not contain zero and is not a subspace; no basis or vector-space dimension applies.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.8: Subspace}
+
+\begin{workedbox}{7.8 ii) A union-like zero set fails closure}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item u=(1,0,1) and v=(0,1,0) both have x\textsubscript{1}x\textsubscript{2}x\textsubscript{3}=0 and x\textsubscript{1}x\textsubscript{3}\ensuremath{\geq}0, so both lie in U\textsubscript{2}.
+\item Their sum (1,1,1) has product 1, so it lies outside U\textsubscript{2}. The set is not a subspace; no basis or vector-space dimension applies.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.8: Subspace}
+
+\begin{workedbox}{7.8 iii) Even polynomials form a subspace}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The sum and every real multiple of even polynomials are even, so U\textsubscript{3} is a subspace of P\textsubscript{n}. Coefficient comparison in p(x)=p(\ensuremath{-}x) forces every odd coefficient to vanish.
+\item \begin{equation*}\mathrm{U}_{3}\, =\, \text{span}\{1,\mathrm{x}²,\mathrm{x}^{4},…,\mathrm{x}^{2⌊\mathrm{n}/2⌋}\}, \text{dim}\, \mathrm{U}_{3}\, =\, ⌊\dfrac{\mathrm{n}}{2}⌋\, +\, 1.\end{equation*}
+\item These distinct monomials are independent by uniqueness of polynomial coefficients.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.9: Square roots of complex numbers}
+
+\begin{workedbox}{7.9 a) Square roots of 3 + 4i}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Equating parts gives a²\ensuremath{-}b²=3 and 2ab=4. Also (a²+b²)²=3²+4²=25, so a²+b²=5.
+\item Adding and subtracting gives a²=4, b²=1. Since ab=2, signs agree.
+\item \begin{equation*}\mathrm{W}_{2}(3\, +\, 4\mathrm{i})\, =\, \{2\, +\, \mathrm{i},\, -2\, -\, \mathrm{i}\}.\end{equation*}
+\item Check (2+i)²=3+4i and the negative has the same square.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.9: Square roots of complex numbers}
+
+\begin{workedbox}{7.9 b) Square roots of i}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Now a²\ensuremath{-}b²=0 and 2ab=1; moreover a²+b²=1. Thus a²=b²={\small\ensuremath{\dfrac{1}{2}}} and ab\ensuremath{>}0.
+\item \begin{equation*}\mathrm{W}_{2}(\mathrm{i})\, =\, \{\dfrac{1\, +\, \mathrm{i}}{\sqrt{2}},\, -\dfrac{1\, +\, \mathrm{i}}{\sqrt{2}}\}.\end{equation*}
+\item Both roots square to i; one is the negative of the other.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.9: Square roots of complex numbers}
+
+\begin{workedbox}{7.9 c) Eighth roots of unity without de Moivre}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The first square roots are \ensuremath{\pm}1. The next are \ensuremath{\pm}1 and \ensuremath{\pm}i. Taking square roots once more gives \ensuremath{\pm}1, \ensuremath{\pm}i, \ensuremath{\pm}{\small\ensuremath{\dfrac{1+\mathrm{i}}{\sqrt{2}}}} and \ensuremath{\pm}{\small\ensuremath{\dfrac{1-\mathrm{i}}{\sqrt{2}}}}.
+\item \begin{equation*}\mathrm{W}_{8}(1)\, =\, \{\pm 1,\, \pm \mathrm{i},\, \pm \dfrac{1\, +\, \mathrm{i}}{\sqrt{2}},\, \pm \dfrac{1\, -\, \mathrm{i}}{\sqrt{2}}\}.\end{equation*}
+\item These are eight distinct numbers and each has eighth power 1. The sheet cites 7.2 here, but 7.2 is about linear independence; the square-root method is demonstrated by 7.9 a and b.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.10: A set and an equation}
+
+\begin{workedbox}{7.10 a) Sketch the set Im(z²) \ensuremath{\leq} 2}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Since z²=x²\ensuremath{-}y²+2ixy, its imaginary part is 2xy. The condition is xy\ensuremath{\leq}1 and the boundary xy=1 is a hyperbola with branches in quadrants I and III.
+\item All of quadrants II and IV and both axes satisfy the inequality; in quadrants I and III keep the side of each branch nearer the axes. The boundary is included.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.502) -- (4.572,-2.502);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.662,-2.682) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.502,-4.572) -- (2.502,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.376,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (2.737,-0.473) -- (2.778,-0.777) -- (2.847,-1.122) -- (2.964,-1.467) -- (3.192,-1.812) -- (3.537,-2.040) -- (3.882,-2.157) -- (4.227,-2.226) -- (4.531,-2.267);
+\draw[black!85,line width=1pt] (0.473,-2.737) -- (0.777,-2.778) -- (1.122,-2.847) -- (1.467,-2.964) -- (1.812,-3.192) -- (2.040,-3.537) -- (2.157,-3.882) -- (2.226,-4.227) -- (2.267,-4.531);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.732,-1.329) {xy \ensuremath{>} 1};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.111,-2.364) {xy \ensuremath{\leq} 1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Boundary of M.} The two branches are xy=1; the axes and the regions toward them satisfy xy\ensuremath{\leq}1.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.10: A set and an equation}
+
+\begin{workedbox}{7.10 b) Solve z² + z conjugate(z) = 2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item z²+z z̅=(x²\ensuremath{-}y²+2ixy)+(x²+y²)=2x²+2ixy. Equality with 2 gives x²=1 and xy=0.
+\item Since x=\ensuremath{\pm}1, y must be 0. Thus z=1 or z=\ensuremath{-}1; either gives 1+1=2.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.11: More practice with complex numbers}
+
+\begin{workedbox}{7.11 a-i) Product of conjugate cubes}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The product (\ensuremath{-}1\ensuremath{-}i\ensuremath{\sqrt{3}})(\ensuremath{-}1+i\ensuremath{\sqrt{3}}) equals 1+3=4. Cubing the product gives 4³=64.
+\item Real part 64, imaginary part 0 and modulus 64. Pairing first avoids expanding two cubes.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.11: More practice with complex numbers}
+
+\begin{workedbox}{7.11 a-ii) Sum of 101 powers of i}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Each block 1+i\ensuremath{-}1\ensuremath{-}i sums to 0. The terms k=0,…,99 form 25 such blocks; i\textsuperscript{100}=1 remains.
+\item \begin{equation*}\sum_{\mathrm{k}=0}^{100} \, \mathrm{i}^{\mathrm{k}}\, =\, 1.\end{equation*}
+\item Real part 1, imaginary part 0 and modulus 1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.11: More practice with complex numbers}
+
+\begin{workedbox}{7.11 b-i) Fourth roots of 1 + i\ensuremath{\sqrt{3}}}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item 1+i\ensuremath{\sqrt{3}} has modulus 2 and angle {\small\ensuremath{\dfrac{π}{3}}}. Its fourth roots have radius 2\textsuperscript{1/4} and arguments {\small\ensuremath{\dfrac{π}{12}}}+{\small\ensuremath{\dfrac{\mathrm{k}π}{2}}}.
+\item \begin{equation*}\mathrm{z}\, =\, 2^{1/4}\mathrm{e}^{\mathrm{i}(π/12+\mathrm{k}π/2)}, \mathrm{k}=0,1,2,3.\end{equation*}
+\item There are four distinct angles modulo 2π; raising any listed value to the fourth power gives 2e\textsuperscript{iπ/3}=1+i\ensuremath{\sqrt{3}}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.11: More practice with complex numbers}
+
+\begin{workedbox}{7.11 b-ii) Roots of z² + 2 = 0}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\mathrm{z}²\, =\, -2\, \Leftrightarrow \, \mathrm{z}\, =\, \pm \mathrm{i}\sqrt{2}.\end{equation*}
+\item Squaring either candidate returns \ensuremath{-}2.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.11: More practice with complex numbers}
+
+\begin{workedbox}{7.11 b-iii) Cube roots of 8i}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Its modulus is 8 and argument {\small\ensuremath{\dfrac{π}{2}}}. Cube roots have radius 2 and arguments {\small\ensuremath{\dfrac{π}{6}}}+{\small\ensuremath{\dfrac{2π\mathrm{k}}{3}}} for k=0,1,2.
+\item \begin{equation*}\mathrm{z}\, \in \, \{\sqrt{3}+\mathrm{i},\, -\sqrt{3}+\mathrm{i},\, -2\mathrm{i}\}.\end{equation*}
+\item The three points have radius 2 and their angles differ by {\small\ensuremath{\dfrac{2π}{3}}}; cubing gives 8i.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\begin{workedbox}{7.12 i) Real axis from conjugation}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item x\ensuremath{-}iy=x+iy forces y=0. The set is the real axis \ensuremath{\mathbb{R}}\ensuremath{\cdot}1, a real subspace with basis \{1\} and dimension 1.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (0.594,-2.052) -- (3.510,-2.052);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Sketch of 7.12 i.} The solid horizontal real axis is the entire set.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\begin{workedbox}{7.12 ii) Imaginary axis from conjugation}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item x\ensuremath{-}iy=\ensuremath{-}x\ensuremath{-}iy forces x=0. The set is i\ensuremath{\mathbb{R}}, a real subspace with basis \{i\} and dimension 1.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (2.052,-3.510) -- (2.052,-0.594);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Sketch of 7.12 ii.} The solid vertical imaginary axis is the entire set.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\begin{workedbox}{7.12 iii) A diagonal real line}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item x=y, so z=x(1+i). This line through the origin is a real subspace with basis \{1+i\} and dimension 1.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (0.648,-3.456) -- (3.456,-0.648);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Sketch of 7.12 iii.} The solid diagonal y=x is the entire set.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\begin{workedbox}{7.12 iv) A half-plane is not a subspace}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item 1 lies in Re z\ensuremath{\geq}0, but \ensuremath{-}1 does not. Thus the closed right half-plane is not a real subspace; a basis and vector-space dimension do not apply.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (2.052,-3.672) -- (3.672,-3.672) -- (3.672,-0.432) -- (2.052,-0.432) -- cycle;
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (2.052,-3.618) -- (2.052,-0.486);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Sketch of 7.12 iv.} The shaded right half-plane includes the solid imaginary-axis boundary.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.12: Subspaces of \ensuremath{\mathbb{C}}}
+
+\begin{workedbox}{7.12 v) The unit circle is not a subspace}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The unit circle |z|=1 omits 0, so it fails the first subspace condition. It has no vector-space basis or dimension.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.052) -- (3.672,-2.052);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-2.232) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-3.672) -- (2.052,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.926,-0.432) {\textit{Im}};
+\draw[black!80] (2.052,-2.052) circle (1.080);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Sketch of 7.12 v.} Only points on the unit circle belong; the origin is outside the set.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.13: From Apollonius to Möbius}
+
+\begin{workedbox}{7.13 a) The map T and its inverse}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item T(z)={\small\ensuremath{\dfrac{\mathrm{z}-1}{\mathrm{z}+1}}} has coefficients (a,b,c,d)=(1,\ensuremath{-}1,1,1) and determinant ad\ensuremath{-}bc=2\ensuremath{\neq}0, so it is Möbius on \ensuremath{\mathbb{C}}\textbackslash{}\{\ensuremath{-}1\}.
+\item From w(z+1)=z\ensuremath{-}1, get z(w\ensuremath{-}1)=\ensuremath{-}(1+w), hence z={\small\ensuremath{\dfrac{1+\mathrm{w}}{1-\mathrm{w}}}}. The value w=1 is impossible, and every w\ensuremath{\neq}1 gives one z\ensuremath{\neq}\ensuremath{-}1.
+\item \begin{equation*}\mathrm{T}^{-1}(\mathrm{w})\, =\, \dfrac{1+\mathrm{w}}{1-\mathrm{w}}; \mathrm{T}:\, \mathbb{C}\setminus \{-1\}\, \to \, \mathbb{C}\setminus \{1\}\, \text{is}\, \text{bijective}.\end{equation*}
+\item The inverse has matrix [[1,1],[\ensuremath{-}1,1]] with determinant 2, so it too is Möbius.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.13: From Apollonius to Möbius}
+
+\begin{workedbox}{7.13 b) Images of Apollonius sets}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For z\ensuremath{\neq}\ensuremath{-}1, |T(z)|=|z\ensuremath{-}1|/|z+1|, so A\textsubscript{k} is exactly its level set k.
+\item T maps \ensuremath{\mathbb{C}}\textbackslash{}\{\ensuremath{-}1\} bijectively to \ensuremath{\mathbb{C}}\textbackslash{}\{1\}; therefore T(A\textsubscript{k})=\{w:|w|=k, w\ensuremath{\neq}1\}. In particular A\textsubscript{1} (the imaginary axis) maps onto the unit circle without the point 1.
+\item At k\ensuremath{\neq}1, the point 1 is not on the radius-k circle anyway; the exclusion matters only at k=1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.13: From Apollonius to Möbius}
+
+\begin{workedbox}{7.13 c) Inversion sends a line to a punctured circle}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item For w\ensuremath{\neq}0, Re({\small\ensuremath{\dfrac{1}{\mathrm{w}}}})=u/(u²+v²). Setting it equal to 1 gives u²+v²=u.
+\item \begin{equation*}\left(\mathrm{u}\, -\, \dfrac{1}{2}\right)²\, +\, \mathrm{v}²\, =\, \dfrac{1}{4}, \mathrm{w}≠0.\end{equation*}
+\item Thus the vertical line Re z=1 maps bijectively onto the circle of centre {\small\ensuremath{\dfrac{1}{2}}} and radius {\small\ensuremath{\dfrac{1}{2}}}, with 0 deleted. The missing point is the limit as |z| grows without bound.
+\item \Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.670) -- (4.392,-2.670);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-2.850) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (0.776,-4.909) -- (0.776,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.650,-0.432) {\textit{Im}};
+\draw[black!85,line width=1pt] (2.498,-4.736) -- (2.498,-0.604);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.624,-0.776) {Re z = 1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Before inversion.} The line is one real unit from the origin.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-2.164) -- (4.392,-2.164);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-2.345) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.174,-3.897) -- (1.174,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.048,-0.432) {\textit{Im}};
+\draw[black!80] (2.412,-2.164) circle (1.237);
+\fill[FAUblue] (2.412,-2.164) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.412,-1.966) {centre};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After inversion.} The circle has centre {\small\ensuremath{\dfrac{1}{2}}} and radius {\small\ensuremath{\dfrac{1}{2}}}; its point at 0 is excluded.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.13: From Apollonius to Möbius}
+
+\begin{workedbox}{7.13 d) Decompose a general Möbius map}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \begin{equation*}\mathrm{f}(\mathrm{z})\, =\, \dfrac{\mathrm{a}}{\mathrm{c}}\, -\, \dfrac{\text{ad}-\text{bc}}{\mathrm{c}²}\cdot \dfrac{1}{\mathrm{z}+\dfrac{\mathrm{d}}{\mathrm{c}}}.\end{equation*}
+\item Starting at z, translate by d/c, invert with J(z)={\small\ensuremath{\dfrac{1}{\mathrm{z}}}}, multiply by \ensuremath{-}(ad\ensuremath{-}bc)/c², then translate by a/c. Their composition equals f wherever cz+d\ensuremath{\neq}0.
+\item The construction needs c\ensuremath{\neq}0; when c=0, f is directly an affine rotation-stretching plus translation.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Self-Study 7.13: From Apollonius to Möbius}
+
+\begin{workedbox}{7.13 e) Why the determinant must be nonzero}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item If c\ensuremath{\neq}0 and ad\ensuremath{-}bc=0, the expression in d is the constant a/c on its domain; it cannot be one-to-one. The numerator and denominator are proportional.
+\item If c=0 and the denominator is nonzero, d\ensuremath{\neq}0; ad=0 forces a=0, so f=b/d is again constant. If c=d=0, the denominator vanishes everywhere and no map is defined.
+\item Thus the nonzero determinant excludes constant or undefined cases and is exactly what permits an inverse Möbius map.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked-solution guide based on the supplied Mathematics for Engineers I Exercise Sheet 7, rewritten in my own words; no exercise text or figures are reproduced. Not an official FAU publication; check course details against the current material. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
