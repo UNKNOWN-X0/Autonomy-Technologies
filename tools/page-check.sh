@@ -5,6 +5,9 @@
 # the single source), scans the LaTeX log, renders a contact sheet of the PDF pages, runs tools/check-guide.py
 # (which fails on errors; a quotient still written with "/" also fails here), then the workspace browser probe.
 # For a lab page it checks the lab through its guide and probes the lab. Prints PASS/FAIL/SKIP; exit 1 on any FAIL.
+# The probe tests the checkout this script runs from: in the main folder it uses the workspace preview server
+# (8765); in any other checkout (a git worktree) it serves that checkout on a free loopback port for the probe
+# and stops it on exit. BrowserTests is $BROWSERTESTS or ~/Developer/BrowserTests. The PASS/FAIL line names the URL.
 # Afterwards, look at the contact sheet and the probe screenshots: layout is judged by eye, not by exit code.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -104,9 +107,26 @@ elif echo "$cg" | grep -q 'written with "/"'; then fail "check-guide: quotients 
 else pass "check-guide: $(echo "$cg" | head -1 | sed 's/^[^:]*: //')"; fi
 
 if [ $probe = 1 ]; then
-  if (cd ../../BrowserTests && CLAUDE_SCRATCHPAD="${CLAUDE_SCRATCHPAD:-${TMPDIR:-/tmp}}" npm run probe --silent -- "/Education/Autonomy-Technologies/$page" >"$out/probe.log" 2>&1); then
-    pass "probe: all 12 engine/theme/width combinations clean ($(grep '^screenshots:' "$out/probe.log" | sed 's/screenshots: //'))"
-  else fail "probe: $(grep -E 'combinations|^FAIL' "$out/probe.log" | head -3 | tr '\n' ' ')(see $out/probe.log)"; fi
+  bt=${BROWSERTESTS:-$HOME/Developer/BrowserTests}
+  main=$(cd "$HOME/Developer/Education/Autonomy-Technologies" 2>/dev/null && pwd -P)
+  if [ ! -d "$bt" ]; then skip "probe: BrowserTests not found at $bt (set BROWSERTESTS)"
+  else
+    target=/Education/Autonomy-Technologies/$page; url=http://127.0.0.1:8765$target
+    if [ "$(cd "$(git rev-parse --show-toplevel)" && pwd -P)" != "$main" ]; then
+      # a worktree: serve this checkout, so the probe cannot read the main folder's copy of the page
+      python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$PWD" >"$out/server.log" 2>&1 &
+      srv=$!; trap 'kill $srv 2>/dev/null' EXIT; trap 'exit 130' INT TERM
+      port=""; for _ in $(seq 50); do
+        port=$(sed -n 's/^Serving HTTP on .* port \([0-9][0-9]*\).*/\1/p' "$out/server.log"); [ -n "$port" ] && break
+        kill -0 $srv 2>/dev/null || break; sleep 0.1
+      done
+      if [ -n "$port" ]; then target=http://127.0.0.1:$port/$page; url=$target; else target=""; fi
+    fi
+    if [ -z "$target" ]; then fail "probe: could not start the local server for this checkout (see $out/server.log)"
+    elif (cd "$bt" && CLAUDE_SCRATCHPAD="${CLAUDE_SCRATCHPAD:-${TMPDIR:-/tmp}}" npm run probe --silent -- "$target" >"$out/probe.log" 2>&1); then
+      pass "probe $url: all 12 engine/theme/width combinations clean ($(grep '^screenshots:' "$out/probe.log" | sed 's/screenshots: //'))"
+    else fail "probe $url: $(grep -E 'combinations|^FAIL' "$out/probe.log" | head -3 | tr '\n' ' ')(see $out/probe.log)"; fi
+  fi
 else skip "probe: --no-probe"; fi
 
 echo; [ $fails = 0 ] && echo "Page check passed. Now look at the contact sheet and the probe screenshots." || echo "Page check: $fails failure(s)."
