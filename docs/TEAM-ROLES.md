@@ -17,6 +17,10 @@ The researcher hands source notes and conflicts to the author or reviewer. The r
 
 For shared working trees, check `git status` and coordinate file ownership through the issue or direct session messaging. GitHub issues are the durable cross-agent channel; private Claude memory is only a local pointer, not the shared source of truth.
 
+## Agent files
+
+Claude Code agent files carry these roles; the workspace [ROLES.md](../../../ROLES.md) sets their models. Course Materials Researcher: `.claude/agents/at-researcher.md`. Content Accuracy Reviewer: `.claude/agents/at-fact-checker.md`. The author the handoffs name: `.claude/agents/at-author.md`. Issue Resolution Lead: the workspace `worker` role, given the issue. Chief of Staff: the workspace `education-lead`.
+
 ## Scope
 
 These titles describe responsibilities, not fixed agent assignments or paid services. Codex or Claude may take a role according to the task and the user's available usage; no role belongs permanently to either agent. One session may hold multiple roles when appropriate, but accuracy review should remain independent of authorship where practical. The owner makes critical course-content and product decisions.
