@@ -4,11 +4,14 @@
 // Every section.sheet-side is one A4 side; its type size is the --pt custom property in its style attribute.
 // --fit finds, for each side, the largest size (in steps of 0.05pt) at which its cards still fit the side's columns,
 // and writes it back into the HTML, so the page stays the single source. Without --fit a side that overflows fails.
-// Playwright and its Chromium come from the workspace BrowserTests install (no extra download or payment).
+// Playwright and its Chromium come from the workspace BrowserTests install (no extra download or payment):
+// $BROWSERTESTS, or ~/Developer/BrowserTests, so the tool also works from a git worktree.
 "use strict";
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
-const { chromium } = require(path.join(__dirname, "../../../BrowserTests/node_modules/playwright"));
+const browserTests = process.env.BROWSERTESTS || path.join(os.homedir(), "Developer", "BrowserTests");
+const { chromium } = require(path.join(browserTests, "node_modules", "playwright"));
 
 const args = process.argv.slice(2);
 const fit = args.includes("--fit");
