@@ -134,3 +134,93 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | mei/appendix-a-trigonometry.html | cbdc982b97fc | 2026-11-30 | Correct; all identities checked |
 | mei/appendix-b-calculation-rules.html | b5d2a3c98aea | 2026-11-30 | Correct; rules and worked examples checked |
 | mei/appendix-x-exam-sheet-i.html | 6d3319f712aa | 2026-11-30 | Correct; escaped three raw `<` (region boundary, truncation) |
+| apdr/blackboard-exercise-2-worked-solutions.html | e94f0ac5c5ef | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/blackboard-exercise-3-worked-solutions.html | 2b8094a3f566 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/blackboard-exercise-4-worked-solutions.html | 24959c0b45f5 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/blackboard-exercise-5-worked-solutions.html | 0340869bce0a | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/blackboard-exercise-6-worked-solutions.html | cb358199561d | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch10-object-oriented-programming-lab.html | 709a07875568 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch10-object-oriented-programming.html | 8293f3aa611c | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch1011a-advanced-object-oriented-programming-lab.html | 5db6f7380af1 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch1011a-advanced-object-oriented-programming.html | 04ee8c9012ef | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch11-classes-inheritance-lab.html | 9f03ba022404 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch11-classes-inheritance.html | a36c2612bd98 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch12a-boolean-algebra-lab.html | bd9151b3f0ba | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch12a-boolean-algebra.html | eda4ea8d537f | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch2-computers-lab.html | 802ceee1555a | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch2-computers.html | ef7ddffae5bb | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch3-data-representation-lab.html | 3c0190c561c9 | 2026-12-07 | Re-recorded: module number corrected, empty readouts show … instead of —; content unchanged |
+| apdr/ch3-data-representation.html | 4b6ecfb6b8d6 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch34a-integer-and-floating-point-lab.html | 5110fe9804c2 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch34a-integer-and-floating-point.html | 4f8566e47f70 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch4-floating-point-numbers-lab.html | 28ec843005ea | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch4-floating-point-numbers.html | 7872b9e8e4ad | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch5-memory-organisation-lab.html | f3a6842e7f6b | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch5-memory-organisation.html | 034428255e38 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch56a-numbers-memory-models-lab.html | cefc348ed11c | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch56a-numbers-memory-models.html | 99d4b1ff40b0 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch6-branching-and-iteration-lab.html | 418e2940a731 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch6-branching-and-iteration.html | 5a90ded6ff2a | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch7-functions-tuples-lists-lab.html | 69ab36e34e18 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch7-functions-tuples-lists.html | 8483a7ce811d | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch7a-advanced-concepts-lab.html | 1175ffa21baf | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch7a-advanced-concepts.html | 219df7b89d2d | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch8-recursion-dictionaries-lab.html | e920a5368741 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch8-recursion-dictionaries.html | 66e3d0daa7e0 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch89a-concurrency-metaprogramming-lab.html | fd157015abc8 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch89a-concurrency-metaprogramming.html | fcb923695ec9 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/ch9-testing-debugging-lab.html | b5ae8135d5c8 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/ch9-testing-debugging.html | 116afb094373 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| apdr/exercise-0-worked-solutions.html | b43354cd9c03 | 2026-12-07 | Re-recorded: task labels shortened (function names dropped from the summary line); content unchanged |
+| eei/appendix-a-coordinate-systems.html | ce386ea5b886 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/appendix-b-mathematical-tools.html | 4cdc2ab92197 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/ch1-electrostatic-fields-lab.html | a3d2292ad300 | 2026-12-07 | Re-recorded: module number corrected, empty readouts show … instead of —; content unchanged |
+| eei/ch1-electrostatic-fields.html | 3290ba91f5ad | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| eei/ch2-stationary-currents-lab.html | db10eaf8bf35 | 2026-12-07 | Re-recorded: module number corrected, empty readouts show … instead of —; content unchanged |
+| eei/ch2-stationary-currents.html | 51afa74282fb | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| eei/ch3-dc-networks-lab.html | ba7d90e979f7 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| eei/ch3-dc-networks.html | 6131f69c8c97 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| eei/exercise-1-worked-solutions.html | f3f8ad94968f | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/exercise-2-worked-solutions.html | 2f9a38c58213 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/exercise-3-worked-solutions.html | bd826708c1b6 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/exercise-4-worked-solutions.html | 34c4dafeb2e2 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/exercise-5-worked-solutions.html | 9f85e1a42ffa | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/exercise-6-worked-solutions.html | 99de4ec60613 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-1-worked-solutions.html | 09bf04e1c6c8 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-2-worked-solutions.html | 768172fcbd31 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-3-worked-solutions.html | 5a9932bd9857 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-4-worked-solutions.html | 9620c266d259 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-5-worked-solutions.html | 74766b46dde8 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| eei/tutorial-6-worked-solutions.html | 92733f988956 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/appendix-a-trigonometry.html | be35df8ad4fd | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/appendix-b-calculation-rules.html | 1f87e25ddbb7 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/appendix-x-exam-sheet-i.html | ca5b80dc055a | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/ch1-statements-logic-sets-lab.html | b828b0caaa0d | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch1-statements-logic-sets.html | f8cdb822650d | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch2-real-numbers-lab.html | 2873fbd99e2e | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch2-real-numbers.html | e722e5f6c1d2 | 2026-12-07 | Re-recorded: module number corrected, links to Appendix B and Appendix X added; content unchanged |
+| mei/ch3-mappings-lab.html | 8d540d8f7d8a | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch3-mappings.html | c940f6ac20f6 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch4-complex-numbers-lab.html | 6835d71c4f69 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/ch4-complex-numbers.html | 5c5c7b49e9b3 | 2026-12-07 | Re-recorded: module number corrected (742d39a); content unchanged |
+| mei/exercise-1-worked-solutions.html | 958480fea434 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/exercise-2-worked-solutions.html | 8e8dc016e8c9 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/exercise-3-worked-solutions.html | 726701a54eb3 | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/exercise-4-worked-solutions.html | f4fedb8f152f | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/exercise-5-worked-solutions.html | a089888f594d | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| mei/exercise-6-worked-solutions.html | 34e58fa3d32b | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/exercise-1-worked-solutions.html | 5f79701697c5 | 2026-12-08 | Correct; page code passes the Week 01 public and hidden tests (40/40); format rules (PNG chunks, GIF blocks, ZIP EOCD, UTF-8 ranges) checked |
+| apdr/exercise-2-worked-solutions.html | a3454746ad69 | 2026-12-08 | Correct; code 40/40 on Week 02 tests; ULP, Kahan and n = 3/4/10 stress values recomputed; justification now asks for the index audit_drift reports |
+| apdr/exercise-3-worked-solutions.html | 46f7e63629b9 | 2026-12-08 | Correct; code 40/40 on Week 03 tests; new Task 4 tie rule and checksum example checked |
+| apdr/exercise-4-worked-solutions.html | d9a8f4bdeac0 | 2026-12-08 | Correct; code 40/40 on Week 04 tests; written justification checked |
+| apdr/exercise-5-worked-solutions.html | 899076a08255 | 2026-12-08 | Correct; code 40/40 on Week 05 tests; concatenation timing claim reproduced (0.35 s for 20,000) |
+| apdr/exercise-6-worked-solutions.html | 1d90d68b0566 | 2026-12-08 | Correct; code 40/40 on Week 06 tests; 29 naive vs 19 memoized calls reproduced on the sample chart |
+| apdr/blackboard-exercise-7-worked-solutions.html | 45bb3cb7aee2 | 2026-12-08 | Correct; trace, 21/22 midpoint counts, factorial crossover at 25 and 12 d 25 min 36 s recomputed; index/element sentence reworded |
+| mei/ch5-vector-spaces.html | c52ad31fe09c | 2026-12-08 | Correct; every example, practice answer and exam answer recomputed; self-check citation (9, 18) → (9) |
+| mei/ch5-vector-spaces-lab.html | 48fd7a43a244 | 2026-12-08 | Pass |
+| js/mei/ch5-lab.js | b3eb6ff05a37 | 2026-12-08 | Pass; all 16 challenges and keyed answers checked |
+| mei/ch6-matrices.html | 597a1ef3cc3c | 2026-12-08 | Correct; every product, inverse, determinant, eigen and least-squares result recomputed; three repeated notes removed, plan counts 28 problems |
+| mei/ch6-matrices-lab.html | 2d894930f4e8 | 2026-12-08 | Pass |
+| js/mei/ch6-lab.js | d45293cd7f21 | 2026-12-08 | Pass; all 24 challenges checked; negatives now print with a true minus and brackets in products |
+| mei/exercise-7-worked-solutions.html | 81f7a3c06a8c | 2026-12-08 | Correct; zeros, logarithm branches, dependence relation, roots and Möbius parts recomputed; 7.13 e reworded |
+| mei/exercise-8-worked-solutions.html | 0fe8af743760 | 2026-12-08 | Correct; norms, Gram–Schmidt, square vertex, L² norms, sampled scalar product recomputed; max-norm bisector checked on a grid |
