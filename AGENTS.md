@@ -20,3 +20,11 @@ not a separate workflow guide.
 - **Browser checks:** the workspace smoke suite finds every page under `mei/`, `apdr/`, and `eei/` on disk; `page-check.sh` runs the probe for one page, and `npm run labs` in `BrowserTests` plays every lab (about 40 minutes; run after a lab change). Probe scripts and screenshots go in the session scratchpad, never in the repository.
 - **Shared working tree:** another agent session may be editing this repository at the same time. Before committing, read `git diff` hunk by hunk and stage only your own changes, and say what you left out.
 - **Releases:** a change students can see adds an entry at the top of `about/version-log.html`; `about/how-to-use.html` describes the current features.
+
+## Agents
+
+This project's specialists live in `.claude/agents/` and run on the tiers in the workspace [ROLES.md](../../ROLES.md); the department lead hands them work.
+
+- `at-author`: Author of Autonomy-Technologies study material: guides, labs, exercise solutions and appendices. Use to write or extend a page from source notes, following the docs/*-STANDARD.md files.
+- `at-fact-checker`: Content Accuracy Reviewer (docs/TEAM-ROLES.md). Use to verify new or changed guides, labs, worked solutions and appendices: recompute every number, run every code example, check every answer against its question.
+- `at-researcher`: Course Materials Researcher (docs/TEAM-ROLES.md). Use to find and organise course sources for a guide, lab or worked solution: provenance, page or slide locations, gaps and conflicts.
