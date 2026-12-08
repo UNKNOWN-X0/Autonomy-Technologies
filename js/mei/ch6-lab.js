@@ -43,12 +43,14 @@
     return P.ohmFit(c.I, c.U);
   }
   function fmt(n) { return String(Math.round(n * 100) / 100).replace('-', '−'); }
-  function mat(A) { return '[' + A.map(function (row) { return '[' + row.join(', ') + ']'; }).join(', ') + ']'; }
+  // A factor inside a written product: negatives in brackets, so 2·(−1) never reads as 2·-1.
+  function term(n) { return n < 0 ? '(' + fmt(n) + ')' : fmt(n); }
+  function mat(A) { return '[' + A.map(function (row) { return '[' + row.map(fmt).join(', ') + ']'; }).join(', ') + ']'; }
   function context(id, c) {
     if (id === 'product') return 'A = ' + mat(c.A) + ', B = ' + mat(c.B);
-    if (id === 'systems') return 'A = ' + mat(c.A) + ', b = (' + c.b.join(', ') + ')';
+    if (id === 'systems') return 'A = ' + mat(c.A) + ', b = (' + c.b.map(fmt).join(', ') + ')';
     if (id === 'det' || id === 'eigen') return 'A = ' + mat(c.A);
-    if (id === 'map') return 'A = ' + mat(c.A) + ', v = (' + c.v.join(', ') + ')';
+    if (id === 'map') return 'A = ' + mat(c.A) + ', v = (' + c.v.map(fmt).join(', ') + ')';
     return '(I, U) = ' + c.I.map(function (x, i) { return '(' + x + ', ' + c.U[i] + ')'; }).join(', ');
   }
   function prompt(id, c) {
@@ -56,10 +58,10 @@
     return context(id, c) + '. ' + ask[id];
   }
   function reason(id, c, answer) {
-    if (id === 'product') return 'Pair row 1 of A with column 1 of B: ' + c.A[0][0] + '·' + c.B[0][0] + ' + ' + c.A[0][1] + '·' + c.B[1][0] + ' = ' + fmt(answer) + '. A product uses rows against columns, not entrywise multiplication.';
+    if (id === 'product') return 'Pair row 1 of A with column 1 of B: ' + term(c.A[0][0]) + '·' + term(c.B[0][0]) + ' + ' + term(c.A[0][1]) + '·' + term(c.B[1][0]) + ' = ' + fmt(answer) + '. A product uses rows against columns, not entrywise multiplication.';
     if (id === 'systems') return 'The determinant is ' + fmt(P.determinant(c.A)) + ', so this system has one solution. Solving both equations gives x = ' + fmt(answer) + ' and y = ' + fmt(P.solve(c.A, c.b)[1]) + '; substitute both to check.';
     if (id === 'det') return 'For a 2×2 matrix, det A = ad − bc = ' + fmt(answer) + '. Zero means a direction collapses; a negative sign reverses orientation.';
-    if (id === 'map') return 'Multiply row 1 by the input vector: ' + c.A[0][0] + '·' + c.v[0] + ' + ' + c.A[0][1] + '·' + c.v[1] + ' = ' + fmt(answer) + '. The second component is ' + fmt(P.map(c.A, c.v)[1]) + '.';
+    if (id === 'map') return 'Multiply row 1 by the input vector: ' + term(c.A[0][0]) + '·' + term(c.v[0]) + ' + ' + term(c.A[0][1]) + '·' + term(c.v[1]) + ' = ' + fmt(answer) + '. The second component is ' + fmt(P.map(c.A, c.v)[1]) + '.';
     if (id === 'eigen') return 'The roots of det(A − λI) = 0 are ' + P.eigenSym(c.A).map(fmt).join(' and ') + '. The larger value is ' + fmt(answer) + '; an eigenvector on its line is stretched by this factor.';
     var nu = c.I.reduce(function (s, x, i) { return s + x * c.U[i]; }, 0), de = c.I.reduce(function (s, x) { return s + x * x; }, 0);
     return 'The normal equation for U = RI gives R = the sum of current–voltage products divided by the sum of squared currents = ' + '<span class="frac"><span>' + nu + '</span><span>' + de + '</span></span> = ' + fmt(answer) + '. This makes the residual perpendicular to the current column.';
@@ -87,19 +89,19 @@
     if (id === 'least') primary = '(I, U) = ' + c.I.map(function (x, i) { return '(' + x + ', ' + c.U[i] + ')'; }).join(', ');
     paint(svg, primary, 28, 75, 15, ink);
     if (id === 'product') paint(svg, 'B = ' + mat(c.B), 28, 100, 15, ink);
-    if (id === 'systems') paint(svg, 'b = (' + c.b.join(', ') + ')', 28, 100, 15, ink);
-    if (id === 'map') paint(svg, 'v = (' + c.v.join(', ') + ')', 28, 100, 15, ink);
+    if (id === 'systems') paint(svg, 'b = (' + c.b.map(fmt).join(', ') + ')', 28, 100, 15, ink);
+    if (id === 'map') paint(svg, 'v = (' + c.v.map(fmt).join(', ') + ')', 28, 100, 15, ink);
     if (said !== null) paint(svg, 'Your prediction: ' + said, 28, 134, 15, muted);
     var visible = phase > 0.02;
     if (id === 'product') {
-      var terms = c.A[0][0] + ' × ' + c.B[0][0] + ' + ' + c.A[0][1] + ' × ' + c.B[1][0];
-      paint(svg, 'Row 1 of A', 30, 190, 15, blue, 700); paint(svg, '[' + c.A[0].join('   ') + ']', 30, 220, 22, blue);
+      var terms = term(c.A[0][0]) + ' × ' + term(c.B[0][0]) + ' + ' + term(c.A[0][1]) + ' × ' + term(c.B[1][0]);
+      paint(svg, 'Row 1 of A', 30, 190, 15, blue, 700); paint(svg, '[' + c.A[0].map(fmt).join('   ') + ']', 30, 220, 22, blue);
       paint(svg, 'Column 1 of B', 300, 190, 15, blue, 700); paint(svg, '[' + c.B[0][0] + ', ' + c.B[1][0] + ']ᵀ', 300, 220, 22, blue);
       if (visible) paint(svg, terms + ' = ' + fmt(value(id, c)), 30, 295, 23, act, 700);
     } else if (id === 'systems') {
       paint(svg, 'Augmented rows', 30, 177, 15, blue, 700);
-      paint(svg, '[' + c.A[0].join('   ') + '  |  ' + c.b[0] + ']', 30, 210, 19, ink);
-      paint(svg, '[' + c.A[1].join('   ') + '  |  ' + c.b[1] + ']', 30, 238, 19, ink);
+      paint(svg, '[' + c.A[0].map(fmt).join('   ') + '  |  ' + fmt(c.b[0]) + ']', 30, 210, 19, ink);
+      paint(svg, '[' + c.A[1].map(fmt).join('   ') + '  |  ' + fmt(c.b[1]) + ']', 30, 238, 19, ink);
       if (visible) {
         var swap = c.A[0][0] === 0, f = swap ? 0 : c.A[1][0] / c.A[0][0], y = P.solve(c.A, c.b)[1];
         paint(svg, swap ? 'R₁ ↔ R₂ (pivot)' : 'R₂ ← R₂ − (' + fmt(f) + ')R₁', 278, 210, 17, act, 700);
