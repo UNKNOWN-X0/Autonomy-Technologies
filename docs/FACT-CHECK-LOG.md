@@ -209,3 +209,18 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | mei/exercise-4-worked-solutions.html | f4fedb8f152f | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
 | mei/exercise-5-worked-solutions.html | a089888f594d | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
 | mei/exercise-6-worked-solutions.html | 34e58fa3d32b | 2026-12-07 | Re-recorded: script or markup change only; page text unchanged |
+| apdr/exercise-1-worked-solutions.html | 5f79701697c5 | 2026-12-08 | Correct; page code passes the Week 01 public and hidden tests (40/40); format rules (PNG chunks, GIF blocks, ZIP EOCD, UTF-8 ranges) checked |
+| apdr/exercise-2-worked-solutions.html | a3454746ad69 | 2026-12-08 | Correct; code 40/40 on Week 02 tests; ULP, Kahan and n = 3/4/10 stress values recomputed; justification now asks for the index audit_drift reports |
+| apdr/exercise-3-worked-solutions.html | 46f7e63629b9 | 2026-12-08 | Correct; code 40/40 on Week 03 tests; new Task 4 tie rule and checksum example checked |
+| apdr/exercise-4-worked-solutions.html | d9a8f4bdeac0 | 2026-12-08 | Correct; code 40/40 on Week 04 tests; written justification checked |
+| apdr/exercise-5-worked-solutions.html | 899076a08255 | 2026-12-08 | Correct; code 40/40 on Week 05 tests; concatenation timing claim reproduced (0.35 s for 20,000) |
+| apdr/exercise-6-worked-solutions.html | 1d90d68b0566 | 2026-12-08 | Correct; code 40/40 on Week 06 tests; 29 naive vs 19 memoized calls reproduced on the sample chart |
+| apdr/blackboard-exercise-7-worked-solutions.html | 45bb3cb7aee2 | 2026-12-08 | Correct; trace, 21/22 midpoint counts, factorial crossover at 25 and 12 d 25 min 36 s recomputed; index/element sentence reworded |
+| mei/ch5-vector-spaces.html | c52ad31fe09c | 2026-12-08 | Correct; every example, practice answer and exam answer recomputed; self-check citation (9, 18) → (9) |
+| mei/ch5-vector-spaces-lab.html | 48fd7a43a244 | 2026-12-08 | Pass |
+| js/mei/ch5-lab.js | b3eb6ff05a37 | 2026-12-08 | Pass; all 16 challenges and keyed answers checked |
+| mei/ch6-matrices.html | 597a1ef3cc3c | 2026-12-08 | Correct; every product, inverse, determinant, eigen and least-squares result recomputed; three repeated notes removed, plan counts 28 problems |
+| mei/ch6-matrices-lab.html | 2d894930f4e8 | 2026-12-08 | Pass |
+| js/mei/ch6-lab.js | d45293cd7f21 | 2026-12-08 | Pass; all 24 challenges checked; negatives now print with a true minus and brackets in products |
+| mei/exercise-7-worked-solutions.html | 81f7a3c06a8c | 2026-12-08 | Correct; zeros, logarithm branches, dependence relation, roots and Möbius parts recomputed; 7.13 e reworded |
+| mei/exercise-8-worked-solutions.html | 0fe8af743760 | 2026-12-08 | Correct; norms, Gram–Schmidt, square vertex, L² norms, sampled scalar product recomputed; max-norm bisector checked on a grid |
