@@ -405,7 +405,7 @@ def check(path):
     if not topic:
         rep.err("no topic sections (#sec-…) found")
     navs = all_nodes(root, lambda n: n.tag == "nav")
-    check_rail_groups(html, rel, rep)
+    check_rail_groups(html, rel, rep, lab=os.path.exists(stem + "-lab.html"))
     if navs:
         lists = [o for o in all_nodes(navs[0], lambda n: n.tag == "ol")]
         targets = [[a.attrs.get("href") for a in all_nodes(o, lambda n: n.tag == "a")] for o in lists]
@@ -576,10 +576,15 @@ def check(path):
     return rep
 
 
-def check_rail_groups(html, name, rep):
-    """nav.js folds the desktop rail under its li.toc-group headings (Sections, Practise; Experiments in a lab)."""
+def check_rail_groups(html, name, rep, lab=None):
+    """The rail of a chapter guide or lab (DESIGN.md): group headings for nav.js to fold, the phone contents list,
+    and the Guide | Lab switch whenever the chapter has a lab."""
     if 'class="toc-group"' not in html:
         rep.err('%s: the rail has no <li class="toc-group" aria-hidden="true"> headings, so it does not fold like the other chapters' % name)
+    if 'class="mobile-toc"' not in html:
+        rep.err('%s: the rail has no <details class="mobile-toc"> contents list for phones' % name)
+    if lab and 'class="chapter-switch"' not in html:
+        rep.err('%s: the rail has no Guide | Lab switch, so the lab cannot be reached from it' % name)
 
 
 def check_lab(path, key, rep):
@@ -597,7 +602,7 @@ def check_lab(path, key, rep):
     for asset in ("../css/lab.css", "../js/progress.js", "../js/lab.js", "../js/tooltip.js", "../js/nav.js"):
         if asset not in html:
             rep.err("%s does not load %s" % (name, asset))
-    check_rail_groups(html, name, rep)
+    check_rail_groups(html, name, rep, lab=True)
     exps = all_nodes(t.root, lambda n: n.tag == "section" and "experiment" in n.cls)
     if not exps:
         rep.err("%s has no experiment sections" % name)
