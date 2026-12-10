@@ -369,7 +369,7 @@ def check(path):
     for need in ('<html lang="en">', 'name="viewport"', 'name="description"', "<title>"):
         if need not in html:
             rep.err("head is missing %s" % need)
-    for asset in ("../css/system.css", "../css/guide.css", "../js/progress.js", "../js/guide.js", "../js/tooltip.js"):
+    for asset in ("../css/system.css", "../css/guide.css", "../js/progress.js", "../js/guide.js", "../js/tooltip.js", "../js/nav.js"):
         if asset not in html:
             rep.err("page does not load %s" % asset)
     if re.search(r'<script[^>]+src="https?://', html) or "katex" in html.lower():
@@ -405,6 +405,7 @@ def check(path):
     if not topic:
         rep.err("no topic sections (#sec-…) found")
     navs = all_nodes(root, lambda n: n.tag == "nav")
+    check_rail_groups(html, rel, rep)
     if navs:
         lists = [o for o in all_nodes(navs[0], lambda n: n.tag == "ol")]
         targets = [[a.attrs.get("href") for a in all_nodes(o, lambda n: n.tag == "a")] for o in lists]
@@ -530,6 +531,9 @@ def check(path):
 
     # --- checklist and hub
     boxes = all_nodes(sections.get("checklist", Node("x", {})), lambda n: n.tag == "input")
+    unmarked = len(boxes) - len(all_nodes(sections.get("checklist", Node("x", {})), lambda n: n.tag == "li" and "check" in n.cls))
+    if unmarked:
+        rep.warn('%d self-check item(s) without <li class="check">: js/guide.js counts only those, so the skills bar reads 0' % unmarked)
     keys = [b.attrs.get("data-k") for b in boxes]
     if len(keys) != len(set(keys)) or None in keys:
         rep.err("checklist data-k values must be present and unique")
@@ -572,6 +576,12 @@ def check(path):
     return rep
 
 
+def check_rail_groups(html, name, rep):
+    """nav.js folds the desktop rail under its li.toc-group headings (Sections, Practise; Experiments in a lab)."""
+    if 'class="toc-group"' not in html:
+        rep.warn('%s: the rail has no <li class="toc-group" aria-hidden="true"> headings, so it does not fold like the other chapters' % name)
+
+
 def check_lab(path, key, rep):
     """Labs (docs/LAB-STANDARD.md): same key as the guide, the shared engine, one section per experiment."""
     html = open(path, encoding="utf-8").read()
@@ -584,9 +594,10 @@ def check_lab(path, key, rep):
         rep.err("%s must share the guide's data-key %s" % (name, key))
     if body and body.attrs.get("data-guide") != os.path.basename(path).replace("-lab.html", ".html"):
         rep.err("%s needs data-guide pointing at its guide" % name)
-    for asset in ("../css/lab.css", "../js/progress.js", "../js/lab.js", "../js/tooltip.js"):
+    for asset in ("../css/lab.css", "../js/progress.js", "../js/lab.js", "../js/tooltip.js", "../js/nav.js"):
         if asset not in html:
             rep.err("%s does not load %s" % (name, asset))
+    check_rail_groups(html, name, rep)
     exps = all_nodes(t.root, lambda n: n.tag == "section" and "experiment" in n.cls)
     if not exps:
         rep.err("%s has no experiment sections" % name)
