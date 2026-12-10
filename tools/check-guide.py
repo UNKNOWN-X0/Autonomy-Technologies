@@ -533,7 +533,7 @@ def check(path):
     boxes = all_nodes(sections.get("checklist", Node("x", {})), lambda n: n.tag == "input")
     unmarked = len(boxes) - len(all_nodes(sections.get("checklist", Node("x", {})), lambda n: n.tag == "li" and "check" in n.cls))
     if unmarked:
-        rep.warn('%d self-check item(s) without <li class="check">: js/guide.js counts only those, so the skills bar reads 0' % unmarked)
+        rep.err('%d self-check item(s) without <li class="check">: js/guide.js counts only those, so the skills bar reads 0' % unmarked)
     keys = [b.attrs.get("data-k") for b in boxes]
     if len(keys) != len(set(keys)) or None in keys:
         rep.err("checklist data-k values must be present and unique")
@@ -579,7 +579,7 @@ def check(path):
 def check_rail_groups(html, name, rep):
     """nav.js folds the desktop rail under its li.toc-group headings (Sections, Practise; Experiments in a lab)."""
     if 'class="toc-group"' not in html:
-        rep.warn('%s: the rail has no <li class="toc-group" aria-hidden="true"> headings, so it does not fold like the other chapters' % name)
+        rep.err('%s: the rail has no <li class="toc-group" aria-hidden="true"> headings, so it does not fold like the other chapters' % name)
 
 
 def check_lab(path, key, rep):
