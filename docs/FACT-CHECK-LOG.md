@@ -231,3 +231,6 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | js/eei/ch4-lab.js | 3c65ef98b9fd | 2026-12-14 | Pass after correcting explanation precision and staged readouts. Recomputed all 24 fixed keys and 50 generated samples per experiment in Python, plus all 345 parameter combinations. |
 | js/eei/ch4-physics.js | 3260a574ee55 | 2026-12-14 | Pass. Verified every formula, unit and sign convention against the guide and printed slides 263–265, 273, 286–288, 298–301, 315–319, 322–323 and 330–334. |
 | eei/ch4-stationary-magnetic-fields.html | 7f9aa8c586a7 | 2026-12-14 | Pass. Verified six new lab destinations and their section placement. Five link lines are the only changes since 57070956863d. |
+| eei/exercise-7-worked-solutions.html | 70f341fa3cde | 2026-12-14 | Pass. Recomputed Tasks 16–17 and their plots. Restored the coaxial figure labels and clarified the current-density boundary markers. |
+| eei/exercise-8-worked-solutions.html | 4f56902d0bf5 | 2026-12-14 | Pass. Recomputed Tasks 18–19, including winding signs, fluxes, field plot and inductances. Restored source dimensions in the core figures. |
+| eei/tutorial-9-worked-solutions.html | 63f08ba64d29 | 2026-12-14 | Pass. Recomputed both Task 15 fields, the sheet jump and every plot sample. No content corrections needed. |
