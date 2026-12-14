@@ -144,8 +144,10 @@
   function start() {
     // Wait for the page's own entrance (page sweep, hub sweep) before speaking up.
     setTimeout(function () {
+      var controller = new AbortController();
+      window.addEventListener("pagehide", function () { controller.abort(); }, { once: true });
       // always the hub file itself: on the hub, js/index.js has already rebuilt the exercise links into rows
-      fetch(hubURL)
+      fetch(hubURL, { signal: controller.signal })
         .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
         .then(function (html) { show(read(new DOMParser().parseFromString(html, "text/html"))); })
         .catch(function () {});

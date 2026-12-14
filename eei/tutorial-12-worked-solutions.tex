@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · EEI · Tutorial 12}
+\fancyhead[R]{\small\sffamily Tutorial 12: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Tutorial 12: Worked solutions}
+\author{Electrical Engineering I \ensuremath{\cdot} Module 92315 \ensuremath{\cdot} Tutorial 12\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Find real and imaginary parts, then choose the form that makes each complex-number calculation simplest.}
+
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Task 18 — Real and imaginary part}
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics} complex numbers in EEI notation (Appendix B.8).
+
+\Needspace{11\baselineskip}
+Write a complex number as \underline{\textit{z}} = \textit{x} + j\textit{y}, where \textit{x} and \textit{y} are real and j\textsuperscript{2} = \ensuremath{-}1. The imaginary part is the real coefficient \textit{y}. In polar form, \textit{r} = |\underline{\textit{z}}|. For a nonzero number, measure \textit{φ} from the positive real axis, with anticlockwise angles positive and clockwise angles negative. Use the principal phase in (\ensuremath{-}π, π].
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.024,-3.738) -- (5.086,-3.738);
+\draw[-{Stealth[length=4pt]},black!80] (1.563,-4.060) -- (1.563,-0.823);
+\draw[black!55,dashed] (1.563,-1.807) -- (4.043,-1.807);
+\draw[black!55,dashed] (4.043,-3.738) -- (4.043,-1.807);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.563,-3.738) -- (4.043,-1.807);
+\filldraw[draw=FAUblue,fill=FAUblue] (2.233,-3.738) -- (2.233,-3.729) -- (2.233,-3.720) -- (2.232,-3.710) -- (2.232,-3.701) -- (2.231,-3.692) -- (2.231,-3.683) -- (2.230,-3.673) -- (2.229,-3.664) -- (2.228,-3.655) -- (2.227,-3.646) -- (2.225,-3.637) -- (2.224,-3.628) -- (2.222,-3.619) -- (2.220,-3.609) -- (2.219,-3.600) -- (2.217,-3.591) -- (2.215,-3.582) -- (2.212,-3.573) -- (2.210,-3.565) -- (2.208,-3.556) -- (2.205,-3.547) -- (2.202,-3.538) -- (2.199,-3.529) -- (2.197,-3.520) -- (2.193,-3.512) -- (2.190,-3.503) -- (2.187,-3.494) -- (2.184,-3.486) -- (2.180,-3.477) -- (2.176,-3.469) -- (2.173,-3.460) -- (2.169,-3.452) -- (2.165,-3.444) -- (2.161,-3.435) -- (2.156,-3.427) -- (2.152,-3.419) -- (2.148,-3.411) -- (2.143,-3.403) -- (2.138,-3.395) -- (2.134,-3.387) -- (2.129,-3.379) -- (2.124,-3.371) -- (2.119,-3.364) -- (2.113,-3.356) -- (2.108,-3.349) -- (2.103,-3.341) -- (2.097,-3.334) -- (2.091,-3.326) -- (2.078,-3.337) -- (2.083,-3.344) -- (2.089,-3.351) -- (2.094,-3.359) -- (2.099,-3.366) -- (2.104,-3.373) -- (2.109,-3.381) -- (2.114,-3.388) -- (2.119,-3.396) -- (2.123,-3.404) -- (2.128,-3.412) -- (2.132,-3.419) -- (2.137,-3.427) -- (2.141,-3.435) -- (2.145,-3.443) -- (2.149,-3.451) -- (2.153,-3.459) -- (2.157,-3.468) -- (2.160,-3.476) -- (2.164,-3.484) -- (2.167,-3.492) -- (2.171,-3.501) -- (2.174,-3.509) -- (2.177,-3.518) -- (2.180,-3.526) -- (2.183,-3.535) -- (2.186,-3.543) -- (2.188,-3.552) -- (2.191,-3.560) -- (2.193,-3.569) -- (2.196,-3.578) -- (2.198,-3.586) -- (2.200,-3.595) -- (2.202,-3.604) -- (2.203,-3.613) -- (2.205,-3.622) -- (2.207,-3.631) -- (2.208,-3.639) -- (2.209,-3.648) -- (2.210,-3.657) -- (2.212,-3.666) -- (2.212,-3.675) -- (2.213,-3.684) -- (2.214,-3.693) -- (2.215,-3.702) -- (2.215,-3.711) -- (2.215,-3.720) -- (2.215,-3.729) -- (2.216,-3.738) -- cycle;
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.220,-3.918) {Re};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.437,-0.780) {Im};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.043,-3.938) {\textit{x}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.272,-1.807) {\textit{y}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.624,-2.537) {\textit{r}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.468,-3.503) {\textit{φ}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.290,-1.633) {\textit{z}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Reading the complex plane.} The horizontal and vertical projections give \textit{x} and \textit{y}. The arrow length gives \textit{r}, and its turn from the positive real axis gives \textit{φ}.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{18a — Expand the product}
+
+\Needspace{4\baselineskip}
+Find the two components of (\ensuremath{-}2 + 3j)(1 \ensuremath{-} 5j).
+
+\Needspace{3\baselineskip}
+Try first. Expand the four terms. Which one contains j\textsuperscript{2}?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 18 — Real and imaginary part” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{18b — Divide by a complex number}
+
+\Needspace{4\baselineskip}
+Find the two components of {\small\ensuremath{\dfrac{5}{-1\, +\, 2\mathrm{j}}}}.
+
+\Needspace{3\baselineskip}
+Try first. Which conjugate turns the denominator into a positive real number?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 18 — Real and imaginary part” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{18c — Find the principal square root}
+
+\Needspace{5\baselineskip}
+Find the two components of \ensuremath{\sqrt{5\, -\, 12\mathrm{j}}}.
+
+\Needspace{4\baselineskip}
+Try first. Square \textit{x} + j\textit{y} and match components. What does the sign of the imaginary component say about the signs of \textit{x} and \textit{y}?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 18 — Real and imaginary part” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Task 19 — Magnitude and phase}
+
+\Needspace{7\baselineskip}
+\textbf{Connected topics} complex numbers in EEI notation (Appendix B.8) and quadrant-aware angles (Appendix B.6).
+
+For each expression, give the magnitude and the principal phase in degrees and radians. For \textit{x} + j\textit{y} with \textit{x} \ensuremath{\neq} 0, the ratio {\small\ensuremath{\dfrac{{y}}{{x}}}} gives the tangent. Use the signs of both components to choose the quadrant.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{19a — Read the phase in quadrant I}
+
+\Needspace{4\baselineskip}
+Find the magnitude and phase of 1 + j\ensuremath{\sqrt{3}}.
+
+\Needspace{3\baselineskip}
+Try first. Sketch the right triangle from the two components. Which quadrant fixes the angle?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 19 — Magnitude and phase” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{19b — Locate the quotient on an axis}
+
+\Needspace{5\baselineskip}
+Find the magnitude and phase of {\small\ensuremath{\dfrac{1\, +\, \mathrm{j}}{1\, -\, \mathrm{j}}}}.
+
+\Needspace{4\baselineskip}
+Try first. The numerator and denominator have equal length. How far apart are their directions?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 19 — Magnitude and phase” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{19c — Divide in polar form}
+
+\Needspace{5\baselineskip}
+Find the magnitude and phase of {\small\ensuremath{\dfrac{3(\cos (30°)\, +\, \mathrm{j}\, \sin (30°))}{4(\cos (45°)\, +\, \mathrm{j}\, \sin (45°))}}}.
+
+\Needspace{4\baselineskip}
+Try first. Read the two lengths and angles directly from the factors. Which angle comes first in the subtraction?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 19 — Magnitude and phase” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Task 20 — Normal form}
+
+\Needspace{4\baselineskip}
+\textbf{Connected topics} complex numbers in EEI notation (Appendix B.8).
+
+Use the sheet’s rectangular form \textit{x} + j\textit{y} for the result.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{20 — Expand the exponential}
+
+\Needspace{5\baselineskip}
+Write \textit{e}\textsuperscript{\ensuremath{-}j3π} in normal form.
+
+\Needspace{4\baselineskip}
+Try first. Add full turns until the angle lies in the principal range. Where is the resulting point on the unit circle?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 20 — Normal form” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Task 21 — Polar coordinates}
+
+\Needspace{6\baselineskip}
+\textbf{Connected topics} complex numbers in EEI notation (Appendix B.8) and quadrant-aware angles (Appendix B.6).
+
+Give the pair (\textit{r}, \textit{φ}) and write each number in exponential form. Measure the phases from the positive real axis.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{21a — Convert a point on the imaginary axis}
+
+\Needspace{5\baselineskip}
+Convert \underline{\textit{z}} = 3j to polar coordinates.
+
+\Needspace{4\baselineskip}
+Try first. Place the point before finding the phase. What happens to the ratio of imaginary to real component here?
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 21 — Polar coordinates” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{21b — Convert a point in quadrant II}
+
+\Needspace{5\baselineskip}
+Convert \underline{\textit{z}} = \ensuremath{-}1 + j to polar coordinates.
+
+\Needspace{4\baselineskip}
+Try first. A tangent of \ensuremath{-}1 occurs in two quadrants. Use the signs of both components to locate this point.
+
+\nopagebreak[4]{\small\itshape Answers: see “Task 21 — Polar coordinates” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Task 18 — Real and imaginary part}
+
+\begin{workedbox}{18a — Expand the product}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Multiply each term of the first factor by each term of the second, just as for real binomials.
+
+\begin{equation*}\underline{{z}}\, =\, -2\, +\, 10\mathrm{j}\, +\, 3\mathrm{j}\, -\, 15\mathrm{j}^{2}\end{equation*}
+\item \Needspace{4\baselineskip}
+Replace j\textsuperscript{2} with \ensuremath{-}1 and collect the two kinds of term.
+
+\Needspace{5\baselineskip}
+\begin{equation*}\underline{{z}}\, =\, 13\, +\, 13\mathrm{j}\end{equation*}
+
+The real and imaginary parts are both 13. Check the squared magnitude. The two factors have squared magnitudes 13 and 26, and their product 338 agrees with 13\textsuperscript{2} + 13\textsuperscript{2}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 18 — Real and imaginary part}
+
+\begin{workedbox}{18b — Divide by a complex number}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{6\baselineskip}
+The conjugate of \ensuremath{-}1 + 2j is \ensuremath{-}1 \ensuremath{-} 2j. Multiplying by the conjugate over itself preserves the quotient. In the denominator the mixed terms cancel, leaving the sum of the squares of the two components.
+
+\begin{equation*}\underline{{z}}\, =\, \dfrac{5(-1\, -\, 2\mathrm{j})}{(-1)^{2}\, +\, 2^{2}}\end{equation*}
+\item The denominator is 5, so \underline{\textit{z}} = \ensuremath{-}1 \ensuremath{-} 2j. The real part is \ensuremath{-}1 and the imaginary part is \ensuremath{-}2. Multiply by the original denominator to check that (\ensuremath{-}1 + 2j)(\ensuremath{-}1 \ensuremath{-} 2j) = 5.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 18 — Real and imaginary part}
+
+\begin{workedbox}{18c — Find the principal square root}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+For a square root \underline{\textit{z}} = \textit{x} + j\textit{y}, expansion gives \textit{x}\textsuperscript{2} \ensuremath{-} \textit{y}\textsuperscript{2} + 2j\textit{x}\textit{y}. Match the real and imaginary parts.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{x}^{2}\, -\, {y}^{2}\, =\, 5\end{equation*}
+
+\begin{equation*}2{x}{y}\, =\, -12\end{equation*}
+\item \Needspace{4\baselineskip}
+The modulus of \underline{\textit{z}}\textsuperscript{2} equals |\underline{\textit{z}}|\textsuperscript{2}, so a third relation follows from the given radicand.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{x}^{2}\, +\, {y}^{2}\, =\, \sqrt{5^{2}\, +\, (-12)^{2}}\, =\, 13\end{equation*}
+
+Add and subtract the two relations in squares to get \textit{x}\textsuperscript{2} = 9 and \textit{y}\textsuperscript{2} = 4.
+\item The principal root here has \textit{x} \ensuremath{>} 0. Take \textit{x} = 3 and use 2\textit{x}\textit{y} = \ensuremath{-}12 to get \textit{y} = \ensuremath{-}2. Squaring 3 \ensuremath{-} 2j returns 5 \ensuremath{-} 12j. Its negative, \ensuremath{-}3 + 2j, is the other solution to the squared equation.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 19 — Magnitude and phase}
+
+\begin{workedbox}{19a — Read the phase in quadrant I}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+The horizontal component is 1 and the vertical component is \ensuremath{\sqrt{3}}. Use the length of the resulting arrow.
+
+\begin{equation*}{r}\, =\, \sqrt{1\, +\, 3}\, =\, 2\end{equation*}
+\item Both components are positive, so take the angle in quadrant I. The tangent is \ensuremath{\sqrt{3}} and the angle is 60°, or {\small\ensuremath{\dfrac{π}{3}}} rad. Check by taking the projections of a length-2 arrow at 60°, which gives 1 and \ensuremath{\sqrt{3}}.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 19 — Magnitude and phase}
+
+\begin{workedbox}{19b — Locate the quotient on an axis}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The two factors have the same modulus \ensuremath{\sqrt{2}}, so the quotient has magnitude 1. Their real parts are both positive and their imaginary parts are opposite. Their phases are +45° and \ensuremath{-}45°, respectively.
+\item In exponential form division subtracts the denominator phase. The quotient therefore has phase 45° \ensuremath{-} (\ensuremath{-}45°) = 90°, or {\small\ensuremath{\dfrac{π}{2}}} rad. Check the result by multiplying j by 1 \ensuremath{-} j to recover 1 + j.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 19 — Magnitude and phase}
+
+\begin{workedbox}{19c — Divide in polar form}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Euler’s relation writes each factor as its positive magnitude times an exponential. Divide the magnitudes and subtract the angles in numerator–denominator order.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{r}\, =\, \dfrac{3}{4}\, =\, 0.75\end{equation*}
+
+\begin{equation*}{φ}\, =\, 30°\, -\, 45°\, =\, -15°\end{equation*}
+\item In radians the answer is \ensuremath{-}{\small\ensuremath{\dfrac{π}{12}}} rad. The arrow lies below the real axis. Multiplying back by the denominator restores length 3 and angle 30°.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 20 — Normal form}
+
+\begin{workedbox}{20 — Expand the exponential}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Euler’s relation gives the real and imaginary components from the cosine and sine of the real angle.
+
+\begin{equation*}{e}^{-\mathrm{j}3π}\, =\, \cos (-3π)\, +\, \mathrm{j}\, \sin (-3π)\end{equation*}
+\item Adding 4π to \ensuremath{-}3π gives π. Its cosine is \ensuremath{-}1 and its sine is 0, so the normal form is \ensuremath{-}1 + j \ensuremath{\cdot} 0 = \ensuremath{-}1. Check by taking three half-turns clockwise from 1. The endpoint is \ensuremath{-}1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 21 — Polar coordinates}
+
+\begin{workedbox}{21a — Convert a point on the imaginary axis}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The components are \textit{x} = 0 and \textit{y} = 3, giving a distance of 3 from the origin. Read the direction from the axis itself, since the ratio with \textit{x} in the denominator is undefined.
+\item \Needspace{4\baselineskip}
+The polar coordinates are (3, 90°), with 90° = {\small\ensuremath{\dfrac{π}{2}}} rad.
+
+\Needspace{4\baselineskip}
+\begin{equation*}\underline{{z}}\, =\, 3{e}^{\mathrm{j}π/2}\end{equation*}
+
+A quarter turn from the positive real axis gives real component 0 and imaginary component +3.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Task 21 — Polar coordinates}
+
+\begin{workedbox}{21b — Convert a point in quadrant II}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+With \textit{x} = \ensuremath{-}1 and \textit{y} = 1, use the distance from the origin.
+
+\begin{equation*}{r}\, =\, \sqrt{(-1)^{2}\, +\, 1^{2}}\, =\, \sqrt{2}\end{equation*}
+\item \Needspace{5\baselineskip}
+The component ratio is \ensuremath{-}1, so its arctangent is \ensuremath{-}45°. Because \textit{x} \ensuremath{<} 0 and \textit{y} \ensuremath{>} 0, the point is in quadrant II. Add 180° to get \textit{φ} = \ensuremath{-}45° + 180° = 135°, or {\small\ensuremath{\dfrac{3π}{4}}} rad. The polar pair is (\ensuremath{\sqrt{2}}, 135°).
+
+\Needspace{5\baselineskip}
+\begin{equation*}\underline{{z}}\, =\, \sqrt{2}\, \cdot \, {e}^{\mathrm{j}3π/4}\end{equation*}
+
+Check the projections in quadrant II. The cosine gives \ensuremath{-}1 after multiplying by \textit{r} and the sine gives +1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on EE1 Tutorial, Tutorial 12, Tasks 18–21, pp. 15–16 (PDF pages 16–17). No EEI chapter guide covers this complex-number material yet. Appendix B covers the mathematical background. Questions are paraphrased and the complex-plane diagram is redrawn. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
