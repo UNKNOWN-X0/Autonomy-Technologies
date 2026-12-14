@@ -224,3 +224,5 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | js/mei/ch6-lab.js | d45293cd7f21 | 2026-12-08 | Pass; all 24 challenges checked; negatives now print with a true minus and brackets in products |
 | mei/exercise-7-worked-solutions.html | 81f7a3c06a8c | 2026-12-08 | Correct; zeros, logarithm branches, dependence relation, roots and Möbius parts recomputed; 7.13 e reworded |
 | mei/exercise-8-worked-solutions.html | 0fe8af743760 | 2026-12-08 | Correct; norms, Gram–Schmidt, square vertex, L² norms, sampled scalar product recomputed; max-norm bisector checked on a grid |
+| eei/tutorial-7-worked-solutions.html | eed749a78cd3 | 2026-12-14 | Pass. Checked Tasks 11–12 against the sheet and independent nodal solves. Clarified the DC equivalent and restored its voltage arrows. |
+| eei/tutorial-8-worked-solutions.html | d5b420562cb3 | 2026-12-14 | Pass. Checked Tasks 13–14 against the sheet and independent nodal solves. Restored figure values, voltage and capacitor labels, and corrected the topic links. |
