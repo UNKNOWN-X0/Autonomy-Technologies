@@ -234,3 +234,4 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | eei/exercise-7-worked-solutions.html | 70f341fa3cde | 2026-12-14 | Pass. Recomputed Tasks 16–17 and their plots. Restored the coaxial figure labels and clarified the current-density boundary markers. |
 | eei/exercise-8-worked-solutions.html | 4f56902d0bf5 | 2026-12-14 | Pass. Recomputed Tasks 18–19, including winding signs, fluxes, field plot and inductances. Restored source dimensions in the core figures. |
 | eei/tutorial-9-worked-solutions.html | 63f08ba64d29 | 2026-12-14 | Pass. Recomputed both Task 15 fields, the sheet jump and every plot sample. No content corrections needed. |
+| eei/ch5-time-varying-electromagnetic-field.html | aa587e3f4c0c | 2026-12-14 | Pass after clarifying flux and voltage references, transformer limits and dot signs, slide slips, and practice and self-check wording. All numerical results verified. |
