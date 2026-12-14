@@ -78,6 +78,7 @@ Long sections split into subtopics with `h3`. In the PDF each subtopic moves to 
 | Mixed practice: size | At least 20 problems, and at least one for every topic section with exercisable content. The intro states the number. |
 | Mixed practice: order | Interleaved. At most two problems in a row from the same section; a new problem type never comes straight after its worked example. |
 | Mixed practice: variety | Mix numeric problems, sign and direction questions, "what happens if" scaling questions, limit and consistency checks, and short conceptual questions. Avoid reusing a worked example's numbers. |
+| Course sheets | When worked-solution pages exist for the chapter's course sheets, link to them in the study plan as the next step after mixed practice and again at the end of the mixed practice intro. |
 | Mixed practice: answers | One hidden answer per problem, in the same order. Each answer gives the key working (not just the number), states direction or sign where relevant, and ends with a `span.sec-ref` naming the section or sections to revisit. Problems themselves carry no `sec-ref`, because that would give away the method. |
 | Numbers | Use the constants stated in the practice intro. Re-derive every answer independently before publishing, and round to three significant figures unless the data justify more. |
 | Explain it | Questions start with "Why" or "When" and test understanding, not recall of a formula. Model answers are two or three sentences. |

@@ -1,4 +1,4 @@
-// Checks the lab's physics against answers worked in the Chapter 1 guide. Run: node --test
+// Checks the lab against guide examples and independently recomputed SI values. Run: node --test
 const test = require("node:test");
 const assert = require("node:assert");
 const P = require("../js/eei/ch1-physics.js");
@@ -29,6 +29,19 @@ test("potential: practice 9, 89.9 V at 0.30 m from +3 nC", () => {
   close(P.potential([{ x: 0, y: 0, q: 3 * nC }], 0.3, 0), 89.9);
 });
 
+test("point charges keep their inverse-square field and inverse-distance potential next to the source", () => {
+  const c = { x: 0, y: 0, q: -nC };
+  const [ex, ey] = P.field([c], 5e-6, 0);
+  close(ex, -3.595096975e11);
+  assert.strictEqual(ey, 0);
+  close(P.potential([c], 5e-6, 0), -1.79754849e6);
+  assert.deepStrictEqual(P.field([c], 0, 0), [NaN, NaN]);
+  assert.strictEqual(P.potential([c], 0, 0), -Infinity);
+  const canceled = [c, { x: 0, y: 0, q: nC }];
+  assert.deepStrictEqual(P.field(canceled, 0, 0), [0, 0]);
+  assert.strictEqual(P.potential(canceled, 0, 0), 0);
+});
+
 test("work: worked example 1.8, bringing +1 nC to 0.10 m from +2 nC costs 1.8e-7 J", () => {
   const src = [{ x: 0, y: 0, q: 2 * nC }];
   close(P.work(1 * nC, 0, P.potential(src, 0.1, 0)), 1.798e-7);
@@ -55,30 +68,40 @@ test("fmt uses SI prefixes and a true minus sign", () => {
   assert.strictEqual(P.fmt(1150, "V/m"), "1.15 kV/m");
   assert.strictEqual(P.fmt(-4.494e-7, "J"), "−449 nJ");
   assert.strictEqual(P.fmt(0, "J"), "0 J");
+  assert.strictEqual(P.fmt(-Infinity, "V"), "—");
 });
 
 const mm = 1e-3;
 const plate = (o) => Object.assign({ A: 0.01, d: 4 * mm, slab: "none", t: 0, er: 1 }, o);
 
 test("plate capacitor: practice 31, εr = 2, 0.020 m², 1.0 mm is 354 pF", () => {
-  close(P.plate(plate({ A: 0.02, d: 1 * mm, slab: "dielectric", t: 1 * mm, er: 2 })), 3.54e-10);
+  close(P.plate(plate({ A: 0.02, d: 1 * mm, slab: "dielectric", t: 1 * mm, er: 2 })), 3.5416e-10);
+  close(P.plate({ A: 0.01, d: 4 * mm, slab: "none" }), 2.2135e-11);
 });
 
 test("slabs at fixed charge: practice 10, empty 4.0 V, metal 3.0 V, εr = 5 gives 3.2 V", () => {
-  const Q = P.bench(plate({}), "connected", 4).Q; // 1000 V/m across 4 mm
+  const Q = 8.854e-11; // 1000 V/m across 4 mm, with 0.01 m² plates.
   close(P.bench(plate({}), "isolated", Q).U, 4.0);
-  close(P.bench(plate({ slab: "metal", t: 1 * mm }), "isolated", Q).U, 3.0);
-  close(P.bench(plate({ slab: "dielectric", t: 1 * mm, er: 5 }), "isolated", Q).U, 3.2);
+  const metal = P.bench(plate({ slab: "metal", t: 1 * mm }), "isolated", Q);
+  close(metal.U, 3.0);
+  assert.strictEqual(metal.Eslab, 0);
+  const dielectric = P.bench(plate({ slab: "dielectric", t: 1 * mm, er: 5 }), "isolated", Q);
+  close(dielectric.U, 3.2);
+  close(dielectric.D, 8.854e-9);
+  close(dielectric.Eair, 1000);
+  close(dielectric.Eslab, 200);
+  close(dielectric.wair, 4.427e-6);
+  close(dielectric.wslab, 8.854e-7);
+  close(dielectric.W, 1.41664e-10);
 });
 
 test("dielectric fills the gap: practice 23, 10 nF at 100 V then εr = 4", () => {
-  // choose A so that the empty capacitor is 10 nF
-  const A = (10e-9 * 4 * mm) / P.EPS0;
+  const A = 4.517732098; // 10 nF in air with a 4 mm gap.
   const empty = P.bench(plate({ A }), "connected", 100);
   close(empty.C, 10e-9);
   close(empty.W, 50e-6);
   const filled = plate({ A, slab: "dielectric", t: 4 * mm, er: 4 });
-  const off = P.bench(filled, "isolated", empty.Q);
+  const off = P.bench(filled, "isolated", 1e-6);
   close(off.U, 25);
   close(off.W, 12.5e-6);
   const on = P.bench(filled, "connected", 100);
@@ -87,13 +110,12 @@ test("dielectric fills the gap: practice 23, 10 nF at 100 V then εr = 4", () =>
 });
 
 test("lab challenges: gap doubled at fixed Q doubles U; at fixed U halves Q", () => {
-  const start = P.bench(plate({}), "connected", 100);
-  close(P.bench(plate({ d: 8 * mm }), "isolated", start.Q).U, 200);
-  close(P.bench(plate({ d: 8 * mm }), "connected", 100).Q, start.Q / 2);
+  close(P.bench(plate({ d: 8 * mm }), "isolated", 2.2135e-9).U, 200);
+  close(P.bench(plate({ d: 8 * mm }), "connected", 100).Q, 1.10675e-9);
 });
 
 test("lab challenge: 2 mm slab in a 4 mm gap at fixed Q, dielectric 62.5 V, metal 50 V", () => {
-  const Q = P.bench(plate({}), "connected", 100).Q;
+  const Q = 2.2135e-9;
   close(P.bench(plate({ slab: "dielectric", t: 2 * mm, er: 4 }), "isolated", Q).U, 62.5);
   close(P.bench(plate({ slab: "metal", t: 2 * mm }), "isolated", Q).U, 50);
 });
@@ -109,7 +131,8 @@ test("networks: worked example 1.13, series at 12 V gives 24 μC, 4 V and 8 V", 
   close(n.Q, 24e-6);
   close(n.parts[0].U, 4);
   close(n.parts[1].U, 8);
-  close(n.parts[0].Q, n.parts[1].Q);
+  close(n.parts[0].Q, 24e-6);
+  close(n.parts[1].Q, 24e-6);
 });
 
 test("networks: practice 8, 2 μF and 8 μF in series at 10 V, 16 μC, 8 V and 2 V", () => {
@@ -119,11 +142,14 @@ test("networks: practice 8, 2 μF and 8 μF in series at 10 V, 16 μC, 8 V and 2
   close(n.parts[1].U, 2);
 });
 
-test("networks: energy adds up to ½ C_total U²", () => {
-  for (const how of ["series", "parallel"]) {
+test("networks: stored energy at 7 V is 14 μJ in series and 171.5 μJ in parallel", () => {
+  for (const [how, energy] of [["series", 14e-6], ["parallel", 171.5e-6]]) {
     const n = P.network([1 * uF, 2 * uF, 4 * uF], how, 7);
-    close(n.parts.reduce((s, p) => s + p.W, 0), 0.5 * n.C * 49);
+    close(n.parts.reduce((s, p) => s + p.W, 0), energy);
   }
+  const uncharged = P.network([uF, 2 * uF], "series", 0);
+  assert.strictEqual(uncharged.Q, 0);
+  assert.deepStrictEqual(uncharged.parts.map(({ U, W }) => [U, W]), [[0, 0], [0, 0]]);
 });
 
 test("interface: worked example 1.11, 100 V/m at 45° into εr = 4", () => {
@@ -145,7 +171,14 @@ test("interface: practice 25, 200 V/m at 30° from εr 2 into εr 6", () => {
 test("interface: practice 6, ε1 = 2ε0, ε2 = 4ε0, En1 = 100 V/m gives En2 = 50 V/m", () => {
   const r = P.interface(100, 0, 2, 4, 0);
   close(r.En2, 50);
-  close(r.Dn1, r.Dn2);
+  close(r.Dn1, 1.7708e-9);
+  close(r.Dn2, 1.7708e-9);
+});
+
+test("interface: a negative surface charge can reverse the normal field across the boundary", () => {
+  const r = P.interface(20, 60, 1, 4, -2e-9);
+  close(r.Dn2, -1.91146e-9);
+  close(r.a2, 162.208);
 });
 
 test("interface: positive surface charge raises normal D on side 2 by σ", () => {
@@ -160,17 +193,22 @@ test("cylinder: practice 24, ρv = 4 μC/m³, a = 0.10 m, D(0.05 m) = 1.0e-7 C/m
 
 test("cylinder: inside ρv ρ/2, outside ρv a²/(2ρ), equal at ρ = a (practice 12)", () => {
   const rv = 4e-6, a = 0.1;
-  close(P.cylinder(rv, a, 0.03, 1).D, (rv * 0.03) / 2);
-  close(P.cylinder(rv, a, 0.25, 1).D, (rv * a * a) / (2 * 0.25));
-  close(P.cylinder(rv, a, a, 1).D, (rv * a) / 2);
+  close(P.cylinder(rv, a, 0.03, 1).D, 6e-8);
+  close(P.cylinder(rv, a, 0.25, 1).D, 8e-8);
+  close(P.cylinder(rv, a, a, 1).D, 2e-7);
+  const axis = P.cylinder(rv, a, 0, 1);
+  assert.deepStrictEqual([axis.q, axis.D, axis.E], [0, 0, 0]);
 });
 
 test("cylinder: lab challenges, D halves from a to 2a, a/2 encloses a quarter, εr changes E not D", () => {
   const rv = 4e-6, a = 0.1;
-  close(P.cylinder(rv, a, 2 * a, 1).D, P.cylinder(rv, a, a, 1).D / 2);
-  close(P.cylinder(rv, a, a / 2, 1).q, P.cylinder(rv, a, a, 1).total / 4);
-  close(P.cylinder(rv, a, 0.2, 4).D, P.cylinder(rv, a, 0.2, 1).D);
-  close(P.cylinder(rv, a, 0.2, 4).E, P.cylinder(rv, a, 0.2, 1).E / 4);
+  close(P.cylinder(rv, a, 2 * a, 1).D, 1e-7);
+  const inside = P.cylinder(rv, a, a / 2, 1);
+  close(inside.q, 3.141592654e-8);
+  close(inside.total, 1.256637061e-7);
+  const dielectric = P.cylinder(rv, a, 2 * a, 4);
+  close(dielectric.D, 1e-7);
+  close(dielectric.E, 2823.58);
 });
 
 test("lab challenge: midway between +1 nC and −1 nC 14 cm apart, E = 3.67 kV/m toward the − charge", () => {
@@ -188,7 +226,7 @@ test("lab challenge two-paths: straight and detour both cost 89.9 nJ, equal to q
   const ws = P.lineWork(src2, 1e-9, straight), wd = P.lineWork(src2, 1e-9, detour);
   close(ws, 8.988e-8, 0.001);
   close(wd, 8.988e-8, 0.001);
-  close(ws, P.work(1e-9, P.potential(src2, 0, 0.2), P.potential(src2, 0.1, 0)), 0.001);
+  close(P.work(1e-9, P.potential(src2, 0, 0.2), P.potential(src2, 0.1, 0)), 8.988e-8, 0.001);
 });
 
 test("line work: the arc along an equipotential is zero and a closed loop is zero", () => {
@@ -201,10 +239,9 @@ test("line work: the arc along an equipotential is zero and a closed loop is zer
 test("contributions: sum to the field; dipole midpoint parts 1.83 kV/m each, sum 3.67 kV/m", () => {
   const cs = [{ x: -0.07, y: 0, q: 1e-9 }, { x: 0.07, y: 0, q: -1e-9 }];
   const parts = P.contributions(cs, 0, 0);
-  close(parts[0][0], 1834.3);
-  close(parts[1][0], 1834.3);
-  const [ex] = P.field(cs, 0, 0);
-  close(parts[0][0] + parts[1][0], ex);
+  close(parts[0][0], 1834.23);
+  close(parts[1][0], 1834.23);
+  close(parts[0][0] + parts[1][0], 3668.47);
   const ex14 = P.contributions([{ x: 0, y: 0.03, q: 2e-9 }, { x: 0, y: -0.03, q: 2e-9 }], 0.04, 0).reduce((s, v) => s + v[0], 0);
   close(ex14, 1.15e4, 0.01);
 });
