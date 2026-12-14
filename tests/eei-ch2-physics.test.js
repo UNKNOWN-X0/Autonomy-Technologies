@@ -57,10 +57,15 @@ function fake() {
     apply: () => fake(), construct: () => fake(), set: () => true,
   });
 }
-function definitions() {
+function definitions(wire = fake(), tween = () => Promise.resolve()) {
   const root = path.join(__dirname, "..");
-  const doc = new Proxy(fake(), { get: (t, p) => p === "querySelectorAll" ? (s) => s.includes("data-experiment=") ? [fake()] : [] : t[p] });
-  const defs = [], window = { document: doc, EEI2: P, getComputedStyle: fake(), matchMedia: fake(), requestAnimationFrame() {}, addEventListener() {}, ResizeObserver: fake(), console, Lab: { experiment: (d) => (defs.push(d), {}), tween: () => Promise.resolve(), reduce: true } };
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[data-experiment="wire"]') return [wire];
+      return selector.includes("data-experiment=") ? [fake()] : [];
+    },
+  };
+  const defs = [], window = { document: doc, EEI2: P, getComputedStyle: fake(), matchMedia: fake(), requestAnimationFrame() {}, addEventListener() {}, ResizeObserver: fake(), console, Lab: { experiment: (d) => (defs.push(d), {}), tween, reduce: true } };
   window.window = window;
   const html = fs.readFileSync(path.join(root, "eei/ch2-stationary-currents-lab.html"), "utf8");
   const src = [...html.matchAll(/<script src="\.\.\/(js\/[^\"]+)"/g)].map((m) => m[1]).filter((s) => s === "js/eei/ch2-lab.js");
@@ -68,6 +73,31 @@ function definitions() {
   src.forEach((file) => vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context));
   return defs;
 }
+
+test("the length and diameter reveals animate to the keyed resistance ratios", async () => {
+  const readout = { textContent: "" };
+  const wire = {
+    querySelector: (selector) => selector === '[data-out="R"]' ? readout : fake(),
+    querySelectorAll: () => [],
+  };
+  const frames = [];
+  const tween = async (_duration, draw) => {
+    for (const progress of [0, 0.5, 1]) {
+      draw(progress);
+      frames.push(Number.parseFloat(readout.textContent));
+    }
+  };
+  const experiment = definitions(wire, tween).find((def) => def.id === "wire");
+  for (const id of ["wire-length", "wire-area"]) {
+    const challenge = experiment.challenges.find((item) => item.id === id);
+    frames.length = 0;
+    experiment.setup(challenge);
+    await challenge.reveal();
+    const [start, middle, end] = frames;
+    close(end / start, challenge.guesses[challenge.answer]);
+    assert.ok(middle > Math.min(start, end) && middle < Math.max(start, end), id);
+  }
+});
 
 test("all 24 fixed answer keys match independently worked challenge values", () => {
   const expected = {
