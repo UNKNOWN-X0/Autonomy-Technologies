@@ -1,0 +1,455 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · EEI · Exercise 7}
+\fancyhead[R]{\small\sffamily Exercise 7: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 7: Worked solutions}
+\author{Electrical Engineering I \ensuremath{\cdot} Module 92315 \ensuremath{\cdot} Exercise 7\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Add the fields of two line currents to find the force on a third wire. Then follow the enclosed current and magnetic flux in a coaxial cable.}
+
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.1 Task 16 — Parallel line currents}
+
+\Needspace{8\baselineskip}
+\textbf{Connected topics} The long-wire field and superposition (§4.3) and magnetic force on a wire (§4.2).
+
+\Needspace{11\baselineskip}
+Three infinitely long line currents run parallel to \textit{z} in air. In Figure 7.1, wire 1 is at (\textit{x}\textsubscript{1}, 0), wire 2 is at (0, \textit{y}\textsubscript{2}), and wire 3 is at (\textit{x}\textsubscript{1}, \textit{y}\textsubscript{2}), with \textit{x}\textsubscript{1} and \textit{y}\textsubscript{2} both positive. Take \textit{I}\textsubscript{1}, \textit{I}\textsubscript{2} and \textit{I}\textsubscript{3} as positive in their drawn reference directions. Wires 1 and 3 point out of the page (+\textit{z}), and wire 2 points into it (\ensuremath{-}\textit{z}). Assume there is no applied background field.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.182,-3.932) -- (6.432,-3.932);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.522,-4.112) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.732,-4.282) -- (1.732,-0.782);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.606,-0.782) {\textit{y}};
+\draw[black!55,dashed] (1.732,-1.882) -- (4.982,-1.882);
+\draw[black!55,dashed] (4.982,-3.932) -- (4.982,-1.882);
+\draw[black!80] (1.660,-1.882) -- (1.804,-1.882);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.606,-1.882) {y\textsubscript{2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.982,-4.350) {\textit{x\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.642,-4.112) {0};
+\filldraw[draw=black!80,fill=white] (4.982,-3.932) circle (0.099);
+\fill[FAUblue] (4.982,-3.932) circle (0.032);
+\draw[draw=black!70,fill=white] (1.732,-1.882) circle (0.100);
+\draw[black!80] (1.665,-1.949) -- (1.799,-1.815);
+\draw[black!80] (1.665,-1.815) -- (1.799,-1.949);
+\filldraw[draw=black!80,fill=white] (4.982,-1.882) circle (0.099);
+\fill[FAUblue] (4.982,-1.882) circle (0.032);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.322,-3.470) {\textit{I\textsubscript{1}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.072,-1.490) {\textit{I\textsubscript{2}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.322,-1.470) {\textit{I\textsubscript{3}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Current directions in the transverse plane.} The dots point towards you. The cross points away. The dashed lines locate wire 3 relative to wires 1 and 2.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{16a — Find the field from wires 1 and 2}
+
+\Needspace{5\baselineskip}
+Find \textit{H}(\textit{x}, \textit{y}) due to the two source currents throughout the plane.
+
+\Needspace{4\baselineskip}
+Try first. Draw a displacement from each wire to the same observation point. Turn each displacement through a right angle in the sense set by its current arrow.
+
+\nopagebreak[4]{\small\itshape Answers: see “7.1 Task 16 — Parallel line currents” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{16b — Find the force per unit length on wire 3}
+
+\Needspace{5\baselineskip}
+Find the magnetic force per unit axial length when \textit{I}\textsubscript{3} flows at (\textit{x}\textsubscript{1}, \textit{y}\textsubscript{2}).
+
+\Needspace{4\baselineskip}
+Try first. At wire 3, which source wire is below the observation point and which is to its left? Find both field directions before taking the force cross product.
+
+\nopagebreak[4]{\small\itshape Answers: see “7.1 Task 16 — Parallel line currents” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{7.2 Task 17 — Coaxial cable}
+
+\Needspace{16\baselineskip}
+Figure 7.2 gives an infinite coaxial cable with 0 \ensuremath{<} \textit{a} \ensuremath{<} \textit{b} \ensuremath{<} \textit{c}. The copper core of radius \textit{a} carries \textit{I}\textsubscript{0} along +\textit{z}. The copper sleeve from \textit{b} to \textit{c} returns the same current along \ensuremath{-}\textit{z}. The copper and the exterior have permeability \textit{μ}\textsubscript{0}. The fill between \textit{a} and \textit{b} has \textit{μ}\textsubscript{2} = \textit{μ}\textsubscript{r,2}\textit{μ}\textsubscript{0} \ensuremath{>} \textit{μ}\textsubscript{0}. Assume uniform DC current density in each metal cross section, with no free sheet currents at the interfaces and no applied background field. Measure \textit{ρ} from the common axis. The flux surface \textit{A}\textsubscript{2} in Figure 7.2b spans the fill at fixed azimuth.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[draw=black!70,fill=FAUblue!25] (3.493,-3.131) circle (2.215);
+\draw[draw=black!40,fill=Paperblue] (3.493,-3.131) circle (1.772);
+\draw[draw=black!70,fill=FAUblue!25] (3.493,-3.131) circle (0.725);
+\draw[black!80] (3.493,-3.131) -- (3.493,-3.856);
+\draw[black!80] (3.565,-3.131) -- (3.421,-3.131);
+\draw[black!80] (3.565,-3.856) -- (3.421,-3.856);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.619,-3.493) {\textit{a}};
+\draw[black!80] (3.493,-3.131) -- (5.028,-4.017);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.428,-4.070) {\textit{b}};
+\draw[black!80] (3.493,-3.131) -- (5.575,-2.373);
+\draw[black!80] (3.469,-3.063) -- (3.518,-3.198);
+\draw[black!80] (5.550,-2.306) -- (5.600,-2.441);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.534,-2.554) {\textit{c}};
+\filldraw[draw=black!80,fill=white] (3.493,-3.131) circle (0.099);
+\fill[FAUblue] (3.493,-3.131) circle (0.032);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.279,-3.348) {\textit{z}};
+\filldraw[draw=black!80,fill=white] (3.115,-2.937) circle (0.099);
+\fill[FAUblue] (3.115,-2.937) circle (0.032);
+\draw[black!55,dashed] (2.752,-2.937) -- (3.010,-2.937);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.626,-2.937) {\textit{I\textsubscript{0}}};
+\draw[draw=black!70,fill=white] (1.511,-2.945) circle (0.101);
+\draw[black!80] (1.447,-3.010) -- (1.576,-2.881);
+\draw[black!80] (1.447,-2.881) -- (1.576,-3.010);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.216,-2.921) {\textit{I\textsubscript{0}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.493,-2.696) {\textit{(1) μ\textsubscript{0}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.493,-1.676) {\textit{(2) μ\textsubscript{2}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.493,-1.133) {\textit{(3) μ\textsubscript{0}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.493,-0.580) {\textit{(4) μ\textsubscript{0}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{The four radial regions.} The positive \textit{z}-axis and the current in the core (1) point towards you. The cross in the return sleeve (3) shows the same current away from you. The fill (2) has permeability \textit{μ}\textsubscript{2}. The core, sleeve and exterior (4) have permeability \textit{μ}\textsubscript{0}.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.932,-1.868) rectangle (4.340,-1.077);
+\draw[-{Stealth[length=4pt]},black!80] (0.932,-2.486) -- (4.749,-2.486);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.839,-2.666) {\textit{z}};
+\draw[-{Stealth[length=4pt]},black!80] (0.932,-2.486) -- (0.932,-0.559);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.806,-0.559) {\textit{ρ}};
+\draw[black!55,dashed] (4.340,-2.486) -- (4.340,-1.868);
+\draw[black!80] (0.860,-1.868) -- (1.004,-1.868);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.806,-1.868) {a};
+\draw[black!80] (0.860,-1.077) -- (1.004,-1.077);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.806,-1.077) {b};
+\draw[black!80] (4.340,-2.414) -- (4.340,-2.558);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.340,-2.684) {l};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.842,-2.666) {0};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.423,-1.473) {\textit{A\textsubscript{2}}};
+\filldraw[draw=black!80,fill=white] (2.295,-1.473) circle (0.099);
+\fill[FAUblue] (2.295,-1.473) circle (0.032);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.485,-1.473) {\textit{n = e\textsubscript{ϕ}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Face-on view of the flux surface.} The strip \textit{A}\textsubscript{2} spans the fill and extends a length \textit{l} parallel to the cable axis. The dot shows the positive azimuthal normal towards the reader, in the direction \textit{e}\textsubscript{\textit{z}} \ensuremath{\times} \textit{e}\textsubscript{ρ}.\par}\end{minipage}
+\end{center}
+
+\textbf{Connected topics} Ampère’s law (§4.3), permeability and interfaces (§4.4) and magnetic flux (§4.2).
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{17a — Find the current density in each conductor}
+
+\Needspace{5\baselineskip}
+Find the signed axial densities \textit{J}\textsubscript{\textit{z}1} and \textit{J}\textsubscript{\textit{z}3}.
+
+\Needspace{4\baselineskip}
+Try first. Sketch the cross section over which each current spreads. Decide how much area to subtract for the hole in the sleeve.
+
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Task 17 — Coaxial cable” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{17b — Find and plot the magnetic field strength}
+
+\Needspace{5\baselineskip}
+Find \textit{H} everywhere and sketch its magnitude against \textit{ρ}.
+
+\Needspace{4\baselineskip}
+Try first. Move a circular Ampèrian path across all four regions. In the return metal, what fraction of the sleeve cross section is inside the path?
+
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Task 17 — Coaxial cable” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{17c — Find the flux through the radial strip}
+
+\Needspace{6\baselineskip}
+Find the flux per unit axial length through \textit{A}\textsubscript{2}, with normal +\textit{e}\textsubscript{ϕ}. Take the strip from \textit{z} = 0 to \textit{z} = \textit{l}.
+
+\Needspace{4\baselineskip}
+Try first. What is the area of a sliver of the strip with radial width d\textit{ρ}? Which permeability converts the field in that sliver to flux density?
+
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Task 17 — Coaxial cable” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{7.1 Task 16 — Parallel line currents}
+
+\begin{workedbox}{16a — Add the two azimuthal fields}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item \Needspace{7\baselineskip}
+For one wire, let \textit{r} point from its axis to the observation point and let \textit{ρ} be the distance. The field circles this wire and has constant strength along each circle. Ampère’s law gives 2\textit{π}\textit{ρ}\textit{H}\textsubscript{ϕ} = \textit{I}\textsubscript{\textit{z}}, where \textit{I}\textsubscript{\textit{z}} is the signed current along +\textit{z}. To express the field along the \textit{x} and \textit{y} axes, write the tangent as \textit{e}\textsubscript{ϕ} = {\small\ensuremath{\dfrac{{e}_{{z}}\, \times \, {r}}{{ρ}}}}.
+
+\begin{equation*}{H}_{\text{wire}}\, =\, \dfrac{{I}_{{z}}}{2{π}{ρ}^{2}}\, ({e}_{{z}}\, \times \, {r})\end{equation*}
+\item Write the squared distances as \textit{ρ}\textsubscript{1}\textsuperscript{2} = (\textit{x} \ensuremath{-} \textit{x}\textsubscript{1})\textsuperscript{2} + \textit{y}\textsuperscript{2} and \textit{ρ}\textsubscript{2}\textsuperscript{2} = \textit{x}\textsuperscript{2} + (\textit{y} \ensuremath{-} \textit{y}\textsubscript{2})\textsuperscript{2}. The rotation \textit{e}\textsubscript{\textit{z}} \ensuremath{\times} \textit{r} sends the \textit{x} component into +\textit{e}\textsubscript{\textit{y}} and the \textit{y} component into \ensuremath{-}\textit{e}\textsubscript{\textit{x}}. Use \textit{I}\textsubscript{1} along +\textit{z} and \ensuremath{-}\textit{I}\textsubscript{2} along +\textit{z}.
+\item \Needspace{5\baselineskip}
+Add the components in air, where the magnetic response is linear. The field has units A/m, is independent of \textit{z}, and is singular on the two ideal source axes.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{H}_{{x}}\, =\, -\dfrac{{I}_{1}{y}}{2{π}{ρ}_{1}^{2}}\, +\, \dfrac{{I}_{2}({y}\, -\, {y}_{2})}{2{π}{ρ}_{2}^{2}}\end{equation*}
+
+\Needspace{4\baselineskip}
+\begin{equation*}{H}_{{y}}\, =\, \dfrac{{I}_{1}({x}\, -\, {x}_{1})}{2{π}{ρ}_{1}^{2}}\, -\, \dfrac{{I}_{2}{x}}{2{π}{ρ}_{2}^{2}}\end{equation*}
+
+\begin{equation*}{H}\, =\, {H}_{{x}}{e}_{{x}}\, +\, {H}_{{y}}{e}_{{y}}\end{equation*}
+\item \Needspace{10\baselineskip}
+Check at the midpoint between the source wires. Both azimuthal fields point down and left there, so their two Cartesian components reinforce.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!55,dashed] (0.972,-1.125) -- (4.764,-1.125);
+\draw[-{Stealth[length=4pt]},black!80] (0.972,-2.874) -- (5.069,-2.874);
+\draw[-{Stealth[length=4pt]},black!80] (0.972,-2.874) -- (0.972,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.776,-0.632) {\textit{h}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.159,-3.054) {\textit{u}};
+\draw[black!80] (1.207,-2.932) -- (1.207,-2.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.207,-3.072) {\ensuremath{-}1};
+\draw[black!80] (2.381,-2.932) -- (2.381,-2.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.381,-3.072) {0};
+\draw[black!80] (2.968,-2.932) -- (2.968,-2.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.968,-3.072) {0.5};
+\draw[black!80] (3.555,-2.932) -- (3.555,-2.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.555,-3.072) {1};
+\draw[black!80] (4.729,-2.932) -- (4.729,-2.815);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.729,-3.072) {2};
+\draw[black!80] (0.913,-2.345) -- (1.031,-2.345);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.787,-2.345) {\ensuremath{-}2};
+\draw[black!80] (0.913,-1.735) -- (1.031,-1.735);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.787,-1.735) {\ensuremath{-}1};
+\draw[black!80] (0.913,-1.125) -- (1.031,-1.125);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.787,-1.125) {0};
+\draw[FAUblue,line width=1.6pt] (1.207,-1.441) -- (1.354,-1.506) -- (1.500,-1.592) -- (1.647,-1.707) -- (1.794,-1.857) -- (1.940,-2.049) -- (2.087,-2.270) -- (2.234,-2.475) -- (2.381,-2.590) -- (2.527,-2.574) -- (2.674,-2.477) -- (2.821,-2.382) -- (2.968,-2.345) -- (3.114,-2.382) -- (3.261,-2.477) -- (3.408,-2.574) -- (3.555,-2.590) -- (3.701,-2.475) -- (3.848,-2.270) -- (3.995,-2.049) -- (4.142,-1.857) -- (4.288,-1.707) -- (4.435,-1.592) -- (4.582,-1.506) -- (4.729,-1.441);
+\draw[black!85,line width=1pt] (1.207,-0.924) -- (1.354,-0.903) -- (1.500,-0.884) -- (1.647,-0.872) -- (1.794,-0.880) -- (1.940,-0.931) -- (2.087,-1.057) -- (2.234,-1.290) -- (2.381,-1.613) -- (2.527,-1.938) -- (2.674,-2.176) -- (2.821,-2.306) -- (2.968,-2.345) -- (3.114,-2.306) -- (3.261,-2.176) -- (3.408,-1.938) -- (3.555,-1.613) -- (3.701,-1.290) -- (3.848,-1.057) -- (3.995,-0.931) -- (4.142,-0.880) -- (4.288,-0.872) -- (4.435,-0.884) -- (4.582,-0.903) -- (4.729,-0.924);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-1.441) {\textit{h\textsubscript{x}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-0.924) {\textit{h\textsubscript{y}}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{A horizontal slice through the midpoint.} For illustration, set \textit{x}\textsubscript{1} = \textit{y}\textsubscript{2} = \textit{d} and \textit{I}\textsubscript{1} = \textit{I}\textsubscript{2} = \textit{I}. Sample at \textit{y} = {\small\ensuremath{\dfrac{{d}}{2}}} with \textit{u} = {\small\ensuremath{\dfrac{{x}}{{d}}}}. Both components are in units of {\small\ensuremath{\dfrac{{I}}{2{π}{d}}}}. At \textit{u} = 0.5 both read \ensuremath{-}2.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.1 Task 16 — Parallel line currents}
+
+\begin{workedbox}{16b — Evaluate the external field at wire 3}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \Needspace{6\baselineskip}
+Wire 3 is a distance \textit{y}\textsubscript{2} above wire 1 and a distance \textit{x}\textsubscript{1} to the right of wire 2. The field of wire 1 points left there. The reversed current of wire 2 makes its field point down. Use the field of these two sources for the force on wire 3, excluding wire 3’s own field.
+
+\begin{equation*}{H}({x}_{1},\, {y}_{2})\, =\, -\dfrac{{I}_{1}}{2{π}{y}_{2}}{e}_{{x}}\, -\, \dfrac{{I}_{2}}{2{π}{x}_{1}}{e}_{{y}}\end{equation*}
+\item \Needspace{5\baselineskip}
+The field is constant along any segment of wire 3 of length \textit{l}. For its current direction +\textit{e}\textsubscript{\textit{z}}, use the straight-wire force law with \textit{B} = \textit{μ}\textsubscript{0}\textit{H}.
+
+\Needspace{4\baselineskip}
+\begin{equation*}\dfrac{{F}_{3}}{{l}}\, =\, {μ}_{0}{I}_{3}({e}_{{z}}\, \times \, {H})\end{equation*}
+
+\begin{equation*}\dfrac{{F}_{3}}{{l}}\, =\, \dfrac{{μ}_{0}{I}_{2}{I}_{3}}{2{π}{x}_{1}}{e}_{{x}}\, -\, \dfrac{{μ}_{0}{I}_{1}{I}_{3}}{2{π}{y}_{2}}{e}_{{y}}\end{equation*}
+\item The force per unit length is in N/m. Check its signs using attraction and repulsion. Currents 1 and 3 run in the same direction, so wire 3 is pulled down towards wire 1. Currents 2 and 3 oppose, so wire 3 is pushed right away from wire 2.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Task 17 — Coaxial cable}
+
+\begin{workedbox}{17a — Divide the signed currents by their areas}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item With the cross-section normal +\textit{e}\textsubscript{\textit{z}}, uniform current density gives \textit{I} = \textit{J}\textsubscript{\textit{z}}\textit{A}. The disk area is \textit{π}\textit{a}\textsuperscript{2}. The sleeve area is the outer disk minus the hole, \textit{π}(\textit{c}\textsuperscript{2} \ensuremath{-} \textit{b}\textsuperscript{2}).
+\item \Needspace{4\baselineskip}
+Use the signed currents +\textit{I}\textsubscript{0} and \ensuremath{-}\textit{I}\textsubscript{0} through those areas.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{J}_{{z}1}\, =\, \dfrac{{I}_{0}}{{π}{a}^{2}}\, \quad \, (0\, \leq \, {ρ}\, <\, {a})\end{equation*}
+
+\begin{equation*}{J}_{{z}3}\, =\, -\dfrac{{I}_{0}}{{π}({c}^{2}\, -\, {b}^{2})}\, \quad \, ({b}\, <\, {ρ}\, \leq \, {c})\end{equation*}
+\item \Needspace{12\baselineskip}
+Multiply each signed density by \textit{e}\textsubscript{\textit{z}} to get the vector in A m\textsuperscript{\ensuremath{-}2}. The bulk fill and exterior carry no current. At \textit{a} and \textit{b} the graph shows the two material-side limits. At \textit{ρ} = \textit{c} use the metal-side value as on the sheet. Check by multiplying the densities by their respective metal areas. The currents sum to zero.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.205,-2.486) -- (5.994,-2.486);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.084,-2.666) {\textit{u}};
+\draw[-{Stealth[length=4pt]},black!80] (1.205,-2.486) -- (1.205,-0.594);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.079,-0.594) {\textit{j}};
+\draw[black!80] (1.133,-0.847) -- (1.277,-0.847);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.079,-0.847) {1};
+\draw[black!80] (1.133,-2.001) -- (1.277,-2.001);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.079,-2.001) {0};
+\draw[black!80] (1.133,-2.232) -- (1.277,-2.232);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.079,-2.232) {\ensuremath{-}0.2};
+\draw[black!80] (2.359,-2.555) -- (2.359,-2.417);
+\draw[black!80] (3.513,-2.555) -- (3.513,-2.417);
+\draw[black!80] (4.667,-2.555) -- (4.667,-2.417);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.359,-2.684) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.513,-2.684) {2};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.667,-2.684) {3};
+\draw[FAUblue,line width=1.6pt] (1.205,-0.847) -- (2.359,-0.847);
+\draw[FAUblue,line width=1.6pt] (2.359,-2.001) -- (3.513,-2.001);
+\draw[FAUblue,line width=1.6pt] (3.513,-2.232) -- (4.667,-2.232);
+\draw[FAUblue,line width=1.6pt] (4.667,-2.001) -- (5.820,-2.001);
+\draw[draw=black!70,fill=white] (2.359,-0.847) circle (0.055);
+\draw[draw=black!70,fill=white] (2.359,-2.001) circle (0.055);
+\draw[draw=black!70,fill=white] (3.513,-2.001) circle (0.055);
+\draw[draw=black!70,fill=white] (3.513,-2.232) circle (0.055);
+\fill[FAUblue] (4.667,-2.232) circle (0.063);
+\draw[draw=black!70,fill=white] (4.667,-2.001) circle (0.055);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Signed current density across the cable.} Use the same illustrative radii as in (b), \textit{b} = 2\textit{a} and \textit{c} = 3\textit{a}. Here \textit{u} = {\small\ensuremath{\dfrac{{ρ}}{{a}}}} and \textit{j} measures \textit{J}\textsubscript{\textit{z}} in units of {\small\ensuremath{\dfrac{{I}_{0}}{{π}{a}^{2}}}}. The sleeve carries the return current over five times the core area, so its level is \ensuremath{-}0.2.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Task 17 — Coaxial cable}
+
+\begin{workedbox}{17b — Count current as the radius grows}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item Cylindrical symmetry makes \textit{H} azimuthal and constant around each circle. Orient the path \textit{C} by the right-hand rule about +\textit{z}. Ampère’s law gives $\oint_{{C}} $ \textit{H} \ensuremath{\cdot} d\textit{s} = 2\textit{π}\textit{ρ}\textit{H}\textsubscript{ϕ} = \textit{I}\textsubscript{\textit{C}}.
+\item \Needspace{5\baselineskip}
+Inside the core, \textit{I}\textsubscript{\textit{C}} = \textit{J}\textsubscript{\textit{z}1}\textit{π}\textit{ρ}\textsuperscript{2}. In the fill, the loop encloses all of \textit{I}\textsubscript{0}. Divide each by the circumference.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{H}_{ϕ}\, =\, \dfrac{{I}_{0}{ρ}}{2{π}{a}^{2}}\, \quad \, (0\, <\, {ρ}\, \leq \, {a})\end{equation*}
+
+\begin{equation*}{H}_{ϕ}\, =\, \dfrac{{I}_{0}}{2{π}{ρ}}\, \quad \, ({a}\, <\, {ρ}\, \leq \, {b})\end{equation*}
+\item \Needspace{5\baselineskip}
+In the sleeve, the enclosed portion of the return cross section is {\small\ensuremath{\dfrac{{ρ}^{2}\, -\, {b}^{2}}{{c}^{2}\, -\, {b}^{2}}}}. Subtract that fraction of \textit{I}\textsubscript{0} from the full inner current and divide by the circumference.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{H}_{ϕ}\, =\, \dfrac{{I}_{0}}{2{π}{ρ}}\dfrac{{c}^{2}\, -\, {ρ}^{2}}{{c}^{2}\, -\, {b}^{2}}\, \quad \, ({b}\, <\, {ρ}\, \leq \, {c})\end{equation*}
+
+Beyond the sleeve (\textit{ρ} \ensuremath{>} \textit{c}), the outgoing and return currents cancel and \textit{H} = 0.
+\item \Needspace{12\baselineskip}
+For \textit{I}\textsubscript{0} \ensuremath{>} 0 the magnitude equals \textit{H}\textsubscript{ϕ} in A/m, with direction +\textit{e}\textsubscript{ϕ} where nonzero. The linear limit gives zero on the axis. At \textit{a}, \textit{b} and \textit{c}, adjoining values agree because there is no free sheet current. Permeability enters through \textit{B} = \textit{μ}\textit{H}.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.068,-2.023) -- (6.516,-2.023);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.606,-2.203) {\textit{u}};
+\draw[-{Stealth[length=4pt]},black!80] (1.068,-2.023) -- (1.068,-0.496);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.942,-0.496) {\textit{h}};
+\draw[black!80] (2.341,-1.951) -- (2.341,-2.095);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.341,-2.221) {1};
+\draw[black!80] (3.614,-1.951) -- (3.614,-2.095);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.614,-2.221) {2};
+\draw[black!80] (4.887,-1.951) -- (4.887,-2.095);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.887,-2.221) {3};
+\draw[black!80] (0.996,-1.387) -- (1.140,-1.387);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.942,-1.387) {0.5};
+\draw[black!80] (0.996,-0.750) -- (1.140,-0.750);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.942,-0.750) {1};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.978,-2.203) {0};
+\draw[FAUblue,line width=1.6pt] (1.068,-2.023) -- (2.341,-0.750);
+\draw[FAUblue,line width=1.6pt] (2.341,-0.750) -- (2.421,-0.825) -- (2.500,-0.892) -- (2.580,-0.951) -- (2.659,-1.005) -- (2.739,-1.053) -- (2.818,-1.097) -- (2.898,-1.138) -- (2.977,-1.174) -- (3.057,-1.208) -- (3.137,-1.240) -- (3.216,-1.269) -- (3.296,-1.296) -- (3.375,-1.321) -- (3.455,-1.344) -- (3.534,-1.366) -- (3.614,-1.387);
+\draw[FAUblue,line width=1.6pt] (3.614,-1.387) -- (3.693,-1.437) -- (3.773,-1.486) -- (3.852,-1.532) -- (3.932,-1.577) -- (4.012,-1.621) -- (4.091,-1.663) -- (4.171,-1.704) -- (4.250,-1.743) -- (4.330,-1.781) -- (4.409,-1.818) -- (4.489,-1.855) -- (4.568,-1.890) -- (4.648,-1.924) -- (4.727,-1.958) -- (4.807,-1.991) -- (4.887,-2.023);
+\draw[FAUblue,line width=1.6pt] (4.887,-2.023) -- (6.287,-2.023);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Coaxial field magnitude.} Illustrative radii are \textit{b} = 2\textit{a} and \textit{c} = 3\textit{a}. The horizontal axis is \textit{u} = {\small\ensuremath{\dfrac{{ρ}}{{a}}}}. The vertical axis \textit{h} gives the magnitude in units of {\small\ensuremath{\dfrac{{I}_{0}}{2{π}{a}}}}. The graph rises linearly to 1 at the core surface, falls to 0.5 at the sleeve’s inner surface, and reaches zero at its outer surface.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Task 17 — Coaxial cable}
+
+\begin{workedbox}{17c — Integrate across the magnetic fill}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Each sliver has length \textit{l} along the axis and width d\textit{ρ} along the radius. Its area vector is d\textit{A} = \textit{e}\textsubscript{ϕ}\textit{l} d\textit{ρ}. Use \textit{B} = \textit{μ}\textsubscript{2}\textit{H} because the strip lies in the magnetic fill.
+
+\begin{equation*}{B}_{2}\, =\, \dfrac{{μ}_{2}{I}_{0}}{2{π}{ρ}}{e}_{ϕ}\end{equation*}
+\item \Needspace{4\baselineskip}
+The flux integral uses \textit{B}\textsubscript{2} \ensuremath{\cdot} d\textit{A}. Divide by \textit{l} and integrate the radial dependence.
+
+\Needspace{4\baselineskip}
+\begin{equation*}\dfrac{{Φ}_{2}}{{l}}\, =\, \dfrac{{μ}_{2}{I}_{0}}{2{π}}\int_{{a}}^{{b}} \dfrac{\mathrm{d}{ρ}}{{ρ}}\end{equation*}
+
+\begin{equation*}\dfrac{{Φ}_{2}}{{l}}\, =\, \dfrac{{μ}_{2}{I}_{0}}{2{π}}\, \ln \left(\dfrac{{b}}{{a}}\right)\end{equation*}
+\item The result is positive in Wb/m for the drawn normal and current. As \textit{b} approaches \textit{a}, the logarithm tends to zero, consistent with the strip shrinking away.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on EE 1, Exercise 7, Tasks 16 and 17, pp. 42–43, with paraphrased questions and redrawn figures. Check course details against the official material. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
