@@ -122,12 +122,13 @@
       dot(svg, cx, cy);
       if (phase > 0.85) text(svg, s.sum, 280, 326, 15, tok("--act"), "middle", 800);
     } else {
-      reset(svg, "A mesh of four parts with voltage arrows, travelled clockwise");
+      reset(svg, "A closed loop with voltage arrows, travelled clockwise");
       var L = 150, R = 410, T = 70, B = 270, spots = { left: [L, 170], top: [280, T], right: [R, 170], bottom: [280, B] };
       wire(svg, [[L, T], [R, T], [R, B], [L, B], [L, T]]);
       s.items.forEach(function (it) {
         var p = spots[it.pos], v = it.pos === "left" || it.pos === "right";
-        if (it.kind === "src") vsrc(svg, p[0], p[1], ""); else res(svg, p[0], p[1], v ? "v" : "h", "", "");
+        if (it.kind === "src") vsrc(svg, p[0], p[1], "");
+        else if (it.kind === "res") res(svg, p[0], p[1], v ? "v" : "h", "", "");
         // clockwise travel: up on the left, right along the top, down on the right, left along the bottom
         var dir = { left: [0, -1], top: [1, 0], right: [0, 1], bottom: [-1, 0] }[it.pos], sg = it.along ? 1 : -1, off = { left: [-40, 0], top: [0, -30], right: [40, 0], bottom: [0, 32] }[it.pos];
         var ax = p[0] + off[0], ay = p[1] + off[1], dx = dir[0] * sg * 22, dy = dir[1] * sg * 22;
@@ -165,7 +166,12 @@
       if (loaded) { wire(svg, [[220, 170], [310, 170], [310, 290], [220, 290]]); res(svg, 310, 230, "v", "R_L = " + fmt(s.RL, "Ω"), "e"); }
       else { wire(svg, [[220, 170], [290, 170]]); node("circle", { cx: 294, cy: 170, r: 4, fill: tok("--paper"), stroke: tok("--ink"), "stroke-width": 2 }, svg); text(svg, "no load", 302, 175, 13, tok("--muted")); }
       var U2 = P.divider(s.U, s.R1, s.R2, s.RL), Uun = P.divider(s.U, s.R1, s.R2, Infinity), I = s.U / (s.R1 + P.par(s.R2, s.RL));
-      if (phase > 0) flow(svg, [[80, 290], [80, 50], [220, 50], [220, 170]], I, phase, s.U / (s.R1 + s.R2));
+      if (phase > 0) {
+        var scale = s.U / (s.R1 + s.R2);
+        flow(svg, [[80, 290], [80, 50], [220, 50], [220, 170]], I, phase, scale);
+        flow(svg, [[220, 170], [220, 290], [80, 290]], U2 / s.R2, phase, scale);
+        if (loaded) flow(svg, [[220, 170], [310, 170], [310, 290], [220, 290]], U2 / s.RL, phase, scale);
+      }
       // bars: unloaded tap voltage as an outline, this tap voltage filling up
       var bx = 430, by = 290, H = 220, Y = function (u) { return by - H * u / s.U; };
       line(svg, bx - 30, by, bx + 90, by, tok("--muted"), 1.5);
@@ -273,20 +279,20 @@
         "Kirchhoff’s current law: what flows in flows out, so 5 A = 2 A + I₃ and I₃ = 3 A, along its outward arrow. 7 A adds all the currents regardless of direction.",
         { type: "node", wires: [{ label: "I₁", value: 5, inward: true }, { label: "I₂", value: 2, inward: false }, { label: "I₃", value: null, inward: false }], answerValue: 3, sum: "in 5 A = out 2 A + 3 A" },
         function () { return String(P.kclOut([5], [2])); }),
-      ch("kirchhoff", "kcl-sign", "3.4", "A negative current", "2 A flows in on I₁ and 3 A flows out on I₂. I₃’s arrow points in. What value does I₃ take?",
+      ch("kirchhoff", "kcl-sign", "3.4", "An inward reference arrow", "2 A flows in on I₁ and 3 A flows out on I₂. I₃’s arrow points in. What value does I₃ take?",
         [option("1", "1 A"), option("-1", "−1 A"), option("5", "5 A")], "1",
-        "Count inward arrows positive: I₁ + I₃ − I₂ = 0, so I₃ = 3 A − 2 A = 1 A, flowing in as its arrow says. A negative value would only appear if the arrow pointed the wrong way.",
+        "Count inward arrows positive: I₁ + I₃ − I₂ = 0, so I₃ = 3 A − 2 A = 1 A, flowing in along its arrow. With an outward reference arrow, the same inward current would read −1 A.",
         { type: "node", wires: [{ label: "I₁", value: 2, inward: true }, { label: "I₂", value: 3, inward: false }, { label: "I₃", value: null, inward: true }], answerValue: 1, sum: "in 2 A + 1 A = out 3 A" },
         function () { return String(-P.kclOut([2], [3])); }),
       ch("kirchhoff", "kvl-close", "3.4", "Voltage round a mesh", "A 10 V source drives a mesh. Travelling clockwise, U₀ points against the travel; U₁ = 4 V and U₂ point along it, and U₃ = 0 V across a wire. What is U₂?",
         [option("14", "14 V"), option("6", "6 V"), option("-6", "−6 V")], "6",
         "Kirchhoff’s voltage law, clockwise: −U₀ + U₁ + U₂ + U₃ = 0, so U₂ = 10 V − 4 V = 6 V. The source voltage is shared out round the loop; adding it to U₁ gives 14 V, which breaks the law.",
-        { type: "mesh", items: [{ pos: "left", kind: "src", label: "U₀", value: 10, along: false }, { pos: "top", kind: "res", label: "U₁", value: 4, along: true }, { pos: "right", kind: "res", label: "U₂", value: null, along: true }, { pos: "bottom", kind: "res", label: "U₃", value: 0, along: true }], answerValue: 6, sum: "−10 V + 4 V + 6 V + 0 V = 0" },
+        { type: "mesh", items: [{ pos: "left", kind: "src", label: "U₀", value: 10, along: false }, { pos: "top", kind: "res", label: "U₁", value: 4, along: true }, { pos: "right", kind: "res", label: "U₂", value: null, along: true }, { pos: "bottom", kind: "wire", label: "U₃", value: 0, along: true }], answerValue: 6, sum: "−10 V + 4 V + 6 V + 0 V = 0" },
         function () { return String(P.kvlClose([[10, -1], [4, 1], [0, 1]], 1)); }),
       ch("kirchhoff", "kvl-against", "3.4", "An arrow against the travel", "The same mesh, but U₂’s arrow now points against the travel direction. What value does U₂ take?",
         [option("6", "6 V, the same as before"), option("14", "14 V"), option("-6", "−6 V")], "-6",
         "With the arrow reversed, U₂ enters the clockwise sum with a minus sign: −10 V + 4 V − U₂ + 0 = 0, so U₂ = −6 V. The physical voltage is unchanged; only the reference arrow flipped, so the sign flips.",
-        { type: "mesh", items: [{ pos: "left", kind: "src", label: "U₀", value: 10, along: false }, { pos: "top", kind: "res", label: "U₁", value: 4, along: true }, { pos: "right", kind: "res", label: "U₂", value: null, along: false }, { pos: "bottom", kind: "res", label: "U₃", value: 0, along: true }], answerValue: -6, sum: "−10 V + 4 V − (−6 V) + 0 V = 0" },
+        { type: "mesh", items: [{ pos: "left", kind: "src", label: "U₀", value: 10, along: false }, { pos: "top", kind: "res", label: "U₁", value: 4, along: true }, { pos: "right", kind: "res", label: "U₂", value: null, along: false }, { pos: "bottom", kind: "wire", label: "U₃", value: 0, along: true }], answerValue: -6, sum: "−10 V + 4 V − (−6 V) + 0 V = 0" },
         function () { return String(P.kvlClose([[10, -1], [4, 1], [0, 1]], -1)); }),
     ],
     dividers: [
@@ -319,8 +325,8 @@
         function () { var best = 0, bestP = 0; [0.5, 1, 2, 4, 8, 16, 32].forEach(function (r) { var p = P.loadPower(12, 4, r); if (p > bestP) { bestP = p; best = r; } }); return String(best); }),
       ch("power", "power-max", "3.5", "Maximum power", "How much power does that matched 4 Ω load take from the 12 V, 4 Ω source?",
         [option("36", "36 W"), option("9", "9 W"), option("18", "18 W")], "9",
-        "At R_L = Rᵢ the current is 12 V ÷ 8 Ω = 1.5 A and the load gets 1.5 A · 1.5 A · 4 Ω = 9 W = U₀² ÷ 4Rᵢ. 36 W is U₀² ÷ Rᵢ, what the source would turn into heat in its own Rᵢ with the terminals shorted.",
-        { U0: 12, Ri: 4, RL: 4, from: 0.25, note: "P_{L,max} = U₀² ÷ 4Rᵢ = 9 W" },
+        "At R_L = Rᵢ the current is 12 V ÷ 8 Ω = 1.5 A and the load gets 1.5 A · 1.5 A · 4 Ω = 9 W = U₀² ÷ (4Rᵢ). 36 W is U₀² ÷ Rᵢ, what the source would turn into heat in its own Rᵢ with the terminals shorted.",
+        { U0: 12, Ri: 4, RL: 4, from: 0.25, note: "P_{L,max} = U₀² ÷ (4Rᵢ) = 9 W" },
         function () { return String(P.maxPower(12, 4)); }),
       ch("power", "power-eta", "3.5", "Efficiency at the peak", "At maximum power transfer, what share of the source’s power reaches the load?",
         [option("50", "50 %"), option("100", "100 %, all of it"), option("25", "25 %")], "50",
@@ -399,7 +405,7 @@
       var U0 = from([6, 10, 12, 20, 24]), Ri = from([1, 2, 4, 5, 8]), right = fmt(P.maxPower(U0, Ri), "W");
       return ch("power", "gen-power", "3.5", "Maximum power", "A source has U₀ = " + fmt(U0, "V") + " and Rᵢ = " + fmt(Ri, "Ω") + ". What is the most power a load can take?",
         mix(right, [fmt(U0 * U0 / Ri, "W"), fmt(U0 * U0 / (2 * Ri), "W"), fmt(U0 / (4 * Ri), "W")]), right,
-        "The best load is R_L = Rᵢ = " + fmt(Ri, "Ω") + ", and then P_L,max = U₀² ÷ 4Rᵢ = (" + fmt(U0, "V") + ")² ÷ " + fmt(4 * Ri, "Ω") + " = " + right + ". U₀² ÷ Rᵢ forgets that the load only gets a quarter of that, and U₀ ÷ 4Rᵢ forgets the square.",
+        "The best load is R_L = Rᵢ = " + fmt(Ri, "Ω") + ", and then P_L,max = U₀² ÷ (4Rᵢ) = (" + fmt(U0, "V") + ")² ÷ " + fmt(4 * Ri, "Ω") + " = " + right + ". U₀² ÷ Rᵢ forgets that the load only gets a quarter of that, and U₀ ÷ (4Rᵢ) forgets the square.",
         { U0: U0, Ri: Ri, RL: Ri, from: Ri / 10, note: "R_L = Rᵢ: P_{L,max} = " + right });
     },
     nodal: function () {

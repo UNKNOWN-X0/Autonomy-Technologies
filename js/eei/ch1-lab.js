@@ -150,6 +150,7 @@
           }).concat([Math.hypot(tot[0], tot[1])])
         ),
         unit = 70 / big; // the longest arrow is 70 px; all share this linear scale
+      if (!isFinite(big) || big === 0) return;
       function vec(x0, y0, v, color, width, dash) {
         var x1 = x0 + v[0] * unit,
           y1 = y0 - v[1] * unit,
@@ -213,6 +214,7 @@
               c = g[j + 1][i + 1],
               d = g[j + 1][i],
               pts = [];
+            if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !isFinite(d)) continue;
             if (a > L !== b > L) pts.push([i + (L - a) / (b - a), j]);
             if (b > L !== c > L) pts.push([i + 1, j + (L - b) / (c - b)]);
             if (d > L !== c > L) pts.push([i + (L - d) / (c - d), j + 1]);
@@ -249,12 +251,12 @@
           for (var s = 0; s < 700; s++) {
             var e1 = P.field(st.charges, x, y),
               m1 = Math.hypot(e1[0], e1[1]);
-            if (m1 < 1e-3) break;
+            if (!isFinite(m1) || m1 < 1e-3) break;
             var mx = x + (dir * h * e1[0]) / m1 / 2,
               my = y + (dir * h * e1[1]) / m1 / 2,
               e2 = P.field(st.charges, mx, my),
               m2 = Math.hypot(e2[0], e2[1]);
-            if (m2 < 1e-3) break;
+            if (!isFinite(m2) || m2 < 1e-3) break;
             x += (dir * h * e2[0]) / m2;
             y += (dir * h * e2[1]) / m2;
             path.push([x, y]);
@@ -301,7 +303,7 @@
           var wpt = toWorld(px, py),
             e = P.field(st.charges, wpt[0], wpt[1]),
             m = Math.hypot(e[0], e[1]);
-          if (m < 1) continue;
+          if (!isFinite(m) || m < 1) continue;
           var t = Math.atan2(-e[1], e[0]),
             len = 11;
           ctx.globalAlpha = Math.max(0.15, Math.min(1, Math.log10(m) / 4.5));
@@ -705,7 +707,7 @@
               paint();
             });
           },
-          why: "Halfway, the + charge pushes a positive probe away (to the right) and the − charge pulls it in (also to the right). The two fields point the same way, so they add: E = 2·kQ/r<sup>2</sup> ≈ 3.67 kV/m toward the − charge. Fields cancel only between charges of the same sign.",
+          why: "Halfway, the + charge pushes a positive probe away (to the right) and the − charge pulls it in (also to the right). The two fields point the same way, so they add: E = 2·kQ/r<sup>2</sup> ≈ 3.67 kV/m toward the − charge. Between two charges, cancellation requires the charges to have the same sign.",
         },
         {
           id: "two-paths",
@@ -1365,7 +1367,7 @@
               })
               .then(syncControls);
           },
-          why: "Q is fixed, so D is the same everywhere. Inside the dielectric the field drops to E/ε<sub>r</sub>; inside metal it is zero. Over the same 2 mm, less field means less voltage: 100 V → 62.5 V with the dielectric, 50 V with metal. Empty gap > dielectric > metal.",
+          why: "At fixed Q the field in the air stays the same. In the dielectric, D matches the air value and E drops by a factor ε<sub>r</sub>. In the metal, both E and D are zero. Adding the voltage drops across the air and slab gives 62.5 V with dielectric and 50 V with metal, down from 100 V with air alone.",
         },
         {
           id: "fill-energy",
@@ -1931,8 +1933,10 @@
         var nsig = Math.min(14, Math.round(Math.abs(st.sigma) * 8) + 2);
         for (var k = 0; k < nsig; k++) text(st.sigma > 0 ? "+" : "−", bx, 34 + ((k + 0.5) * (topH - 40)) / nsig, { size: 12, color: fau });
       }
-      // field lines: parallel in medium 1, refracted in medium 2 (direction of E)
+      // Draw each field on its own side. A negative normal field on side 2 points into the sheet.
       var a1 = (st.a1 * Math.PI) / 180,
+        // Ignore numerical residue when the sheet charge exactly cancels the normal field.
+        hasField2 = r.E2 > 1e-12,
         d1 = [Math.cos(a1), -Math.sin(a1)],
         m2 = Math.hypot(r.En2, r.Et) || 1,
         d2 = [r.En2 / m2, -r.Et / m2],
@@ -1955,10 +1959,24 @@
         ctx.moveTo(bx - 40 * d1[0], y - 40 * d1[1]);
         ctx.lineTo(bx, y);
         ctx.stroke();
-        arrowTo(bx, y, bx + 70 * d2[0], y + 70 * d2[1], main ? ink : muted, main ? 2.4 : 1.4);
+        if (Math.abs(r.En2) < 1e-12) {
+          if (hasField2) {
+            var x = bx + ((i + 1) * bx) / (lines + 1);
+            arrowTo(x, topH, x, cy, main ? ink : muted, main ? 2.4 : 1.4);
+            ctx.beginPath();
+            ctx.moveTo(x, cy);
+            ctx.lineTo(x, 26);
+            ctx.stroke();
+          }
+          return;
+        }
+        var side = Math.sign(r.En2),
+          tip = [bx + side * 70 * d2[0], y + side * 70 * d2[1]];
+        if (side > 0) arrowTo(bx, y, tip[0], tip[1], main ? ink : muted, main ? 2.4 : 1.4);
+        else arrowTo(tip[0], tip[1], bx, y, main ? ink : muted, main ? 2.4 : 1.4);
         ctx.beginPath();
-        ctx.moveTo(bx + 70 * d2[0], y + 70 * d2[1]);
-        ctx.lineTo(bx + L * d2[0], y + L * d2[1]);
+        ctx.moveTo(tip[0], tip[1]);
+        ctx.lineTo(bx + side * L * d2[0], y + side * L * d2[1]);
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
@@ -1993,8 +2011,10 @@
         t1y = yc + r.Et * kk;
       comp(t1x, t1y, bx, t1y, nCol, "En1", (t1x + bx) / 2, t1y + 12);
       comp(bx, t1y, bx, yc, tCol, "Et", bx - 16, (t1y + yc) / 2);
-      comp(bx, yc, bx + r.En2 * kk, yc, nCol, "En2", bx + Math.max(r.En2 * kk, 18) + 16, yc + 13);
-      comp(bx + r.En2 * kk, yc, bx + r.En2 * kk, yc - r.Et * kk, tCol, "Et", bx + r.En2 * kk + 16, yc - (r.Et * kk) / 2);
+      var n2Start = bx - Math.min(r.En2, 0) * kk,
+        n2End = bx + Math.max(r.En2, 0) * kk;
+      comp(n2Start, yc, n2End, yc, nCol, "En2", (n2Start + n2End) / 2, yc + 13);
+      comp(n2End, yc, n2End, yc - r.Et * kk, tCol, "Et", n2End + 16, yc - (r.Et * kk) / 2);
       // the normal and both angles at the main line
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = ink;
@@ -2007,14 +2027,16 @@
       text("normal", bx + 112, yc + 12, { size: 11, weight: 600, color: muted, align: "left" });
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(bx, yc, 46, Math.PI, Math.PI + a1, false);
+      ctx.arc(bx, yc, 46, Math.PI - a1, Math.PI, false);
       ctx.stroke();
       text("α1 = " + st.a1.toFixed(0) + "°", bx - 54 - 22, yc + 14, { size: 12 });
       var a2 = (r.a2 * Math.PI) / 180;
-      ctx.beginPath();
-      ctx.arc(bx, yc, 52, -a2, 0, false);
-      ctx.stroke();
-      text("α2 = " + r.a2.toFixed(0) + "°", bx + 60 + 22, yc - 14, { size: 12 });
+      if (hasField2) {
+        ctx.beginPath();
+        ctx.arc(bx, yc, 52, -a2, 0, false);
+        ctx.stroke();
+        text("α2 = " + r.a2.toFixed(0) + "°", bx + 60 + 22, yc - 14, { size: 12 });
+      }
       ctx.restore();
 
       // paired bars: side 1 against side 2 for the normal E, normal D and tangential E
@@ -2049,7 +2071,7 @@
         });
       });
       out.E2.textContent = P.fmt(r.E2, "V/m");
-      out.a2.textContent = r.a2.toFixed(1) + "°";
+      out.a2.textContent = hasField2 ? r.a2.toFixed(1) + "°" : "—";
       out.En2.textContent = P.fmt(r.En2, "V/m");
       out.Dn.textContent = P.fmt(r.Dn1, "C/m²") + " → " + P.fmt(r.Dn2, "C/m²");
     }
@@ -2213,7 +2235,7 @@
               paint();
             }).then(syncControls);
           },
-          why: "The jump condition is D<sub>n2</sub> − D<sub>n1</sub> = σ<sub>A</sub>. Positive σ adds to the normal D on the far side, while the tangential E is untouched, so the line turns toward the normal (here from 45° to 22.5°). Negative σ would turn it away.",
+          why: "The jump condition is D<sub>n2</sub> − D<sub>n1</sub> = σ<sub>A</sub>. Positive σ<sub>A</sub> increases the normal D on side 2. The tangential E stays the same, so the angle shrinks from 45° to about 22.5°. If σ<sub>A</sub> is negative enough to reverse the normal component, lines can end at the sheet from both sides.",
         },
       ],
     });
@@ -2517,7 +2539,7 @@
           reveal: function () {
             return sweep(10, 20);
           },
-          why: "Outside, the enclosed charge no longer grows, but the surface 2πρl does. So D = ρ<sub>V</sub>a<sup>2</sup>/(2ρ) falls as 1/ρ: half at 2a. Not 1/ρ<sup>2</sup> as for a point charge, because a cylinder's surface grows only with ρ.",
+          why: "Outside, the enclosed charge no longer grows, but the surface 2πρl does. The radial component D<sub>ρ</sub> = ϱ<sub>V</sub>a<sup>2</sup>/(2ρ) falls as 1/ρ and halves at 2a.",
         },
         {
           id: "peak",
@@ -2540,7 +2562,7 @@
           reveal: function () {
             return sweep(0, 30, 2400);
           },
-          why: "Inside, the enclosed charge grows like ρ<sup>2</sup> while the surface grows like ρ, so D = ρ<sub>V</sub>ρ/2 rises linearly. Outside it falls as 1/ρ. The two formulas meet at ρ = a, where D peaks at ρ<sub>V</sub>a/2. On the axis D is zero: nothing is enclosed.",
+          why: "Inside, the enclosed charge grows like ρ<sup>2</sup> while the surface grows like ρ, so D<sub>ρ</sub> = ϱ<sub>V</sub>ρ/2 rises linearly. Outside it falls as 1/ρ. The two formulas meet at ρ = a, where D<sub>ρ</sub> peaks at ϱ<sub>V</sub>a/2. On the axis D is zero.",
         },
         {
           id: "quarter",
@@ -2559,7 +2581,7 @@
           reveal: function () {
             return sweep(10, 5);
           },
-          why: "The enclosed charge per length is ρ<sub>V</sub>πρ<sup>2</sup>, so it scales with the cross-section: (1/2)<sup>2</sup> = 1/4. An eighth would be a sphere (volume ∝ r<sup>3</sup>), not a long cylinder.",
+          why: "The enclosed charge per length is ϱ<sub>V</sub>πρ<sup>2</sup>, so it scales with the cross-section: (1/2)<sup>2</sup> = 1/4.",
         },
         {
           id: "dielectric",
