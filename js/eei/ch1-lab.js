@@ -150,6 +150,7 @@
           }).concat([Math.hypot(tot[0], tot[1])])
         ),
         unit = 70 / big; // the longest arrow is 70 px; all share this linear scale
+      if (!isFinite(big) || big === 0) return;
       function vec(x0, y0, v, color, width, dash) {
         var x1 = x0 + v[0] * unit,
           y1 = y0 - v[1] * unit,
@@ -213,6 +214,7 @@
               c = g[j + 1][i + 1],
               d = g[j + 1][i],
               pts = [];
+            if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !isFinite(d)) continue;
             if (a > L !== b > L) pts.push([i + (L - a) / (b - a), j]);
             if (b > L !== c > L) pts.push([i + 1, j + (L - b) / (c - b)]);
             if (d > L !== c > L) pts.push([i + (L - d) / (c - d), j + 1]);
@@ -249,12 +251,12 @@
           for (var s = 0; s < 700; s++) {
             var e1 = P.field(st.charges, x, y),
               m1 = Math.hypot(e1[0], e1[1]);
-            if (m1 < 1e-3) break;
+            if (!isFinite(m1) || m1 < 1e-3) break;
             var mx = x + (dir * h * e1[0]) / m1 / 2,
               my = y + (dir * h * e1[1]) / m1 / 2,
               e2 = P.field(st.charges, mx, my),
               m2 = Math.hypot(e2[0], e2[1]);
-            if (m2 < 1e-3) break;
+            if (!isFinite(m2) || m2 < 1e-3) break;
             x += (dir * h * e2[0]) / m2;
             y += (dir * h * e2[1]) / m2;
             path.push([x, y]);
@@ -301,7 +303,7 @@
           var wpt = toWorld(px, py),
             e = P.field(st.charges, wpt[0], wpt[1]),
             m = Math.hypot(e[0], e[1]);
-          if (m < 1) continue;
+          if (!isFinite(m) || m < 1) continue;
           var t = Math.atan2(-e[1], e[0]),
             len = 11;
           ctx.globalAlpha = Math.max(0.15, Math.min(1, Math.log10(m) / 4.5));
