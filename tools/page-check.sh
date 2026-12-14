@@ -4,7 +4,8 @@
 # For a guide, appendix, exercise or tutorial page it regenerates the .tex and .pdf from the HTML (the HTML is
 # the single source), scans the LaTeX log, renders a contact sheet of the PDF pages, runs tools/check-guide.py
 # (which fails on errors; a quotient still written with "/" also fails here), then the workspace browser probe.
-# For a lab page it checks the lab through its guide and probes the lab. Prints PASS/FAIL/SKIP; exit 1 on any FAIL.
+# For a lab page it checks the lab through its guide and probes the lab. About pages only run the browser probe.
+# Prints PASS/FAIL/SKIP; exit 1 on any FAIL.
 # The probe tests the checkout this script runs from: in the main folder it uses the workspace preview server
 # (8765); in any other checkout (a git worktree) it serves that checkout on a free loopback port for the probe
 # and stops it on exit. BrowserTests is $BROWSERTESTS or ~/Developer/BrowserTests. The PASS/FAIL line names the URL.
@@ -33,6 +34,9 @@ mkdir -p "$out"
 echo "== $page"
 
 case "$page" in
+  about/*.html)
+    skip "pdf: about pages have no print copy"
+    checked="" ;;
   *-lab.html)
     guide=${page%-lab.html}.html
     [ -f "$guide" ] || { fail "lab has no guide beside it ($guide)"; exit 1; }
@@ -96,15 +100,19 @@ PY
     fi ;;
 esac
 
-# Search index follows the HTML source, so rebuild it whenever a page check runs.
-if python3 -I tools/build-search.py; then pass "search index: rebuilt from authored pages"; else fail "search index: build failed"; fi
+if [ -n "$checked" ]; then
+  # Search index follows the course HTML source and is checked by check-guide.
+  if python3 -I tools/build-search.py; then pass "search index: rebuilt from authored pages"; else fail "search index: build failed"; fi
 
-# check-guide: errors fail; the "/" quotient warning fails too, because the Signs rule is firm. Other warnings are shown.
-cg=$(python3 -I tools/check-guide.py "$checked" 2>&1); rc=$?
-echo "$cg" | sed -n '2,$p' | sed 's/^/      /'
-if [ $rc != 0 ]; then fail "check-guide: errors (above)"
-elif echo "$cg" | grep -q 'written with "/"'; then fail "check-guide: quotients still written with \"/\" (run python3 -I tools/stack-fractions.py $checked)"
-else pass "check-guide: $(echo "$cg" | head -1 | sed 's/^[^:]*: //')"; fi
+  # check-guide: errors fail; the "/" quotient warning fails too, because the Signs rule is firm. Other warnings are shown.
+  cg=$(python3 -I tools/check-guide.py "$checked" 2>&1); rc=$?
+  echo "$cg" | sed -n '2,$p' | sed 's/^/      /'
+  if [ $rc != 0 ]; then fail "check-guide: errors (above)"
+  elif echo "$cg" | grep -q 'written with "/"'; then fail "check-guide: quotients still written with \"/\" (run python3 -I tools/stack-fractions.py $checked)"
+  else pass "check-guide: $(echo "$cg" | head -1 | sed 's/^[^:]*: //')"; fi
+else
+  skip "check-guide: about pages are outside the course guide checks"
+fi
 
 if [ $probe = 1 ]; then
   bt=${BROWSERTESTS:-$HOME/Developer/BrowserTests}
