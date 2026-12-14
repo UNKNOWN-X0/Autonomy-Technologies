@@ -8,7 +8,7 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-**Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#68](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/68)). Chapters 1 to 5 have guides, labs and worked solutions checked against the course slides and sheets, and so do the exercise and tutorial sheets supplied so far. Tutorials 12 and 13 (complex numbers, AC networks) have worked solutions, but no chapter guide covers their topic yet, because those slides have not arrived. *Done when* each chapter the course delivers has a guide, a lab and worked solutions checked against its slides, and Tutorials 12 and 13 are re-checked against the AC chapter and linked to it.
+**Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79)). Chapters 1 to 5 have guides, labs and worked solutions checked against the course slides and sheets, and so do the exercise and tutorial sheets supplied so far. Tutorials 12 and 13 (complex numbers, AC networks) have worked solutions, but no chapter guide covers their topic yet, because those slides have not arrived. *Done when* each chapter the course delivers has a guide, a lab and worked solutions checked against its slides, and Tutorials 12 and 13 are re-checked against the AC chapter and linked to it.
 
 ## Next
 
