@@ -1,0 +1,719 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · EEI · Exercise 10}
+\fancyhead[R]{\small\sffamily Exercise 10: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Exercise 10: Worked solutions}
+\author{Electrical Engineering I \ensuremath{\cdot} Module 92315 \ensuremath{\cdot} Exercise 10\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Find the circuit of two coupled copper lines, then use rotating flux to predict a voltmeter reading.}
+
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{10.1 Task 22 — Coupled double lines}
+
+\Needspace{9\baselineskip}
+\textbf{Connected topics} Long straight-wire field (§4.3) \ensuremath{\cdot} Double-line inductance (§4.6) \ensuremath{\cdot} Self-induction (§5.2.1) \ensuremath{\cdot} Inductive coupling (§5.4.1)
+
+\Needspace{11\baselineskip}
+Figure 10.1 shows two long, coplanar loops of round copper wire. Each wire has diameter 2\textit{c}, with \textit{c} = 1 mm. Each long side has length \textit{l} = 5 m. The wire axes in a pair are \textit{a} = 1 cm apart. The left axes of the two pairs are \textit{b} = 2.5 cm apart. Positive \textit{i}\textsubscript{1} and \textit{i}\textsubscript{2} run down the right sides, so both loops have clockwise contours and inward normals. The source voltage arrows point left, against the clockwise traversal across the top.
+
+\Needspace{12\baselineskip}
+Use the long-line approximation. Ignore the resistance and flux contributions of the short ends and source leads, as well as capacitive effects. Assume uniform current density (low frequency, with negligible skin and proximity effects), with copper and its surroundings magnetically approximated by \textit{μ}\textsubscript{0}. Let \textit{x} increase to the right from the first wire axis.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (1.487,-0.975) -- (1.487,-3.265) -- (2.753,-3.265) -- (2.753,-0.975);
+\draw[black!80] (4.652,-0.975) -- (4.652,-3.265) -- (5.918,-3.265) -- (5.918,-0.975);
+\draw[black!80] (1.487,-0.975) -- (1.909,-0.975);
+\draw[black!80] (2.331,-0.975) -- (2.753,-0.975);
+\draw[black!80] (2.120,-0.975) circle (0.211);
+\draw[-{Stealth[length=4pt]},black!80] (2.253,-0.975) -- (1.987,-0.975);
+\draw[black!80] (4.652,-0.975) -- (5.074,-0.975);
+\draw[black!80] (5.496,-0.975) -- (5.918,-0.975);
+\draw[black!80] (5.285,-0.975) circle (0.211);
+\draw[-{Stealth[length=4pt]},black!80] (5.418,-0.975) -- (5.152,-0.975);
+\draw[-{Stealth[length=4pt]},black!80] (2.753,-1.728) -- (2.753,-2.331);
+\draw[-{Stealth[length=4pt]},black!80] (5.918,-1.728) -- (5.918,-2.331);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.060,-2.012) {\textit{i\textsubscript{1}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.225,-2.012) {\textit{i\textsubscript{2}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.120,-0.517) {\textit{u\textsubscript{1}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.285,-0.517) {\textit{u\textsubscript{2}}};
+\draw[black!80] (0.956,-3.265) -- (0.956,-0.975);
+\draw[black!80] (0.884,-3.265) -- (1.028,-3.265);
+\draw[black!80] (0.884,-0.975) -- (1.028,-0.975);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.830,-2.120) {\textit{l}};
+\draw[black!80] (1.487,-2.807) -- (2.753,-2.807);
+\draw[black!80] (1.487,-2.735) -- (1.487,-2.879);
+\draw[black!80] (2.753,-2.735) -- (2.753,-2.879);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.120,-2.609) {\textit{a}};
+\draw[black!80] (4.652,-2.807) -- (5.918,-2.807);
+\draw[black!80] (4.652,-2.735) -- (4.652,-2.879);
+\draw[black!80] (5.918,-2.735) -- (5.918,-2.879);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.285,-2.609) {\textit{a}};
+\draw[black!80] (1.487,-3.669) -- (4.652,-3.669);
+\draw[black!80] (1.487,-3.597) -- (1.487,-3.741);
+\draw[black!80] (4.652,-3.597) -- (4.652,-3.741);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.070,-3.867) {\textit{b}};
+\draw[-{Stealth[length=4pt]},black!80] (5.020,-3.669) -- (6.262,-3.669);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.442,-3.669) {\textit{x}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Position and orientation of the four wire axes.} Their axes lie at 0, \textit{a}, \textit{b} and \textit{b} + \textit{a}. The wire diameter 2\textit{c} is omitted in this centreline view, and the picture is not to scale: the real length \textit{l} is 500 times the spacing \textit{a}. The arrow pairs show the voltage and current references.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{22a — Find the copper resistance of each pair}
+
+\Needspace{4\baselineskip}
+Calculate the series resistance of each double line.
+
+\Needspace{3\baselineskip}
+Try first. Find the area of one wire, then count the lengths the loop current traverses.
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22b — Find the self-inductance of each pair}
+
+\Needspace{5\baselineskip}
+Calculate \textit{L}\textsubscript{11} and \textit{L}\textsubscript{22}, including flux inside the copper.
+
+\Needspace{4\baselineskip}
+Try first. Use one wire at a time. Which fraction of the current links a flux strip inside that wire?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22c — Find the signed mutual inductance}
+
+\Needspace{5\baselineskip}
+Find the mutual coefficient with both loop normals counted into the page.
+
+\Needspace{4\baselineskip}
+Try first. Set \textit{i}\textsubscript{2} to zero. Compare the distances from a strip in loop 2 to the outgoing and returning wires of loop 1.
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22d — Write the two driven loop equations}
+
+\Needspace{5\baselineskip}
+Relate the source voltages and loop currents for the arrangement in Fig. 10.1.
+
+\Needspace{4\baselineskip}
+Try first. Write the total flux in each loop. Then decide how the source arrow enters the clockwise circulation.
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22e — Draw the electrical equivalent}
+
+\Needspace{5\baselineskip}
+Draw a circuit with the two source and current references that gives the equations from (d).
+
+\Needspace{4\baselineskip}
+Try first. Put one resistor and inductor in each loop. Which terminal must carry the second dot if the first current enters a dot?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22f — Calculate the coupling factors}
+
+\Needspace{5\baselineskip}
+Give both directional factors and the signed coupling coefficient.
+
+\Needspace{4\baselineskip}
+Try first. Identify the driving loop in each directional factor. Which self-inductance belongs in the denominator?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{22g — Count the two partial fluxes oppositely}
+
+\Needspace{6\baselineskip}
+Describe the changes if the mutual partial flux in each loop has the positive direction opposite to that of its self-flux.
+
+\Needspace{4\baselineskip}
+Try first. Hold the physical current and source arrows fixed. Does a new label on a flux change the field or the port voltage? Which number changes sign?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{22h — Rotate the second pair by a quarter turn}
+
+\Needspace{5\baselineskip}
+Find the driven equations when loop 2 is rotated 90° about its own longitudinal axis.
+
+\Needspace{4\baselineskip}
+Try first. Pair points in the rotated loop on opposite sides of the original plane. How do their field components along the new normal compare?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.1 Task 22 — Coupled double lines” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{10.2 Task 23 — Coil in a rotating field}
+
+\Needspace{13\baselineskip}
+\textbf{Connected topics} Signed magnetic flux (§4.2) \ensuremath{\cdot} Faraday’s law (§5.1.3) \ensuremath{\cdot} Coil rotation and generated voltage (§5.5.1)
+
+\Needspace{12\baselineskip}
+In Fig. 10.2, all \textit{N} turns of area \textit{A}\textsubscript{s} are in region 1, where the magnetic field is uniform in space and rotates about \textit{z}. The coil also rotates about \textit{z} at constant angular velocity \textit{ω}. Its normal starts at \textit{e}\textsubscript{y} and stays transverse to \textit{z}. The sheet’s text does not state the sense of \textit{ω}. We take positive \textit{ω} and \textit{ω}\textsubscript{B} to turn the same way, right-handed about +\textit{e}\textsubscript{z}, as the given field formula does. Contacts 2 and 3 feed the ideal voltmeter. The meter arrow points from 2 to 3. The figure does not show which way the winding runs, so we assume it runs from contact 2 to contact 3 in the right-handed sense about \textit{n}(\textit{t}). A winding in the opposite sense only changes the sign of \textit{u}(\textit{t}). Assume negligible additional linked flux from the contacts and leads. The field below applies in region 1 and is zero outside it.
+
+\Needspace{11\baselineskip}
+\begin{equation*}{B}({t})\, =\, {B}[-\sin ({ω}_{\mathrm{B}}{t})\, {e}_{\mathrm{x}}\, +\, \cos ({ω}_{\mathrm{B}}{t})\, {e}_{\mathrm{y}}]\end{equation*}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\fill[Paperblue] (1.252,-1.965) -- (4.577,-0.813) -- (5.577,-1.590) -- (5.577,-3.461) -- (2.109,-3.109) -- cycle;
+\draw[black!85,line width=1pt] (2.418,-2.814) -- (1.742,-2.274) -- (4.282,-1.454) -- (5.095,-2.101) -- (2.699,-3.022) -- (2.547,-2.900);
+\draw[black!55,dashed] (1.533,-3.231) -- (5.253,-1.641);
+\draw[-{Stealth[length=4pt]},black!80] (1.778,-3.130) -- (1.360,-3.310);
+\draw[black!80] (2.418,-2.814) -- (1.511,-3.173) -- (1.655,-3.483) -- (1.957,-4.274) -- (2.418,-4.274);
+\draw[black!80] (2.547,-2.900) -- (2.166,-3.044) -- (2.296,-3.217) -- (2.763,-3.907) -- (2.763,-4.274) -- (2.792,-4.274);
+\draw[black!80] (2.605,-4.274) circle (0.187);
+\fill[FAUblue] (2.296,-3.217) circle (0.063);
+\fill[FAUblue] (1.655,-3.483) circle (0.063);
+\draw[-{Stealth[length=4pt]},black!80] (2.893,-4.548) -- (2.332,-4.548);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.612,-4.897) {\textit{u}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.274,-3.559) {\textit{2}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.385,-3.526) {\textit{3}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.155,-3.134) {\textit{e\textsubscript{z}}};
+\draw[-{Stealth[length=4pt]},black!80] (3.411,-2.440) -- (4.555,-3.137);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.731,-3.173) {\textit{e\textsubscript{x}}};
+\draw[-{Stealth[length=4pt]},black!80] (3.411,-2.440) -- (3.411,-1.000);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.594,-0.828) {\textit{e\textsubscript{y}}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.411,-2.440) -- (3.173,-0.885);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.990,-0.828) {\textit{n(t)}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.411,-2.440) -- (2.842,-1.310);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.673,-1.119) {\textit{B(t)}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.469,-2.022) {\textit{A\textsubscript{s}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.278,-2.209) {\textit{N}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.900,-1.957) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.318,-3.828) {\textit{B = 0}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Coil and voltmeter connections.} The shaded region is region 1. The dashed line is the rotation axis. The normal and field are shown at an instant when their directions differ, both turned anticlockwise from \textit{e}\textsubscript{y}. The sheet draws \textit{n}(\textit{t}) on the other side of \textit{e}\textsubscript{y} and measures its angle arcs \textit{ω}\textit{t} and \textit{ω}\textsubscript{B}\textit{t} from \textit{e}\textsubscript{x}, which does not match its own formulas, where both \textit{n}(0) and the direction of \textit{B}(0) are \textit{e}\textsubscript{y}. This page follows the formulas. The winding ends go to contacts 3 and 2. The meter arrow runs from 2 toward 3 through the external branch.\par}\end{minipage}
+\end{center}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{23a — Rotate the unit normal}
+
+\Needspace{4\baselineskip}
+Find \textit{n}(\textit{t}) for \textit{t} \ensuremath{>} 0.
+
+\Needspace{3\baselineskip}
+Try first. Which way does +\textit{e}\textsubscript{y} begin to move for a positive right-hand rotation about +\textit{e}\textsubscript{z}?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.2 Task 23 — Coil in a rotating field” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{23b — Project the field onto the coil}
+
+\Needspace{5\baselineskip}
+Find the signed flux \textit{Φ}\textsubscript{A}(\textit{t}) per turn.
+
+\Needspace{4\baselineskip}
+Try first. Take the dot product before multiplying by the turn count. Which difference of angles appears?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.2 Task 23 — Coil in a rotating field” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{23c — Find the indicated voltmeter voltage}
+
+\Needspace{5\baselineskip}
+Apply Faraday’s law with the orientation of Fig. 10.2 and \textit{R}\textsubscript{i} \ensuremath{\to} \ensuremath{\infty}.
+
+\Needspace{4\baselineskip}
+Try first. Trace the right-hand contour through the winding and meter. Does the meter segment run with or against the voltage arrow?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.2 Task 23 — Coil in a rotating field” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{23d — Make the voltage vanish at all times}
+
+\Needspace{4\baselineskip}
+Find the coil velocity \textit{ω} for which the meter stays at zero.
+
+\Needspace{3\baselineskip}
+Try first. Could a sine zero at one instant make the voltage zero for the entire sweep?
+
+\nopagebreak[4]{\small\itshape Answers: see “10.2 Task 23 — Coil in a rotating field” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22a — Find the copper resistance of each pair}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The sheet gives copper but no resistivity or operating temperature. Use \textit{ρ} = 1.78 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}8} Ω m at 293 K, the nominal value in the Chapter 2 guide. A wire has area \textit{A} = \textit{π}\textit{c}\textsuperscript{2} = 3.14 mm\textsuperscript{2}.
+\item \Needspace{5\baselineskip}
+The same current goes out along one wire and returns along the other. Add their resistances. The two loops have identical dimensions.
+
+\Needspace{5\baselineskip}
+\begin{equation*}{R}_{1}\, =\, {R}_{2}\, =\, 2\dfrac{{ρ}{l}}{{π}{c}^{2}}\, \approx \, 56.7\, \mathrm{m}Ω\end{equation*}
+
+Each long wire contributes about 28.3 mΩ. Doubling the length of the pair doubles the resistance.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22b — Find the self-inductance of each pair}
+\Needspace{23\baselineskip}
+\begin{enumerate}
+\item Drive one loop with current \textit{i} and set the other current to zero. Along the line from one wire axis toward its partner, let \textit{s} be the distance from the source axis. Use the Chapter 4 double-line model. The two fields from the outgoing and returning wires both point into the page in the space between them.
+\item \Needspace{5\baselineskip}
+For one wire, the outside field is {\small\ensuremath{\dfrac{{μ}_{0}{i}}{2{π}{s}}}}. Integrate the field along the strip of length \textit{l} from the wire surface to the partner axis and divide the flux contribution by \textit{i}.
+
+\begin{equation*}{L}_{\mathrm{a}}\, =\, \dfrac{{μ}_{0}{l}}{2{π}}\int_{{c}}^{{a}} \dfrac{1}{{s}}\, \mathrm{d}{s}\, =\, \dfrac{{μ}_{0}{l}}{2{π}}\, \ln \, \left(\dfrac{{a}}{{c}}\right)\end{equation*}
+\item \Needspace{6\baselineskip}
+Inside the source wire, an Ampèrian circle of radius \textit{s} encloses the same fraction of current as of cross-sectional area. This gives the field {\small\ensuremath{\dfrac{{μ}_{0}{i}{s}}{2{π}{c}^{2}}}}. Only the enclosed fraction {\small\ensuremath{\dfrac{{s}^{2}}{{c}^{2}}}} links the strip there, so weight the inside field by this fraction before integrating.
+
+\begin{equation*}{L}_{\mathrm{i}}\, =\, \dfrac{{μ}_{0}{l}}{2{π}{c}^{4}}\int_{0}^{{c}} \, {s}^{3}\, \mathrm{d}{s}\, =\, \dfrac{{μ}_{0}{l}}{8{π}}\end{equation*}
+\item \Needspace{5\baselineskip}
+Add both contributions for each of the two wires in a pair. With \textit{a} = 10\textit{c}, the outside contribution from the pair is 4.61 μH and the inside contribution is 0.500 μH.
+
+\Needspace{6\baselineskip}
+\begin{equation*}{L}_{11}\, =\, {L}_{22}\, =\, 2({L}_{\mathrm{a}}\, +\, {L}_{\mathrm{i}})\, =\, \dfrac{{μ}_{0}{l}}{{π}}\left(\ln \, \left(\dfrac{{a}}{{c}}\right)\, +\, \dfrac{1}{4}\right)\, \approx \, 5.11\, μ\mathrm{H}\end{equation*}
+
+\Needspace{11\baselineskip}
+The inductance is positive for either port because its own flux follows its current’s right-hand normal. The Chapter 4 formula takes the wire spacing as large compared with the wire radius. With \textit{a} = 10\textit{c} it overestimates the outside flux by roughly 5\%, so treat 5.11 μH as an estimate.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-2.703) -- (5.454,-2.703);
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-2.703) -- (1.156,-0.728);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.491,-2.883) {s (mm)};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.315,-0.662) {B (μT)};
+\draw[black!80] (1.551,-2.631) -- (1.551,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.551,-2.901) {1};
+\draw[black!80] (3.130,-2.631) -- (3.130,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.130,-2.901) {5};
+\draw[black!80] (5.105,-2.631) -- (5.105,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.105,-2.901) {10};
+\draw[black!80] (1.084,-1.880) -- (1.228,-1.880);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-1.880) {100};
+\draw[black!80] (1.084,-1.057) -- (1.228,-1.057);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-1.057) {200};
+\draw[black!55,dashed] (1.551,-2.703) -- (1.551,-1.057);
+\draw[FAUblue,line width=1.6pt] (1.156,-2.703) -- (1.551,-1.057);
+\draw[FAUblue,line width=1.6pt] (1.551,-1.057) -- (1.650,-1.386) -- (1.748,-1.606) -- (1.847,-1.762) -- (1.946,-1.880) -- (2.044,-1.971) -- (2.143,-2.044) -- (2.242,-2.104) -- (2.341,-2.154) -- (2.439,-2.196) -- (2.538,-2.233) -- (2.637,-2.264) -- (2.736,-2.291) -- (2.834,-2.316) -- (2.933,-2.337) -- (3.032,-2.356) -- (3.130,-2.374) -- (3.229,-2.389) -- (3.328,-2.404) -- (3.427,-2.416) -- (3.525,-2.428) -- (3.624,-2.439) -- (3.723,-2.450) -- (3.822,-2.459) -- (3.920,-2.468) -- (4.019,-2.476) -- (4.118,-2.483) -- (4.216,-2.490) -- (4.315,-2.497) -- (4.414,-2.503) -- (4.513,-2.509) -- (4.611,-2.515) -- (4.710,-2.520) -- (4.809,-2.525) -- (4.907,-2.529) -- (5.006,-2.534) -- (5.105,-2.538);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Field from one of the wires towards its partner.} For \textit{i} = 1 A, the inward field grows linearly to 200 μT at the source wire’s surface (\textit{s} = 1 mm). It then falls to 20 μT at the partner’s axis (\textit{s} = 10 mm).\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22c — Find the signed mutual inductance}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+In loop 2, the wire at \textit{x} = 0 contributes an inward field and the nearer wire at \textit{x} = \textit{a} contributes an outward field. For positive \textit{i}\textsubscript{1} the net inward field is
+
+\begin{equation*}{B}_{\mathrm{n}}({x})\, =\, \dfrac{{μ}_{0}{i}_{1}}{2{π}}\left(\dfrac{1}{{x}}\, -\, \dfrac{1}{{x}\, -\, {a}}\right)\end{equation*}
+\item \Needspace{5\baselineskip}
+Integrate over the centreline span of loop 2, using strip area \textit{l} d\textit{x}. Its single-turn flux equals its linkage.
+
+\Needspace{4\baselineskip}
+\begin{equation*}\dfrac{{Φ}_{21}}{{i}_{1}}\, =\, \dfrac{{μ}_{0}{l}}{2{π}}\int_{{b}}^{{b}\, +\, {a}} \left(\dfrac{1}{{x}}\, -\, \dfrac{1}{{x}\, -\, {a}}\right)\, \mathrm{d}{x}\end{equation*}
+
+The first integral gives ln ({\small\ensuremath{\dfrac{{b}\, +\, {a}}{{b}}}}) and the second gives ln ({\small\ensuremath{\dfrac{{b}}{{b}\, -\, {a}}}}).
+\item \Needspace{4\baselineskip}
+Combine logarithms and use reciprocity for the reverse transfer.
+
+\Needspace{5\baselineskip}
+\begin{equation*}{M}\, =\, {L}_{12}\, =\, {L}_{21}\, =\, \dfrac{{μ}_{0}{l}}{2{π}}\, \ln \, \left(1\, -\, \dfrac{{a}^{2}}{{b}^{2}}\right)\, \approx \, -0.174\, μ\mathrm{H}\end{equation*}
+
+\Needspace{10\baselineskip}
+The negative sign agrees with the outward field in the receiving loop. As \textit{b} grows with \textit{a} fixed, the logarithm tends to zero.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-2.703) -- (5.454,-2.703);
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-2.703) -- (1.156,-0.728);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.491,-2.883) {x (mm)};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.315,-0.662) {B\textsubscript{n} (μT)};
+\draw[black!80] (1.156,-2.631) -- (1.156,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.156,-2.901) {25};
+\draw[black!80] (3.130,-2.631) -- (3.130,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.130,-2.901) {30};
+\draw[black!80] (5.105,-2.631) -- (5.105,-2.775);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.105,-2.901) {35};
+\draw[black!80] (1.084,-2.242) -- (1.228,-2.242);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-2.242) {\ensuremath{-}5};
+\draw[black!80] (1.084,-1.584) -- (1.228,-1.584);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-1.584) {\ensuremath{-}2.5};
+\draw[black!80] (1.084,-0.926) -- (1.228,-0.926);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-0.926) {0};
+\draw[black!80] (1.156,-0.926) -- (5.105,-0.926);
+\draw[FAUblue,line width=1.6pt] (1.156,-2.330) -- (1.255,-2.293) -- (1.353,-2.258) -- (1.452,-2.224) -- (1.551,-2.191) -- (1.650,-2.160) -- (1.748,-2.130) -- (1.847,-2.101) -- (1.946,-2.073) -- (2.044,-2.046) -- (2.143,-2.020) -- (2.242,-1.995) -- (2.341,-1.970) -- (2.439,-1.947) -- (2.538,-1.924) -- (2.637,-1.902) -- (2.736,-1.881) -- (2.834,-1.861) -- (2.933,-1.841) -- (3.032,-1.822) -- (3.130,-1.803) -- (3.229,-1.785) -- (3.328,-1.768) -- (3.427,-1.751) -- (3.525,-1.734) -- (3.624,-1.719) -- (3.723,-1.703) -- (3.822,-1.688) -- (3.920,-1.674) -- (4.019,-1.659) -- (4.118,-1.646) -- (4.216,-1.632) -- (4.315,-1.619) -- (4.414,-1.607) -- (4.513,-1.594) -- (4.611,-1.583) -- (4.710,-1.571) -- (4.809,-1.560) -- (4.907,-1.549) -- (5.006,-1.538) -- (5.105,-1.527);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Field from loop 1 across loop 2.} With \textit{i}\textsubscript{1} = 1 A, the inward component stays negative from \textit{x} = 25 mm to 35 mm. It changes from \ensuremath{-}5.33 μT to \ensuremath{-}2.29 μT. This is why the integral in (c) gives a negative mutual coefficient.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22d — Write the two driven loop equations}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+For the inward normals, superpose the self and mutual terms to get the signed totals.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{Φ}_{1}\, =\, {L}_{11}{i}_{1}\, +\, {M}{i}_{2}\end{equation*}
+
+\begin{equation*}{Φ}_{2}\, =\, {M}{i}_{1}\, +\, {L}_{22}{i}_{2}\end{equation*}
+\item \Needspace{6\baselineskip}
+In loop \textit{j} (1 or 2), the clockwise contour follows the current in the copper and opposes the source arrow. This gives the circulation \textit{R}\textsubscript{j}\textit{i}\textsubscript{j} \ensuremath{-} \textit{u}\textsubscript{j}. Faraday equates it to the negative linkage derivative. Rearrange for the source voltage.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{R}_{\mathrm{j}}{i}_{\mathrm{j}}\, -\, {u}_{\mathrm{j}}\, =\, -\dfrac{\mathrm{d}{Φ}_{\mathrm{j}}}{\mathrm{d}{t}}\end{equation*}
+
+\Needspace{4\baselineskip}
+\begin{equation*}{u}_{1}\, =\, {R}_{1}{i}_{1}\, +\, {L}_{11}\dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\, +\, {M}\dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}}\end{equation*}
+
+\Needspace{6\baselineskip}
+\begin{equation*}{u}_{2}\, =\, {R}_{2}{i}_{2}\, +\, {L}_{22}\dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}}\, +\, {M}\dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\end{equation*}
+
+Use the signed \textit{M} from (c). It is negative here, so each mutual term has the opposite sign to the current slope of the other loop. For steady currents all derivative terms vanish and the equations reduce to Ohm’s law.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22e — Draw the electrical equivalent}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Represent each double line by its series resistance and self-inductance. Keep the two circuits electrically separate. Each source arrow opposes the loop current through the source, so its voltage equals the sum of the series drops.
+\item \Needspace{10\baselineskip}
+Couple the inductors with magnitude |\textit{M}|. Put the dot at the current-entry end of \textit{L}\textsubscript{11} and at the current-exit end of \textit{L}\textsubscript{22}. With both inductor voltages taken in the load convention, this gives the signed coefficient \textit{M} = \ensuremath{-}|\textit{M}| in both equations.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.927,-1.506) -- (0.927,-1.011) -- (1.467,-1.011);
+\filldraw[draw=black!70,fill=white] (1.467,-1.135) rectangle (1.984,-0.888);
+\draw[black!80] (1.984,-1.011) -- (2.907,-1.011) -- (2.907,-1.366);
+\draw[black!80] (2.907,-1.366) -- (3.008,-1.411) -- (3.036,-1.478) -- (3.008,-1.546) -- (2.907,-1.591) -- (3.008,-1.636) -- (3.036,-1.703) -- (3.008,-1.771) -- (2.907,-1.816) -- (3.008,-1.861) -- (3.036,-1.928) -- (3.008,-1.996) -- (2.907,-2.041);
+\draw[black!80] (2.907,-2.041) -- (2.907,-2.384) -- (0.927,-2.384) -- (0.927,-1.889);
+\draw[black!80] (0.927,-1.698) circle (0.191);
+\draw[-{Stealth[length=4pt]},black!80] (0.927,-1.574) -- (0.927,-1.821);
+\draw[black!80] (4.257,-1.366) -- (4.257,-1.011) -- (5.179,-1.011);
+\filldraw[draw=black!70,fill=white] (5.179,-1.135) rectangle (5.697,-0.888);
+\draw[black!80] (5.697,-1.011) -- (6.237,-1.011) -- (6.237,-1.506);
+\draw[black!80] (4.257,-1.366) -- (4.156,-1.411) -- (4.128,-1.478) -- (4.156,-1.546) -- (4.257,-1.591) -- (4.156,-1.636) -- (4.128,-1.703) -- (4.156,-1.771) -- (4.257,-1.816) -- (4.156,-1.861) -- (4.128,-1.928) -- (4.156,-1.996) -- (4.257,-2.041);
+\draw[black!80] (4.257,-2.041) -- (4.257,-2.384) -- (6.237,-2.384) -- (6.237,-1.889);
+\draw[black!80] (6.237,-1.698) circle (0.191);
+\draw[-{Stealth[length=4pt]},black!80] (6.237,-1.574) -- (6.237,-1.821);
+\draw[-{Stealth[length=4pt]},black!80] (2.148,-1.011) -- (2.631,-1.011);
+\draw[-{Stealth[length=4pt]},black!80] (5.016,-1.011) -- (4.533,-1.011);
+\fill[FAUblue] (3.138,-1.343) circle (0.063);
+\fill[FAUblue] (4.026,-2.052) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.726,-0.600) {\textit{R\textsubscript{1}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.438,-0.600) {\textit{R\textsubscript{2}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.384,-0.712) {\textit{i\textsubscript{1}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.780,-0.712) {\textit{i\textsubscript{2}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.385,-1.698) {\textit{u\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.779,-1.698) {\textit{u\textsubscript{2}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.698) {\textit{L\textsubscript{11}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.698,-1.698) {\textit{L\textsubscript{22}}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.582,-1.698) {\textit{M}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Two coupled series RL loops.} The first current enters a dotted terminal and the second leaves a dotted terminal. Both current paths go up through their sources, against the downward voltage arrows.\par}\end{minipage}
+\end{center}
+
+Trace the loop from either source. The series drops are the same three terms as in (d). A larger current slope in loop 1 alone induces a negative load-reference voltage in loop 2.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22f — Calculate the coupling factors}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Use the Chapter 5 receiver–source index order. Divide the signed mutual inductance by the self-inductance of the driving loop.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{k}_{21}\, =\, \dfrac{{M}}{{L}_{11}}\, \approx \, -0.0342\end{equation*}
+
+\begin{equation*}{k}_{12}\, =\, \dfrac{{M}}{{L}_{22}}\, \approx \, -0.0342\end{equation*}
+\item \Needspace{5\baselineskip}
+For the overall coefficient, use the geometric mean of the two self-inductances. They are equal here, so all three factors have the same value.
+
+\Needspace{5\baselineskip}
+\begin{equation*}{k}\, =\, \dfrac{{M}}{\sqrt{{L}_{11}{L}_{22}}}\, \approx \, -0.0342\end{equation*}
+
+The factors are dimensionless. The magnitude is only about 3.42\% and is below one, as required by the magnetic energy bound.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22g — Count the two partial fluxes oppositely}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \Needspace{7\baselineskip}
+Only the bookkeeping changes. The currents, fields and voltages stay the same. In (c) the mutual flux was counted inward, the same way as the self-flux, and it came out negative. Counting it outward turns the same physical flux into a positive number. Call the new coefficient \textit{M}\ensuremath{{}^{\prime}} and the new coupling factors \textit{k}\ensuremath{{}^{\prime}}.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{M}'\, =\, -{M}\, \approx \, +0.174\, μ\mathrm{H}\end{equation*}
+
+\begin{equation*}{k}'_{21}\, =\, \dfrac{{M}'}{{L}_{11}}\, =\, {k}'_{12}\, =\, {k}'\, \approx \, +0.0342\,  \, ({L}_{11}\, =\, {L}_{22})\end{equation*}
+\item \Needspace{6\baselineskip}
+The total flux through a loop is still the inward self-flux minus the outward mutual flux. The minus sign now sits in the equations, not inside the coefficient. The resistances, the self-inductances and the dot placement from (a), (b) and (e) do not change.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{u}_{1}\, =\, {R}_{1}{i}_{1}\, +\, {L}_{11}\dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\, -\, {M}'\dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}}\end{equation*}
+
+\Needspace{5\baselineskip}
+\begin{equation*}{u}_{2}\, =\, {R}_{2}{i}_{2}\, +\, {L}_{22}\dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}}\, -\, {M}'\dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\end{equation*}
+
+Because \textit{M}\ensuremath{{}^{\prime}} = \ensuremath{-}\textit{M}, these are the equations of (d) again. Check: they give the same voltages for any currents.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.1 Task 22 — Coupled double lines}
+
+\begin{workedbox}{22h — Rotate the second pair by a quarter turn}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Take the longitudinal axis to be the midline between the two wires of loop 2. After rotation, equal strips of its surface lie on either side of the original plane. Its new normal points right. The part of the field from loop 1 along that normal is odd across the original plane. For each long wire, the rightward component of its circulating field at one strip has the opposite sign at the reflected strip and the same magnitude.
+\item \Needspace{7\baselineskip}
+The flux integral therefore cancels, even though the field can be nonzero at individual points. Reciprocity gives zero mutual inductance in both directions. The rotated pair has the same wire geometry in a uniform medium, so its own inductance and resistance retain the values from (a) and (b).
+
+\Needspace{4\baselineskip}
+\begin{equation*}{u}_{1}\, =\, {R}_{1}{i}_{1}\, +\, {L}_{11}\dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\end{equation*}
+
+\begin{equation*}{u}_{2}\, =\, {R}_{2}{i}_{2}\, +\, {L}_{22}\dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}}\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.2 Task 23 — Coil in a rotating field}
+
+\begin{workedbox}{23a — Rotate the unit normal}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+A positive rotation about \textit{z} sends +\textit{e}\textsubscript{x} toward +\textit{e}\textsubscript{y}. Starting at +\textit{e}\textsubscript{y} instead, the same rotation moves the normal toward \ensuremath{-}\textit{e}\textsubscript{x}. The angle swept out is \textit{ω}\textit{t}.
+
+\begin{equation*}{n}({t})\, =\, -\sin ({ω}{t})\, {e}_{\mathrm{x}}\, +\, \cos ({ω}{t})\, {e}_{\mathrm{y}}\end{equation*}
+\item \Needspace{10\baselineskip}
+At \textit{t} = 0 the sine vanishes and the cosine is one. The squared components add to one at every time, so the vector stays a unit normal.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.486) -- (4.572,-1.486);
+\draw[-{Stealth[length=4pt]},black!80] (0.957,-2.628) -- (0.957,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.957,-1.486) (1.049,-1.671) (1.142,-1.850) (1.235,-2.014) (1.327,-2.159) (1.420,-2.277) (1.512,-2.365) (1.605,-2.419) (1.697,-2.438) (1.790,-2.419) (1.882,-2.365) (1.975,-2.277) (2.067,-2.159) (2.160,-2.014) (2.252,-1.850) (2.345,-1.671) (2.438,-1.486) (2.530,-1.300) (2.623,-1.121) (2.715,-0.957) (2.808,-0.812) (2.900,-0.694) (2.993,-0.606) (3.085,-0.552) (3.178,-0.533) (3.270,-0.552) (3.363,-0.606) (3.455,-0.694) (3.548,-0.812) (3.641,-0.957) (3.733,-1.121) (3.826,-1.300) (3.918,-1.486)};
+\draw[black!85,line width=1pt] plot[smooth,tension=0.5] coordinates {(0.957,-0.533) (1.049,-0.552) (1.142,-0.606) (1.235,-0.694) (1.327,-0.812) (1.420,-0.957) (1.512,-1.121) (1.605,-1.300) (1.697,-1.486) (1.790,-1.671) (1.882,-1.850) (1.975,-2.014) (2.067,-2.159) (2.160,-2.277) (2.252,-2.365) (2.345,-2.419) (2.438,-2.438) (2.530,-2.419) (2.623,-2.365) (2.715,-2.277) (2.808,-2.159) (2.900,-2.014) (2.993,-1.850) (3.085,-1.671) (3.178,-1.486) (3.270,-1.300) (3.363,-1.121) (3.455,-0.957) (3.548,-0.812) (3.641,-0.694) (3.733,-0.606) (3.826,-0.552) (3.918,-0.533)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.774) {\textit{q}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.813,-0.288) {\textit{n}};
+\draw[black!80] (3.918,-1.414) -- (3.918,-1.558);
+\node[,inner sep=1pt,font=\footnotesize] at (3.918,-1.774) {1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Components of the rotating normal.} The coordinate \textit{q} measures time in periods for \textit{ω} \ensuremath{>} 0. The curve starting at zero and falling is the horizontal component. The curve starting at +1 is the vertical component. Both curves use the same dimensionless scale.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.2 Task 23 — Coil in a rotating field}
+
+\begin{workedbox}{23b — Project the field onto the coil}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The field is uniform over the turn, so use \textit{Φ}\textsubscript{A} = \textit{A}\textsubscript{s}(\textit{B} \ensuremath{\cdot} \textit{n}). All of the turn area contributes.
+
+\begin{equation*}{Φ}_{\mathrm{A}}({t})\, =\, {B}{A}_{\mathrm{s}}[\sin ({ω}_{\mathrm{B}}{t})\, \sin ({ω}{t})\, +\, \cos ({ω}_{\mathrm{B}}{t})\, \cos ({ω}{t})]\end{equation*}
+\item \Needspace{5\baselineskip}
+Use the cosine of the angle difference and define the relative angular velocity \textit{Δω} = \textit{ω} \ensuremath{-} \textit{ω}\textsubscript{B}. The signed flux is in Wb.
+
+\Needspace{5\baselineskip}
+\begin{equation*}{Φ}_{\mathrm{A}}({t})\, =\, {B}{A}_{\mathrm{s}}\, \cos ({Δω}{t})\end{equation*}
+
+\Needspace{9\baselineskip}
+The normal and field align at \textit{t} = 0, so the flux starts at its positive maximum. If their speeds match, the relative angle stays zero and the flux stays at that maximum.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.486) -- (4.572,-1.486);
+\draw[-{Stealth[length=4pt]},black!80] (0.957,-2.628) -- (0.957,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.957,-0.533) (1.049,-0.552) (1.142,-0.606) (1.235,-0.694) (1.327,-0.812) (1.420,-0.957) (1.512,-1.121) (1.605,-1.300) (1.697,-1.486) (1.790,-1.671) (1.882,-1.850) (1.975,-2.014) (2.067,-2.159) (2.160,-2.277) (2.252,-2.365) (2.345,-2.419) (2.438,-2.438) (2.530,-2.419) (2.623,-2.365) (2.715,-2.277) (2.808,-2.159) (2.900,-2.014) (2.993,-1.850) (3.085,-1.671) (3.178,-1.486) (3.270,-1.300) (3.363,-1.121) (3.455,-0.957) (3.548,-0.812) (3.641,-0.694) (3.733,-0.606) (3.826,-0.552) (3.918,-0.533)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.774) {\textit{q}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.813,-0.288) {\textit{Φ\textsubscript{A}}};
+\draw[black!80] (3.918,-1.414) -- (3.918,-1.558);
+\node[,inner sep=1pt,font=\footnotesize] at (3.918,-1.774) {1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Flux per turn over one relative period.} The coordinate \textit{q} measures time in relative periods. For \textit{Δω} \ensuremath{\neq} 0, one period is {\small\ensuremath{\dfrac{2{π}}{|{Δω}|}}}. The vertical scale divides the flux by \textit{B}\textit{A}\textsubscript{s}.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.2 Task 23 — Coil in a rotating field}
+
+\begin{workedbox}{23c — Find the indicated voltmeter voltage}
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item Point your right thumb along \textit{n}(\textit{t}). Your fingers follow the winding from contact 2 to contact 3, as assumed above. To complete that contour, go through the meter from 3 to 2. This is against its arrow, so the meter contributes \ensuremath{-}\textit{u}. The ideal voltmeter draws zero current. Along the moving wire the electric and magnetic forces balance, so the wire contributes zero to the moving-loop emf.
+\item \Needspace{5\baselineskip}
+Faraday’s moving-loop rule gives the generator emf \textit{u}\textsubscript{CL} for the right-hand contour. Add the flux of all \textit{N} turns and use the meter reference above.
+
+\Needspace{4\baselineskip}
+\begin{equation*}{u}_{\text{CL}}\, =\, -\dfrac{\mathrm{d}{Φ}_{\text{linkage}}}{\mathrm{d}{t}}\, =\, -{u}\end{equation*}
+
+\Needspace{4\baselineskip}
+Here \textit{Φ}\textsubscript{linkage} = \textit{N}\textit{Φ}\textsubscript{A}. Differentiate the cosine from (b).
+
+\begin{equation*}{u}({t})\, =\, \dfrac{\mathrm{d}{Φ}_{\text{linkage}}}{\mathrm{d}{t}}\, =\, -{N}{B}{A}_{\mathrm{s}}{Δω}\, \sin ({Δω}{t})\end{equation*}
+\item \Needspace{10\baselineskip}
+The factor \textit{N}\textit{B}\textit{A}\textsubscript{s}|\textit{Δω}| has units Wb/s = V. Just after alignment the flux is decreasing for either sign of nonzero \textit{Δω}, so the meter reads negative. When \textit{ω}\textsubscript{B} = 0, the magnitude is the Chapter 5 alternator result with the polarity determined by this sheet’s arrow.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.486) -- (4.572,-1.486);
+\draw[-{Stealth[length=4pt]},black!80] (0.957,-2.628) -- (0.957,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.957,-1.486) (1.049,-1.671) (1.142,-1.850) (1.235,-2.014) (1.327,-2.159) (1.420,-2.277) (1.512,-2.365) (1.605,-2.419) (1.697,-2.438) (1.790,-2.419) (1.882,-2.365) (1.975,-2.277) (2.067,-2.159) (2.160,-2.014) (2.252,-1.850) (2.345,-1.671) (2.438,-1.486) (2.530,-1.300) (2.623,-1.121) (2.715,-0.957) (2.808,-0.812) (2.900,-0.694) (2.993,-0.606) (3.085,-0.552) (3.178,-0.533) (3.270,-0.552) (3.363,-0.606) (3.455,-0.694) (3.548,-0.812) (3.641,-0.957) (3.733,-1.121) (3.826,-1.300) (3.918,-1.486)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.774) {\textit{q}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.813,-0.288) {\textit{u}};
+\draw[black!80] (3.918,-1.414) -- (3.918,-1.558);
+\node[,inner sep=1pt,font=\footnotesize] at (3.918,-1.774) {1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Voltage in the direction of the sheet’s arrow.} The coordinate \textit{q} measures time in relative periods. The reading is divided by \textit{N}\textit{B}\textit{A}\textsubscript{s}|\textit{Δω}|. The first minimum is one quarter period after alignment.\par}\end{minipage}
+\end{center}
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{10.2 Task 23 — Coil in a rotating field}
+
+\begin{workedbox}{23d — Make the voltage vanish at all times}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+For a nonzero field and a coil with \textit{N}\textit{A}\textsubscript{s} \ensuremath{>} 0, a nonzero \textit{Δω} gives a nonzero voltage amplitude. An isolated sine zero only gives a zero at that instant. An identically zero reading requires
+
+\begin{equation*}{ω}\, =\, {ω}_{\mathrm{B}}\end{equation*}
+\item The coil normal then follows the field, so the flux stays at \textit{B}\textit{A}\textsubscript{s} per turn and its derivative is zero.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on Tasks 22 and 23 of the supplied EE 1 Exercise 10 sheet (printed pages 65–67). Questions are paraphrased and diagrams are redrawn. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
