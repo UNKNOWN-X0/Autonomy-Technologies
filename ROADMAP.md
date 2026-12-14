@@ -8,9 +8,11 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-**Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79)). Chapters 1 to 5 have guides, labs and worked solutions checked against the course slides and sheets, and so do the exercise and tutorial sheets supplied so far. Tutorials 12 and 13 (complex numbers, AC networks) have worked solutions, but no chapter guide covers their topic yet, because those slides have not arrived. *Done when* each chapter the course delivers has a guide, a lab and worked solutions checked against its slides, and Tutorials 12 and 13 are re-checked against the AC chapter and linked to it.
+Nothing in progress: both open directions wait for course material.
 
 ## Next
+
+**Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79)). Chapters 1 to 5 have guides, labs and worked solutions checked against the course slides and sheets, and so do the exercise and tutorial sheets supplied so far. Tutorials 12 and 13 (complex numbers, AC networks) have worked solutions, but no chapter guide covers their topic yet, because those slides have not arrived. The lectures have reached Chapter 5, so the rest waits for the course. *Done when* each chapter the course delivers has a guide, a lab and worked solutions checked against its slides, and Tutorials 12 and 13 are re-checked against the AC chapter and linked to it.
 
 **Introduction to MATLAB course material** (stated 2026-11-19, [#12](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/12)). The only semester 1 subject without pages. The course starts around 20 February 2027; its form is decided once the material is known. *Done when* the subject has a hub row and pages for the material the course supplies, fact-checked against it.
 
