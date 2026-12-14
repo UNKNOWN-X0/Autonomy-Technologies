@@ -226,3 +226,4 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | mei/exercise-8-worked-solutions.html | 0fe8af743760 | 2026-12-08 | Correct; norms, Gram–Schmidt, square vertex, L² norms, sampled scalar product recomputed; max-norm bisector checked on a grid |
 | eei/tutorial-7-worked-solutions.html | eed749a78cd3 | 2026-12-14 | Pass. Checked Tasks 11–12 against the sheet and independent nodal solves. Clarified the DC equivalent and restored its voltage arrows. |
 | eei/tutorial-8-worked-solutions.html | d5b420562cb3 | 2026-12-14 | Pass. Checked Tasks 13–14 against the sheet and independent nodal solves. Restored figure values, voltage and capacitor labels, and corrected the topic links. |
+| eei/ch4-stationary-magnetic-fields.html | 57070956863d | 2026-12-14 | Pass after clarifying field and linkage assumptions, slide slips including the gap-only approximation, and answer and self-check wording. All numeric answers verified. |
