@@ -543,8 +543,10 @@
   } catch (e) {}
   // a list saved earlier in this tab may predate the page being on the hub (a new tutorial, say): then fetch afresh
   if (cached && show(cached)) return;
-  if (window.fetch)
-    fetch(new URL("index.html", root))
+  if (window.fetch) {
+    var controller = new AbortController();
+    window.addEventListener("pagehide", function () { controller.abort(); }, { once: true });
+    fetch(new URL("index.html", root), { signal: controller.signal })
       .then(function (r) {
         return r.ok ? r.text() : Promise.reject();
       })
@@ -556,4 +558,5 @@
         show(chs);
       })
       .catch(function () {});
+  }
 })();

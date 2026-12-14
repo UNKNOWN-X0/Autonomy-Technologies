@@ -1,4 +1,4 @@
-const VERSION = "2.90.8";
+const VERSION = "2.90.9";
 const CACHE_PREFIX = "autonomy-technologies-site-v";
 const CACHE = CACHE_PREFIX + VERSION;
 // Visited pages and opened PDFs live outside the versioned cache, so a release does not wipe them.
@@ -86,7 +86,7 @@ function fetchPage(request) {
 function pageResponse(request, event) {
   return caches.open(SAVED).then((cache) => fetchPage(request).then((response) => {
     if (!response.ok) return caches.match(request).then((saved) => saved || response);
-    event.waitUntil(cache.put(request, response.clone()).then(tellClients));
+    event.waitUntil(cache.put(request, response.clone()).then(tellClients).catch(() => {}));
     return response;
   }).catch(() => caches.match(request).then((saved) => saved || Response.redirect(new URL("offline.html", self.registration.scope).href, 302))));
 }
