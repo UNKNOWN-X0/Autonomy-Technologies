@@ -7,29 +7,36 @@
   // Field of point charges at (x, y): E = (1 / 4πε0) Σ Q_i r_i / r_i³, r_i from charge to point.
   function field(charges, x, y) {
     var ex = 0,
-      ey = 0;
+      ey = 0,
+      atProbe = 0;
     for (var i = 0; i < charges.length; i++) {
       var c = charges[i],
         dx = x - c.x,
         dy = y - c.y,
         r2 = dx * dx + dy * dy;
-      if (r2 < 1e-10) continue;
+      if (r2 === 0) {
+        atProbe += c.q;
+        continue;
+      }
       var f = (K * c.q) / (r2 * Math.sqrt(r2));
       ex += f * dx;
       ey += f * dy;
     }
-    return [ex, ey];
+    // Coincident charges combine. A nonzero charge at the probe makes the field undefined.
+    return atProbe === 0 ? [ex, ey] : [NaN, NaN];
   }
 
   // Potential with the reference at infinity: φ = (1 / 4πε0) Σ Q_i / r_i.
   function potential(charges, x, y) {
-    var phi = 0;
+    var phi = 0,
+      atProbe = 0;
     for (var i = 0; i < charges.length; i++) {
       var c = charges[i],
         r = Math.hypot(x - c.x, y - c.y);
-      phi += (K * c.q) / Math.max(r, 1e-5);
+      if (r === 0) atProbe += c.q;
+      else phi += (K * c.q) / r;
     }
-    return phi;
+    return atProbe === 0 ? phi : Math.sign(atProbe) * Infinity;
   }
 
   // Externally supplied work to move charge q from potential phiStart to phiEnd: W_e = q (φ_end − φ_start).
@@ -44,7 +51,7 @@
     });
   }
 
-  // Externally supplied work W_e = −q ∫ E · ds along path(t), t from 0 to 1 (midpoint rule, n steps).
+  // Externally supplied work W_e = −q ∫ E · ds (midpoint rule, n steps). path(t) avoids the point charges.
   function lineWork(charges, q, path, n) {
     n = n || 2000;
     var w = 0,
@@ -67,7 +74,8 @@
   // placed in the gap: { A, d, slab: "none" | "dielectric" | "metal", t, er }.
   // The slab is in series with the air: C = ε0 A / (d − t + t/εr); a metal slab removes t from the gap.
   function plate(p) {
-    var t = p.slab === "none" ? 0 : Math.min(p.t, p.d),
+    if (p.slab === "none") return (EPS0 * p.A) / p.d;
+    var t = Math.min(p.t, p.d),
       gap = p.slab === "metal" ? p.d - t : p.d - t + t / p.er;
     return (EPS0 * p.A) / gap;
   }
