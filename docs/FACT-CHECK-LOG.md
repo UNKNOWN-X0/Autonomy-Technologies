@@ -279,3 +279,21 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | eei/ch2-stationary-currents-lab.html | 04a987001a97 | 2026-12-14 | Corrected signed flux and electron drift, specified the laminar pipe model, and clarified drag and heat; checked against slides 119–125, 129, 137–139 and 153–159. |
 | js/eei/ch2-lab.js | 94cb8fd1b0a8 | 2026-12-14 | Verified start and reveal resistances of 0.020 → 0.040 Ω and 0.080 → 0.020 Ω against slide 139 and confirmed the keyed ratios 2 and 0.25. |
 | eei/ch3-dc-networks-lab.html | 53c3a1ded1ef | 2026-12-14 | Aligned the pipe analogy with the source polarity and signed junction and loop balances on slides 186–196, and clarified hydraulic losses. |
+| apdr/ch10-object-oriented-programming-lab.html | 23b164f35cac | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch10-object-oriented-programming.html | 6ab7b5e87783 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch1011a-advanced-object-oriented-programming.html | 2c229ea5f0bd | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch11-classes-inheritance-lab.html | f08376b47ce1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch11-classes-inheritance.html | dea7f4a51292 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch2-computers.html | 8c3d898fadcf | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch3-data-representation.html | 20ce955560a1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch34a-integer-and-floating-point.html | a1c286fec4bd | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch4-floating-point-numbers.html | 8e08c3cd91b0 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch5-memory-organisation.html | 316103c6baa5 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch56a-numbers-memory-models.html | e2fdac227fb1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch6-branching-and-iteration.html | 2224a1e6f9d0 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch7-functions-tuples-lists.html | 150d3091992e | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch7a-advanced-concepts.html | 9e05e372b5cc | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch8-recursion-dictionaries.html | 4a7e94c86e4f | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch89a-concurrency-metaprogramming.html | 3ef7378a5c1b | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch9-testing-debugging-lab.html | 98c18b237f02 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch9-testing-debugging.html | 201c51081d42 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
