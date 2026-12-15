@@ -4,8 +4,12 @@
     if (!Number.isFinite(x) || x <= 0 || !Number.isFinite(guess) || guess <= 0) {
       throw new RangeError("x and guess must be positive finite numbers");
     }
-    var next = (guess + x / guess) / 2;
-    return { next: next, residual: Math.abs(next * next - x) };
+    var quotient = x / guess, total = guess + quotient;
+    var next = Number.isFinite(total) ? total / 2 : guess / 2 + (x / 2) / guess;
+    var square = next * next;
+    // The square can overflow even when its difference from x is representable.
+    var residual = Number.isFinite(square) ? Math.abs(square - x) : Math.abs((next * (next / 2) - x / 2) * 2);
+    return { next: next, residual: residual };
   }
 
   function boolean(op, a, b) {

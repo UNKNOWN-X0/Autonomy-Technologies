@@ -61,6 +61,16 @@ test("§2.8 switching-time example preserves the old output until its symbolic d
   assert.throws(() => P.delayedOutput(false, true, 0, -1), RangeError);
 });
 
+test("the Newton step avoids intermediate overflow at the binary64 limit", () => {
+  // Fraction arithmetic for the update and the square of the rounded estimate.
+  assert.equal(P.squareRootStep(Number.MAX_VALUE, 0.75).next, 1.1984620899082105e308);
+  assert.deepEqual(P.squareRootStep(Number.MAX_VALUE, 2 ** 512), {
+    next: 2 ** 512, residual: 2 ** 971,
+  });
+  assert.throws(() => P.squareRootStep(0, 1), RangeError);
+  assert.throws(() => P.squareRootStep(-1, 1), RangeError);
+});
+
 test("lab challenge nand-one: a single NAND of 1 and 1 gives 0", () => {
   assert.equal(P.nandCircuit("nand", true, true), false);
   assert.equal(P.nandCircuit("not", false, false), true);

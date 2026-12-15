@@ -13,6 +13,9 @@ test("lookup, typing, and C3 traces state precedence and contract outcomes", () 
   assert.match(trace("contracts", "variance")[2], /breaks substitution/);
   assert.match(trace("mro", "diamond")[2], /D, B, C, A, object/);
   assert.match(trace("mro", "conflict")[2], /class creation fails/);
+  assert.match(trace("lookup", "precedence")[0], /first class attribute in MRO order/);
+  assert.match(trace("lookup", "precedence")[1], /__get__/);
+  assert.match(trace("mro", "super")[2], /first class that defines save/);
 });
 
 test("descriptor and design traces expose binding-time rules", () => {
@@ -24,4 +27,6 @@ test("descriptor and design traces expose binding-time rules", () => {
 
 test("unknown traces are rejected", () => {
   assert.throws(() => trace("lookup", "unknown"), RangeError);
+  assert.throws(() => trace("lookup", "constructor"), RangeError);
+  assert.throws(() => trace("__proto__", "constructor"), RangeError);
 });

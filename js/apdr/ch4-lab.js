@@ -104,7 +104,7 @@
       observer.observe(canvas.parentElement);
     }
   }
-  function resultText(result) { return Number(result).toPrecision(8).replace(/(?:\.0+|(?:(\.\d*?)0+))(?=e|$)/, "$1"); }
+  function resultText(result) { return Object.is(result, -0) ? "−0" : Number(result).toPrecision(8).replace(/(?:\.0+|(?:(\.\d*?)0+))(?=e|$)/, "$1"); }
   function field(ctx, name, value, x, y, w, h, c, active, size) {
     text(ctx, name, x + w / 2, y - 16, c, 12, c.muted);
     box(ctx, value, x, y, w, h, c, active, size);
@@ -217,8 +217,9 @@
     field(ctx, hideFields ? "F" : "F · 23 bits", hideFields ? "?" : d.fraction, x + sw + ew + gap * 2, y, fw, 42, c, s.revealing && s.progress > .65, Math.max(7, Math.min(10, fw / 28)));
     text(ctx, hideFields ? "Predict the bit fields" : "Exponent bias = 127", w / 2, 166, c, 13, c.muted);
     if (!hideFields) {
-      var stored = parseInt(d.exponent, 2), trimmed = d.significand.replace(/0+$/, "").replace(/\.$/, ".0");
+      var stored = parseInt(d.exponent, 2);
       if (d.classification === "normalised") {
+        var trimmed = d.significand.replace(/0+$/, "").replace(/\.$/, ".0");
         fit(ctx, "E = " + stored + ", so the exponent is " + stored + " − 127 = " + String(stored - 127).replace("-", "−"), w / 2, 193, w, c, 12, c.ink);
         fit(ctx, (d.sign === "1" ? "−" : "+") + trimmed + "₂ × 2^" + String(stored - 127).replace("-", "−") + " · hidden 1 restored", w / 2, 216, w, c, 12, c.muted);
       } else text(ctx, "Reserved exponent: no hidden leading 1 here", w / 2, 193, c, 12, c.muted);
@@ -243,8 +244,8 @@
   function spacingResult(state) { return resultText(P.spacing(state.exponent, state.precision)); }
   function readArithmetic(form) {
     return { mode: form.querySelector("[data-mode]").value, operation: form.querySelector("[data-operation]").value,
-      m1: Number(form.querySelector("[data-m1]").value), e1: Number(form.querySelector("[data-e1]").value),
-      m2: Number(form.querySelector("[data-m2]").value), e2: Number(form.querySelector("[data-e2]").value),
+      m1: form.querySelector("[data-m1]").value, e1: form.querySelector("[data-e1]").value,
+      m2: form.querySelector("[data-m2]").value, e2: form.querySelector("[data-e2]").value,
       precision: Number(form.querySelector("[data-digits]").value) };
   }
   function arithmeticResult(state) {
@@ -258,7 +259,7 @@
   }
   function readIeee(form) { return { task: form.querySelector("[data-task]").value, input: form.querySelector("[data-value]").value.trim() }; }
   function ieeeResult(state) {
-    var d = state.task === "encode" ? P.float32(P.parseDecimal(state.input)) : P.decodeSingle(state.input);
+    var d = state.task === "encode" ? P.float32(state.input) : P.decodeSingle(state.input);
     state.fields = d;
     return (state.task === "encode" ? "0x" + d.hex : d.value === Infinity || d.value === -Infinity || Number.isNaN(d.value) ? String(d.value) : resultText(d.value)) +
       " · " + d.classification;
