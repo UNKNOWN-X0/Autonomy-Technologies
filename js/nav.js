@@ -543,20 +543,34 @@
   } catch (e) {}
   // a list saved earlier in this tab may predate the page being on the hub (a new tutorial, say): then fetch afresh
   if (cached && show(cached)) return;
-  if (window.fetch) {
+  if (!window.fetch) return;
+  // pageshow follows load and also lets a restored page retry a fetch cancelled when it was hidden.
+  window.addEventListener("pageshow", function () {
+    if (toc.querySelector(".chapter-fold")) return;
     var controller = new AbortController();
-    window.addEventListener("pagehide", function () { controller.abort(); }, { once: true });
-    fetch(new URL("index.html", root), { signal: controller.signal })
-      .then(function (r) {
-        return r.ok ? r.text() : Promise.reject();
-      })
-      .then(function (html) {
-        var chs = parse(html);
-        try {
-          sessionStorage.setItem(KEY, JSON.stringify(chs));
-        } catch (e) {}
-        show(chs);
-      })
-      .catch(function () {});
-  }
+    window.addEventListener("pagehide", function () {
+      controller.abort();
+      window.siteHubHTML = null;
+    }, { once: true });
+    function loadChapters() {
+      if (controller.signal.aborted) return;
+      // Share the hub HTML with Recently added, even if its timer runs after this request finishes.
+      if (!window.siteHubHTML) {
+        window.siteHubHTML = fetch(new URL("index.html", root), { signal: controller.signal })
+          .then(function (r) { return r.ok ? r.text() : null; });
+      }
+      window.siteHubHTML
+        .then(function (html) {
+          if (!html || controller.signal.aborted) return;
+          var chs = parse(html);
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify(chs));
+          } catch (e) {}
+          show(chs);
+        })
+        .catch(function () {});
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(loadChapters, { timeout: 1000 });
+    else setTimeout(loadChapters, 300);
+  });
 })();
