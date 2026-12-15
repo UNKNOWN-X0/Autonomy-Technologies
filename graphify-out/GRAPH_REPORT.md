@@ -1,7 +1,7 @@
 # Graph Report - wt-60  (2026-12-15)
 
 ## Corpus Check
-- 140 files · ~680,911 words
+- 140 files · ~696,017 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 5, .css 5, .woff2 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `233f3b4d`
+- Built from commit: `66d4dcdc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - APDR 3 lab: number formats
 - APDR 12a lab: Boolean algebra
 - MEI 1 lab: logic and sets
-- coord_pieces
+- graph-orb.py
 - EEI 1 formulas
 - APDR 34a lab: floating-point representation
 - Lab engine (all labs)
@@ -63,7 +63,7 @@
 - Project docs map
 - Product truth
 - APDR 2 lab: NAND gate models
-- apdr/ch5-physics.js
+- apdr-ch5-physics.test.js
 - Page check script
 - Home page orb
 - Tooling rules
@@ -82,7 +82,7 @@
 - APDR 6 lab: Python step-by-step experiments
 - APDR 7 lab: frames, lists and aliasing
 - Generated lab challenge tests
-- mei-ch4-physics.test.js
+- fieldPlayground
 - Lab challenge tests
 - eei/ch4-lab.js
 - APDR Chapter 9 lab
@@ -92,7 +92,7 @@
 - Saved progress and review schedule
 - APDR Chapter 8 recursion and dictionaries
 - EEI Chapter 1 physics tests
-- fieldPlayground
+- check_share
 - APDR 11 inheritance lab
 - APDR Chapter 10 lab
 - build-search.py
@@ -102,6 +102,8 @@
 - ch89a-physics.js
 - Lab standard
 - mei/ch5-physics.js
+- apdr-ch6-physics.test.js
+- coord_pieces
 - mount
 - mount
 - apdr-ch1011a-physics.test.js
@@ -113,6 +115,7 @@
 - mei/ch6-physics.js
 - bug-report.yml
 - sw.js
+- mei-ch4-physics.test.js
 - content-error.yml
 - feature-request.yml
 - Contributor Covenant Code of Conduct
@@ -123,9 +126,6 @@
 - eei/ch5-physics.js
 - pull_request_template.md
 - eei-ch2-physics.test.js
-- apdr-ch6-physics.test.js
-- graph-orb.py
-- check_share
 
 ## God Nodes (most connected - your core abstractions)
 1. `run()` - 32 edges
@@ -134,20 +134,20 @@
 4. `PyError()` - 22 edges
 5. `fmt()` - 21 edges
 6. `exec()` - 19 edges
-7. `evalE()` - 18 edges
-8. `update()` - 18 edges
-9. `queue()` - 17 edges
-10. `capacitorBench()` - 17 edges
+7. `update()` - 18 edges
+8. `evalE()` - 18 edges
+9. `capacitorBench()` - 17 edges
+10. `queue()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Experiments` --references--> `generate()`  [INFERRED]
-  docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
-- `Generated challenges (New challenge)` --references--> `generate()`  [INFERRED]
-  docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
 - `Formulas` --references--> `T()`  [INFERRED]
   docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
 - `Markup` --references--> `T()`  [INFERRED]
   docs/MARKUP-STANDARD.md → tools/guide-to-tex.py
+- `Experiments` --references--> `generate()`  [INFERRED]
+  docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
+- `Generated challenges (New challenge)` --references--> `generate()`  [INFERRED]
+  docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
 - `Code` --references--> `instrument()`  [INFERRED]
   STANDARDS.md → js/nav.js
 
@@ -179,10 +179,6 @@ Nodes (50): animate(), arrow(), boolABC(), boolXY(), box(), colours(), drawAnf()
 ### Community 5 - "MEI 1 lab: logic and sets"
 Cohesion: 0.09
 Nodes (39): bindStagePointer(), choose(), coords(), bit(), count(), domainRows(), domainStage(), drawSlider() (+31 more)
-
-### Community 6 - "coord_pieces"
-Cohesion: 0.31
-Nodes (6): add(), coord_pieces(), axis(), fit(), tip_label(), vec()
 
 ### Community 7 - "EEI 1 formulas"
 Cohesion: 0.19
@@ -316,7 +312,7 @@ Nodes (10): Accessibility & Inclusion, Brand Commitments, Capabilities and Const
 Cohesion: 0.19
 Nodes (9): nand(), nandAnd(), nandCircuit(), nandOr(), assert, fs, row(), rows() (+1 more)
 
-### Community 47 - "apdr/ch5-physics.js"
+### Community 47 - "apdr-ch5-physics.test.js"
 Cohesion: 0.20
 Nodes (6): moduleConfiguration(), rowsToBytes(), assert, fs, path, test
 
@@ -392,9 +388,9 @@ Nodes (28): applyOps(), arrow(), clip(), colours(), draw(), field(), fitSize(), 
 Cohesion: 0.20
 Nodes (10): assert, context(), defsOf(), fake(), fs, labs, path, ROOT (+2 more)
 
-### Community 66 - "mei-ch4-physics.test.js"
-Cohesion: 0.25
-Nodes (5): assert, fs, path, test, vm
+### Community 66 - "fieldPlayground"
+Cohesion: 0.05
+Nodes (59): fieldPlayground(), arrowHead(), clamp(), cm(), draw(), endDrag(), equipotentials(), fieldLines() (+51 more)
 
 ### Community 67 - "Lab challenge tests"
 Cohesion: 0.18
@@ -432,10 +428,6 @@ Nodes (7): flattenTrace(), visit(), mostCommon(), naiveCalls(), normalize(), pal
 Cohesion: 0.25
 Nodes (3): assert, src2, test
 
-### Community 76 - "fieldPlayground"
-Cohesion: 0.05
-Nodes (59): fieldPlayground(), arrowHead(), clamp(), cm(), draw(), endDrag(), equipotentials(), fieldLines() (+51 more)
-
 ### Community 77 - "APDR 11 inheritance lab"
 Cohesion: 0.67
 Nodes (3): mount(), challenge(), paint()
@@ -455,6 +447,14 @@ Nodes (26): Acceptance, Decisions, Experiments, Files, Generated challenges (New
 ### Community 85 - "mei/ch5-physics.js"
 Cohesion: 0.40
 Nodes (9): add(), coordinates(), cross(), det2(), dot(), norm(), planeDistance(), projection() (+1 more)
+
+### Community 86 - "apdr-ch6-physics.test.js"
+Cohesion: 0.16
+Nodes (10): mount(), build(), live(), paint(), s(), spec(), assert, test (+2 more)
+
+### Community 87 - "coord_pieces"
+Cohesion: 0.31
+Nodes (6): add(), coord_pieces(), axis(), fit(), tip_label(), vec()
 
 ### Community 88 - "mount"
 Cohesion: 0.38
@@ -500,6 +500,10 @@ Nodes (13): description, label, options, body, attributes, id, type, validations
 Cohesion: 0.36
 Nodes (9): assetResponse(), fetchPage(), isSaved(), keepSaved(), offlineResponse(), pageResponse(), pagesAvailable(), SHELL (+1 more)
 
+### Community 99 - "mei-ch4-physics.test.js"
+Cohesion: 0.25
+Nodes (5): assert, fs, path, test, vm
+
 ### Community 101 - "content-error.yml"
 Cohesion: 0.15
 Nodes (12): description, label, body, attributes, id, type, validations, description (+4 more)
@@ -536,10 +540,6 @@ Nodes (3): alternator(), inducedVoltage(), stripLoop()
 Cohesion: 0.25
 Nodes (7): assert, definitions(), fake(), fs, path, test, vm
 
-### Community 115 - "apdr-ch6-physics.test.js"
-Cohesion: 0.16
-Nodes (10): mount(), build(), live(), paint(), s(), spec(), assert, test (+2 more)
-
 ## Knowledge Gaps
 - **11 isolated node(s):** `PATH`, `Study Pages preview showing Electrical Engineering 1 and Mathematics for Engineers I course cards`, `Jekyll site CI`, `LaTeX, Pandoc, and KaTeX publishing pipeline`, `Active-recall study workflow` (+6 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 658 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -549,7 +549,7 @@ Nodes (10): mount(), build(), live(), paint(), s(), spec(), assert, test (+2 mor
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Lab standard` connect `Lab standard` to `Project docs map`, `nav.js`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `run()` (e.g. with `ch7-physics.js` and `integer()`) actually correct?**
   _`run()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `Study Pages preview showing Electrical Engineering 1 and Mathematics for Engineers I course cards`, `Jekyll site CI` to the rest of the system?**

@@ -185,19 +185,19 @@
           <p>For base R (the radix), a floating-point number has the form sign × significand × R<sup>exponent</sup>.</p>
           <p>The exponent controls scale and therefore the approximate range.</p>
           <p>The number of significand bits controls precision, or how finely nearby values can be distinguished.</p>
-          <p>Floating-point values are finite in number, and their spacing changes with magnitude.</p>
-          <div class="eq"><strong>Scientific notation model</strong><span class="formula"><var>x</var> = ±<var>M</var> × <var>R</var><sup><var>E</var></sup></span><span class="eq-note"><span class="say">Read it as: “x is plus or minus M times R to the E”: the significand M carries the digits, and the exponent E says where the point goes.</span>M is the coefficient (also called the significand or mantissa), R is the base or radix, and E is the exponent. In binary floating point, R=2.</span></div>
+          <p>A mathematical real number can be arbitrarily large and there are uncountably many of them. Floating-point values have a finite range and are finite in number, their spacing changes with magnitude, and results can be incorrect.</p>
+          <div class="eq"><strong>Scientific notation model</strong><span class="formula"><var>x</var> = ±<var>M</var> × <var>R</var><sup><var>E</var></sup></span><span class="eq-note"><span class="say">Read it as: “x is plus or minus M times R to the E”: the significand M carries the digits, and the exponent E says where the point goes.</span>M is the coefficient (also called the significand, fraction or mantissa), R is the base or radix, and E is the exponent (also called the characteristic). In binary floating point, R=2. (In IEEE, “fraction” means only the stored bits F, as §4.4 explains.)</span></div>
           <div class="figs"><figure class="viz" data-kind="numline" data-range="0 8.6" data-ticks="1:1 1.5:_ 2:2 3:_ 4:4 6:_ 8:8" data-marks="1.5:0.5;3:1;6:2"><figcaption><strong>Gaps double</strong> with 2 significant bits: the values 1, 1.5, then 2, 3, then 4, 6, 8 lie 0.5, then 1, then 2 apart (the numbers above each zone).</figcaption></figure></div>
           <h3>Zones of expressibility and gaps</h3>
           <p>Take a signed 3-digit coefficient and a signed 2-digit exponent. The positive expressible zone runs from +.001×10<sup>−99</sup> to +.999×10<sup>+99</sup>, and the negative zone mirrors it. Magnitudes above the top lie in the overflow zones. Non-zero magnitudes below the bottom lie in the underflow zones.</p>
           <p>The gap between neighbours varies. Next to .001×10<sup>−99</sup> the neighbours are 0 and .002×10<sup>−99</sup>, so the gap is 10<sup>−102</sup> each way. The same digits at exponent −50 are 10<sup>−53</sup>, and that value can also be written with a finer exponent. Its neighbours are .999×10<sup>−53</sup> (gap 10<sup>−56</sup>) and .101×10<sup>−52</sup> (gap 10<sup>−55</sup>).</p>
           <div class="eq"><strong>Gap in one binary zone</strong><span class="formula">Gap in [2<sup><var>e</var></sup>, 2<sup><var>e</var>+1</sup>) with <var>p</var> significant bits = 2<sup><var>e</var>−<var>p</var>+1</sup></span><span class="eq-note"><span class="say">Read it as: “with p significant bits, neighbours in [2<sup>e</sup>, 2<sup>e+1</sup>) are 2<sup>e−p+1</sup> apart”: the gap doubles at each power of 2.</span>(This follows directly from the notes’ significand model; the notes only say the gap varies.) The last of the p bits has weight 2<sup>−(p−1)</sup>, and the exponent scales it by 2<sup>e</sup>.</span></div>
           <h3>Normalisation</h3>
-          <p>One value has many forms: 0.023×10<sup>1</sup>=0.230×10<sup>0</sup>=2.3×10<sup>−1</sup>. Hardware needs each number to have one unique form, so the coefficient is normalised to the range [1, R). In binary that range is [1, 2), so the digit before the point is always 1. For example, 1010.11<sub>2</sub>×2<sup>2</sup>=1.01011<sub>2</sub>×2<sup>5</sup>: the point moves three places left, so the exponent rises by three.</p>
-          <div class="worked"><p class="worked-title">Worked example · normalise a decimal value</p><p>Write 343000 × 10<sup>−4</sup> in normalised decimal form with 1≤M&lt;10.</p><ol>
+          <p>One value has many forms: 0.023×10<sup>4</sup>=0.230×10<sup>3</sup>=2.3×10<sup>2</sup>=0.0023×10<sup>5</sup>. Hardware needs each number to have one unique form, so the coefficient is normalised to the range [1, R). In binary that range is [1, 2), so the digit before the point is always 1. For example, 1010.11<sub>2</sub>×2<sup>2</sup>=1.01011<sub>2</sub>×2<sup>5</sup>: the point moves three places left, so the exponent rises by three.</p>
+          <div class="worked"><p class="worked-title">Worked example · normalise a decimal value</p><p>Write 343000 × 10<sup>0</sup> in normalised decimal form with 1≤M&lt;10.</p><ol>
             <li>Move the decimal point in 343000 five places left to make 3.43.</li>
-            <li>Increase the exponent by five to preserve the value: 3.43 × 10<sup>1</sup>.</li>
-            <li>Check: 343000 × 10<sup>−4</sup>=34.3, and 3.43 × 10<sup>1</sup>=34.3. <span class="sec-ref">§4.1</span></li>
+            <li>Increase the exponent by five to preserve the value: 3.43 × 10<sup>5</sup>.</li>
+            <li>Check: 343000 × 10<sup>0</sup>=343000, and 3.43 × 10<sup>5</sup>=343000. <span class="sec-ref">§4.1</span></li>
           </ol></div>
           <p class="method"><strong>Trap:</strong> moving the radix point changes the exponent in the opposite direction if the represented value is to stay the same.</p>
           <p class="method"><strong>Near miss:</strong> 12.5 × 10<sup>0</sup> and 1.25 × 10<sup>1</sup> are the same number, but only the second is normalised, with one non-zero digit before the point. A format that allowed both would spend bit patterns on duplicate values.</p>
@@ -253,10 +253,10 @@
           <p>After the exact operation, the result may need normalisation and rounding to fit the available precision.</p>
           <h3>Multiplication</h3>
           <div class="eq"><strong>Multiply normalised values</strong><span class="formula">(<var>M</var><sub>1</sub> × <var>R</var><sup><var>E</var><sub>1</sub></sup>)(<var>M</var><sub>2</sub> × <var>R</var><sup><var>E</var><sub>2</sub></sup>) = (<var>M</var><sub>1</sub><var>M</var><sub>2</sub>) × <var>R</var><sup><var>E</var><sub>1</sub>+<var>E</var><sub>2</sub></sup></span><span class="eq-note">Multiply the significands and add the exponents. Then normalise and round if needed.</span></div>
-          <div class="worked"><p class="worked-title">Worked multiplication · normalise the result</p><p>Calculate (2.6×10<sup>3</sup>)(5.4×10<sup>−2</sup>).</p><ol>
+          <div class="worked"><p class="worked-title">Worked multiplication · normalise the result</p><p>Calculate (2.6×10<sup>6</sup>)(5.4×10<sup>−3</sup>).</p><ol>
             <li>Multiply significands: 2.6×5.4=14.04.</li>
-            <li>Add exponents: 3+(−2)=1, giving 14.04×10<sup>1</sup>.</li>
-            <li>Normalise: 1.404×10<sup>2</sup>=140.4. <span class="sec-ref">§4.3</span></li>
+            <li>Add exponents: 6+(−3)=3, giving 14.04×10<sup>3</sup>.</li>
+            <li>Normalise: 1.404×10<sup>4</sup>=14040. <span class="sec-ref">§4.3</span></li>
           </ol></div>
           <h3>Addition</h3>
           <p>Before adding, express both numbers with the same exponent.</p>
@@ -270,14 +270,15 @@
           </ol></div>
           <h3>Rounding, overflow, and comparison</h3>
           <p>Truncation drops extra digits and tends to bias results in one direction.</p>
-          <p>Rounding chooses a nearby representable value and usually gives a better approximation.</p>
+          <p>Rounding chooses the nearest representable value and usually gives a better approximation.</p>
           <div class="worked"><p class="worked-title">Worked comparison · truncate or round</p><p>With a 2-digit coefficient, store (2.3×10<sup>1</sup>)(2.3×10<sup>1</sup>).</p><ol>
             <li>Multiply: 2.3×2.3=5.29, and 1+1=2, giving 5.29×10<sup>2</sup>, which needs three digits.</li>
             <li>Truncate: 5.2×10<sup>2</sup>. The error is 9, and truncation always errs low for positive values, so the error is biased.</li>
-            <li>Round: 5.3×10<sup>2</sup>. The error is only 1, and rounding errs either way, so it is unbiased. <span class="sec-ref">§4.3</span></li>
+            <li>Round: 5.3×10<sup>2</sup>. The error is only 1. The slide calls rounding unbiased because rounding to the nearest value errs up and down about equally often, unlike truncation (see the slips list for the exact-tie caveat). <span class="sec-ref">§4.3</span></li>
           </ol></div>
           <p>Exponent overflow occurs when the result is too large for the format.</p>
           <p>Exponent underflow occurs when the result is too small for the normalised range.</p>
+          <p>With exponents limited to −99…99, 10<sup>99</sup>×10<sup>99</sup>=10<sup>198</sup> overflows and 10<sup>−99</sup>×10<sup>−99</sup>=10<sup>−198</sup> underflows.</p>
           <p>The slides describe infinity or an exception for overflow, and zero or an exception for underflow in their simplified model.</p>
           <p>IEEE formats also provide denormalised numbers near zero.</p>
           <p>For approximate comparisons, choose a tolerance ε that fits the scale and precision of the problem.</p>
@@ -359,7 +360,7 @@
           </tbody></table></div>
           <p>For a denormalised single-precision number, the leading bit is 0 and the effective exponent is −126.</p>
           <p>Denormalised values provide a gradual step from the smallest normalised values toward zero.</p>
-          <p>With the default round-to-nearest mode, overflow produces a signed infinity; other rounding modes can produce the largest finite value. Division of a finite non-zero value by zero also produces a signed infinity. You can do basic arithmetic with infinity, such as ∞+5=∞.</p>
+          <p>Infinity represents values beyond the overflow limits, and the result of dividing a non-zero value by zero; the sign follows the operands. (Beyond the notes: with the default round-to-nearest mode, overflow gives a signed infinity, while other rounding modes can give the largest finite value.) You can do basic arithmetic with infinity, such as ∞+5=∞.</p>
           <p>NaN represents an operation without a real-number result, such as <span class="frac"><span>0</span><span>0</span></span>, infinity−infinity, 0×∞, or the square root of a negative number.</p>
           <p>Operations on infinity and NaN follow format rules, not ordinary real-number algebra in every case.</p>
           <h3>Special arithmetic examples</h3><div class="tw"><table><thead><tr><th>Operation</th><th>Result</th></tr></thead><tbody>
@@ -538,14 +539,15 @@
           <h2>Slips in the notes</h2>
           <p>Each item was checked on the rendered slide. The guide uses the corrected form; numbers are PDF slide numbers.</p>
           <ul>
-            <li><strong>Slide 3 · light year:</strong> printed as 9,130,000,000,000 km. The accepted value is about 9.46×10<sup>12</sup> km.</li>
-            <li><strong>Slide 3 · solar mass:</strong> printed as 2 followed by nine groups of 000, which is 2×10<sup>27</sup> kg. The accepted value is about 2×10<sup>30</sup> kg.</li>
-            <li><strong>Slide 3 · electron diameter:</strong> printed as 10<sup>−20</sup> m. This is probably only illustrative, because an electron has no established diameter. The guide does not use it.</li>
-            <li><strong>Slide 40 · single-precision range endpoints are reversed:</strong> it prints 10<sup>38</sup> to 10<sup>−38</sup> for the positive range. In increasing order the range is approximately 10<sup>−38</sup> to 10<sup>38</sup>, and the negative range is −10<sup>38</sup> to −10<sup>−38</sup> as printed.</li>
-            <li><strong>Slide 42 · double-precision range endpoints are reversed:</strong> it prints 10<sup>308</sup> to 10<sup>−308</sup> for the positive range. In increasing order the range is approximately 10<sup>−308</sup> to 10<sup>308</sup>.</li>
-            <li><strong>Slide 49 · signalling NaN (simplified):</strong> it presents a signalling NaN as the outcome of an operation that raises an exception. In IEEE 754 a signalling NaN is an encoding that raises the exception when it is used. Learn the slide’s wording, but know that it is a simplification.</li>
-            <li><strong>Slides 41 and 47–48 · notation clash, not an error:</strong> slide 41 lists −127 and 128 as excess values, but those two patterns are reserved. Slide 48 reconciles this: the normalised range is −126 to 127.</li>
-            <li><strong>Slides 40 and 42 · notation clash, not an error:</strong> F is labelled “Significand”, but it holds only the stored bits after the hidden 1. The guide calls F the fraction field.</li>
+            <li><strong>Slide 3, light year (Error):</strong> printed as 9,130,000,000,000 km. The accepted value is about 9.46×10<sup>12</sup> km.</li>
+            <li><strong>Slide 3, solar mass (Error):</strong> printed as 2 followed by nine groups of 000, which is 2×10<sup>27</sup> kg. The accepted value is about 2×10<sup>30</sup> kg.</li>
+            <li><strong>Slide 3, electron diameter (Uncertain):</strong> printed as 10<sup>−20</sup> m, probably only illustrative, because an electron has no established diameter. The guide does not use it.</li>
+            <li><strong>Slide 35, “unbiased” rounding (Uncertain):</strong> the slide labels rounding an unbiased error. Rounding to nearest errs up and down about equally often, but round-half-up (the decimal demonstration) leans up on exact ties, and IEEE binary uses ties-to-even to avoid that. The slide’s 5.29 case is not a tie.</li>
+            <li><strong>Slide 40, single-precision range (Error):</strong> the positive range is printed from 10<sup>38</sup> to 10<sup>−38</sup>, endpoints reversed. In increasing order it is approximately 10<sup>−38</sup> to 10<sup>38</sup>; the negative range is printed correctly.</li>
+            <li><strong>Slide 42, double-precision range (Error):</strong> the positive range is printed from 10<sup>308</sup> to 10<sup>−308</sup>, endpoints reversed. In increasing order it is approximately 10<sup>−308</sup> to 10<sup>308</sup>.</li>
+            <li><strong>Slide 49, signalling NaN (Uncertain):</strong> it presents a signalling NaN as the outcome of an operation that raises an exception. In IEEE 754 a signalling NaN is an encoding that raises the exception when it is used, so the slide is probably a simplification. Learn the slide’s wording but know this.</li>
+            <li><strong>Slides 41 and 47–48, exponent range (Notation clash):</strong> slide 41 lists −127 and 128 as excess-127 values, but their stored patterns 0 and 255 are reserved. Slide 48 reconciles this: the normalised range is −126 to 127.</li>
+            <li><strong>Slides 40 and 42, field F (Notation clash):</strong> F is labelled “Significand”, but it holds only the stored bits after the hidden 1. The guide calls F the fraction field.</li>
           </ul>
           <p>The decimal ranges are rough magnitudes, not exact endpoint values.</p>
         </section>
