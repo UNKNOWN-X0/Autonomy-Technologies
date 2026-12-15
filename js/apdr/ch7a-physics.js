@@ -21,7 +21,7 @@
   function abstraction(rule) {
     const rows = {
       private: ["C++ class members default to private", "The compiler rejects outside access", "A public method can expose a stable operation"],
-      mangling: ["__secret is rewritten to _Class__secret", "This reduces accidental name clashes", "Deliberate access remains possible"],
+      mangling: ["__secret is rewritten to _Class__secret", "Names ending in __, such as __init__, are not mangled", "This reduces accidental name clashes", "Deliberate access remains possible"],
       all: ["__all__ lists names for wildcard imports", "It does not block direct attribute access", "A leading underscore remains a convention"],
     };
     if (!Object.hasOwn(rows, rule)) throw new RangeError("unknown abstraction rule");

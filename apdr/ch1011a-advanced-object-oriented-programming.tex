@@ -216,8 +216,8 @@ Assignment creates another route to an object; it does not duplicate a mutable v
 {\small For compound objects, \texttt{copy.copy} makes a shallow copy; \texttt{copy.deepcopy} recursively copies supported parts and may copy too much. Python copy documentation.}
 \end{equationcard}
 
-\Needspace{14\baselineskip}
-In CPython, names refer to objects; assignment changes a binding. Mutating a list through either alias is visible through the other. CPython may reuse some immutable objects, so identity observations such as \texttt{256 is 256} are not a value-comparison rule. A shallow copy creates a distinct outer list but keeps references to nested items. A deep copy uses a memo to handle cycles and can be customised by a class.
+\Needspace{17\baselineskip}
+In Python everything is an object, including numbers, functions, and classes; objects live on the heap and a variable is only a reference to one. In CPython, names refer to objects; assignment changes a binding. Mutating a list through either alias is visible through the other. CPython caches some immutable objects: small integers (typically \ensuremath{-}5 to 256) are shared, and short strings can be interned, for example with \texttt{sys.intern}. Identity observations such as \texttt{256 is 256} (true) or two separate \texttt{257} values (often, but not always, distinct objects) are therefore not a value-comparison rule. A shallow copy creates a distinct outer list but keeps references to nested items. A deep copy uses a memo to handle cycles and can be customised by a class.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} nested aliases}
 \Needspace{8\baselineskip}
@@ -262,8 +262,8 @@ Python gives objects a flexible interface, while CPython implements them with ru
 {\small The exact lookup is defined by \texttt{object.\_\_getattribute\_\_} and may be customised. Descriptor guide.}
 \end{equationcard}
 
-\Needspace{14\baselineskip}
-In CPython’s C API, a regular object header includes a reference count and a type pointer; variable-sized objects add size information. These are implementation details: do not write application logic around a claimed byte size or directly access the fields. Many objects are tracked differently by the garbage collector; reference counting alone cannot reclaim unreachable cycles, so a cyclic collector complements it. C object structures \ensuremath{\cdot} garbage collector.
+\Needspace{24\baselineskip}
+In CPython’s C API, a regular object header includes a reference count and a type pointer; variable-sized objects add size information. An integer such as \texttt{1} is a full object (\texttt{PyLongObject}), about 28 bytes in common 64-bit builds against 4 bytes for a C \texttt{int}: dynamic languages trade memory density and locality for runtime introspection. These are implementation details: do not write application logic around a claimed byte size or directly access the fields. The Global Interpreter Lock (GIL) lets only one thread run Python bytecode at a time in a standard CPython build, which keeps reference-count updates simple. CPU-bound threads therefore do not run in parallel on several cores, while I/O-bound threads can release the lock while they wait. Many objects are tracked differently by the garbage collector; reference counting alone cannot reclaim unreachable cycles, so a generational cyclic collector complements it. New container objects start in generation 0 and move to older generations when they survive a collection, because most new objects die young; only containers (lists, dicts, class instances) need scanning for cycles. Two objects that reference each other, such as \texttt{a.other = b} and \texttt{b.other = a}, keep non-zero reference counts after \texttt{del a, b} until that collector finds them. C object structures \ensuremath{\cdot} garbage collector.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} a slotted point}
 \Needspace{9\baselineskip}
@@ -294,18 +294,18 @@ In CPython’s C API, a regular object header includes a reference count and a t
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\Needspace{18\baselineskip}
 \section{10.3 Types, protocols, and substitution}
 
-\Needspace{10\baselineskip}
-Nominal checks use declared class relationships; structural compatibility asks whether the needed operations are present. A type contract is useful only if implementations honour the behaviour that callers rely on. Gradual type hints let checked and unchecked code coexist; user-defined generic classes are invariant by default unless their type parameter is covariant or contravariant. Static analysers approximate program behaviour to find likely mistakes without executing every path.
+\Needspace{15\baselineskip}
+Nominal checks use declared class relationships; structural compatibility asks whether the needed operations are present. A type contract is useful only if implementations honour the behaviour that callers rely on; the Liskov Substitution Principle states this as: where a \texttt{T} is expected, an instance of a subtype \texttt{S} must work without changing the program’s correctness. Inheriting is not the same as subtyping. A \texttt{Square} that subclasses \texttt{Rectangle} must keep width and height equal in \texttt{setWidth}, so code that sets them independently and expects area = width \ensuremath{\times} height breaks. Python’s duck typing (“if it has the needed methods, it works”) is structural compatibility checked at run time when the call happens. Gradual type hints let checked and unchecked code coexist; user-defined generic classes, written with \texttt{TypeVar} and \texttt{Generic} (for example \texttt{Box[int](123)}), are invariant by default unless their type parameter is covariant or contravariant. Static analysers approximate program behaviour to find likely mistakes without executing every path.
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{plainbox}\textbf{In plain words:} \textbf{nominal typing} recognises named inheritance; \textbf{structural typing} recognises the required shape; \textbf{substitutability} means a replacement preserves the caller’s expectations.\end{plainbox}
 
 \begin{equationcard}{Function-type variance}
 \[ \begin{gathered} \texttt{accepted inputs may widen \ensuremath{\cdot} promised outputs may narrow} \end{gathered} \]
-{\small A subtype should accept at least the inputs its parent accepts and return values meeting the parent’s promise.}
+{\small A subtype should accept at least the inputs its parent accepts and return values meeting the parent’s promise. Read it as: a function type A\ensuremath{\to}B is a subtype of A\ensuremath{{}^{\prime}}\ensuremath{\to}B\ensuremath{{}^{\prime}} exactly when A\ensuremath{{}^{\prime}} is a subtype of A (inputs are contravariant) and B is a subtype of B\ensuremath{{}^{\prime}} (outputs are covariant); written (A\ensuremath{\to}B) \ensuremath{<}: (A\ensuremath{{}^{\prime}}\ensuremath{\to}B\ensuremath{{}^{\prime}}) \ensuremath{\Leftrightarrow} A\ensuremath{{}^{\prime}} \ensuremath{<}: A \ensuremath{\land} B \ensuremath{<}: B\ensuremath{{}^{\prime}}.}
 \end{equationcard}
 
 \Needspace{13\baselineskip}
@@ -400,8 +400,11 @@ Descriptors make properties and bound methods work through a shared attribute-ac
 {\small A normal function is a non-data descriptor; instance access binds it as a method. The metaclass creates a class object, and its \texttt{\_\_new\_\_} method can inspect or alter the class namespace during creation. A descriptor defining \texttt{\_\_set\_\_} or \texttt{\_\_delete\_\_} is a data descriptor.}
 \end{equationcard}
 
-\Needspace{13\baselineskip}
-\texttt{property}, \texttt{staticmethod}, and \texttt{classmethod} use descriptor behaviour. A function fetched from a class is unbound; through an instance its descriptor returns a method that supplies the instance. For subclass registration, \texttt{\_\_init\_subclass\_\_} or a class decorator is often simpler than a custom metaclass.
+\Needspace{12\baselineskip}
+\texttt{property}, \texttt{staticmethod}, and \texttt{classmethod} use descriptor behaviour. A function fetched from a class is unbound; through an instance its descriptor returns a method that supplies the instance. For subclass registration, \texttt{\_\_init\_subclass\_\_} or a class decorator is often simpler than a custom metaclass. Classes are objects, so a class has a type of its own: an instance is an instance of its class, and the class is an instance of its metaclass (normally \texttt{type}). Subclassing \texttt{type} lets \texttt{\_\_new\_\_} intercept class creation before the class exists, which ORMs such as Django models use to read class-body attributes into a schema.
+
+\Needspace{12\baselineskip}
+Reflection lets a program inspect itself: \texttt{type} and \texttt{isinstance}, \texttt{getattr}, \texttt{setattr} and \texttt{hasattr}, the \texttt{inspect} module, \texttt{dir(obj)} for attribute names, and \texttt{obj.\_\_dict\_\_} for instance variables. Plugin loaders, serialisers such as JSON encoders, and debuggers rely on it.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} method binding}
 \Needspace{7\baselineskip}
@@ -446,8 +449,8 @@ Languages choose different points at which to select an implementation. Static, 
 {\small \texttt{singledispatchmethod} dispatches on the first non-\texttt{self} or non-\texttt{cls} argument. See the functools documentation.}
 \end{equationcard}
 
-\Needspace{14\baselineskip}
-Static languages may bind a non-virtual call at compile time; virtual dispatch selects by runtime class. Python performs dynamic lookup and supports runtime replacement, while modern interpreters may optimise common call sites. Avoid assigning one fixed cost to all dynamic calls. When an operation depends on a pair of types, conditional logic, a visitor, or a multiple-dispatch library may be appropriate; the standard library’s \texttt{singledispatch} is not pairwise dispatch.
+\Needspace{20\baselineskip}
+Static languages may bind a non-virtual call at compile time with no lookup cost. Virtual dispatch (C++ virtual, Java) cannot know the exact type at compile time: each object carries a hidden pointer (vptr) to a per-class table of function pointers (vtable), so a call costs one pointer dereference and an indirect jump. Python performs name-based dynamic lookup (late binding) and supports runtime replacement for mocking or patching, while modern interpreters may optimise common call sites with inline caches that remember where a method was found at that call site, provided the receiver’s type has not changed. Avoid assigning one fixed cost to all dynamic calls. When an operation depends on a pair of types, conditional logic, a visitor, or a multiple-dispatch library may be appropriate; the standard library’s \texttt{singledispatch} is not pairwise dispatch. Languages such as Julia and CLOS select a method from the types of all arguments; in Python the external \texttt{multipledispatch} library offers that.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} collision dispatch}
 \Needspace{8\baselineskip}
@@ -459,7 +462,6 @@ Static languages may bind a non-virtual call at compile time; virtual dispatch s
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{4\baselineskip}
 \Needspace{5\baselineskip}
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} Dynamic dispatch does not imply a particular measured slowdown; benchmark the actual call path.\end{notebox}
@@ -493,8 +495,11 @@ Patterns name recurring ways to separate a client from a changing algorithm, col
 {\small An abstract factory creates a related family; a factory method lets a subclass choose a product; a simple factory may be only a function.}
 \end{equationcard}
 
-\Needspace{13\baselineskip}
-The Borg pattern shares state between instances; a singleton restricts instance creation. A module is normally imported once per interpreter process, but this does not make it a universal cross-process singleton. Dependency injection supplies collaborators from outside, which makes replacements easier to test.
+\Needspace{19\baselineskip}
+The Borg pattern shares state between instances; a singleton restricts instance creation. A module is normally imported once per interpreter process, but this does not make it a universal cross-process singleton. Dependency injection supplies collaborators from outside, which makes replacements easier to test. A Borg keeps one shared \texttt{\_\_dict\_\_} for all instances (\texttt{self.\_\_dict\_\_ = self.\_shared\_state}), whereas the singleton usually overrides \texttt{\_\_new\_\_} to return one stored instance.
+
+\Needspace{20\baselineskip}
+The observer pattern keeps a list of observers on a subject and calls each one’s \texttt{update(data)} in \texttt{notify}. A mixin is a class that adds one capability, such as a \texttt{\_\_repr\_\_}, and is combined with a real base class (\texttt{class Point(Base, ReprMixin)}) to avoid deep inheritance chains. The decorator \emph{pattern} wraps an object in another object with the same interface to add behaviour, which differs from the Python decorator syntax that transforms a function or class. A factory is not bound to one class the way a constructor call is: it can return any compatible type, add caching, pooling, or validation, read configuration, or be a \texttt{@classmethod} alternative constructor such as \texttt{MyClass.from\_config()}; a factory registry stores factories in a dictionary so that new ones can be added at run time without a long \texttt{if}/\texttt{elif} chain. A builder collects a complex object’s settings step by step with a fluent interface (each setter returns \texttt{self}) and creates the product in \texttt{build()}.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} swap a logger}
 \Needspace{8\baselineskip}
@@ -539,8 +544,8 @@ Several surprising behaviours come from when Python evaluates a definition and w
 {\small Use a sentinel to create a fresh mutable value per call; use a default argument or a separate factory to capture a loop value.}
 \end{equationcard}
 
-\Needspace{12\baselineskip}
-Double underscores do not create security privacy. Monkey patching changes a name or attribute at runtime, so keep its scope small and patch where the code under test looks it up. A decorator factory can capture configuration, register a function or class, then return the original object or a wrapper.
+\Needspace{17\baselineskip}
+Double underscores do not create security privacy. Monkey patching changes a name or attribute at runtime, so keep its scope small and patch where the code under test looks it up. A decorator factory can capture configuration, register a function or class, then return the original object or a wrapper. A class decorator works the same way for classes: \texttt{@register class User} stores \texttt{registry[cls.\_\_name\_\_] = cls} and returns the class, which suits plugin systems and ORM-style auto-registration. Taken together, Python favours abstraction over raw speed, its metaprogramming (descriptors, decorators, metaclasses) lets frameworks avoid boilerplate, type safety is left to tests, hints, and static analysers, and Protocols and gradual typing are making dynamic code safer.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} route registry}
 \Needspace{8\baselineskip}
@@ -707,17 +712,23 @@ A service can run with either of two transports and either of two output formats
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{18\baselineskip}
+\Needspace{10\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{15\baselineskip}
-These points were checked against the lecture and current official Python documentation.
+\Needspace{7\baselineskip}
+These points were checked on the rendered slides and against the current Python documentation or a run of the slide code in Python 3.
 
-\Needspace{13\baselineskip}
 \begin{itemize}
-\item \textbf{Slide 3, copying.} The slide says copying requires \texttt{copy.deepcopy()}, but a shallow copy is also a copy; it creates a new outer compound object while keeping references to its elements. Use a deep copy only when recursive independence is intended, and note that copying everything may be inappropriate. Python copy documentation. \hfill{\small\color{FAUblue}§10.1}
-\item \textbf{Slide 8, attribute lookup.} The shown instance-dictionary then class-dictionary sequence is a sketch: data descriptors on the class take precedence over the instance dictionary, and non-data descriptors follow it. Descriptor guide. \hfill{\small\color{FAUblue}§10.2, §10.5}
-\item \textbf{Slide 34, dispatch cost.} The fixed “hashing, collision resolution, MRO traversal” cost is too categorical for modern Python: specialisation and inline caches can optimise common call sites. Treat performance as runtime- and workload-dependent, then profile. Python 3.11 specialisation notes. \hfill{\small\color{FAUblue}§11.1}
+\item \textbf{Slide 3, copying.} Error: “To copy, one must explicitly invoke \texttt{copy.deepcopy()}” is too strong, because slide 4 itself shows shallow copies with \texttt{a.copy()} and \texttt{list(a)}. A shallow copy is also a copy; use a deep copy only when nested independence is wanted. \hfill{\small\color{FAUblue}§10.1}
+\item \textbf{Slide 5, \texttt{257 is 257}.} Uncertain: the slide’s comment “often False” is not what the printed code does when it runs as one script, because the two \texttt{257} constants in the same code block are normally the same object and the line prints \texttt{True}. It can print \texttt{False} when the values are created in separate statements or calls, so never test values with \texttt{is}. \hfill{\small\color{FAUblue}§10.1}
+\item \textbf{Slide 7, object size.} Error: the sum 16 bytes + \texttt{sizeof(digit)} \ensuremath{\approx} 28 bytes does not add up with a 4-byte digit, which gives 20. The missing 8 bytes belong to the size (or tag) field of the variable-sized integer header (\texttt{sys.getsizeof(1)} prints 28 in Python 3.15). \hfill{\small\color{FAUblue}§10.2}
+\item \textbf{Slide 8, attribute lookup.} Error: the three-step sketch (instance dictionary, then type dictionary, then MRO) leaves out that data descriptors on the class take precedence over the instance dictionary, and non-data descriptors follow it. Slide 27 describes descriptors but does not correct this order. Descriptor guide. \hfill{\small\color{FAUblue}§10.2, §10.5}
+\item \textbf{Slide 9, byte counts.} Uncertain: the figures 150 bytes and 60 bytes are given without a Python version. A measurement with \texttt{sys.getsizeof} depends on the version and on whether the instance dictionary is counted, so treat them as illustrative only. \hfill{\small\color{FAUblue}§10.2}
+\item \textbf{Slide 34, dispatch cost.} Uncertain: “Slow” and the fixed cost “hashing, collision resolution, MRO traversal” are too categorical for modern Python, where specialisation and inline caches can speed up common call sites. Treat performance as runtime- and workload-dependent, then profile. Python 3.11 specialisation notes. \hfill{\small\color{FAUblue}§11.1}
+\item \textbf{Slide 35, \texttt{singledispatch} example.} Error: \texttt{register} dispatches only on the first parameter, and both functions are annotated \texttt{a: Asteroid}, so the second registration replaces the first. Running the code prints “Asteroid hits Spaceship” for an Asteroid and Asteroid call as well as for an Asteroid and Spaceship call. \hfill{\small\color{FAUblue}§11.1}
+\item \textbf{Slide 42, mixin.} Uncertain: \texttt{class Point(Base, ReprMixin)} uses a \texttt{Base} that the slide never defines, so the code as shown raises \texttt{NameError}. With any plain \texttt{class Base: pass} it prints \texttt{\ensuremath{<}Point \{'x': 1, 'y': 2\}\ensuremath{>}} as the comment says. \hfill{\small\color{FAUblue}§11.2}
+\item \textbf{Slide 49, constructors.} Error: the slide lists \texttt{\_\_init\_\_} as a constructor that “must return an instance of that class”. \texttt{\_\_init\_\_} must return \texttt{None} and only initialises an existing object; \texttt{\_\_new\_\_} creates it and may return another type, as slide 38 relies on. \hfill{\small\color{FAUblue}§11.2}
+\item \textbf{Slide 50, builder.} Error: the slide calls the built object immutable, but \texttt{HttpRequest} stores the builder’s own \texttt{headers} dictionary, so a later \texttt{add\_header} on the builder changes the request. Copy the dictionary in \texttt{build} if the request must stay fixed. \hfill{\small\color{FAUblue}§11.2}
 \end{itemize}
 \end{keepsection}
 
@@ -902,6 +913,6 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \end{keepsection}
 
-\vfill{\small Personal study guide based on “1011a.pdf” (61 slides, 20 November 2025), with regular APDR Chapters 10–11 used for prerequisites. Written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+\vfill{\small Personal study guide based on “Lecture 1011a.pdf” (61 slides, 20 November 2025), with regular APDR Chapters 10–11 used for prerequisites. Written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
 
 \end{document}

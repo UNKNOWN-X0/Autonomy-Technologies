@@ -1,4 +1,4 @@
-/* APDR Chapter 34a predict-then-reveal experiments. */
+/* APDR Chapter 56a predict-then-reveal experiments. */
 (function () {
   var P = window.APDR56;
 

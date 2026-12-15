@@ -21,6 +21,7 @@ test("lookup, typing, and C3 traces state precedence and contract outcomes", () 
 test("descriptor and design traces expose binding-time rules", () => {
   assert.match(trace("descriptor", "method")[2], /bound method/);
   assert.match(trace("descriptor", "classmethod")[2], /subclass as cls/);
+  assert.match(trace("design", "dispatch")[1], /first argument only/);
   assert.match(trace("design", "default")[2], /fresh list per call/);
   assert.match(trace("design", "closure")[2], /lambda i=i/);
 });
