@@ -398,3 +398,21 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | mei/appendix-a-trigonometry.html | e4aecee4a483 | 2026-12-15 | All 40 identities checked with sympy and numeric spot checks, no errors; added shift/period rules (notes Thm 3.10(v), p. 31) and a notes cross-reference (Thms 3.9-3.11, pp. 30-32) |
 | mei/appendix-b-calculation-rules.html | 4c2cc260c11c | 2026-12-15 | All sum/product rules and worked numbers (20, 4^5, 30, 3840) checked by brute force, no errors; clarified index-shift wording, noted that the notes (p. 18) print the telescoping product as a_m/a_n instead of a_m/a_(n+1) |
 | mei/appendix-x-exam-sheet-i.html | 7ef63b26f2ba | 2026-12-15 | Side 1 formulas and worked numbers checked with sympy/python against notes Ch1-3 and sheets 1-4, no math errors; fixed SS label 1.6a to 1.6 (sheet 1 has no subparts) |
+| js/mei/ch1-physics.js | baceff1d76c7 | 2026-12-15 | Checked against notes pp. 1-11; intervals, sets, vote verified exhaustively; no change |
+| js/mei/ch1-lab.js | 52c929c451ba | 2026-12-15 | All 24 keys and 4000 generated challenges recomputed; fixed vote-decides explanation (pair terms need not all need C) |
+| mei/ch1-statements-logic-sets-lab.html | b828b0caaa0d | 2026-12-15 | Text and page range (printed 1-11) match notes and guide; no change |
+| js/mei/ch2-physics.js | 2f569845f233 | 2026-12-15 | Checked against notes pp. 11-22; distanceInterval rounded to remove float noise (0.1+0.2) |
+| js/mei/ch2-lab.js | 9b65269f3c60 | 2026-12-15 | 20 keys and 6000 generated challenges recomputed; strict and outside reveals now match their answers, induction n control works, prediction shown |
+| mei/ch2-real-numbers-lab.html | 2873fbd99e2e | 2026-12-15 | Text and page range (printed 11-22) match notes and guide; no change |
+| js/mei/ch3-physics.js | 1a346710c5c1 | 2026-12-15 | Checked against notes pp. 23-36; cartesianToPolar folds -0 and 2π into [0,2π) |
+| js/mei/ch3-lab.js | 8f7763a95638 | 2026-12-15 | 20 keys and 8000 generated challenges recomputed; polar stage fits r=4, no -0.00, set inputs deduplicated, rounded answers marked ≈ |
+| mei/ch3-mappings-lab.html | 40eebeb48ffb | 2026-12-15 | Page range corrected to printed 23-36; angle options now readable text (π⁄6) |
+| js/mei/ch4-physics.js | 1d75965a90a1 | 2026-12-15 | Checked every export against notes pp. 37–52 and recomputed in python (arg in [0, 2π), de Moivre, roots, exp, ln with the notes' strip); no change; tests now cover edge cases |
+| js/mei/ch4-lab.js | c1e45516aa44 | 2026-12-15 | All 20 fixed and 7,500 generated challenges re-derived in python: keys and feedback correct; angle label now exact (2π/5, not 1.26 rad); e^z overflow guard |
+| mei/ch4-complex-numbers-lab.html | 470ff107d8df | 2026-12-15 | Angle select showed "5π4" (stacked fraction inside option); now "5π⁄4"; source-note pages 36–51 corrected to 37–52 |
+| js/mei/ch5-physics.js | 9f2c8a72e615 | 2026-12-15 | Checked against notes pp. 53–75 and sympy; fixed det2 and cross giving 1e-17 for parallel typed decimals (e.g. (0.1, 0.3), (0.3, 0.9)) |
+| js/mei/ch5-lab.js | 07f475c5f4a8 | 2026-12-15 | 16 fixed and 6,000 generated challenges re-derived in python: keys and feedback correct; ASCII minus in labels and noise digits in sandbox notes cleaned |
+| mei/ch5-vector-spaces-lab.html | 0611e201b775 | 2026-12-15 | Text and source note (printed pp. 53–75) match the notes and the checked guide; complex scalar product conjugates the second slot as on p. 63; no change |
+| js/mei/ch6-physics.js | 6fa4599e5119 | 2026-12-15 | Checked against notes pp. 76–119 and sympy; determinant snaps rounding noise to 0 (typed singular decimals), inverse uses it, empty matrices rejected |
+| js/mei/ch6-lab.js | 61dc1082dbda | 2026-12-15 | 24 fixed and 9,000 generated challenges re-derived in sympy: keys correct; "What is x in Ax = b?" reworded to name the first unknown |
+| mei/ch6-matrices-lab.html | 5b151f493b19 | 2026-12-15 | Text and source note (printed pp. 76–119) match the notes and the checked guide; no change |
