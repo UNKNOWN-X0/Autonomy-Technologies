@@ -107,7 +107,7 @@ Try each question cold before reading the worked explanation. Rebuild the rule, 
 \item \textbf{Day 0:} Recall §3.1–§3.5 and work the odd practice problems 1–23.
 \item \textbf{Day 1:} Rebuild §4.1–§4.3 and work the even practice problems 2–24.
 \item \textbf{Day 3:} Recall §4.4–§4.5 and work practice 25–36.
-\item \textbf{About day 7:} Rebuild §§2.1–3.2 and work practice 60–65.
+\item \textbf{About day 7:} Rebuild §§2.1–3.2 and work practice 60–77.
 \item \textbf{About day 14:} Complete all five exam-style problems without notes.
 \item \textbf{Before the exam:} Tick only skills you can demonstrate cold and revisit missed-answer references.
 \end{enumerate}
@@ -116,11 +116,11 @@ Try each question cold before reading the worked explanation. Rebuild the rule, 
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{23\baselineskip}
+\Needspace{26\baselineskip}
 \section{How the chapter fits together}
 
-\Needspace{20\baselineskip}
-Bits encode values, layout determines which nearby bytes arrive together, caches exploit reuse, and multicore protocols govern visibility and order. Keep those layers distinct: coherence is per address, while consistency constrains ordering across addresses.
+\Needspace{23\baselineskip}
+Bits encode values, layout determines which nearby bytes arrive together, caches exploit reuse, and multicore protocols govern visibility and order. Keep those layers distinct: coherence is per address, while consistency constrains ordering across addresses. Three ideas close the lecture. Abstractions leak: integers wrap, floats are uneven and inexact, and caches move whole lines. Data movement often limits speed more than arithmetic does. Parallel code is correct only under a stated memory model, with explicit synchronisation to order accesses.
 
 \Needspace{9\baselineskip}
 \textbf{Represent} \ensuremath{\cdot} assign meaning to bits
@@ -377,11 +377,11 @@ Sign-and-magnitude has two zeros, and its adder must compare signs and then choo
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{21\baselineskip}
+\Needspace{23\baselineskip}
 \subsection{Two’s complement and bias}
 
-\Needspace{18\baselineskip}
-To form \ensuremath{-}x in n-bit two’s complement, invert all n bits of x and add 1; discard a carry beyond the width. The minimum value \ensuremath{-}2\textsuperscript{n\ensuremath{-}1} is the exception: its positive counterpart is outside the signed range, so fixed-width negation leaves the same pattern and overflows. Why inverting and adding one works: inverting x gives (2\textsuperscript{n}\ensuremath{-}1)\ensuremath{-}x, because each bit becomes 1 minus itself. Adding 1 gives 2\textsuperscript{n}\ensuremath{-}x, which is exactly the pattern for \ensuremath{-}x modulo 2\textsuperscript{n}. Equivalently, interpret a pattern with top bit 1 by subtracting 2\textsuperscript{n} from its unsigned value. In excess-B notation, actual value = stored unsigned value \ensuremath{-} B. The lecture’s three-bit excess-4 example therefore maps 000 to \ensuremath{-}4 and 111 to 3. Bias has a practical reason: the order of the true values matches the unsigned order of the stored patterns, so comparing two excess values is a plain unsigned comparison.
+\Needspace{20\baselineskip}
+To form \ensuremath{-}x in n-bit two’s complement, invert all n bits of x and add 1; discard a carry beyond the width. The minimum value \ensuremath{-}2\textsuperscript{n\ensuremath{-}1} is the exception: its positive counterpart is outside the signed range, so fixed-width negation leaves the same pattern and overflows. Why inverting and adding one works: inverting x gives (2\textsuperscript{n}\ensuremath{-}1)\ensuremath{-}x, because each bit becomes 1 minus itself. Adding 1 gives 2\textsuperscript{n}\ensuremath{-}x, which is exactly the pattern for \ensuremath{-}x modulo 2\textsuperscript{n}. Equivalently, interpret a pattern with top bit 1 by subtracting 2\textsuperscript{n} from its unsigned value. The same rule reads as a weighted sum in which the top bit has the negative weight \ensuremath{-}2\textsuperscript{n\ensuremath{-}1} and every other bit keeps its usual positive weight: the top bit is a weight, not just a sign flag. In excess-B notation, actual value = stored unsigned value \ensuremath{-} B. The lecture’s three-bit excess-4 example therefore maps 000 to \ensuremath{-}4 and 111 to 3. Bias has a practical reason: the order of the true values matches the unsigned order of the stored patterns, so comparing two excess values is a plain unsigned comparison.
 
 \begin{equationcard}{Decode rules}
 \[ \begin{gathered} \text{Two}’\mathrm{s}-\text{complement}\, \text{value}\, =\, \text{unsigned}(\text{pattern})\, -\, 2^{{n}}\, \text{when}\, \text{the}\, \text{top}\, \text{bit}\, \text{is}\, 1 \\ \text{Negate}\, {x}:\, \text{invert}\, {n}\, \text{bits},\, \text{then}\, \text{add}\, 1 \\ \text{Excess}-\mathrm{B}\, \text{value}\, =\, \text{stored}\, \text{value}\, -\, {B} \end{gathered} \]
@@ -621,11 +621,14 @@ Two’s complement lets the same adder perform signed addition and subtraction. 
 \begin{plainbox}\textbf{In plain words:} two’s complement lets one adder handle both signs: to subtract, add the negation. The catch is the fixed range. Adding two positive numbers can go past the largest value and wrap round to a pattern that reads as negative. That is \textbf{overflow}, and it is not the same thing as a carry out of the top bit.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{17\baselineskip}
+\Needspace{16\baselineskip}
 \subsection{Addition, subtraction, and overflow}
 
+\Needspace{13\baselineskip}
+Add the bit patterns and discard any carry beyond the most significant bit. For subtraction, negate the subtrahend and add it to the minuend. Signed overflow occurs when the exact mathematical result lies outside the representation’s range. For addition, it occurs when two operands with the same sign produce a result with the opposite sign; operands of unlike signs cannot overflow. The adder that handles subtraction needs no separate circuit: it inverts B and sets the carry-in to 1, so in four bits 5\ensuremath{-}3 is 0101+1101=1 0010, and dropping the carry leaves 0010=2.
+
 \Needspace{14\baselineskip}
-Add the bit patterns and discard any carry beyond the most significant bit. For subtraction, negate the subtrahend and add it to the minuend. Signed overflow occurs when the exact mathematical result lies outside the representation’s range. For addition, it occurs when two operands with the same sign produce a result with the opposite sign; operands of unlike signs cannot overflow.
+The hardware tests overflow with the carries around the top bit. Let C\textsubscript{in} be the carry into the most significant bit and C\textsubscript{out} the carry out of it. Overflow occurs exactly when they differ: V = C\textsubscript{in} \ensuremath{\oplus} C\textsubscript{out}. For 0101+0100 (5+4) the carry into the top bit is 1 and the carry out is 0, so V=1 and the sum overflows. For the worked example below, 1001+1010, the carry into the top bit is 0 and the carry out is 1, so V=1 again. This test and the sign rule always agree.
 
 \begin{equationcard}{n-bit two’s-complement checks}
 \[ \begin{gathered} \text{Range}:\, -2^{{n}-1}\, …\, 2^{{n}-1}-1 \\ {A}\, -\, {B}\, =\, {A}\, +\, (\text{two}’\mathrm{s}-\text{complement}\, \text{negation}\, \text{of}\, {B}) \\ \text{Same}-\text{sign}\, \text{addition}\, \text{with}\, \text{opposite}-\text{sign}\, \text{result}\, \Rightarrow \, \text{overflow} \end{gathered} \]
@@ -687,11 +690,11 @@ Use four-bit two’s complement to calculate \ensuremath{-}7+(\ensuremath{-}6).
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{17\baselineskip}
+\Needspace{20\baselineskip}
 \subsection{Multiplication and division}
 
-\Needspace{14\baselineskip}
-The lecture notes that ordinary unsigned multiplication cannot simply be applied to signed two’s-complement patterns and read at the original width. A full product may require up to twice as many bits as the operands; retain a sufficient width and interpret the result consistently. For a simple signed multiplication, multiply magnitudes and make the result negative exactly when the operand signs differ, then check the available width. The supplied slides introduce this idea but do not give a complete signed division algorithm.
+\Needspace{17\baselineskip}
+A full product of two n-bit numbers may need up to 2n bits, for example 8-bit \ensuremath{\times} 8-bit gives a 16-bit result. The full-width products of the unsigned and the signed reading of the same patterns differ, so a signed product needs the extra width or a sign extension; only the low n bits agree (see below). Some instruction sets, such as the x86 mul and imul, store the whole 2n-bit product in two registers. Booth recoding is a hardware technique that reduces the number of partial products and so speeds up multiplication. For a simple signed multiplication, multiply magnitudes and make the result negative exactly when the operand signs differ, then check the available width. The supplied slides introduce this idea but do not give a complete signed division algorithm.
 
 \begin{workedbox}{Worked multiplication \ensuremath{\cdot} signed values}
 Calculate (\ensuremath{-}3)\ensuremath{\times}(+5) and store it in eight-bit two’s complement.
@@ -705,11 +708,14 @@ Calculate (\ensuremath{-}3)\ensuremath{\times}(+5) and store it in eight-bit two
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{10\baselineskip}
+\Needspace{15\baselineskip}
 Overflow also matters for safety. The lecture warns that an integer overflow in a memory-size calculation can become a security hole, such as a buffer overflow, because too little memory gets allocated.
 
-\Needspace{13\baselineskip}
-Fixed-width n-bit arithmetic is arithmetic modulo 2\textsuperscript{n}; the same low n product bits are valid for unsigned and two’s-complement multiplication, interpreted under their respective encodings. A full product may need 2n bits. Right shifts need care: a logical shift inserts zeros, while an arithmetic shift replicates the sign bit; for negative values it rounds toward negative infinity, which differs from truncation toward zero.
+\Needspace{16\baselineskip}
+Fixed-width n-bit arithmetic is arithmetic modulo 2\textsuperscript{n}; the same low n product bits are valid for unsigned and two’s-complement multiplication, interpreted under their respective encodings. A full product may need 2n bits. Right shifts need care: a logical shift inserts zeros, while an arithmetic shift replicates the sign bit; for negative values it rounds toward negative infinity, which differs from truncation toward zero. The logical shift is right for unsigned division by 2\textsuperscript{k} (252\ensuremath{>}\ensuremath{>}2 gives 63 for the 8-bit pattern 11111100, and 6\ensuremath{>}\ensuremath{>}1 gives 3). The arithmetic shift is right for signed values: 1100 (\ensuremath{-}4) shifted right once gives 1110 (\ensuremath{-}2), where a logical shift would give 0110 (6), and \ensuremath{-}5\ensuremath{>}\ensuremath{>}1 gives \ensuremath{-}3. The lecture says a compiler may turn x÷4 into x\ensuremath{>}\ensuremath{>}2; for a negative signed x that needs a correction, because C division truncates toward zero (this goes beyond the slide).
+
+\Needspace{12\baselineskip}
+The 2\textsuperscript{n} bit patterns form the ring of integers modulo 2\textsuperscript{n}, which is why the final carry-out is simply discarded: in 8-bit unsigned arithmetic 255+1=256, which is 0 modulo 256. The hardware always does this unsigned modular arithmetic. The signed reading only reinterprets each pattern x: it keeps x when x\ensuremath{<}2\textsuperscript{n\ensuremath{-}1} and uses x\ensuremath{-}2\textsuperscript{n} otherwise (the lecture’s φ map).
 
 \begin{workedbox}{Why sign extension preserves a negative value}
 \Needspace{6\baselineskip}
@@ -720,11 +726,11 @@ Fixed-width n-bit arithmetic is arithmetic modulo 2\textsuperscript{n}; the same
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{7\baselineskip}
+\Needspace{8\baselineskip}
 \begin{notebox}\textbf{Sign check:} do not treat discarded carry as overflow. Decode the fixed-width result and compare it with the exact mathematical result and allowed range.\end{notebox}
 
-\Needspace{6\baselineskip}
-\begin{notebox}\textbf{Near miss:} in four bits, 0111 + 0001 = 1000 has no carry out of the top bit, yet it is wrong: 7 + 1 = 8 is out of range, and 1000 reads as \ensuremath{-}8. Overflow is judged by the signs, not by the carry.\end{notebox}
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} in four bits, 0111 + 0001 = 1000 has no carry out of the top bit, yet it is wrong: 7 + 1 = 8 is out of range, and 1000 reads as \ensuremath{-}8. Overflow is judged by the signs, or equivalently by comparing the carry into the top bit with the carry out of it, not by the carry-out alone.\end{notebox}
 
 \Needspace{11\baselineskip}
 \begin{recallbox}{Recall check \ensuremath{\cdot} answer without looking}
@@ -896,8 +902,8 @@ Convert 0.6875 to binary.
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{4\baselineskip}
-Some fractions, such as 0.1 in decimal, repeat in binary.
+\Needspace{8\baselineskip}
+Some fractions, such as 0.1 in decimal, repeat in binary. In general a fraction p/q in lowest terms has a finite expansion in base b exactly when every prime factor of q is also a prime factor of b. In base 10, which is 2\ensuremath{\times}5, {\small\ensuremath{\dfrac{1}{8}}} gives 0.125 and {\small\ensuremath{\dfrac{1}{5}}} gives 0.2, but {\small\ensuremath{\dfrac{1}{3}}} repeats. In base 2, {\small\ensuremath{\dfrac{1}{8}}}=0.001\textsubscript{2} is finite, while {\small\ensuremath{\dfrac{1}{5}}} is not: repeated doubling of 0.2 gives 0.4, 0.8, 1.6, 1.2 and then 0.4 again, so the bits 0011 repeat.
 
 \Needspace{4\baselineskip}
 A finite significand stores only an approximation of a repeating expansion.
@@ -987,8 +993,23 @@ Use two significant decimal digits to add 4.5\ensuremath{\times}10\textsuperscri
 \Needspace{4\baselineskip}
 Truncation drops extra digits and tends to bias results in one direction.
 
-\Needspace{4\baselineskip}
+\Needspace{8\baselineskip}
 Rounding chooses a nearby representable value and usually gives a better approximation.
+
+\Needspace{14\baselineskip}
+IEEE 754 defines four rounding modes. The default, round to nearest with ties to even, picks the nearer value and sends an exact tie to the neighbour whose last digit is even; it is statistically unbiased because ties go down and up equally often. The other modes round toward zero (truncate), toward +\ensuremath{\infty} (ceiling) or toward \ensuremath{-}\ensuremath{\infty} (floor). Rounding to whole numbers shows the difference:
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Mode} & \textbf{2.5} & \textbf{3.5} & \textbf{2.8} & \textbf{\ensuremath{-}2.8} & \textbf{2.2} & \textbf{\ensuremath{-}2.2} \\ \midrule
+Nearest, ties to even & 2 & 4 & 3 & \ensuremath{-}3 & 2 & \ensuremath{-}2 \\
+Toward zero & 2 & 3 & 2 & \ensuremath{-}2 & 2 & \ensuremath{-}2 \\
+Toward +\ensuremath{\infty} & 3 & 4 & 3 & \ensuremath{-}2 & 3 & \ensuremath{-}2 \\
+Toward \ensuremath{-}\ensuremath{\infty} & 2 & 3 & 2 & \ensuremath{-}3 & 2 & \ensuremath{-}3 \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{4\baselineskip}
+C converts a float to an int by truncating toward zero.
 
 \Needspace{4\baselineskip}
 Exponent overflow occurs when the result is too large for the format.
@@ -1016,14 +1037,15 @@ For approximate comparisons, choose a tolerance ε that fits the scale and preci
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Near miss:} 0.1 + 0.2 looks as if it should equal 0.3, but in double precision the computed sum is 0.30000000000000004, so the test 0.1 + 0.2 == 0.3 is false. Compare floating-point results with a tolerance instead.\end{notebox}
 
-\Needspace{13\baselineskip}
+\Needspace{14\baselineskip}
 \begin{recallbox}{Recall check \ensuremath{\cdot} answer without looking}
-\Needspace{7\baselineskip}
+\Needspace{8\baselineskip}
 \begin{enumerate}
 \item What do you do to the exponents when multiplying?
 \item Which operand’s significand is shifted to align an addition?
 \item How do overflow and underflow differ?
 \item Why can direct equality comparison be unreliable for computed floating-point values?
+\item Which IEEE rounding mode is the default, and why is it preferred?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “4.3 Floating-point arithmetic and error” under Answers at the end.}
@@ -1097,6 +1119,18 @@ The exponent field stores a biased exponent rather than a two’s-complement exp
 \item Store the fraction after the hidden leading 1: 01010101100000000000000.
 \item Bias the exponent: 5+127=132=10000100\textsubscript{2}.
 \item The fields are 0 | 10000100 | 01010101100000000000000, or hexadecimal 422A C000. \hfill{\small\color{FAUblue}§4.4}
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked conversion \ensuremath{\cdot} \ensuremath{-}12.25}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The value is negative, so the sign bit is 1.
+\item 12=1100\textsubscript{2} and 0.25=0.01\textsubscript{2}, so 12.25=1100.01\textsubscript{2}.
+\item Normalise: 1.10001\textsubscript{2}\ensuremath{\times}2\textsuperscript{3}.
+\item The exponent field is 3+127=130=10000010\textsubscript{2}.
+\item The fraction after the point is 10001; pad it to 23 bits: 10001000000000000000000.
+\item The fields are 1 | 10000010 | 10001000000000000000000, or hexadecimal C144 0000. \hfill{\small\color{FAUblue}§4.4}
 \end{enumerate}
 \end{workedbox}
 \end{keepsection}
@@ -1203,11 +1237,11 @@ All ones & Non-zero & NaN, or not-a-number \\
 {\small \emph{Read it as: “a subnormal value is \ensuremath{-}1 to the S times 0.F times 2\textsuperscript{\ensuremath{-}126}”: no hidden 1, and the exponent stays at its smallest value.}\par For a subnormal single-precision number, the hidden bit is 0 and the exponent is fixed at \ensuremath{-}126. Precision falls as the value nears zero.}
 \end{equationcard}
 
-\Needspace{8\baselineskip}
-Subnormal values fill the gap between the smallest normal value and zero, so underflow is gradual. They also keep the property x\ensuremath{-}y==0 exactly when x==y, even for very small numbers.
+\Needspace{11\baselineskip}
+Subnormal values fill the gap between the smallest normal value and zero, so underflow is gradual. For finite x and y they also keep the property x\ensuremath{-}y==0 exactly when x==y, even for very small numbers. Without them, a difference that lands in the gap below the smallest normal value would be flushed to zero, so x\ensuremath{-}y could be 0 although x\ensuremath{\neq}y. The finite condition matters: \ensuremath{\infty}\ensuremath{-}\ensuremath{\infty} is NaN, although \ensuremath{\infty}==\ensuremath{\infty} is true.
 
 \Needspace{8\baselineskip}
-They can be slow: many CPUs handle them through a microcode assist or a software trap, which the lecture calls orders of magnitude slower. Flush-to-zero (FTZ) is a non-compliant mode that treats subnormals as zero. It is faster but gives up that correctness, and high-performance programs often enable it.
+Subnormals are often much slower, because they need special handling (microcode) and miss the fast path that relies on the implicit leading 1. Flush-to-zero (FTZ) treats results in the underflow gap as zero. It is faster but gives up gradual underflow, so a performance-critical program may enable it knowingly.
 
 \Needspace{6\baselineskip}
 Infinity represents overflow results and some divisions by zero. NaN represents an operation without a real-number result, such as {\small\ensuremath{\dfrac{0}{0}}}, \ensuremath{\sqrt{-1}} or infinity\ensuremath{-}infinity.
@@ -1271,6 +1305,9 @@ Machine epsilon is the gap from 1 to the next larger representable value. For ra
 {\small \emph{Read it as: “ε\textsubscript{mach} is the gap between 1 and the next larger value the format can store”: 2\textsuperscript{\ensuremath{-}23} in single precision.}\par Under round-to-nearest, the unit roundoff u is {\small\ensuremath{\dfrac{ε_{\text{mach}}}{2}}} for normal results. “Unit roundoff” is not a term from the slides.}
 \end{equationcard}
 
+\Needspace{13\baselineskip}
+The \textbf{ULP} (unit in the last place) is the gap between two adjacent floats near a value, so it depends on scale, and ε is just ulp(1.0). Near x the double-precision spacing is roughly |x|\ensuremath{\cdot}ε, within a factor of two. For example, the gap near 1000 is 2\textsuperscript{\ensuremath{-}43}\ensuremath{\approx}1.1\ensuremath{\times}10\textsuperscript{\ensuremath{-}13} and near 0.001 it is about 2.2\ensuremath{\times}10\textsuperscript{\ensuremath{-}19}.
+
 \begin{equationcard}{Relative rounding model}
 \[ \begin{gathered} \text{fl}({x})\, =\, {x}(1+δ),\, \text{with}\, |δ|\, \leq \, {u} \end{gathered} \]
 {\small \emph{Read it as: “the stored value fl(x) is x times (1 + δ), with |δ| at most u”: rounding changes a number by a small relative amount.}\par For finite non-zero normal results, round-to-nearest, and no overflow. Relative error is measured against |x|, so the same absolute error matters more when the true answer is small.}
@@ -1294,6 +1331,8 @@ Suppose five significant decimal digits store x=0.123456789 as 0.12346 and y=0.1
 \item The stored difference is about 1.80 times the exact difference, so its relative error is about 80.0\%. The subtraction exposed input rounding error. \hfill{\small\color{FAUblue}§4.5}
 \end{enumerate}
 \end{workedbox}
+
+The lecture’s own decimal example uses six digits: x=0.123456 and y=0.123444 give x\ensuremath{-}y=0.000012. If each stored input is off by one in the last digit, x\ensuremath{{}^{\prime}}=0.123457 and y\ensuremath{{}^{\prime}}=0.123443 give 0.000014. Input errors of about 0.001\% become an error of about 17\% in the difference.
 \end{keepsection}
 
 \begin{keepsection}
@@ -1327,6 +1366,30 @@ The notes write the same method as x\textsubscript{1}={\small\ensuremath{\dfrac{
 \end{keepsection}
 
 \begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{Another stable rewrite}
+
+For x near 0, cos(x) is close to 1, so 1\ensuremath{-}cos(x) is a cancellation. The half-angle identity 1\ensuremath{-}cos(x)=2 sin\textsuperscript{2}({\small\ensuremath{\dfrac{\mathrm{x}}{2}}}) has no subtraction and is stable. At x=10\textsuperscript{\ensuremath{-}8} in double precision, 1\ensuremath{-}cos(x) evaluates to 0, while 2 sin\textsuperscript{2}({\small\ensuremath{\dfrac{\mathrm{x}}{2}}})\ensuremath{\approx}5.0\ensuremath{\times}10\textsuperscript{\ensuremath{-}17}, which matches the true value {\small\ensuremath{\dfrac{\mathrm{x}^{2}}{2}}}. The lecture adds that switching from float to double does not cure the problem: you change the algorithm. Higher precision does shrink the input rounding errors, but it cannot remove the amplification.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Summing many values}
+
+\Needspace{15\baselineskip}
+Naive summation s=s+x\textsubscript{i} loses a small term when s is already large. Better strategies are to add the numbers from smallest to largest magnitude, to use pairwise summation (sum pairs, then sum the results), which suits parallel hardware and has a better error bound, and to use Kahan compensated summation, the most accurate of these.
+
+\begin{workedbox}{Kahan compensated summation}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Start with s=0 (running sum) and c=0 (correction for the low-order part lost so far).
+\item For each x\textsubscript{i}: y=x\textsubscript{i}\ensuremath{-}c adds back the earlier loss; t=s+y forms the new sum, where y may lose low bits; c=(t\ensuremath{-}s)\ensuremath{-}y recovers the new loss, because t\ensuremath{-}s is the part of y that actually got in, so subtracting y leaves minus the part that was lost; then s=t.
+\item Check with 1.0 followed by ten terms of 10\textsuperscript{\ensuremath{-}16} in double precision. Each term is below half the gap near 1.0 (about 1.1\ensuremath{\times}10\textsuperscript{\ensuremath{-}16}), so naive addition stays at exactly 1.0. In Kahan’s first step c becomes \ensuremath{-}10\textsuperscript{\ensuremath{-}16}; the next step adds it back, and the final sum is 1.000000000000001. \hfill{\small\color{FAUblue}§4.5}
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
 \Needspace{14\baselineskip}
 \subsection{Fused multiply-add}
 
@@ -1341,15 +1404,16 @@ A fused multiply-add evaluates a\ensuremath{\times}b+c with one final rounding. 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} +0 and \ensuremath{-}0 have different bit patterns and compare as equal, yet they are not interchangeable: {\small\ensuremath{\dfrac{1}{+0}}} gives +\ensuremath{\infty} while {\small\ensuremath{\dfrac{1}{-0}}} gives \ensuremath{-}\ensuremath{\infty}. The sign bit still matters at zero.\end{notebox}
 
-\Needspace{14\baselineskip}
+\Needspace{16\baselineskip}
 \begin{recallbox}{Recall check \ensuremath{\cdot} answer without looking}
-\Needspace{8\baselineskip}
+\Needspace{10\baselineskip}
 \begin{enumerate}
 \item How do you distinguish infinity from NaN?
 \item What is the main purpose of subnormal numbers?
 \item What does zero exponent and zero fraction encode?
 \item What does machine epsilon measure, and how is it related to the unit roundoff?
 \item Which quadratic root should you compute second, and how?
+\item How does Kahan summation recover the low-order part lost in each addition?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “4.5 Zero, subnormal numbers, infinity, and NaN” under Answers at the end.}
@@ -1579,13 +1643,36 @@ Priority & Direct control and performance & Safety and developer productivity \\
 \Needspace{6\baselineskip}
 The arithmetic above assumes operands are ready when the processor needs them. In practice, access time depends on where data sits in the memory hierarchy.
 
-\Needspace{11\baselineskip}
 \begin{plainbox}\textbf{In plain words:} a cache is a small, fast holding area near the processor. It works when programs reuse recently accessed data or visit nearby data: \textbf{temporal locality} and \textbf{spatial locality}.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{The memory wall and the hierarchy}
+
+\Needspace{11\baselineskip}
+Processor speed has grown much faster than DRAM latency. This is the \textbf{memory wall}: a CPU can execute hundreds of instructions in the time one value takes to arrive from main memory. A hierarchy of small, fast caches near the CPU bridges the gap. Temporal locality means an item used now is likely to be used again soon, such as a loop counter. Spatial locality means items near a used address are likely to be used soon, such as the next array element. Caches exploit both by fetching a whole \textbf{cache line}, commonly 64 bytes, at a time.
+
+\Needspace{15\baselineskip}
+\textbf{Latency} is how long the first byte takes (time, in ns); \textbf{bandwidth} is how many bytes arrive per second (GB/s). Caches give both low latency and high bandwidth. The magnitudes below are illustrative orders of magnitude, not measurements of one machine.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Level} & \textbf{Typical latency} \\ \midrule
+Register & about 0.3 ns (1 cycle) \\
+L1 cache & about 1 ns (3–4 cycles) \\
+L2 cache & about 5–10 ns \\
+L3 cache & about 20–40 ns \\
+DRAM & about 80–100 ns \\
+NVMe SSD & about 10–100 µs \\
+\bottomrule\end{tabularx}\end{center}
 
 \begin{equationcard}{Average memory access time}
 \[ \begin{gathered} \text{AMAT}\, =\, \mathrm{T}_{\mathrm{L}1}\, +\, \text{MR}_{\mathrm{L}1}(\mathrm{T}_{\mathrm{L}2}\, +\, \text{MR}_{\mathrm{L}2}(\mathrm{T}_{\mathrm{L}3}\, +\, \text{MR}_{\mathrm{L}3}\mathrm{T}_{\text{DRAM}})) \end{gathered} \]
 {\small \emph{Read it as: “start with the L1 hit time, then add each miss rate times the cost of looking farther down the hierarchy”.}\par T is the access time at a level; MR is the probability that a lookup misses there. This nested form assumes serial lookup and the levels shown.}
 \end{equationcard}
+
+\Needspace{8\baselineskip}
+The goal is to keep the L1 miss rate low, because that rate weights everything below L1.
 
 \begin{workedbox}{Worked estimate \ensuremath{\cdot} two levels}
 L1 takes 1 ns, misses 5\% of the time, and L2 takes 8 ns.
@@ -1596,6 +1683,14 @@ L1 takes 1 ns, misses 5\% of the time, and L2 takes 8 ns.
 \item The average is 1.4 ns, under this simplified model. \hfill{\small\color{FAUblue}§2.1}
 \end{enumerate}
 \end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Cache design choices}
+
+\Needspace{10\baselineskip}
+Three choices shape a cache. The \textbf{line size} (block size) is the unit of transfer, typically 64 bytes. The \textbf{replacement policy} decides which line to evict, for example least recently used (LRU). The \textbf{associativity} says in how many places one memory block may sit. A direct-mapped (1-way) cache gives each block exactly one place: simple and fast, but conflict-prone. An N-way set-associative cache lets a block go in any of N ways within one set, a good compromise. A fully associative cache lets a block go anywhere, which is too complex for large caches.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} do not add all level latencies unconditionally; deeper levels are paid only after a miss.\end{notebox}
@@ -1604,16 +1699,19 @@ L1 takes 1 ns, misses 5\% of the time, and L2 takes 8 ns.
 \begin{notebox}\textbf{Near miss:} a 5\% miss rate does not mean every access costs 5\% of DRAM time; it means the deeper cost is weighted by the probability of reaching that level.\end{notebox}
 
 \Needspace{4\baselineskip}
-\Needspace{8\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall check}
-\Needspace{4\baselineskip}
+\Needspace{7\baselineskip}
 \begin{enumerate}
 \item What two kinds of locality make caches useful?
 \item When is the L2 time included in AMAT?
+\item What is the difference between latency and bandwidth?
+\item In which kind of cache can a memory block go in exactly one place?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “2.1 Memory hierarchy and locality” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -1631,8 +1729,11 @@ Locality depends on the order of bytes in memory, so equivalent data structures 
 {\small \emph{Read it as: “divide the address by the cache-line size, take the whole-number part, then take the remainder after dividing by the number of sets”.}\par Addresses whose cache-line numbers differ by a multiple of the set count map to the same set.}
 \end{equationcard}
 
+\Needspace{12\baselineskip}
+Addresses split into tag, index and offset: the offset selects a byte within a line, the index selects a set, and the tag identifies which memory block occupies a way. The offset has log\textsubscript{2}(line size) bits (6 for 64-byte lines), the index has log\textsubscript{2}(number of sets) bits, and the tag is the remaining high bits, compared against the N ways of the selected set. If more than the set’s associativity number of active lines compete for that set, conflict misses can occur even while other sets are unused.
+
 \Needspace{8\baselineskip}
-Addresses split into tag, index and offset: the offset selects a byte within a line, the index selects a set, and the tag identifies which memory block occupies a way. If more than the set’s associativity number of active lines compete for that set, conflict misses can occur even while other sets are unused.
+A stride-k loop, such as A[i\ensuremath{\cdot}k], touches every kth element. If k times the element size is a multiple of (number of sets \ensuremath{\times} line size), every touch lands in the same set and the loop thrashes. For 8 sets and 64-byte lines that product is 512 bytes, so 4-byte ints with stride 128 sit at 0, 512, 1024, … and all map to set 0.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Memory hook:} sequential access to a field in a structure of arrays makes neighbouring values contiguous.\end{notebox}
@@ -1648,15 +1749,29 @@ Addresses split into tag, index and offset: the offset selects a byte within a l
 {\small \emph{Read it as: “intensity is floating-point operations per byte; performance cannot exceed the lower of peak compute and intensity times peak bandwidth”.}\par I is in FLOPs per byte; β\textsubscript{peak} is bytes per second, so Iβ has units of FLOPs per second. The bound is an upper limit, not a performance prediction.}
 \end{equationcard}
 
+\Needspace{9\baselineskip}
 Low operational intensity tends to be memory-bound; reuse through blocking or tiling can increase useful work per transferred byte. High intensity may instead be limited by peak compute throughput.
+
+\Needspace{13\baselineskip}
+On the graph the slanted line P=I\ensuremath{\times}β\textsubscript{peak} is the memory limit on the left and the flat line P\textsubscript{peak} is the compute limit on the right. To the left you are bandwidth-limited and should raise I with blocking or tiling. To the right you are compute-limited and should use SIMD, FMA or better instruction scheduling. I is a property of the algorithm.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} DAXPY, y = a\ensuremath{\cdot}x + y}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Per element there are 2 FLOPs: one multiply and one add.
+\item Per element, 24 bytes move: 8 to load x, 8 to load y and 8 to store y.
+\item So I={\small\ensuremath{\dfrac{2}{24}}}={\small\ensuremath{\dfrac{1}{12}}}\ensuremath{\approx}0.08 FLOP per byte, which is low: DAXPY is memory-bound. (The slide counts 3 operations and writes I\ensuremath{\approx}{\small\ensuremath{\dfrac{1}{8}}}; see the slips list.)
+\item Matrix multiplication does O(N\textsuperscript{3}) operations on O(N\textsuperscript{2}) data, so I grows with N and it can become compute-bound. \hfill{\small\color{FAUblue}§2.2}
+\end{enumerate}
+\end{workedbox}
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{16\baselineskip}
+\Needspace{18\baselineskip}
 \subsection{Byte order, alignment, and padding}
 
-\Needspace{13\baselineskip}
-For the word 0x12345678, big-endian byte order stores 12 34 56 78 from the lowest address; little-endian stores 78 56 34 12. An n-byte object is naturally aligned when its address is a multiple of n. Exact rules depend on the target ABI.
+\Needspace{15\baselineskip}
+For the word 0x12345678, big-endian byte order stores 12 34 56 78 from the lowest address; little-endian stores 78 56 34 12. An n-byte object is naturally aligned when its address is a multiple of n. Exact rules depend on the target ABI. A misaligned object can span two cache lines or two memory words and need two loads, or on some older RISC machines even fault. SIMD loads need alignment too: a 128-bit \texttt{\_\_m128} must be 16-byte aligned.
 
 \begin{workedbox}{Worked layout \ensuremath{\cdot} padding in a structure}
 Assume a common ABI where char has size/alignment 1 and int has size/alignment 4.
@@ -1669,18 +1784,22 @@ Assume a common ABI where char has size/alignment 1 and int has size/alignment 4
 \end{enumerate}
 \end{workedbox}
 
+\Needspace{9\baselineskip}
+Array-of-structures (AoS) keeps each record’s fields together; structure-of-arrays (SoA) keeps each field’s values together. Choose the layout to match the common traversal. SIMD can favour contiguous field values. In AoS the x values of consecutive records are a whole record apart, a large stride that wastes cache-line space on y and z; in SoA they are contiguous.
+
 \Needspace{7\baselineskip}
-Array-of-structures (AoS) keeps each record’s fields together; structure-of-arrays (SoA) keeps each field’s values together. Choose the layout to match the common traversal. SIMD can favour contiguous field values.
+Packed structures (\texttt{\_\_attribute\_\_((packed))} or \texttt{\#pragma pack(1)}) remove all padding. That saves memory and suits network protocols or file formats with a fixed byte layout, but it creates misaligned members, with the risk of slow access or faults.
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} sorting fields by size may reduce padding for this example, but it is not a portable guarantee of exact structure size; the ABI controls alignment.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{10\baselineskip}
 \begin{recallbox}{Recall check}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Which layout is suited to processing all x-coordinates in a loop?
 \item What three fields are used to locate a byte in a set-associative cache?
+\item Why is DAXPY memory-bound?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “2.2 Data layout and access” under Answers at the end.}
@@ -1703,8 +1822,30 @@ Private caches can hold copies of one memory line. A multicore system needs a ru
 {\small \emph{Read it as: “a line is modified, exclusive, shared, or invalid”.}\par M means this cache owns a changed copy; E means it is the only clean copy; S allows other clean copies; I cannot serve a hit.}
 \end{equationcard}
 
-\Needspace{8\baselineskip}
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{State} & \textbf{Memory is} & \textbf{Other caches have} \\ \midrule
+M modified & stale & no copies \\
+E exclusive & valid & no copies \\
+S shared & valid & may have copies \\
+I invalid & not applicable & do not matter \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{13\baselineskip}
 Coherence is per location: processors agree on the order of writes to one address. A line in M can be newer than memory; when another core requests it, the owner supplies or writes back the data and changes state. A snooping system broadcasts requests on a shared bus; a directory system tracks sharers and sends point-to-point messages, trading simpler broadcast behaviour for a scalable directory.
+
+\Needspace{16\baselineskip}
+Only one core can hold a line in M or E. A core holding M owns the data and must write it back to memory eventually. To write, a core first needs exclusive ownership: it sends an invalidate message (BusUpgr, or BusRdX when it has no copy), and every other copy goes to I. A write to a line in E needs no bus message: the line moves to M silently. Without these rules a core could read stale data: Core 0 writes A=100 into its own L1 copy while Core 1 still holds the old value.
+
+\begin{workedbox}{Worked trace \ensuremath{\cdot} address A, initial value 0}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Core 0 reads A: it issues BusRd, sees no other copy, and takes the line in E. Core 1 is in I.
+\item Core 1 reads A: it issues BusRd. Core 0 supplies the data and drops from E to S; Core 1 goes I to S.
+\item Core 0 writes A=100: it issues BusUpgr (or BusRdX). Core 1 invalidates its copy, S to I. Core 0 goes S to M and memory is now stale.
+\item Core 1 reads A again: a miss, so BusRd. Core 0 aborts the memory read, supplies 100, writes it back to memory and drops M to S. Both caches hold 100 in S. \hfill{\small\color{FAUblue}§3.1}
+\end{enumerate}
+\end{workedbox}
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Trap:} coherence does not promise a global order between independent addresses.\end{notebox}
@@ -1712,12 +1853,13 @@ Coherence is per location: processors agree on the order of writes to one addres
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} two cores can hold a line in S, but a core cannot silently write while the other keeps a valid shared copy; it must gain ownership first.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{10\baselineskip}
 \begin{recallbox}{Recall check}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What must a writer do to a shared line before changing it?
 \item Can memory be stale while a cache line is in M?
+\item Which state changes need no bus message?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “3.1 Cache coherence” under Answers at the end.}
@@ -1731,19 +1873,81 @@ Coherence is per location: processors agree on the order of writes to one addres
 \Needspace{7\baselineskip}
 Coherence orders writes to one address; concurrent programs also need rules for observations across different addresses.
 
-\Needspace{8\baselineskip}
 \begin{plainbox}\textbf{In plain words:} a memory consistency model says which cross-thread observations are allowed. Sequential consistency behaves as if operations were interleaved in one order that respects each thread’s program order; weaker models permit some reorderings.\end{plainbox}
 
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Sequential consistency and store buffers}
+
 \Needspace{12\baselineskip}
-On a store-buffering example, each core stores to one location and then loads the other. A relaxed machine can let both loads see the old zero because each store remains buffered while the later load proceeds. Fences or language-level atomics can constrain ordering.
+\textbf{Sequential consistency} (Lamport, 1979) requires the result of any execution to be the same as if all processors’ operations ran in one sequential order that keeps each processor’s own program order. It is easy to reason about, but it is very restrictive for hardware: it forbids store buffers, and no modern CPU is this strict. Waiting until every store is visible to all cores, for example until MESI invalidations are acknowledged, would be slow.
+
+\Needspace{14\baselineskip}
+Instead a core writes a store into a tiny private \textbf{store buffer} and carries on; the buffer drains to the L1 cache, and so to the other cores, in the background. As a result the core’s own loads can bypass its earlier stores. \textbf{Total store order} (TSO), the x86 model, allows exactly one reordering: a load may bypass an older store to a different address (W\ensuremath{\to}R). The orders R\ensuremath{\to}R, R\ensuremath{\to}W and W\ensuremath{\to}W are kept, so TSO looks like sequential consistency except for the store-buffer effect.
+
+\begin{workedbox}{Litmus test \ensuremath{\cdot} store buffering (x=0, y=0)}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Core 0 runs x=1 then r0=y. Core 1 runs y=1 then r1=x.
+\item Under sequential consistency (r0, r1)=(0, 0) is impossible: whichever store runs first, the other core’s load must see it.
+\item Under TSO it is possible. Core 0 puts x=1 in its store buffer and reads y=0 from cache. Core 1 puts y=1 in its buffer and reads x=0. Both buffers drain later. \hfill{\small\color{FAUblue}§3.2}
+\end{enumerate}
+\end{workedbox}
+
+Weaker models, such as ARM and POWER, may reorder all four pairs (R\ensuremath{\to}R, R\ensuremath{\to}W, W\ensuremath{\to}R, W\ensuremath{\to}W) when the addresses differ. Code that happens to work on x86 because TSO is strong can therefore break on ARM, so you must use explicit fences or atomics to enforce order.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Fences and atomics}
+
+\Needspace{8\baselineskip}
+A \textbf{full fence} (mfence on x86, dmb sy on ARM) drains the store buffer and makes all earlier memory operations complete before any later one begins. Putting a full fence between the store and the load in both threads of the store-buffering test makes (0, 0) impossible. A fence in only one thread would leave the other thread’s load free to bypass its store. Weaker acquire (load) and release (store) fences are one-way barriers and are often cheaper.
+
+\Needspace{12\baselineskip}
+In C++ and Java, prefer the language’s memory model to raw fences. The memory orders are:
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Order} & \textbf{Meaning} \\ \midrule
+seq\_cst (default) & Enforces sequential consistency: strongest and easiest to reason about, potentially slowest because it inserts full fences. \\
+release & A store that makes all earlier operations visible before it: a publish. \\
+acquire & A load that happens before all later operations: a subscribe. \\
+relaxed & Atomicity only, no ordering. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Happens-before and data races}
 
 \begin{equationcard}{Data race rule in the lecture’s C++ model}
 \[ \begin{gathered} \text{conflicting}\, \text{non}-\text{atomic}\, \text{accesses}\, +\, \text{at}\, \text{least}\, \text{one}\, \text{write}\, +\, \text{no}\, \text{happens}-\text{before}\, \text{order}\, \Rightarrow \, \text{data}\, \text{race} \end{gathered} \]
 {\small \emph{Read it as: “two conflicting non-atomic accesses, one of them a write, with no happens-before order, form a data race”.}\par The lecture states that a C++ data race gives undefined behaviour. Atomicity alone does not automatically order unrelated ordinary data.}
 \end{equationcard}
 
+\begin{workedbox}{Producer and consumer with acquire and release}
+Shared: \texttt{std::atomic\ensuremath{<}int\ensuremath{>} flag = 0;} and \texttt{int data\_buffer = 0;}
+
 \Needspace{10\baselineskip}
-Release and acquire can publish data: ordinary writes before a release store become visible to a thread whose acquire load reads from that store. Sequentially consistent atomics provide a single order consistent with each thread’s program order; relaxed atomics provide atomicity without this ordering. TSO preserves most program order but permits a store to one address followed by a load from another to be observed out of order; weaker architectures can relax more pairs. False sharing is a separate performance problem: independent variables on one cache line can make the line ping-pong between cores.
+\begin{enumerate}
+\item Producer: \texttt{data\_buffer = 42;}, an ordinary store.
+\item Producer: \texttt{flag.store(1, std::memory\_order\_release);}
+\item Consumer: \texttt{while (flag.load(std::memory\_order\_acquire) == 0) \{\}}
+\item Consumer: \texttt{int v = data\_buffer;}, an ordinary load.
+\item The release store synchronises with the acquire load that reads its value, which creates a happens-before edge. So the write in step 1 happens before the read in step 4, there is no data race on data\_buffer, and v is 42. With relaxed operations the edge would be missing. \hfill{\small\color{FAUblue}§3.2}
+\end{enumerate}
+\end{workedbox}
+
+Sequentially consistent atomics provide a single order consistent with each thread’s program order; relaxed atomics provide atomicity without ordering. Release and acquire together can publish data: ordinary writes before a release store become visible to a thread whose acquire load reads from that store.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{False sharing}
+
+\Needspace{10\baselineskip}
+False sharing is a separate performance problem, caused by coherence. Take \texttt{long counters[2]}: the two longs take 16 bytes, so they sit in one 64-byte line. Core 0 loops on counters[0]++ and Core 1 on counters[1]++. Core 0 writes and holds the line in M. Core 1 then writes, issues BusRdX, Core 0’s copy goes to I and Core 1’s to M. Core 0’s next write reverses this, and the line ping-pongs between the cores on every write. Performance collapses as if the threads shared a lock, although they never touch the same variable. The fix is to separate or pad the variables so that each sits in its own cache line.
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Trap:} cache coherence is not the same as sequential consistency or data-race freedom.\end{notebox}
@@ -1751,16 +1955,18 @@ Release and acquire can publish data: ordinary writes before a release store bec
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} two threads incrementing different counters may have no data race, yet still interfere through false sharing if the counters share a cache line.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall check}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Why can store buffering produce the pair (0, 0) on a relaxed model?
 \item Does false sharing require both threads to access the same variable?
+\item What does a full memory fence guarantee?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “3.2 Memory consistency and happens-before” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -1869,7 +2075,7 @@ Answer each why or when aloud before opening the model response.
 \section{Mixed practice}
 
 \Needspace{7\baselineskip}
-Try all 70 problems before opening the worked answers. Interleaving makes you choose the representation or method each time.
+Try all 77 problems before opening the worked answers. Interleaving makes you choose the representation or method each time.
 
 \begin{enumerate}
 \item Convert 37\textsubscript{10} to binary and check by place value.
@@ -1942,6 +2148,13 @@ Try all 70 problems before opening the worked answers. Interleaving makes you ch
 \item Under the stated ABI, how many bytes do the `char, int, char` and reordered `int, char, char` structures occupy?
 \item Write the bytes of 0x12345678 in little-endian order.
 \item A producer writes data, then performs a release store to a flag. A consumer’s acquire load reads that flag. What ordering does this establish for the data?
+\item An array of 1,048,576 doubles (8 bytes each) is read with 64-byte cache lines. How many lines does a stride-1 pass touch, and how many does a stride-8 pass touch (every eighth element, A[8i])?
+\item Write a C function that reports whether the machine is little-endian.
+\item In 8-bit two’s complement, give the pattern of the most negative number and the result of negating it by invert and add one.
+\item Round 2.5, 3.5 and \ensuremath{-}2.8 to whole numbers under round to nearest (ties to even), toward zero and toward \ensuremath{-}\ensuremath{\infty}.
+\item DAXPY computes y[i] = a\ensuremath{\cdot}x[i] + y[i] on doubles. Count the FLOPs and bytes per element and give the operational intensity.
+\item Address A is uncached. Give the MESI states of Core 0 and Core 1 after each step: Core 0 reads, Core 1 reads, Core 0 writes, Core 1 reads.
+\item In double precision, add 1.0 and then ten terms of 1\ensuremath{\times}10\textsuperscript{\ensuremath{-}16}. What does naive summation give, and what does Kahan summation give?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
@@ -2042,29 +2255,23 @@ In C, int a[4] starts at 0x2000 and sizeof(int) is 4, with int *p = a;. In Pytho
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\Needspace{12\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{10\baselineskip}
-The supplied 2025 deck’s printed slide 9 (PDF page 9) contains contradictory intermediate carry calculations for overflow. The final rule, V = carry into the most-significant bit XOR carry out, is correct; the preceding worked checks are visibly self-corrected and should not be copied as-is.
-
 \Needspace{9\baselineskip}
-Entries were checked against the slides, some only as extracted text, so confirm any entry against the slide itself before relying on it. “Slide” means a slide of “APDR lecture 2 extended” unless stated. Where the guide differs from the notes, this list says so; items marked as notation or simplification are not errors of value.
+Each item was checked on the rendered slide of “Lecture 56a.pdf”. Page numbers are PDF pages; from page 19 on the printed footer is one lower, because page 19 repeats page 18. Sections 3.1–5.2 also draw on Lecture 34a and Chapters 3–5; their slips are listed in the Chapter 34a slips and are not repeated here.
 
 \begin{itemize}
-\item \textbf{Chapter 3 slide 24:} the four-bit Excess-8 row for 0111 is printed as 1; stored value 7 minus bias 8 gives \ensuremath{-}1. \hfill{\small\color{FAUblue}§3.2}
-\item \textbf{Slide 3 against slide 5 (uneven claim):} a balanced range is listed as desirable and only the older encodings are said to fail. Two’s complement also misses it, as slide 5 itself shows. \hfill{\small\color{FAUblue}§3.2}
-\item \textbf{Slide 6:} the C example says assigning 127+1 to signed char wraps to \ensuremath{-}128. That is not guaranteed by C: integer promotion computes 128 as int, then converting an out-of-range value to signed char has an implementation-defined result or signal. Do not generalise this example as signed integer overflow being defined wraparound. See clauses 6.3.1.1 and 6.3.1.3 of the WG14 C standard draft N1570. \hfill{\small\color{FAUblue}§3.5}
-\item \textbf{Slide 17 (simplification):} the performance cost of subnormals depends on the CPU and its mode. The guide reports it as the lecture’s statement. \hfill{\small\color{FAUblue}§4.5}
-\item \textbf{Slides 18–19:} ε is called the upper bound on relative rounding error. That holds, but under round-to-nearest the tight bound is {\small\ensuremath{\dfrac{ε}{2}}}, which the guide calls u. Slide 19’s “any real number x that can be represented” means any x within range. \hfill{\small\color{FAUblue}§4.5}
-\item \textbf{Slide 21:} Sterbenz’s lemma is stated without its conditions. The guide adds positive values of the same format, and gradual underflow. \hfill{\small\color{FAUblue}§4.5}
-\item \textbf{Slide 22:} x\textsubscript{1} with sgn(b) breaks at b=0 if sgn(0)=0, because it gives x\textsubscript{1}=0 and then {\small\ensuremath{\dfrac{\mathrm{c}}{\mathrm{a}\cdot 0}}}. The slide also leaves a\ensuremath{\neq}0 and D\ensuremath{\geq}0 unstated. The guide’s branch treats b=0 as b\ensuremath{\geq}0 and requires both. \hfill{\small\color{FAUblue}§4.5}
-\item \textbf{Slide 26:} “int arr;” declares one int, yet the text calls it an array and labels p+1 and p+3 both “address of arr”. The brackets were probably lost; the guide reads int a[10], a[1] and a[3]. \hfill{\small\color{FAUblue}§5.1}
-\item \textbf{Slide 27:} “int int\_array;” and “struct Point pt\_array;” have probably lost their sizes in the same way. “sizeof(Point)” needs “struct Point” in C, and the sizes 4 and 16 assume a platform. \hfill{\small\color{FAUblue}§5.1}
-\item \textbf{Slide 28:} “array is equivalent to array” is a tautology. It reads as if it should be array equivalent to \&array[0]. \hfill{\small\color{FAUblue}§5.1}
-\item \textbf{Slide 32:} dereferencing NULL is said to cause a crash always. It is undefined behaviour; a crash is only typical. The fix printed as “p = some ariable” should be p = \&some\_variable. \hfill{\small\color{FAUblue}§5.1}
-\item \textbf{Slides 35 and 38:} “a =”, “data =” and the printed outputs have lost their list literals. The guide supplies [1, 2, 3], which is an assumption, chosen to fit the append(4). \hfill{\small\color{FAUblue}§5.2}
-\item \textbf{Slide 39 (simplification):} the count is described as names that refer to an object. It counts all references, including list slots. \hfill{\small\color{FAUblue}§5.2}
+\item \textbf{Page 9, overflow examples (Error):} the worked 4-bit examples give wrong carries: for 5+4 the carry into the top bit is 1, not 0, and for 1001+1110 and 1010+1101 it is 0, not 1, with carry-out 1. So V=1 in all three and the slide’s “V=0” lines are wrong, although it corrects itself afterwards and V = C\textsubscript{in} \ensuremath{\oplus} C\textsubscript{out} is right. The closing “Correction on Hardware Test” block runs off the bottom edge, so read the rule from the box at the top right. \hfill{\small\color{FAUblue}§3.5}
+\item \textbf{Page 12, x÷4 as x\ensuremath{>}\ensuremath{>}2 (Uncertain):} this is exact for unsigned values. For a negative signed x, C division truncates toward zero while an arithmetic shift rounds toward \ensuremath{-}\ensuremath{\infty} (page 13), so a compiler needs a correction. \hfill{\small\color{FAUblue}§3.5}
+\item \textbf{Page 22, “you cannot fix cancellation with more precision” (Uncertain):} more precision shrinks the input rounding errors that cancellation exposes, but it cannot remove the amplification. Read it as “more precision alone is not a fix”. \hfill{\small\color{FAUblue}§4.5}
+\item \textbf{Page 22, stable root (Uncertain):} x\textsubscript{1} with sgn(b) gives x\textsubscript{1}=0 at b=0 if sgn(0)=0, and then x\textsubscript{2}={\small\ensuremath{\dfrac{\mathrm{c}}{\mathrm{a}\cdot 0}}} is undefined. The slide also leaves a\ensuremath{\neq}0 and D\ensuremath{\geq}0 unstated. The guide treats b=0 as b\ensuremath{\geq}0 and requires both. \hfill{\small\color{FAUblue}§4.5}
+\item \textbf{Page 23, error bound (Notation clash):} the slide bounds the relative rounding error |δ| by the machine epsilon ε. That is true but loose: under round-to-nearest the bound is {\small\ensuremath{\dfrac{ε}{2}}}, which the guide calls u. \hfill{\small\color{FAUblue}§4.5}
+\item \textbf{Page 24, machine epsilon (Notation clash):} ε is first the gap from 1.0 to the next float (2\textsuperscript{\ensuremath{-}52}) and then the smallest ε with 1.0+ε\ensuremath{>}1.0. Under round-to-nearest the second is about half the first, because 1.0+2\textsuperscript{\ensuremath{-}53} rounds back to 1.0. The guide uses the gap, and “ulp(x)\ensuremath{\approx}|x|ε” holds only within a factor of two. \hfill{\small\color{FAUblue}§4.5}
+\item \textbf{Page 24, Sterbenz lemma (Uncertain):} it is stated for any floats with \ensuremath{\tfrac12}\ensuremath{\leq}x/y\ensuremath{\leq}2, but without gradual underflow the difference can fall below the smallest normal value and not be exact. The guide adds that condition. \hfill{\small\color{FAUblue}§4.5}
+\item \textbf{Page 32, DAXPY (Error):} the slide counts 3 operations for 24 bytes and gives I\ensuremath{\approx}{\small\ensuremath{\dfrac{1}{8}}}. DAXPY does 2 FLOPs per element (multiply, add), so I={\small\ensuremath{\dfrac{2}{24}}}={\small\ensuremath{\dfrac{1}{12}}}. The guide uses 2 FLOPs. \hfill{\small\color{FAUblue}§2.2}
+\item \textbf{Page 47, fence in the store-buffering test (Uncertain):} “adding an mfence” makes (0, 0) impossible only with a full fence between the store and the load in both threads. With one fence the other core’s load can still bypass its store. \hfill{\small\color{FAUblue}§3.2}
+\item \textbf{Page 51, “0.2\ensuremath{\neq}0.2” (Uncertain):} both sides are printed the same, so it probably means that the stored double is not exactly the real number 0.2, as in 0.1+0.2\ensuremath{\neq}0.3. The guide uses the 0.1+0.2 example. \hfill{\small\color{FAUblue}§4.3}
 \end{itemize}
 \end{keepsection}
 
@@ -2078,24 +2285,24 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \begin{itemize}
 \item $\mdlgwhtsquare$\  Expand numbers by powers of their base and convert binary groups to octal and hexadecimal. (1, 5, 15, 23, 46)
 \item $\mdlgwhtsquare$\  State signed and unsigned ranges from a bit width, and decode patterns in each signed encoding, including excess-B. (3, 13, 17, 37)
-\item $\mdlgwhtsquare$\  Negate a two’s-complement value at fixed width, and subtract by negating and adding. (21, 29)
+\item $\mdlgwhtsquare$\  Negate a two’s-complement value at fixed width, and subtract by negating and adding. (21, 29, 73)
 \item $\mdlgwhtsquare$\  Write and read decimal digits in BCD, and relate ASCII and Unicode code points. (7, 9, 27, 31, 39)
 \item $\mdlgwhtsquare$\  Add binary values with correct carries, and verify a quotient and remainder. (11, 19, 33)
 \item $\mdlgwhtsquare$\  Add signed values and detect overflow. (25, 35, 58)
 \item $\mdlgwhtsquare$\  Explain how significand and exponent set precision and range, and normalise a value without changing its magnitude. (6, 10)
 \item $\mdlgwhtsquare$\  Convert fractions between binary and decimal, and explain why some decimal fractions repeat in binary. (2, 8, 20, 26, 40, 48)
-\item $\mdlgwhtsquare$\  Multiply floating-point numbers, align exponents before adding, and round to a stated precision. (12, 14, 22, 30)
+\item $\mdlgwhtsquare$\  Multiply floating-point numbers, align exponents before adding, and round to a stated precision, including the four IEEE rounding modes. (12, 14, 22, 30, 74)
 \item $\mdlgwhtsquare$\  State an approximate comparison using a tolerance. (38)
 \item $\mdlgwhtsquare$\  State the single-precision field sizes and bias, and encode and decode a normalised value. (4, 24, 28, exam 3)
 \item $\mdlgwhtsquare$\  Classify subnormal and special-value patterns and predict basic infinity and NaN arithmetic. (18, 32, 42, 44, 59)
-\item $\mdlgwhtsquare$\  Calculate machine epsilon and unit roundoff, and apply Sterbenz’s condition. (45, 47)
+\item $\mdlgwhtsquare$\  Calculate machine epsilon and unit roundoff, apply Sterbenz’s condition, and correct a sum with Kahan compensation. (45, 47, 77)
 \item $\mdlgwhtsquare$\  Trace pointers, scaled addresses and common C memory errors. (49, 51, 54, 56, exam 5)
 \item $\mdlgwhtsquare$\  Trace Python names, rebinding, mutability and reclamation. (50, 52, 55, 57, exam 5)
 \item $\mdlgwhtsquare$\  Rebuild the derivations from the formula list.
 \item $\mdlgwhtsquare$\  Complete exam problems 1 to 5 with checks.
-\item $\mdlgwhtsquare$\  Calculate a simplified AMAT, explain temporal and spatial locality, and apply the Roofline bound. (60, 66, 67)
-\item $\mdlgwhtsquare$\  Choose AoS or SoA for an access pattern and trace cache set mapping. (61, 62, 68, 69)
-\item $\mdlgwhtsquare$\  Trace a MESI read/write sequence and explain false sharing. (63, 65)
+\item $\mdlgwhtsquare$\  Calculate a simplified AMAT, explain temporal and spatial locality, and apply the Roofline bound. (60, 66, 67, 71, 75)
+\item $\mdlgwhtsquare$\  Choose AoS or SoA for an access pattern and trace cache set mapping and byte order. (61, 62, 68, 69, 72)
+\item $\mdlgwhtsquare$\  Trace a MESI read/write sequence and explain false sharing. (63, 65, 76)
 \item $\mdlgwhtsquare$\  Distinguish coherence, consistency, and happens-before. (64, 70)
 \end{itemize}
 \end{keepsection}
@@ -2187,12 +2394,13 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{keepsection}
 \begin{keepsection}\subsection{4.3 Floating-point arithmetic and error}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{enumerate}
 \item Add them. \hfill{\small\color{FAUblue}§4.3}
 \item Shift the significand belonging to the smaller exponent to the right. \hfill{\small\color{FAUblue}§4.3}
 \item Overflow exceeds the maximum magnitude; underflow falls below the smallest normalised magnitude. \hfill{\small\color{FAUblue}§4.3}
 \item Finite precision can make a computed result differ slightly from its exact mathematical value, so a suitable tolerance may be needed. \hfill{\small\color{FAUblue}§4.3}
+\item Round to nearest, ties to even. Ties go down and up equally often, so it is statistically unbiased. \hfill{\small\color{FAUblue}§4.3}
 \end{enumerate}
 
 \end{keepsection}
@@ -2208,13 +2416,14 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{keepsection}
 \begin{keepsection}\subsection{4.5 Zero, subnormal numbers, infinity, and NaN}
 
-\Needspace{10\baselineskip}
+\Needspace{13\baselineskip}
 \begin{enumerate}
 \item Both use an all-ones exponent. A zero fraction means infinity; a non-zero fraction means NaN. \hfill{\small\color{FAUblue}§4.5}
 \item They represent values between zero and the smallest normalised magnitude, making the transition toward zero gradual. \hfill{\small\color{FAUblue}§4.5}
 \item Positive or negative zero, according to the sign bit. \hfill{\small\color{FAUblue}§4.5}
 \item The gap from 1 to the next larger value; u is half of it under round-to-nearest. \hfill{\small\color{FAUblue}§4.5}
 \item The one that would suffer cancellation. Compute it from the product: x\textsubscript{2}={\small\ensuremath{\dfrac{\mathrm{c}}{\mathrm{a}\, \mathrm{x}_{1}}}}. \hfill{\small\color{FAUblue}§4.5}
+\item It keeps a correction c=(t\ensuremath{-}s)\ensuremath{-}y, which is minus the part of y lost when forming t=s+y, and subtracts c from the next term before adding. \hfill{\small\color{FAUblue}§4.5}
 \end{enumerate}
 
 \end{keepsection}
@@ -2240,37 +2449,42 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{keepsection}
 \begin{keepsection}\subsection{2.1 Memory hierarchy and locality}
 
-\Needspace{4\baselineskip}
+\Needspace{8\baselineskip}
 \begin{enumerate}
 \item Temporal locality (reuse soon) and spatial locality (nearby addresses). \hfill{\small\color{FAUblue}§2.1}
 \item Only on an L1 miss. \hfill{\small\color{FAUblue}§2.1}
+\item Latency is the time until the first byte arrives; bandwidth is the number of bytes delivered per second. \hfill{\small\color{FAUblue}§2.1}
+\item A direct-mapped (1-way) cache. \hfill{\small\color{FAUblue}§2.1}
 \end{enumerate}
 
 \end{keepsection}
 \begin{keepsection}\subsection{2.2 Data layout and access}
 
-\Needspace{4\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item Structure of arrays: all x values are contiguous. \hfill{\small\color{FAUblue}§2.2}
 \item Tag, index and offset. \hfill{\small\color{FAUblue}§2.2}
+\item It does only 2 FLOPs for every 24 bytes moved, so I is low and bandwidth, not compute, limits it. \hfill{\small\color{FAUblue}§2.2}
 \end{enumerate}
 
 \end{keepsection}
 \begin{keepsection}\subsection{3.1 Cache coherence}
 
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Obtain exclusive ownership and invalidate other copies. \hfill{\small\color{FAUblue}§3.1}
 \item Yes; the modified cache owner holds the newest value until writeback or transfer. \hfill{\small\color{FAUblue}§3.1}
+\item A write to a line in E: it goes to M silently, because no other cache has a copy. \hfill{\small\color{FAUblue}§3.1}
 \end{enumerate}
 
 \end{keepsection}
 \begin{keepsection}\subsection{3.2 Memory consistency and happens-before}
 
-\Needspace{4\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item Each load can pass the other core’s store while that store is still buffered. \hfill{\small\color{FAUblue}§3.2}
 \item No; distinct variables can share a cache line. \hfill{\small\color{FAUblue}§3.2}
+\item It drains the store buffer and makes all earlier memory operations complete before any later one begins. \hfill{\small\color{FAUblue}§3.2}
 \end{enumerate}
 
 \end{keepsection}
@@ -2379,6 +2593,13 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \item 12 bytes in the first order and 8 bytes in the reordered structure, under the given ABI assumptions. \hfill{\small\color{FAUblue}§2.2}
 \item 78 56 34 12, least-significant byte first. \hfill{\small\color{FAUblue}§2.2}
 \item The producer’s writes before release happen-before the consumer’s reads after the matching acquire, when that acquire reads the released value. \hfill{\small\color{FAUblue}§3.2}
+\item The array is 1,048,576\ensuremath{\times}8 = 8,388,608 bytes, and 8,388,608÷64 = 131,072 lines; a stride-1 pass touches all of them. In a stride-8 pass the touched elements are 64 bytes apart, so each sits in its own line: 1,048,576÷8 = 131,072 elements and 131,072 lines. Both passes touch the same number of lines, but the stride-8 pass uses only one eighth of each fetched line. \hfill{\small\color{FAUblue}§2.2}
+\item Store the int 1 in a local \texttt{int x}, then read its lowest-addressed byte through a character pointer: \texttt{*(unsigned char *)\&x}. Little-endian stores the least significant byte first, so that byte is 1 and the function can return \texttt{*(unsigned char *)\&x == 1}; on a big-endian machine the byte is 0. \hfill{\small\color{FAUblue}§2.2}
+\item \ensuremath{-}128 is 10000000. Inverting gives 01111111 and adding 1 gives 10000000 again, so the negation returns \ensuremath{-}128: +128 is outside the range, so the negation overflows. \hfill{\small\color{FAUblue}§3.2} \hfill{\small\color{FAUblue}§3.5}
+\item Nearest, ties to even: 2, 4, \ensuremath{-}3. Toward zero: 2, 3, \ensuremath{-}2. Toward \ensuremath{-}\ensuremath{\infty}: 2, 3, \ensuremath{-}3. \hfill{\small\color{FAUblue}§4.3}
+\item There are 2 FLOPs (a multiply and an add) and 24 bytes (loads of x and y, store of y) per element, so I=2÷24=1÷12\ensuremath{\approx}0.083 FLOP per byte. That is low, so DAXPY is memory-bound. \hfill{\small\color{FAUblue}§2.2}
+\item After step 1: C0 E, C1 I. After step 2: C0 S, C1 S. After step 3: C0 M, C1 I, and memory is stale. After step 4: both S, with Core 0 having supplied the data and written it back. \hfill{\small\color{FAUblue}§3.1}
+\item Each 10\textsuperscript{\ensuremath{-}16} term is below half the gap near 1.0 (about 1.1\ensuremath{\times}10\textsuperscript{\ensuremath{-}16}), so each addition rounds back to 1.0 and naive summation gives exactly 1.0. Kahan keeps the lost part in c and returns 1.000000000000001, the correctly rounded 1+10\textsuperscript{\ensuremath{-}15}. \hfill{\small\color{FAUblue}§4.5}
 \end{enumerate}
 
 \end{keepsection}
@@ -2435,6 +2656,6 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \end{keepsection}
 
-\vfill{\small Personal study guide based on “FAU\_beamer\_56a.pdf” (55 slides, 26 October 2025), with prior APDR Chapters 3–5 used for prerequisite explanations. Written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+\vfill{\small Personal study guide based on “Lecture 56a.pdf” (55 slides, 26 October 2025), with prior APDR Chapters 3–5 used for prerequisite explanations. Written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
 
 \end{document}

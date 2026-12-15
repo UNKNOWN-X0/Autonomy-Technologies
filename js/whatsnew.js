@@ -135,24 +135,35 @@
     x.addEventListener("click", dismiss);
     ok.addEventListener("click", dismiss);
     ul.addEventListener("click", function (e) {
-      if (e.target.closest("a")) remember(had.concat(fresh.map(function (it) { return it.href; })));
+      if (e.target.closest("a")) dismiss();
     });
     document.addEventListener("keydown", esc);
     document.body.appendChild(box);
   }
 
-  function start() {
+  var checked = false;
+  window.addEventListener("pageshow", function () {
+    if (checked) return;
+    var controller = new AbortController();
+    window.addEventListener("pagehide", function () {
+      controller.abort();
+      window.siteHubHTML = null;
+    }, { once: true });
     // Wait for the page's own entrance (page sweep, hub sweep) before speaking up.
     setTimeout(function () {
-      var controller = new AbortController();
-      window.addEventListener("pagehide", function () { controller.abort(); }, { once: true });
-      // always the hub file itself: on the hub, js/index.js has already rebuilt the exercise links into rows
-      fetch(hubURL, { signal: controller.signal })
-        .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-        .then(function (html) { show(read(new DOMParser().parseFromString(html, "text/html"))); })
+      if (controller.signal.aborted) return;
+      // The rail may already have fetched the hub file. The live hub drops the exercise dates.
+      if (!window.siteHubHTML) {
+        window.siteHubHTML = fetch(hubURL, { signal: controller.signal })
+          .then(function (r) { return r.ok ? r.text() : null; });
+      }
+      window.siteHubHTML
+        .then(function (html) {
+          if (!html || controller.signal.aborted) return;
+          show(read(new DOMParser().parseFromString(html, "text/html")));
+          checked = true;
+        })
         .catch(function () {});
     }, 900);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  });
 })();

@@ -256,7 +256,7 @@
 <strong>Definition and call</strong>
 <span class="formula"><code>def name(p1, p2):</code> docstring, then the body</span>
 <span class="formula"><code>name(a1, a2)</code>: bind <code>p1</code> to <code>a1</code>, <code>p2</code> to <code>a2</code>, run the body</span>
-<span class="eq-note"><span class="say">Read it as: “define name with parameters p1 and p2; call name with arguments a1 and a2”.</span> The number of arguments must match the number of parameters, or the call raises a <code>TypeError</code>.</span>
+<span class="eq-note"><span class="say">Read it as: “define name with parameters p1 and p2; call name with arguments a1 and a2”.</span> With plain parameters like these, the number of arguments must match the number of parameters, or the call raises a <code>TypeError</code>. (Python also lets a parameter have a default value, so that its argument may be left out; the lecture does not cover this.)</span>
 </div>
 <pre class="code-sample"><code>def is_even(i):
     """
@@ -353,12 +353,12 @@ is_even(3)</code></pre>
 <section id="sec-74">
 <h2>7.4 Scope</h2>
 <p class="why">Functions use names too; you need to know which names a function sees and which ones it changes.</p>
-<p class="plain"><strong>In plain words:</strong> every call gets a fresh <strong>frame</strong> (also called a <strong>scope</strong> or <strong>environment</strong>): a table that maps names to objects. The <strong>formal parameter</strong>, the name in the <code>def</code> line, is bound in that frame to the value of the <strong>actual parameter</strong>, the argument in the call. Names assigned inside the function live only in its frame and vanish when the call ends. A function can <strong>read</strong> a name from the main program, but assigning to a name inside a function always means a local name.</p>
+<p class="plain"><strong>In plain words:</strong> every call gets a fresh <strong>frame</strong> (also called a <strong>scope</strong> or <strong>environment</strong>): a table that maps names to objects. The <strong>formal parameter</strong>, the name in the <code>def</code> line, is bound in that frame to the value of the <strong>actual parameter</strong>, the argument in the call. Names assigned inside the function live only in its frame and vanish when the call ends. A function can <strong>read</strong> a name defined outside it; in the lecture, always a name of the main program. Assigning to a name inside a function makes a local name, unless the name is declared <code>global</code>, which the lecture calls frowned upon.</p>
 <div class="eq">
 <strong>Which name is meant</strong>
 <span class="formula">assigned anywhere in the function → local name in the call’s frame</span>
-<span class="formula">only read in the function → looked up in the main program’s frame</span>
-<span class="eq-note"><span class="say">Read it as: “a name the function assigns is its own; a name it only reads comes from outside”.</span> Python decides this for the whole function before it runs, so reading a local name before its assignment raises an <code>UnboundLocalError</code>.</span>
+<span class="formula">only read in the function → looked up outside it, in the main program’s frame</span>
+<span class="eq-note"><span class="say">Read it as: “a name the function assigns is its own; a name it only reads comes from outside”.</span> Python decides this for the whole function before it runs, so reading a local name before its assignment raises an <code>UnboundLocalError</code>. (Beyond the lecture: a function defined inside another function looks in the enclosing function before the main program.)</span>
 </div>
 <div class="figs">
 <figure class="viz" data-kind="cells" data-cells="x|global frame|3;z|global frame|4;x|frame of f|4">
@@ -382,7 +382,7 @@ z = f(x)</code></pre>
 <li>Check: the main program’s <code>x</code> was never touched, so <code>print(x, z)</code> would show <code>3 4</code>.</li>
 </ol>
 </div>
-<p class="method"><strong>Trap:</strong> <code>x += 1</code> inside a function, with <code>x</code> defined only outside, does not change the outer <code>x</code>; it raises an <code>UnboundLocalError</code>, because the assignment makes <code>x</code> local for the whole function.</p>
+<p class="method"><strong>Trap:</strong> <code>x += 1</code> inside a function, with <code>x</code> defined only outside, does not change the outer <code>x</code>; it raises an <code>UnboundLocalError</code>, because the assignment makes <code>x</code> local for the whole function. The wording of the message depends on the Python version; the error type does not.</p>
 <p class="method"><strong>Near miss:</strong> naming the parameter <code>x</code>, like the outer variable, looks as if the function works on the outer <code>x</code>. It gets a copy of the outer <em>name binding</em>: rebinding the parameter never rebinds the caller’s name. (A list passed in is another story: §7.9.)</p>
 <p class="lab-link"><a href="ch7-functions-tuples-lists-lab.html#exp-py-scope">Step through frames and scope in the lab</a></p>
 <div class="recall">
@@ -614,7 +614,7 @@ print(total)</code></pre>
 <section id="sec-79">
 <h2>7.9 Aliasing and cloning</h2>
 <p class="why">Because lists can change, it matters whether two names point at one list or at two; this is where list bugs come from.</p>
-<p class="plain"><strong>In plain words:</strong> a list is an object in memory, and a variable name only <strong>points</strong> at it. <code>hot = warm</code> does not copy the list; it makes a second name for the same list, an <strong>alias</strong>. Any change made through one name, such as <code>hot.append('pink')</code>, is a <strong>side effect</strong> visible through the other. To get an independent list, <strong>clone</strong> it: <code>chill = cool[:]</code> builds a new list with the same elements.</p>
+<p class="plain"><strong>In plain words:</strong> a list is an object in memory, and a variable name only <strong>points</strong> at it. <code>hot = warm</code> does not copy the list; it makes a second name for the same list, an <strong>alias</strong>. The lecture’s picture is one person with several nicknames: give one nickname a new attribute and every nickname shows it. Any change made through one name, such as <code>hot.append('pink')</code>, is a <strong>side effect</strong> visible through the other. To get an independent list, <strong>clone</strong> it: <code>chill = cool[:]</code> builds a new list with the same elements.</p>
 <div class="eq">
 <strong>Alias or clone</strong>
 <span class="formula"><code>b = a</code>: one list, two names</span>
@@ -641,7 +641,7 @@ print(total)</code></pre>
 </ol>
 </div>
 <p class="method"><strong>Trap:</strong> a function that appends to its list parameter changes the caller’s list. If the caller needs its list unchanged, pass a clone, <code>f(L[:])</code>, or clone inside the function.</p>
-<p class="method"><strong>Near miss:</strong> after <code>a = 1</code>, <code>b = a</code>, <code>b = 2</code>, the lecture shows <code>a</code> is still 1, which looks like the opposite of aliasing. It is not: <code>b = 2</code> rebinds <code>b</code>; it does not change the object. Ints cannot be changed at all, so only rebinding is possible.</p>
+<p class="method"><strong>Near miss:</strong> the lecture’s first alias example is <code>a = 1</code> and <code>b = a</code>, and both print 1. A later <code>b = 2</code> leaves <code>a</code> at 1, which looks like the opposite of aliasing. It is not: <code>b = 2</code> rebinds <code>b</code>; it does not change the object. Ints cannot be changed at all, so only rebinding is possible.</p>
 <p class="lab-link"><a href="ch7-functions-tuples-lists-lab.html#exp-py-alias">Draw names and objects for aliasing in the lab</a></p>
 <div class="recall">
 <p class="recall-title">Recall check · answer without looking</p>
@@ -887,13 +887,14 @@ print(n, t, len(data))</code></pre>
 
 <section id="slips">
 <h2>Slips in the notes</h2>
-<p>Each item was checked against the rendered slides and against Python 3. Slide numbers refer to “07_abstraction_functions_tupels_lists.pdf”.</p>
+<p>Each item was checked against the rendered slides and against Python 3. Slide numbers are the PDF page numbers of “07_abstraction_functions_tupels_lists.pdf”.</p>
 <ul>
-<li><strong>Slide 12, docstring.</strong> The docstring of the version without <code>return</code> says “Does not return anything”. The function still returns a value, <code>None</code>, as the same slide then says; read it as “returns nothing useful” (§7.3).</li>
-<li><strong>Slide 15, error message.</strong> The <code>h</code> example is labelled “UnboundLocalError: local variable 'x' referenced before assignment”. That is the wording of Python up to 3.10; Python 3.11 and later say “cannot access local variable 'x' where it is not associated with a value”. The error type is the same (§7.4).</li>
-<li><strong>Slide 21, floor division.</strong> <code>x // y</code> is annotated “integer division”. It is floor division: it rounds down, so <code>-7 // 2</code> is −4, and with a float operand the result is a float (Chapter 6, §6.2).</li>
-<li><strong>Slide 26, print.</strong> Both loops end with <code>print total</code>, which is Python 2 syntax; Python 3 raises a <code>SyntaxError</code> and needs <code>print(total)</code> (§7.7).</li>
-<li><strong>Slide 29, missing list.</strong> The four removals run “in order” on a list <code>L</code> that is never shown. The stated results fit <code>L = [2, 1, 3, 6, 3, 7, 0]</code>, which this guide uses (§7.8).</li>
+<li><strong>Notation clash · slide 9.</strong> The <code>i</code> in the <code>def</code> line is labelled “parameters or arguments”, but slide 11 calls it the formal parameter and the value in the call the actual parameter. This guide says parameter for the name in the <code>def</code> line and argument for the value in the call (§7.2, §7.4).</li>
+<li><strong>Error · slide 12.</strong> The docstring of the version without <code>return</code> says “Does not return anything”. The function still returns <code>None</code>, as the same slide then says; read it as “returns nothing useful” (§7.3).</li>
+<li><strong>Error · slides 15 and 16.</strong> A function “cannot modify” a variable defined outside. That holds only for rebinding the name without <code>global</code>; a function can still change a list it reaches through a parameter or an outer name, as slides 33 to 39 show (§7.4, §7.9).</li>
+<li><strong>Notation clash · slide 21.</strong> <code>x // y</code> is annotated “integer division”. It is floor division: it rounds down, so <code>-7 // 2</code> is −4, and with a float operand the result is a float (Chapter 6, §6.2).</li>
+<li><strong>Error · slide 26.</strong> Both loops end with <code>print total</code>, which is Python 2 syntax; Python 3 raises a <code>SyntaxError</code> and needs <code>print(total)</code> (§7.7).</li>
+<li><strong>Uncertain · slide 29.</strong> The four removals run “in order” on a list <code>L</code> that is never shown. The stated results fit <code>L = [2, 1, 3, 6, 3, 7, 0]</code>, which this guide uses (§7.8).</li>
 </ul>
 </section>
 
