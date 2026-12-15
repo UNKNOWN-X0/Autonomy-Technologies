@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 VOID = {"br", "img", "input", "meta", "link", "hr", "wbr", "source", "col"}
-SKIP = {"head", "script", "style", "svg", "code", "pre", "sup", "sub", "a", "title", "nav", "header", "footer", "button", "summary", "h1", "h2"}
+SKIP = {"head", "script", "style", "svg", "code", "pre", "sup", "sub", "a", "title", "nav", "header", "footer", "button", "summary", "h1", "h2", "option"}
 ATOM_TAGS = {"var", "sub", "sup", "span", "i", "em"}
 CHARS = re.compile(r"[\w′'∂Δ∇∞√⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀₁₂₃₄₅₆₇₈₉*]")
 MATHY = re.compile(r"[0-9α-ωΑ-Ωϑϱϕϵ∂∇√π∞<]")  # "<" stands for any tag group (var, sqrt, sub/sup)
