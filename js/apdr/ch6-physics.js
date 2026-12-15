@@ -34,6 +34,7 @@
   }
   // floats: CPython's float divmod, built on fmod (JS %), so results match Python to the last bit
   function floatDivmod(vx, wx) {
+    if (!Number.isFinite(vx) || Number.isNaN(wx)) return [NaN, NaN];
     var mod = vx % wx, div = (vx - mod) / wx, fd;
     if (mod) { if ((wx < 0) !== (mod < 0)) { mod += wx; div -= 1; } }
     else mod = zero(wx);
@@ -41,8 +42,8 @@
     else fd = zero(vx / wx);
     return [fd, mod];
   }
-  function floorDiv(a, b) { return intDivmod(a, b)[0]; }
-  function pyMod(a, b) { return intDivmod(a, b)[1]; }
+  function floorDiv(a, b) { return apply("//", num(a, "int"), num(b, "int")).v; }
+  function pyMod(a, b) { return apply("%", num(a, "int"), num(b, "int")).v; }
 
   function apply(op, x, y) {
     var both = x.t === "int" && y.t === "int", a = x.v, b = y.v;
@@ -60,11 +61,15 @@
         if (b === 0) throw pyErr("ZeroDivisionError", "division by zero");
         return both ? num(intDivmod(a, b)[1], "int") : num(floatDivmod(a, b)[1], "float");
       case "**":
+        if (!Number.isFinite(b)) {
+          if (a === 1 || (a === -1 && !Number.isNaN(b))) return num(1, "float");
+          return num(Math.pow(a, b), "float");
+        }
         if (a === 0 && b < 0) throw pyErr("ZeroDivisionError", "zero to a negative power");
-        if (a < 0 && !Number.isInteger(b)) throw pyErr("Lab limit", "a negative base with a fractional power is complex; the lab stops here");
+        if (Number.isFinite(a) && a < 0 && !Number.isInteger(b)) throw pyErr("Lab limit", "a negative base with a fractional power is complex; the lab stops here");
         if (both && b >= 0) return num(checkInt(Math.pow(a, b)), "int");
-        // an int to a negative int power: one exact power, then one correctly rounded division, as close to C's pow as JS gets
-        var inv = both ? Math.pow(a, -b) : Infinity, f = both && isFinite(inv) ? 1 / inv : Math.pow(a, b);
+        var inv = both && b < 0 ? Math.pow(a, -b) : Infinity;
+        var f = Number.isSafeInteger(inv) ? 1 / inv : Math.pow(a, b);
         if (!isFinite(f) && isFinite(a) && isFinite(b)) throw pyErr("OverflowError", "(34, 'Result too large')");
         // a float power can differ from Python in the last digit (V8's pow is not C's); the challenges avoid it
         return num(f, "float");
@@ -181,9 +186,9 @@
 
   // ---------- strings ----------
   function pyIndex(s, i) {
-    var n = s.length, j = i < 0 ? i + n : i;
+    var chars = Array.from(s), n = chars.length, j = i < 0 ? i + n : i;
     if (j < 0 || j >= n) throw pyErr("IndexError", "string index out of range");
-    return s.charAt(j);
+    return chars[j];
   }
   // Python's slice.indices(len): the positions a slice visits, in order; null means "left out"
   function sliceIndices(n, start, stop, step) {
@@ -200,7 +205,8 @@
     return out;
   }
   function pySlice(s, start, stop, step) {
-    return sliceIndices(s.length, start, stop, step).map(function (i) { return s.charAt(i); }).join("");
+    var chars = Array.from(s);
+    return sliceIndices(chars.length, start, stop, step).map(function (i) { return chars[i]; }).join("");
   }
   function sliceText(start, stop, step) {
     function f(x) { return x === null || x === undefined ? "" : String(x); }
@@ -297,6 +303,11 @@
       r.set("i", String(i)); r.at(0);
       r.at(1);
       if (i * i > limit) { r.at(2); break; }
+    }
+    if (last === null) {
+      var error = "NameError: name 'i' is not defined";
+      r.at(3);
+      return { code: code, steps: r.steps, result: null, output: r.out, error: error };
     }
     r.print(String(last)); r.at(3);
     return { code: code, steps: r.steps, result: last, output: r.out };

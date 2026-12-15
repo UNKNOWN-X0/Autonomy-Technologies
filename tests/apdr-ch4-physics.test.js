@@ -109,3 +109,64 @@ test("encode input rejects blank and hexadecimal text", () => {
   assert.equal(P.parseDecimal("-1.5e2"), -150);
   assert.equal(P.parseDecimal("Infinity"), Infinity);
 });
+
+test("binary32 rounds decimal inputs once at ties, subnormals, and overflow", () => {
+  // Exact Fraction midpoints and binary32 neighbors decoded by Python struct.
+  for (const [input, hex] of [
+    ["1.000000059604644775390625", "3F800000"],
+    ["1.00000005960464477539062500000000001", "3F800001"],
+    ["1.000000178813934326171875", "3F800002"],
+    ["7e-46", "00000000"], ["-7e-46", "80000000"], ["8e-46", "00000001"],
+    ["1.1754942106924411e-38", "007FFFFF"], ["1.1754943508222875e-38", "00800000"],
+    ["3.4028235e38", "7F7FFFFF"], ["3.4028236e38", "7F800000"],
+    ["-0", "80000000"], ["-Infinity", "FF800000"],
+  ]) assert.equal(P.float32(input).hex, hex, input);
+  assert.ok(Number.isNaN(P.float32("NaN").value));
+  assert.equal(P.float32("NaN").significand, null);
+  assert.equal(P.decodeSingle("FF800000").significand, null);
+  assert.equal(P.decodeSingle("80000000").value, -0);
+  assert.equal(P.decodeSingle("007FFFFF").value, 1.1754942106924411e-38);
+  assert.throws(() => P.float32(" "), RangeError);
+});
+
+test("binary64 fractions and normalization handle both sides of the exponent range", () => {
+  assert.equal(P.fractionValue("1." + "0".repeat(52) + "11"), 1.0000000000000002);
+  assert.equal(P.fractionValue("0." + "0".repeat(1074) + "11"), Number.MIN_VALUE);
+  assert.deepEqual(P.normalizedBinary(0.9999999999999999, 53), {
+    significand: "1." + "1".repeat(52), exponent: -1, exact: true,
+  });
+  assert.deepEqual(P.normalizedBinary(Number.MAX_VALUE, 53), {
+    significand: "1." + "1".repeat(52), exponent: 1023, exact: true,
+  });
+  assert.deepEqual(P.normalizedBinary(Number.MIN_VALUE), { significand: "1.0", exponent: -1074, exact: true });
+  assert.throws(() => P.normalizedBinary(1, 0), RangeError);
+});
+
+test("decimal fractions stay rational through all requested bits", () => {
+  assert.deepEqual(P.fractionBits("0.1", 64), {
+    bits: "0001100110011001100110011001100110011001100110011001100110011001",
+    exact: false, remainder: 0.6,
+  });
+  assert.deepEqual(P.fractionBits("0", 1), { bits: "", exact: true, remainder: 0 });
+  assert.equal(P.fractionBits("0.9999999999999999999999", 4).bits, "1111");
+  assert.throws(() => P.fractionBits(" ", 24), RangeError);
+  assert.throws(() => P.fractionBits("0.1", 0), RangeError);
+  assert.deepEqual(P.remainderSteps(0, 3), { steps: [], repeatsFrom: null, next: 0 });
+  assert.throws(() => P.remainderSteps(1, 0), RangeError);
+});
+
+test("decimal teaching mode rounds decimal ties and displays exponents outside binary64", () => {
+  assert.equal(P.scientificOperation("1.005", 0, "0", 0, "add", 3).roundedScientific.text, "1.01e+0");
+  assert.equal(P.scientificOperation("1.23e308", 0, "1.23e308", 0, "multiply", 3).roundedScientific.text, "1.51e+616");
+  assert.equal(P.scientificOperation("1e-160", -30, "1e-160", -30, "multiply", 5).roundedScientific.text, "1e-380");
+  assert.throws(() => P.scientificOperation("", 0, "2", 0, "multiply", 3), RangeError);
+  assert.throws(() => P.scientificOperation("1", "", "2", 0, "multiply", 3), RangeError);
+});
+
+test("single addition compares significands when exponents match and rounds ties to even", () => {
+  assert.equal(P.singleAdd(1.25, 1.75).larger.value, 1.75);
+  assert.equal(P.singleAdd(1, 2 ** -24).result.hex, "3F800000");
+  assert.equal(P.singleAdd(1 + 2 ** -23, 2 ** -24).result.hex, "3F800002");
+  assert.equal(P.singleAdd(3.4028234663852886e38, 3.4028234663852886e38).result.hex, "7F800000");
+  for (const value of [0, -1, 2 ** -149, Infinity, NaN]) assert.throws(() => P.singleAdd(value, 1), RangeError);
+});

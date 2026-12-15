@@ -40,7 +40,9 @@ test("§1.5 Möbius transform recovers the ANF for XOR, AND, and OR", () => {
   assert.deepEqual(P.toAnf([0, 1, 1, 0]), [0, 1, 1, 0]);
   assert.deepEqual(P.toAnf([0, 0, 0, 1]), [0, 0, 0, 1]);
   assert.deepEqual(P.toAnf([0, 1, 1, 1]), [0, 1, 1, 1]);
-  for (const row of P.truthTable(2, (a, b) => a !== b)) assert.equal(P.evalAnf([0, 1, 1, 0], row.bits), row.value);
+  for (const [a, b, expected] of [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]]) {
+    assert.equal(P.evalAnf([0, 1, 1, 0], [a, b]), expected);
+  }
 });
 
 test("§1.6 consensus coverage removes the static-1 hazard gap", () => {
@@ -48,6 +50,21 @@ test("§1.6 consensus coverage removes the static-1 hazard gap", () => {
   assert.equal(P.hazard(1, 1, 1, 1, 0.5).products, 0);
   assert.equal(P.hazard(1, 1, 1, 1, 0.5).consensus, 1);
   assert.equal(P.hazard(1, 0, 1, 1, 0.5).direct, 0);
+});
+
+test("the timing model transfers the active product in either direction", () => {
+  const at = (x, y, z) => [-1, 0.25, 0.5, 0.75].map(t => P.hazard(x, y, z, 1, t).products);
+  assert.deepEqual(at(1, 0, 1), [0, 0, 0, 1]);
+  assert.deepEqual(at(0, 0, 1), [1, 0, 0, 0]);
+  assert.deepEqual(at(0, 1, 1), [1, 0, 0, 1]);
+  assert.throws(() => P.hazard(1, 1, 1, -1, 0.5), RangeError);
+});
+
+test("an OBDD requires integer variable indices and a constant needs no tests", () => {
+  assert.throws(() => P.obdd(2, [0, 0.5], () => 1), RangeError);
+  assert.throws(() => P.obdd(2, [0, NaN], () => 1), RangeError);
+  assert.deepEqual(P.obdd(2, [0, 1], () => 0), { root: 0, nodes: [] });
+  assert.deepEqual(P.minimize([], 3, [0, 7]), []);
 });
 
 test("lab challenges group-four, wrap-column, dont-care, two-pairs and sandbox minterms 4-7", () => {

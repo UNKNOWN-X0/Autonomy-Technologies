@@ -52,8 +52,20 @@ test("high-order and low-order interleaving map the lecture examples", () => {
   assert.deepEqual(P.interleave(3, 22, 4, "high"), { module: 0, row: 3, moduleBits: 2, rowBits: 20 });
   assert.deepEqual(P.interleave(2 ** 20, 22, 4, "high"), { module: 1, row: 0, moduleBits: 2, rowBits: 20 });
   assert.deepEqual(P.interleave(15, 22, 4, "low"), { module: 3, row: 3, moduleBits: 2, rowBits: 20 });
-  assert.throws(() => P.interleave(16, 4, 3, "low"), RangeError);
-  assert.throws(() => P.interleave(16, 4, 4, "center"), RangeError);
+  assert.throws(() => P.interleave(15, 4, 3, "low"), RangeError);
+  assert.throws(() => P.interleave(15, 4, 4, "center"), RangeError);
+});
+
+test("capacity, byte order, and interleaving preserve their boundary values", () => {
+  assert.equal(P.capacityForAddressBits(64, 8), 147_573_952_589_676_412_928n);
+  assert.deepEqual(P.endianBytes("0001020304050607", "little"), ["07", "06", "05", "04", "03", "02", "01", "00"]);
+  assert.deepEqual(P.interleave(4_503_599_627_370_495, 52, 16, "low"), {
+    module: 15, row: 281_474_976_710_655, moduleBits: 4, rowBits: 48,
+  });
+  assert.deepEqual(P.interleave(0, 1, 2, "high"), { module: 0, row: 0, moduleBits: 1, rowBits: 0 });
+  assert.throws(() => P.interleave(16, 4, 4, "high"), RangeError);
+  assert.throws(() => P.interleave(-1, 4, 4, "low"), RangeError);
+  assert.throws(() => P.endianBytes("", "big"), RangeError);
 });
 
 // Independent arithmetic checks for facts used in the guide and challenge answers.
