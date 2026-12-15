@@ -84,6 +84,30 @@ test("4.5 stable roots scale coefficients before forming the discriminant", () =
   assert.throws(() => P.stableQuadratic(1e308, 1e-308, 1e-308), RangeError);
 });
 
+test("the decimal cancellation model distinguishes inputs that round to the same double", () => {
+  const r = P.cancellation("1.000000000000000001", "1");
+  assert.deepEqual([r.exact, r.stored, r.relativeError], [1e-18, 0, 1]);
+  assert.deepEqual(P.cancellation("1.23445", "1.23440").roundedInputs, ["1.2345e+0", "1.2344e+0"]);
+});
+
+test("the discriminant keeps small products and classifies a repeated root exactly", () => {
+  // Decimal.from_float references the exact stored coefficients.
+  const r = P.stableQuadratic(1e308, 1, -1e-308);
+  assert.equal(r.discriminant, 5);
+  assert.ok(Math.abs(r.roots[0] / -1.618033988749895e-308 - 1) < 1e-15);
+  assert.ok(Math.abs(r.roots[1] / 6.18033988749895e-309 - 1) < 1e-15);
+  assert.deepEqual(P.stableQuadratic(1e308, 1e308, 2.5e307).roots, [-0.5, -0.5]);
+  assert.throws(() => P.stableQuadratic(1e308, 1, 1e-308), RangeError);
+  assert.throws(() => P.stableQuadratic("1", "", "-1"), RangeError);
+});
+
+test("Sterbenz requires finite values and an exact factor-of-two comparison at the subnormal boundary", () => {
+  const u = Number.MIN_VALUE;
+  assert.equal(P.subtractExactBySterbenz(u, 2 * u), -u);
+  assert.throws(() => P.subtractExactBySterbenz(2 * u, 5 * u), RangeError);
+  assert.throws(() => P.subtractExactBySterbenz(Infinity, Infinity), RangeError);
+});
+
 test("combined lab experiments follow chapter order", () => {
   const html = fs.readFileSync(require.resolve("../apdr/ch34a-integer-and-floating-point-lab.html"), "utf8");
   const order = ["integers", "arithmetic", "spacing", "fractions", "ieee", "stability"];

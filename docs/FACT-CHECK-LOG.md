@@ -297,3 +297,19 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | apdr/ch89a-concurrency-metaprogramming.html | 3ef7378a5c1b | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
 | apdr/ch9-testing-debugging-lab.html | 98c18b237f02 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
 | apdr/ch9-testing-debugging.html | 201c51081d42 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| js/apdr/ch2-physics.js | ebef08128940 | 2026-12-15 | Checked Newton updates, Boolean tables, NAND and delay. Fixed intermediate overflow in the update and residual. |
+| js/apdr/ch3-physics.js | eee4cd1e563a | 2026-12-15 | Checked bases, encodings, ASCII, column arithmetic and signed overflow. Preserved exact 30-bit products and validated column inputs. |
+| js/apdr/ch34-physics.js | a174cec1b203 | 2026-12-15 | Checked integer rules, binary fractions, spacing and IEEE fields. Uses the corrected decimal cancellation, quadratic and Sterbenz calculations. |
+| js/apdr/ch4-physics.js | 408e8afe2352 | 2026-12-15 | Checked binary32 and binary64 boundaries with struct, Decimal and Fraction. Fixed rounding, special values, normalisation, and shared stability calculations. |
+| js/apdr/ch5-physics.js | 0ea47bac79a1 | 2026-12-15 | Checked address capacities, bank and row selection, chip and module capacity, and byte order through the supported boundaries. |
+| js/apdr/ch56-physics.js | f210145019af | 2026-12-15 | Checked the shared numeric rules, cache mapping, AMAT, MESI and store buffering. A read miss now distinguishes whether another cache holds a copy. |
+| js/apdr/ch6-physics.js | 61877127c154 | 2026-12-15 | Checked arithmetic, string and loop traces against CPython. Fixed nonfinite arithmetic, code-point indexing, zero divisors and the empty-loop trace. |
+| js/apdr/ch7-physics.js | c6aade835526 | 2026-12-15 | Ran guide and lab programs against CPython. Fixed tuple generation, string and range semantics, scope, augmented assignment, docstrings and syntax errors. |
+| js/apdr/ch7a-physics.js | 51849bfee414 | 2026-12-15 | Checked Python and C++ traces plus factorial from 0 to 12. Fixed blank input, inherited selectors, IR generation and CPython wording. |
+| js/apdr/ch89a-physics.js | 1907847a5d26 | 2026-12-15 | Checked scheduling, decorators, metaclasses and testing traces. Clarified GIL scope, decorator evaluation order and autospec, and validated selectors. |
+| js/apdr/ch1011a-physics.js | bcbedde8e109 | 2026-12-15 | Checked aliasing, descriptors, protocols, C3 and design traces. Fixed lookup precedence, super() search and inherited selectors. |
+| js/apdr/ch12-physics.js | d389aff41ae2 | 2026-12-15 | Checked Boolean tables, ANF, OBDDs and minimal covers against Python. Fixed the transition model and variable-order validation. |
+| js/apdr/ch4-lab.js | 809c4614427a | 2026-12-15 | Preserves decimal sandbox input for IEEE encoding and decimal arithmetic. Displays signed zero and handles special fields. Fixed keys verified. |
+| js/apdr/ch34-lab.js | c22d062946ca | 2026-12-15 | Uses exact decimal text in fraction expansion and cancellation, and shows the computed discriminant. Fixed keys verified. |
+| js/apdr/ch56-lab.js | 00908dc3afba | 2026-12-15 | Uses exact decimal text in cancellation and shows the computed discriminant. Fixed keys verified. |
+| js/apdr/ch12-lab.js | c3c782de7a2d | 2026-12-15 | An empty minterm list shows the constant zero function. Fixed keys verified. |
