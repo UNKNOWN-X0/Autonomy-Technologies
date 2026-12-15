@@ -8,13 +8,11 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-Nothing in progress: the owner called a break on 2026-12-15. The two items below are next when work resumes.
+**MEI: check every page against the lecture notes and official solutions** (stated 2026-12-15, [#88](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/88)). The owner supplied the lecture notes, Sheets 1–9 and the official solutions to Sheets 1–8. *Done when* every MEI guide, lab, appendix and exercise page is checked against the notes or the official solution, and Exercise 9 has its own page.
 
 ## Next
 
 **APDR: Lectures 12–18** (stated 2026-12-15, [#81](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/81)). The Lecture 12 guide is written and fact-checked on its branch and waits for its lab. *Done when* each new lecture has a guide and a lab checked against its deck, with a hub row.
-
-**MEI: check every page against the lecture notes and official solutions, add Exercise 9** (stated 2026-12-15, [#88](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/88)). *Done when* every MEI page is checked against the notes or the official solution and Exercise 9 has its own page.
 
 **Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79)). Chapters 1 to 5 have guides, labs and worked solutions checked against the course slides and sheets, and so do the exercise and tutorial sheets supplied so far. Tutorials 12 and 13 (complex numbers, AC networks) have worked solutions, but no chapter guide covers their topic yet, because those slides have not arrived. The lectures have reached Chapter 5, so the rest waits for the course. *Done when* each chapter the course delivers has a guide, a lab and worked solutions checked against its slides, and Tutorials 12 and 13 are re-checked against the AC chapter and linked to it.
 
