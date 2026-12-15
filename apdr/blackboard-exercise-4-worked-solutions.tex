@@ -85,7 +85,7 @@
 \subsection{4.1.1 Decompose the waiter robot}
 
 \Needspace{4\baselineskip}
-Try first: Split the restaurant-waiter program into three main jobs and give two smaller tasks under each.
+Try first: Put restaurant table service at the root of a task tree. Give the waiter robot three main jobs and two smaller tasks under each.
 
 \nopagebreak[4]{\small\itshape Answers: see “Exercise 4.1: Decomposition” under Answers at the end.}
 \end{keepsection}
@@ -129,14 +129,24 @@ Try first: List at least two useful attributes and two actions for each of the c
 \subsection{4.3.1 Specify \texttt{serve} and \texttt{state\_account}}
 
 \Needspace{4\baselineskip}
-Try first: For each function, choose only the parameters it needs, outline its steps, and name its output.
+Try first: Assume one customer per table. Following the sheet’s \texttt{get\_order} design, give \texttt{serve} and \texttt{state\_account} the parameters they need, outline their steps and name their outputs.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 4.3: Functions” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{4.3.2 Read the \texttt{get\_order} example}
+
+\Needspace{5\baselineskip}
+Try first: The sheet’s \texttt{get\_order(customer)} visits a customer and checks readiness. Trace what each branch does to the meal-ID list, paying attention to the call \texttt{get\_order()} in the ready branch.
 
 \nopagebreak[4]{\small\itshape Answers: see “Exercise 4.3: Functions” under Answers at the end.}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{7\baselineskip}
-\subsection{4.3.2 Write the functions in Python}
+\subsection{4.3.3 Write the functions in Python}
 
 \Needspace{4\baselineskip}
 Try first: Turn the two function designs into Python, using a loop for the list of meals and returning useful results.
@@ -168,7 +178,7 @@ Try first: Decompose the response to one unavailable meal so the other meals in 
 \begin{keepsection}\subsection{Exercise 4.1: Decomposition}
 
 \begin{workedbox}{4.1.1 Decompose the waiter robot \ensuremath{\cdot} worked solution}
-\Needspace{15\baselineskip}
+\Needspace{14\baselineskip}
 \begin{enumerate}
 \item Start with the complete job: \textbf{serve a restaurant customer}. Decomposition means breaking that goal into smaller jobs with clear purposes.
 \item \Needspace{11\baselineskip}
@@ -181,7 +191,7 @@ Take the order & Approach and greet the customer; record the requested meals. \\
 Serve the order & Collect the prepared meals; bring each meal to the correct table. \\
 Close the service & Ask whether anything else is needed; prepare and present the bill. \\
 \bottomrule\end{tabularx}\end{center}
-\item The diagram is one possible design, not the only valid decomposition. Each child should help complete its parent task, and the six leaf tasks together should cover the service the program is expected to provide.
+\item \textbf{Official solution.} It splits the same job into communication, navigation and serving with payment. The tree here is organised around the stages of a table visit.
 \item \textbf{Check:} the list moves from the customer's request, through delivery, to the end of the interaction; payment processing can be added as a child of closing service if the robot is responsible for it.
 \end{enumerate}
 \end{workedbox}
@@ -190,23 +200,23 @@ Close the service & Ask whether anything else is needed; prepare and present the
 \begin{keepsection}\subsection{Exercise 4.1: Decomposition}
 
 \begin{workedbox}{4.1.2 Model communication as a black box \ensuremath{\cdot} worked solution}
-\Needspace{16\baselineskip}
+\Needspace{15\baselineskip}
 \begin{enumerate}
 \item Treat the communication function as an interface: describe what enters and leaves without claiming how the sensors or software work inside it.
 \item \Needspace{15\baselineskip}
 One restaurant example is:
 
 \Needspace{10\baselineskip}
-\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
-\textbf{Direction} & \textbf{Example signals} & \textbf{Possible meaning} \\ \midrule
-Customer \ensuremath{\to} robot input & Spoken request & “Please bring the menu.” \\
-Customer \ensuremath{\to} robot input & Touchscreen selection & Selected menu item or table option. \\
-Customer \ensuremath{\to} robot input & Hand gesture & Calling the waiter or indicating readiness. \\
-Robot \ensuremath{\to} customer output & Spoken response & Greeting, clarification, or confirmation. \\
-Robot \ensuremath{\to} customer output & Screen message & Shows the current order or bill. \\
-Robot \ensuremath{\to} customer output & Sound signal & Confirms a request or asks for attention. \\
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Signals and direction} & \textbf{Possible meaning} \\ \midrule
+Spoken request \ensuremath{\to} Communication & “Please bring the menu.” \\
+Touchscreen selection \ensuremath{\to} Communication & Selected menu item or table option. \\
+Hand gesture \ensuremath{\to} Communication & Calling the waiter or indicating readiness. \\
+Communication \ensuremath{\to} Spoken response & Greeting, clarification, or confirmation. \\
+Communication \ensuremath{\to} Screen message & Shows the current order or bill. \\
+Communication \ensuremath{\to} Sound signal & Confirms a request or asks for attention. \\
 \bottomrule\end{tabularx}\end{center}
-\item Draw the three input arrows toward the black box and the three output arrows away from it. Other choices are valid if they are plausible communication signals and the directions are correct.
+\item Place the input labels to the left of the box and the output labels to its right. \textbf{Official solution.} It uses a movement or acknowledgement, such as approaching the table, as its third output.
 \item \textbf{Check:} each item belongs to one side of the interface; a spoken order is input to the robot, while its spoken confirmation is output.
 \end{enumerate}
 \end{workedbox}
@@ -225,9 +235,12 @@ For example:
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
 \textbf{Entity} & \textbf{Attributes (state)} & \textbf{Actions (behaviour)} \\ \midrule
 Customer & Table identifier; current order; dietary request. & Ask for a menu; place or change an order; request the bill. \\
-Service robot & Current table; order list; meal availability or status. & Move to a table; record an order; deliver meals; present a bill. \\
+Service robot & Current position, orders by table and meal status. & Move to a table; record an order; deliver meals; present a bill. \\
 \bottomrule\end{tabularx}\end{center}
-\item For the waiter program, the table identifier connects the customer to the correct delivery, and the order list records meal identifiers. The robot's current position and meal status support navigation and serving. A customer's hair colour or the robot's internal motor temperature can be left out unless another requirement uses them.
+\item \Needspace{6\baselineskip}
+For the waiter program, the table identifier connects the customer to the correct delivery, and the order list records meal identifiers. The robot's current position and meal status support navigation and serving. A customer's hair colour has no role in these tasks.
+
+\textbf{Official solution.} Its model also tracks payment status and the meals the robot is carrying.
 \item \textbf{Check:} each listed attribute helps the service task, and each action is a verb that changes the interaction or its state.
 \end{enumerate}
 \end{workedbox}
@@ -238,14 +251,14 @@ Service robot & Current table; order list; meal availability or status. & Move t
 \begin{workedbox}{4.3.1 Specify \texttt{serve} and \texttt{state\_account} \ensuremath{\cdot} worked solution}
 \Needspace{14\baselineskip}
 \begin{enumerate}
-\item A function should have one job. Let \texttt{serve} handle one customer's order and let \texttt{state\_account} calculate and present that customer's bill.
+\item A function should have one job. Let \texttt{serve} handle one customer's order and let \texttt{state\_account} calculate and present that customer's bill. Assume all requested meals are available here. Exercise 4.4 handles the unavailable case.
 \item \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
 \textbf{Function} & \textbf{Parameters} & \textbf{Steps} & \textbf{Output} \\ \midrule
 \texttt{serve} & \texttt{customer}, \texttt{customer\_order\_list} & For each meal: arrange preparation, deliver it to that customer, record it as served. & The list of meals actually served. \\
 \texttt{state\_account} & \texttt{customer}, \texttt{served\_meals} & Add the price of each served meal, present the total to the customer. & The amount presented as due. \\
 \bottomrule\end{tabularx}\end{center}
-\item Passing the order list into \texttt{serve} makes the data dependency visible. The example sheet's illustrative \texttt{get\_order} refers to a list in its description that is not in its parameter list; passing such state explicitly avoids relying on an undocumented global.
+\item \textbf{Official solution.} It passes availability and menu prices as data. This design gets prices through a helper and adds the availability check in 4.4.
 \item \textbf{Check:} the account uses the returned served-meal list, so an unserved item need not be charged later.
 \end{enumerate}
 \end{workedbox}
@@ -253,7 +266,33 @@ Service robot & Current table; order list; meal availability or status. & Move t
 \end{keepsection}
 \begin{keepsection}\subsection{Exercise 4.3: Functions}
 
-\begin{workedbox}{4.3.2 Write the functions in Python \ensuremath{\cdot} worked solution}
+\begin{workedbox}{4.3.2 Read the \texttt{get\_order} example \ensuremath{\cdot} worked solution}
+\begin{enumerate}
+\item The customer ID identifies whose order to take. The readiness check controls whether the robot asks for a meal ID. The intended flow appends a meal ID when the customer gives one and returns the list in either case. In the sheet’s code, an unready customer takes the path straight to the return.
+\item The sheet reuses \texttt{get\_order} for the meal-reading call. In Python, that name refers to the same function. For a ready customer, that call raises \texttt{TypeError} before the append because it omits the required \texttt{customer} argument. Give the meal-reading helper a different name and pass the order list explicitly.
+\item \Needspace{4\baselineskip}
+Assume \texttt{go\_to\_customer} moves the robot, \texttt{ready\_for\_order} returns a Boolean and \texttt{read\_meal\_id} returns a meal ID or \texttt{None}.
+
+\begin{codeblock}
+\codeline{0.0em}{def get\_order(customer, customer\_order\_list):}
+\codeline{1.8em}{go\_to\_customer(customer)}
+\codeline{1.8em}{if ready\_for\_order(customer):}
+\codeline{3.6em}{meal\_id = read\_meal\_id(customer)}
+\codeline{3.6em}{if meal\_id is not None:}
+\codeline{5.4em}{customer\_order\_list.append(meal\_id)}
+\codeline{1.8em}{return customer\_order\_list}
+\end{codeblock}
+\item \Needspace{6\baselineskip}
+\textbf{Check.} If the customer orders meal 12, the list gains one entry, \texttt{12}. If the customer is unready or gives no meal ID, the list stays as it was.
+
+\textbf{Official solution.} It passes readiness and the new meal ID directly, so the list update can run without robot helpers.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 4.3: Functions}
+
+\begin{workedbox}{4.3.3 Write the functions in Python \ensuremath{\cdot} worked solution}
 \begin{enumerate}
 \item Assume the robot and restaurant provide these interface helpers: \texttt{prepare\_meal(meal\_id)}, \texttt{deliver\_meal(customer, meal\_id)}, \texttt{price\_for(meal\_id)}, and \texttt{present\_bill(customer, total)}. Their hardware or restaurant-system internals are outside this exercise's abstraction.
 \item \Needspace{3\baselineskip}
@@ -276,7 +315,10 @@ Use a \texttt{for} loop because the order is a finite collection of meal identif
 \codeline{1.8em}{present\_bill(customer, total)}
 \codeline{1.8em}{return total}
 \end{codeblock}
-\item The first function returns the meals it served. The second totals only those meals, presents the bill, and returns the amount so another function could use it.
+\item \Needspace{6\baselineskip}
+The first function returns the meals it served. The second totals those meals, presents the bill and returns the amount. Assume every served meal has a price.
+
+\textbf{Official solution.} Its Python example filters available IDs and returns a total without presenting it. Its earlier design includes the bill presentation shown here.
 \item \textbf{Check:} if the list is empty, both loops do zero iterations; \texttt{serve} returns an empty list and \texttt{state\_account} presents a total of zero.
 \end{enumerate}
 \end{workedbox}
@@ -288,11 +330,11 @@ Use a \texttt{for} loop because the order is a finite collection of meal identif
 \begin{enumerate}
 \item Separate the decision for each meal: check availability, serve it if available, otherwise tell the customer and record it as unavailable. Then continue to the next meal rather than returning from the whole function.
 \item One decomposition is \texttt{check availability} \ensuremath{\to} \texttt{prepare and deliver available meal} or \texttt{notify customer and record unavailable meal} \ensuremath{\to} \texttt{continue order}. Ask before substituting a different meal; a replacement should not be chosen without the customer's agreement.
-\item \Needspace{3\baselineskip}
-Adapt \texttt{serve} to return both outcomes:
+\item \Needspace{5\baselineskip}
+Extend \texttt{serve} as \texttt{serve\_with\_availability}. Use the preparation and delivery helpers from 4.3.3 plus \texttt{meal\_available(meal\_id)} to check availability and \texttt{notify\_unavailable(customer, meal\_id)} to tell the customer which item is missing.
 
 \begin{codeblock}
-\codeline{0.0em}{def serve(customer, customer\_order\_list):}
+\codeline{0.0em}{def serve\_with\_availability(customer, customer\_order\_list):}
 \codeline{1.8em}{served\_meals = []}
 \codeline{1.8em}{unavailable\_meals = []}
 \codeline{1.8em}{for meal\_id in customer\_order\_list:}
@@ -305,8 +347,11 @@ Adapt \texttt{serve} to return both outcomes:
 \codeline{5.4em}{unavailable\_meals.append(meal\_id)}
 \codeline{1.8em}{return served\_meals, unavailable\_meals}
 \end{codeblock}
-\item Use \texttt{state\_account(customer, served\_meals)} after serving. This bills the meals actually delivered; unavailable items are excluded. If the customer accepts a substitute, add its identifier to the served list only after it has been delivered.
-\item \textbf{Check:} the unavailable branch records and reports the item but does not exit the loop, so the next ordered meal is still checked.
+\item Take the order with \texttt{get\_order}, then pass the order list to \texttt{serve\_with\_availability}. Call \texttt{state\_account(customer, served\_meals)} once service is complete. If the customer accepts a substitute, check its availability and add it to the served list after delivery.
+\item \Needspace{6\baselineskip}
+\textbf{Check:} the unavailable branch records and reports the item, then the loop checks the next meal.
+
+\textbf{Official solution.} Its sample groups the IDs first and describes customer notification as a separate step.
 \end{enumerate}
 \end{workedbox}
 

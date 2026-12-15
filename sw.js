@@ -1,4 +1,4 @@
-const VERSION = "2.90.12";
+const VERSION = "2.90.13";
 const CACHE_PREFIX = "autonomy-technologies-site-v";
 const CACHE = CACHE_PREFIX + VERSION;
 // Visited pages and opened PDFs live outside the versioned cache, so a release does not wipe them.
@@ -36,17 +36,13 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   // "reload" skips the browser's HTTP cache, so a new version never stores the previous release's files.
-  // A failed precache must reject the install and leave the previous worker active.
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
-    .then(() => self.skipWaiting().catch(() => {})));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE).map((key) =>
-      // Leave this cache intact if any saved page could not be moved.
-      keepSaved(key).then(() => caches.delete(key)).catch(() => {})
-    ))).catch(() => {}).then(() => self.clients.claim()).catch(() => {})
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE).map((key) => keepSaved(key).then(() => caches.delete(key)))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -81,56 +77,32 @@ function tellClients() {
   }));
 }
 
-async function fetchPage(request) {
+function fetchPage(request) {
   const controller = new AbortController();
-  const abort = () => controller.abort();
-  const signal = request.signal;
-  if (signal?.aborted) return null;
-  signal?.addEventListener("abort", abort, { once: true });
-  const timeout = setTimeout(abort, 3000);
-  try {
-    return await fetch(new Request(request, { signal: controller.signal }));
-  } finally {
-    clearTimeout(timeout);
-    signal?.removeEventListener("abort", abort);
-  }
-}
-
-function offlineResponse() {
-  return new Response("", { status: 503, statusText: "Offline" });
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  return fetch(new Request(request, { signal: controller.signal })).finally(() => clearTimeout(timeout));
 }
 
 function pageResponse(request, event) {
-  const network = fetchPage(request).catch(() => null);
-  event.waitUntil(network.then((response) => {
-    if (!response || !response.ok) return;
-    const copy = response.clone();
-    return caches.open(SAVED).then((cache) => cache.put(request, copy)).then(tellClients);
-  }).catch(() => {}));
-  return network.then((response) => {
-    if (response && response.ok) return response;
-    // The current shell takes precedence over copies of the hub and offline page saved by earlier releases.
-    const shell = caches.match(request, { cacheName: CACHE }).catch(() => null);
-    return shell.then((saved) => saved || caches.match(request).catch(() => null)).then((saved) => {
-      if (saved || response) return saved || response;
-      const offline = new URL("offline.html", self.registration.scope);
-      if (request.mode === "navigate" && new URL(request.url).pathname !== offline.pathname) return Response.redirect(offline.href, 302);
-      return offlineResponse();
-    });
-  });
+  return caches.open(SAVED).then((cache) => fetchPage(request).then((response) => {
+    if (!response.ok) return caches.match(request).then((saved) => saved || response);
+    event.waitUntil(cache.put(request, response.clone()).then(tellClients).catch(() => {}));
+    return response;
+  }).catch(() => caches.match(request).then((saved) => saved || Response.redirect(new URL("offline.html", self.registration.scope).href, 302))));
 }
 
 function assetResponse(request, event) {
-  const cache = caches.open(isSaved(new URL(request.url)) ? SAVED : CACHE).catch(() => null);
-  const saved = cache.then((cache) => cache && cache.match(request)).catch(() => null);
-  const network = saved.then(() => fetch(request)).catch(() => null);
-  event.waitUntil(network.then(async (response) => {
-    if (!response || !response.ok) return;
-    const copy = response.clone();
-    const target = await cache;
-    if (target) await target.put(request, copy);
-  }).catch(() => {}));
-  return saved.then((response) => response || network).then((response) => response || offlineResponse());
+  return caches.open(isSaved(new URL(request.url)) ? SAVED : CACHE).then((cache) => cache.match(request).then((saved) => {
+    const update = fetch(request).then((response) => {
+      if (!response.ok) return response;
+      return cache.put(request, response.clone()).then(() => response);
+    });
+    if (saved) {
+      event.waitUntil(update.catch(() => {}));
+      return saved;
+    }
+    return update.catch(() => new Response("", { status: 503, statusText: "Offline" }));
+  }));
 }
 
 self.addEventListener("message", (event) => {
@@ -138,7 +110,7 @@ self.addEventListener("message", (event) => {
     event.waitUntil(pagesAvailable().then((pages) => event.ports[0].postMessage({
       count: pages.length,
       pages: event.data.type === "offline-pages" ? pages.map((url) => url.href) : undefined,
-    })).catch(() => {}));
+    })));
   }
 });
 
