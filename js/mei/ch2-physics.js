@@ -8,7 +8,8 @@
     return { lower: lower, upper: lower + 1 / scale };
   }
   function distanceInterval(center, radius) {
-    return [center - radius, center + radius];
+    // rounded to 12 places so 0.1+0.2 reads 0.3, not 0.30000000000000004
+    return [center - radius, center + radius].map(function (v) { return Number(v.toFixed(12)); });
   }
   function choose(n, k) {
     if (k < 0 || k > n) return 0;

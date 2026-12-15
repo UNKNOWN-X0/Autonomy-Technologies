@@ -54,7 +54,7 @@
     return '(I, U) = ' + c.I.map(function (x, i) { return '(' + x + ', ' + c.U[i] + ')'; }).join(', ');
   }
   function prompt(id, c) {
-    var ask = { product: 'What is the top-left entry of AB?', systems: 'What is x in Ax = b?', det: 'What is det A?', map: 'What is the first component of Av?', eigen: 'What is the larger eigenvalue?', least: 'What is the best-fit R in U = RI?' };
+    var ask = { product: 'What is the top-left entry of AB?', systems: 'What is the first unknown x in A(x, y) = b?', det: 'What is det A?', map: 'What is the first component of Av?', eigen: 'What is the larger eigenvalue?', least: 'What is the best-fit R in U = RI?' };
     return context(id, c) + '. ' + ask[id];
   }
   function reason(id, c, answer) {
