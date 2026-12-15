@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""Select, run and time repository checks without rewriting the site."""
+import argparse
+from collections import Counter
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from fnmatch import fnmatchcase
+from functools import lru_cache
+import hashlib
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from threading import Thread
+from time import perf_counter
+from typing import Callable
+from urllib.parse import quote, urlsplit, unquote
+from urllib.request import urlopen
+import zlib
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "check-out"
+COURSES = ("eei", "mei", "apdr")
+COURSE_HTML = tuple(f"{course}/*.html" for course in COURSES)
+SITE_HTML = (*COURSE_HTML, "about/*.html", "index.html", "offline.html")
+SITE_JS = ("js/**/*.js", "sw.js")
+FACT_FILES = (*COURSE_HTML, "js/**/*.js", *(f"{course}/**/*.js" for course in COURSES))
+WEB_FILES = ("css/**/*.css", "js/*.js", "assets/**/*", "sw.js", "manifest.webmanifest",
+             "index.html", "offline.html", "favicon.ico")
+PREFIX = "/Education/Autonomy-Technologies/"
+PREVIEW = "http://127.0.0.1:8765"
+WORKSPACE = (Path.home() / "Developer").resolve()
+MAIN_CHECKOUT = (WORKSPACE / PREFIX.strip("/")).resolve()
+LAB_WORKTREE_SKIP = "BrowserTests discovers and serves labs from the main checkout (Developer-Workspace#30)"
+ENGINES = ("chromium", "webkit")
+
+
+class Skip(RuntimeError):
+    """An optional dependency or prerequisite is unavailable."""
+
+
+@dataclass(frozen=True)
+class Check:
+    kinds: str
+    tier: str
+    run: Callable
+    inputs: tuple
+    per_page: bool = False
+
+
+def python(tool, *args):
+    return [sys.executable, "-I", f"tools/{tool}.py", *args]
+
+
+class Run:
+    def __init__(self, args, preset, stack):
+        self.args = args
+        self.engines = args.engines or preset.get("engines", ENGINES)
+        self.widths = args.widths or preset.get("widths", [390, 1440])
+        self.stack = stack
+        self.dir = Path(tempfile.mkdtemp(prefix="run-", dir=OUT))
+        self.browser = Path(os.environ.get("BROWSERTESTS", Path.home() / "Developer/BrowserTests")).resolve()
+        self.main_checkout = ROOT == MAIN_CHECKOUT
+        self.preview = None
+        self.preview_error = None
+        self.pdfs = {}
+        temp = self.dir / "tmp"
+        temp.mkdir()
+        self.env = dict(os.environ, TMPDIR=str(temp), npm_config_cache=str(self.dir / "npm-cache"),
+                        npm_config_update_notifier="false", BROWSERTESTS=str(self.browser),
+                        TEXMFVAR=str(self.dir / "texmf-var"), TEXMFCONFIG=str(self.dir / "texmf-config"))
+
+    def command(self, command, folder, name, cwd=ROOT):
+        log = folder / f"{name}.log"
+        result = subprocess.run(command, cwd=cwd, env=self.env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace")
+        log.write_text(result.stdout, encoding="utf-8")
+        if result.returncode:
+            lines = result.stdout.strip().splitlines()
+            relevant = [line for line in lines if re.search(r"fail|error|stale|not found|quotient|^!", line, re.I)]
+            excerpt = "\n".join((relevant or lines)[-8:])
+            raise RuntimeError(f"{name} exited {result.returncode} ({log.relative_to(ROOT)})\n{excerpt}")
+        return result.stdout
+
+    def browser_url(self):
+        if self.preview_error:
+            raise self.preview_error
+        if self.preview is None:
+            try:
+                self.preview = self.stack.enter_context(preview_server(self.main_checkout))
+            except Skip as error:
+                self.preview_error = error
+                raise
+        return self.preview
+
+
+def command_check(command, batch=False):
+    def run(ctx, pages, folder):
+        args = pages if batch else ()
+        output = ctx.command([*command, *args], folder, folder.parts[-1])
+        return [line.strip() for line in output.splitlines() if line.startswith("  warning ")]
+    return run
+
+
+def unit(ctx, pages, folder):
+    tests = sorted(ROOT.glob("tests/*.test.js"))
+    ctx.command(["node", "--test", *tests], folder, "unit")
+
+
+def factlog(ctx, pages, folder):
+    newest = {}
+    for line in (ROOT / "docs/FACT-CHECK-LOG.md").read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.split("|")]
+        if len(cells) >= 5 and not cells[0] and re.fullmatch(r"[a-f0-9]{7,64}", cells[2]):
+            path, blob, date = cells[1:4]
+            if path not in newest or date >= newest[path][0]:
+                newest[path] = (date, blob)
+    paths = sorted(path for path in expand(FACT_FILES) if path.relative_to(ROOT).as_posix() in newest)
+    if not paths:
+        return []
+    hashes = ctx.command(["git", "hash-object", "--", *paths], folder, "hashes").splitlines()
+    warnings = []
+    for file, current in zip(paths, hashes, strict=True):
+        path = file.relative_to(ROOT).as_posix()
+        _, blob = newest[path]
+        if not current.startswith(blob):
+            warnings.append(f"WARN {path}: changed since fact-check ({blob})")
+    return warnings
+
+
+def tex(ctx, pages, folder):
+    page, = pages
+    ctx.command(python("guide-to-tex", page, folder / page.with_suffix(".tex").name), folder, "convert")
+
+
+def pdf(ctx, pages, folder):
+    page, = pages
+    if page_kind(page) == "sheet":
+        if not (ctx.browser / "node_modules/playwright").is_dir():
+            raise Skip("BrowserTests Playwright is required to print exam sheets")
+        copy = folder / page
+        copy.parent.mkdir()
+        for source in ROOT.iterdir():
+            if source.name not in (page.parent.name, OUT.name, ".git"):
+                (folder / source.name).symlink_to(source)
+        for source in (ROOT / page.parent).iterdir():
+            if source.suffix not in (".pdf", ".log") and source.name != page.name:
+                (copy.parent / source.name).symlink_to(source)
+        shutil.copyfile(ROOT / page, copy)
+        ctx.command(["node", "tools/print-sheet.cjs", copy], folder, "print")
+        copy.with_suffix(".pdf").rename(folder / page.with_suffix(".pdf").name)
+    else:
+        if not shutil.which("latexmk"):
+            raise Skip("latexmk is unavailable")
+        tex(ctx, pages, folder)
+        ctx.command(["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error",
+                     f"-outdir={folder}", folder / page.with_suffix(".tex").name],
+                    folder, "latexmk", cwd=ROOT / page.parent)
+        log = folder / page.with_suffix(".log").name
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        errors = [line for line in lines if line.startswith("!") or "Missing character" in line]
+        if errors:
+            raise RuntimeError(f"{len(errors)} LaTeX error or missing-character lines in {log.relative_to(ROOT)}")
+        boxes = sum(r"Overfull \hbox" in line for line in lines)
+        if boxes:
+            return [f"WARN {page}: {boxes} overfull boxes ({log.relative_to(ROOT)})"]
+
+
+def contact(ctx, pages, folder):
+    page, = pages
+    if not shutil.which("gs"):
+        raise Skip("Ghostscript is unavailable")
+    source = ctx.pdfs.get(page, ROOT / page.with_suffix(".pdf"))
+    if source is None:
+        raise Skip("PDF build did not complete")
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    sheet = page_kind(page) == "sheet"
+    ctx.command(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=ppmraw", "-r60" if sheet else "-r40",
+                 f"-sOutputFile={folder / 'page-%04d.ppm'}", source], folder, "ghostscript")
+    rasters = sorted(folder.glob("page-*.ppm"))
+    images = []
+    for raster in rasters:
+        header = re.match(rb"P6\s+(?:#[^\n]*\n\s*)?(\d+)\s+(\d+)\s+255\s", raster.read_bytes())
+        if not header:
+            raise RuntimeError(f"Unrecognized Ghostscript raster: {raster}")
+        images.append((*map(int, header.groups()), header.string[header.end():]))
+    if not images:
+        raise RuntimeError("Ghostscript produced no pages")
+    cols = len(images) if sheet else min(6, len(images))
+    w = max(image[0] for image in images) + 8
+    h = max(image[1] for image in images) + 8
+    width, height = cols * w + 8, ((len(images) + cols - 1) // cols) * h + 8
+    stride = 3 * width + 1
+    pixels = bytearray((b"\x00" + b"\x88" * (3 * width)) * height)
+    for i, (iw, ih, data) in enumerate(images):
+        x, y = 8 + (i % cols) * w, 8 + (i // cols) * h
+        for row in range(ih):
+            start = (y + row) * stride + 1 + x * 3
+            pixels[start:start + iw * 3] = data[row * iw * 3:(row + 1) * iw * 3]
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    (folder / "contact-sheet.png").write_bytes(png + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
+    for raster in rasters:
+        raster.unlink()
+
+
+@contextmanager
+def preview_server(main_checkout):
+    if main_checkout:
+        try:
+            with urlopen(PREVIEW + "/BrowserTests/preview.html", timeout=1):
+                pass
+        except OSError:
+            pass
+        else:
+            yield PREVIEW + PREFIX
+            return
+
+    class Preview(SimpleHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+    # Port 0 lets the OS allocate a free port without a check-then-bind race.
+    port, directory = (8765, WORKSPACE) if main_checkout else (0, ROOT)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), lambda *args: Preview(*args, directory=directory))
+    except OSError as error:
+        raise Skip(f"could not start a loopback preview for this checkout ({error})") from error
+    with server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield PREVIEW + PREFIX if main_checkout else f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def probe(ctx, pages, folder, reload=False):
+    if not (ctx.browser / "scripts/probe.mjs").is_file():
+        raise Skip(f"BrowserTests probe is unavailable at {ctx.browser}")
+    page, = pages
+    url = ctx.browser_url() + quote(page.as_posix())
+    engines = ["webkit"] if reload else ctx.engines
+    ctx.command(["npm", "run", "probe", "--silent", "--", url, "--engines", ",".join(engines),
+                 "--widths", ",".join(map(str, ctx.widths)), "--out", folder], folder, "probe", ctx.browser)
+
+
+def lab(ctx, pages, folder, full=False):
+    source = ctx.browser / "tests/lab-player.spec.js"
+    cli = ctx.browser / "node_modules/playwright/cli.js"
+    if not source.is_file() or not cli.is_file():
+        raise Skip(f"BrowserTests lab player is unavailable at {ctx.browser}")
+    if (source.parents[2] / PREFIX.strip("/")).resolve() != ROOT:
+        raise Skip(f"BrowserTests at {ctx.browser} cannot discover this checkout's labs (Developer-Workspace#30)")
+    ctx.browser_url()
+    # The workspace config also starts the Long Table dev server. Labs only need the static preview.
+    config = folder / "playwright.config.cjs"
+    config.write_text("module.exports = " + json.dumps({
+        "testDir": str(source.parent),
+        "testMatch": source.name,
+        "projects": [{"name": engine, "use": {"browserName": engine}} for engine in ctx.engines],
+    }), encoding="utf-8")
+    title = "lab player: " if full else "lab player on a phone: "
+    grep = title + "(?:" + "|".join(re.escape(page.as_posix()) for page in pages) + ")$"
+    ctx.command(["node", cli, "test", "--config", config, "--grep", grep, "--reporter", "list",
+                 "--output", folder / "test-results", "--fully-parallel", "--workers", str(ctx.args.workers)],
+                folder, "playwright", folder)
+
+
+def design(ctx, pages, folder):
+    raise Skip("design review requires a human to inspect the screenshots and contact sheets")
+
+
+REGISTRY = {
+    "markup": Check("course", "quick", command_check(python("check-guide"), batch=True),
+                    ("tools/check-guide.py", "tools/guide-to-tex.py", "tools/stack-fractions.py", "tools/build-search.py",
+                     *COURSE_HTML, "assets/search.json", "index.html")),
+    "fractions": Check("course", "quick", command_check(python("stack-fractions", "--check"), batch=True),
+                       ("tools/stack-fractions.py",)),
+    "unit": Check("repo", "quick", unit, ("tests/**/*", *SITE_JS, *COURSE_HTML, "assets/search.json", "tools/check*")),
+    "search": Check("repo", "quick", command_check(python("build-search", "--check")),
+                    ("tools/build-search.py", *COURSE_HTML, "assets/search.json")),
+    "offline": Check("repo", "quick", command_check(python("check-offline")),
+                     ("tools/check-offline.py", "sw.js", "css/*.css", "js/*.js", *SITE_HTML)),
+    "factlog": Check("repo", "quick", factlog, ("docs/FACT-CHECK-LOG.md", ".gitattributes", *FACT_FILES)),
+    "tex": Check("print", "standard", tex, ("tools/guide-to-tex.py",), True),
+    "pdf": Check("print sheet", "standard", pdf, ("tools/guide-to-tex.py", "tools/print-sheet.cjs"), True),
+    "probe": Check("site", "standard", probe, WEB_FILES, True),
+    "lab-quick": Check("lab", "standard", lab, WEB_FILES),
+    "contact": Check("print sheet", "full", contact, (), True),
+    "reload": Check("site", "full", lambda *args: probe(*args, reload=True), WEB_FILES, True),
+    "lab-full": Check("lab", "full", lambda *args: lab(*args, full=True), WEB_FILES),
+    "design": Check("site", "optional", design, ()),
+}
+BROWSER_CHECKS = {"probe", "reload", "lab-quick", "lab-full"}
+
+
+def page_kind(page):
+    if page.parts[0] not in COURSES:
+        return "site"
+    if page.name.endswith("-lab.html"):
+        return "lab"
+    if 'data-print="sheet"' in page_text(page):
+        return "sheet"
+    return "print"
+
+
+@lru_cache(maxsize=None)
+def page_text(page):
+    return (ROOT / page).read_text(encoding="utf-8")
+
+
+@lru_cache(maxsize=None)
+def references(page):
+    refs = set()
+    for ref in re.findall(r"""\b(?:src|href)\s*=\s*["']([^"']+)""", page_text(page)):
+        url = urlsplit(ref)
+        if url.scheme or url.netloc or not url.path:
+            continue
+        path = (ROOT / page.parent / unquote(url.path)).resolve()
+        if path.is_relative_to(ROOT):
+            refs.add(path.relative_to(ROOT))
+    return refs
+
+
+def applies(check, page):
+    kind = page_kind(page)
+    return (check.kinds == "site" or kind in check.kinds.split()
+            or check.kinds == "course" and kind != "site")
+
+
+def expand(patterns):
+    return {path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}
+
+
+def matches(path, patterns):
+    def match(parts, pattern):
+        if not pattern:
+            return not parts
+        if pattern[0] == "**":
+            return match(parts, pattern[1:]) or bool(parts and match(parts[1:], pattern))
+        return bool(parts and fnmatchcase(parts[0], pattern[0]) and match(parts[1:], pattern[1:]))
+
+    return any(match(path.split("/"), pattern.split("/")) for pattern in patterns)
+
+
+def changed_paths(base):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT).decode(errors="surrogateescape")
+
+    tree = git("rev-parse", "--verify", "--end-of-options", base + "^{tree}").strip()
+    tracked = git("diff", "--name-only", "--no-renames", "-z", tree, "--")
+    untracked = git("ls-files", "--others", "--exclude-standard", "-z")
+    return set(filter(None, (tracked + untracked).split("\0")))
+
+
+def offline_assets():
+    worker = ROOT / "sw.js"
+    return set(re.findall(r'"\./([^"\n]+)"', worker.read_text(encoding="utf-8"))) if worker.is_file() else set()
+
+
+def affected(name, page, changed):
+    if page.as_posix() in changed:
+        return True
+    if name == "fractions":
+        return False
+    for ref in references(page):
+        if ref.as_posix() not in changed:
+            continue
+        if name == "markup":
+            # The checker checks link existence and reads the printable siblings.
+            if ref.suffix in {".tex", ".pdf"} or not (ROOT / ref).exists():
+                return True
+        elif name in {"tex", "pdf", "contact"}:
+            if ref.suffix in {".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf"}:
+                return True
+        elif ref.suffix not in {".html", ".pdf", ".tex"}:
+            return True
+    return False
+
+
+def plan(args, preset):
+    pages = sorted(path.relative_to(ROOT) for path in expand(SITE_HTML))
+    changed = changed_paths(args.base) if args.changed else None
+    course_js = tuple(f"js/{course}/" for course in COURSES)
+    shared = any(path.startswith("css/") or (path.startswith("js/") and not path.startswith(course_js))
+                 for path in changed or ())
+    browser_wide = shared or any(matches(path, WEB_FILES) for path in changed or ())
+    checks = [name for name in (args.only or preset["checks"]) if name not in args.skip]
+    sample = set()
+    if browser_wide and args.level == "standard" and {"probe", "lab-quick"}.intersection(checks):
+        sample = {Path(page) for page in preset["shared_browser_sample"]}
+        missing = sample.difference(pages)
+        if not sample or missing:
+            raise ValueError(f"invalid shared_browser_sample: {', '.join(map(str, sorted(missing))) or 'empty'}")
+    for name in REGISTRY:
+        if name not in checks:
+            continue
+        check = REGISTRY[name]
+        if check.kinds == "repo":
+            if (changed is None or shared or any(matches(path, check.inputs) for path in changed)
+                    or name == "offline" and changed & offline_assets()):
+                yield name, [()]
+            continue
+        targets = [page for page in pages if applies(check, page)
+                   and (not args.pages or matches(page.as_posix(), args.pages))]
+        if sample and name in {"probe", "lab-quick"}:
+            targets = [page for page in targets if page in sample or (not shared and affected(name, page, changed))]
+        elif changed is not None:
+            if check.tier == "quick":
+                all_targets = shared or any(path.startswith("tools/") and matches(path, check.inputs)
+                                            or name == "markup" and path in ("index.html", "assets/search.json")
+                                            for path in changed)
+            elif name in ("tex", "pdf", "contact"):
+                all_targets = any(matches(path, check.inputs) for path in changed)
+            else:
+                all_targets = browser_wide
+            if not all_targets:
+                targets = [page for page in targets if affected(name, page, changed)]
+                if name == "markup":
+                    targets += [page for page in pages if not (ROOT / page.with_name(page.stem + "-lab.html")).is_file()
+                                and page.with_name(page.stem + "-lab.html").as_posix() in changed
+                                and applies(check, page)
+                                and (not args.pages or matches(page.as_posix(), args.pages))]
+        if name == "markup":
+            targets = sorted({page.with_name(page.name.replace("-lab.html", ".html")) if
+                              page_kind(page) == "lab" and (ROOT / page.with_name(page.name.replace("-lab.html", ".html"))).is_file()
+                              else page for page in targets})
+        yield name, [(page,) for page in targets] if check.per_page else ([tuple(targets)] if targets else [])
+
+
+def presets():
+    config = json.loads((ROOT / "tools/check.json").read_text(encoding="utf-8"))
+    levels = {}
+    for level in ("quick", "standard", "full"):
+        spec = config[level]
+        parent = levels[spec["extends"]] if "extends" in spec else {}
+        checks = [*parent.get("checks", []), *spec["checks"]]
+        if len(set(checks)) != len(checks) or set(checks) - REGISTRY.keys():
+            raise ValueError(f"{level}: invalid or duplicate check IDs")
+        if set(spec.get("engines", [])) - set(ENGINES) or any(
+            type(width) is not int or width < 1 for width in spec.get("widths", [])
+        ):
+            raise ValueError(f"{level}: invalid browser matrix")
+        levels[level] = {**parent, **spec, "checks": checks}
+    return levels
+
+
+@lru_cache(maxsize=None)
+def digest(path):
+    if not path.is_file():
+        return "missing"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def fingerprint(ctx, name, pages):
+    paths = expand(REGISTRY[name].inputs)
+    settings = [sys.version_info[:3]]
+    paths.update(ROOT / path for path in ("tools/check", "tools/check.json"))
+    for page in pages:
+        paths.add(ROOT / page)
+        if name != "fractions":
+            refs = references(page) if (ROOT / page).exists() else set()
+            if name in BROWSER_CHECKS | {"pdf", "tex"}:
+                refs = {ref for ref in refs if ref.suffix not in {".pdf", ".tex", ".html"}}
+            paths.update(ROOT / ref for ref in refs)
+        if name == "markup":
+            lab_page = page.with_name(page.stem + "-lab.html")
+            paths.add(ROOT / lab_page)
+            if (ROOT / lab_page).is_file():
+                paths.update(ROOT / ref for ref in references(lab_page))
+            if not os.environ.get("CI"):
+                # The checker also compares print-copy ages, even when bytes are unchanged.
+                html, tex_file, pdf_file = (ROOT / page.with_suffix(ext) for ext in (".html", ".tex", ".pdf"))
+                source = tex_file if tex_file.is_file() else html
+                settings.append(pdf_file.is_file() and pdf_file.stat().st_mtime < source.stat().st_mtime - 1)
+    if name == "offline":
+        paths.update(ROOT / path for path in offline_assets())
+    if name in BROWSER_CHECKS or name == "pdf" and page_kind(pages[0]) == "sheet":
+        source = "tests/lab-player.spec.js" if name.startswith("lab-") else "scripts/probe.mjs"
+        paths.update(ctx.browser / path for path in (source, "package.json", "package-lock.json"))
+    if name in {"probe", "reload"}:
+        settings.extend([["webkit"] if name == "reload" else ctx.engines, ctx.widths])
+    if name.startswith("lab-"):
+        settings.extend([ctx.engines, ctx.args.workers])
+    if name == "contact":
+        page, = pages
+        source = ctx.pdfs.get(page, ROOT / page.with_suffix(".pdf"))
+        settings.append(digest(source) if source else "unavailable")
+    tool = "node" if name in BROWSER_CHECKS | {"unit"} else {"pdf": "latexmk", "contact": "gs"}.get(name)
+    executable = shutil.which(tool) if tool else None
+    if executable:
+        stat = Path(executable).stat()
+        settings.append((executable, stat.st_mtime_ns, stat.st_size))
+    data = [settings, [(str(path), digest(path)) for path in sorted(paths)]]
+    return hashlib.sha256(json.dumps(data).encode()).hexdigest()
+
+
+def read_cache(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def atomic_json(path, value):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
+        json.dump(value, file, indent=2)
+        file.write("\n")
+    os.replace(file.name, path)
+
+
+def execute(ctx, name, pages, cache):
+    start = perf_counter()
+    target = ", ".join(page.as_posix() for page in pages)
+    slot = hashlib.sha256(f"{name}\0{target}".encode()).hexdigest()
+    entry = cache / f"{slot}.json"
+    folder = ctx.dir / name
+    if REGISTRY[name].per_page:
+        folder /= pages[0].parent / pages[0].stem
+    status, messages, artifacts = "PASS", [], None
+    if ctx.args.dry_run:
+        status, messages = "SKIP", ["dry run"]
+    elif name.startswith("lab-") and not ctx.main_checkout:
+        status, messages = "SKIP", [LAB_WORKTREE_SKIP]
+    else:
+        try:
+            key = fingerprint(ctx, name, pages)
+            previous = {} if ctx.args.no_cache else read_cache(entry)
+            old_folder = ROOT / previous.get("artifacts", "check-out/missing")
+            output_exists = old_folder.is_dir()
+            if name in {"tex", "pdf", "contact"}:
+                filename = "contact-sheet.png" if name == "contact" else pages[0].with_suffix("." + name).name
+                output_exists = (old_folder / filename).is_file()
+            if previous.get("fingerprint") == key and output_exists:
+                status, messages, artifacts = "CACHED", previous["messages"], previous["artifacts"]
+            else:
+                folder.mkdir(parents=True)
+                artifacts = folder.relative_to(ROOT).as_posix()
+                messages = REGISTRY[name].run(ctx, pages, folder) or []
+                atomic_json(entry, {"fingerprint": key, "messages": messages, "artifacts": artifacts})
+        except Skip as error:
+            status, messages = "SKIP", [str(error)]
+        except (OSError, RuntimeError) as error:
+            entry.unlink(missing_ok=True)
+            status, messages = "FAIL", [str(error)]
+    if name == "pdf":
+        page, = pages
+        ctx.pdfs[page] = ROOT / artifacts / page.with_suffix(".pdf").name if status in {"PASS", "CACHED"} else None
+    return {"check": name, "status": status, "seconds": perf_counter() - start, "pages": [p.as_posix() for p in pages],
+            "messages": messages, "artifacts": artifacts}
+
+
+def positive(value):
+    if not value.isdecimal() or int(value) < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return int(value)
+
+
+def main():
+    start = perf_counter()
+    started = datetime.now(timezone.utc).isoformat()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--level", choices=("quick", "standard", "full"))
+    parser.add_argument("--only", action="append", default=[], help="run these check IDs (comma-separated or repeated)")
+    parser.add_argument("--skip", action="append", default=[], help="omit these check IDs")
+    parser.add_argument("--changed", action="store_true", help="limit checks to changes against --base")
+    parser.add_argument("--base", default="origin/main", help="revision for --changed (default origin/main)")
+    parser.add_argument("--pages", action="append", default=[], help="limit page checks to a quoted glob (repeatable)")
+    parser.add_argument("--engines", help="comma-separated chromium,webkit")
+    parser.add_argument("--themes", help="reserved for BrowserTests theme selection")
+    parser.add_argument("--widths", help="comma-separated viewport widths")
+    parser.add_argument("--workers", type=positive, default=4, help="Playwright lab workers (default: %(default)s)")
+    for flag in ("no-cache", "list", "dry-run"):
+        parser.add_argument("--" + flag, action="store_true")
+    args = parser.parse_args()
+    args.level = args.level or ("standard" if args.changed else "quick")
+    args.only, args.skip = ([item for value in options for item in value.split(",")] for options in (args.only, args.skip))
+    unknown = set(args.only + args.skip) - REGISTRY.keys()
+    if unknown:
+        parser.error("unknown checks: " + ", ".join(sorted(unknown)))
+    if args.engines:
+        args.engines = list(dict.fromkeys(args.engines.split(",")))
+        if set(args.engines) - set(ENGINES):
+            parser.error("--engines expects chromium,webkit")
+    if args.widths:
+        try:
+            args.widths = list(dict.fromkeys(positive(width) for width in args.widths.split(",")))
+        except argparse.ArgumentTypeError as error:
+            parser.error(f"--widths: {error}")
+    try:
+        levels = presets()
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(f"tools/check.json: {error}")
+    if args.list:
+        for name, check in REGISTRY.items():
+            print(f"{name:10} {check.tier:9} {check.kinds}")
+        print("\nPresets")
+        for level, spec in levels.items():
+            matrix = f" ({','.join(spec['engines'])}; widths {','.join(map(str, spec['widths']))})" if "widths" in spec else ""
+            print(f"{level:10} {', '.join(spec['checks'])}{matrix}")
+        return 0
+    preset = levels[args.level]
+    try:
+        jobs = list(plan(args, preset))
+    except subprocess.CalledProcessError:
+        parser.error(f"could not diff against {args.base}")
+    except (ValueError, KeyError) as error:
+        parser.error(f"could not plan checks: {error}")
+    cache = OUT / "cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    results, rows, notes = [], [], []
+    if args.themes:
+        notes.append("SKIP --themes: probe.mjs always uses light and dark (Developer-Workspace#30)")
+    for note in notes:
+        print(note)
+    with ExitStack() as stack:
+        ctx = Run(args, preset, stack)
+        if args.dry_run:
+            scope = f" against {args.base}" if args.changed else ""
+            print(f"Plan for {args.level}{scope}")
+            if any(name in BROWSER_CHECKS for name, _ in jobs):
+                print(f"Browser matrix: {','.join(ctx.engines)} × {','.join(map(str, ctx.widths))}; "
+                      f"probe uses both themes; lab workers: {args.workers}")
+        for name, batches in jobs:
+            if args.dry_run:
+                targets = ", ".join(page.as_posix() for batch in batches for page in batch)
+                print(f"  {name}: {targets or ('repository' if batches else 'no applicable pages')}")
+            if batches and not args.dry_run:
+                print(f"Running {name} ({sum(len(batch) or 1 for batch in batches)} targets)", flush=True)
+            items, shown = [], set()
+            for batch in batches:
+                item = execute(ctx, name, batch, cache)
+                items.append(item)
+                if args.dry_run:
+                    continue
+                for message in item["messages"]:
+                    if item["status"] == "SKIP" and message in shown:
+                        continue
+                    shown.add(message)
+                    target = batch[0].as_posix() if len(batch) == 1 and item["status"] != "SKIP" else ""
+                    print(f"{item['status']} {name} {target} {message}".replace("  ", " ", 1), flush=True)
+            results.extend(items)
+            counts = Counter()
+            for item in items:
+                counts[item["status"]] += len(item["pages"]) or 1
+            if not items:
+                counts["SKIP"] = 1
+            status = next(state for state in ("FAIL", "PASS", "SKIP", "CACHED") if counts[state])
+            rows.append({"check": name, "status": status, "seconds": sum(item["seconds"] for item in items),
+                         "counts": dict(counts)})
+    elapsed = perf_counter() - start
+    report = {"started": started, "level": args.level, "args": sys.argv[1:],
+              "seconds": elapsed, "checks": rows, "results": results, "notes": notes}
+    atomic_json(OUT / "report.json", report)
+    with (OUT / "history.jsonl").open("ab", buffering=0) as history:
+        history.write((json.dumps(report, separators=(",", ":")) + "\n").encode())
+    print(f"\n{'CHECK':12} {'STATUS':7} {'TIME':>9} {'PASS':>5} {'FAIL':>5} {'SKIP':>5} {'CACHED':>7}")
+    for row in rows:
+        counts = " ".join(f"{row['counts'].get(status, 0):>5}" for status in ("PASS", "FAIL", "SKIP"))
+        print(f"{row['check']:12} {row['status']:7} {row['seconds']:8.3f}s {counts} {row['counts'].get('CACHED', 0):>7}")
+    print(f"Total {elapsed:.3f}s. Report at check-out/report.json.")
+    slowest = sorted(rows, key=lambda row: row["seconds"], reverse=True)[:5]
+    print("Slowest five: " + (", ".join(f"{row['check']} {row['seconds']:.3f}s" for row in slowest) or "none"))
+    return int(any(row["status"] == "FAIL" for row in rows))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
