@@ -63,7 +63,13 @@
     var a = parseBits(left), b = parseBits(right), value;
     if (operation === "add") value = a + b;
     else if (operation === "subtract") value = a - b;
-    else if (operation === "multiply") value = a * b;
+    else if (operation === "multiply") {
+      value = a * b;
+      if (!Number.isSafeInteger(value)) {
+        value = BigInt(a) * BigInt(b);
+        return { value: value, bits: value.toString(2) };
+      }
+    }
     else if (operation === "divide") {
       if (b === 0) throw new RangeError("divisor cannot be zero");
       return { quotient: Math.floor(a / b), remainder: a % b, quotientBits: toBase(Math.floor(a / b), 2), remainderBits: toBase(a % b, 2) };
@@ -100,6 +106,8 @@
 
   // Column addition. carries[i] enters column i, counted from the right; sum keeps the extra top bit.
   function columnAdd(left, right) {
+    left = String(left).replace(/\s+/g, ""); right = String(right).replace(/\s+/g, "");
+    if (!/^[01]+$/.test(left) || !/^[01]+$/.test(right)) throw new RangeError("operands must be binary patterns");
     var width = Math.max(left.length, right.length), a = left.padStart(width, "0"), b = right.padStart(width, "0"),
       carries = [0], sum = "";
     for (var i = 0; i < width; i++) {
@@ -111,9 +119,10 @@
 
   // Column subtraction for a minuend at least as large as the subtrahend. borrowed[i] is 1 when column i lends to the right.
   function columnSubtract(left, right) {
+    left = String(left).replace(/\s+/g, ""); right = String(right).replace(/\s+/g, "");
+    if (parseBits(left) < parseBits(right)) throw new RangeError("minuend must not be smaller than the subtrahend");
     var width = Math.max(left.length, right.length), a = left.padStart(width, "0"), b = right.padStart(width, "0"),
       borrowed = [0], diff = "";
-    if (parseBits(a) < parseBits(b)) throw new RangeError("minuend must not be smaller than the subtrahend");
     for (var i = 0; i < width; i++) {
       var total = Number(a[width - 1 - i]) - Number(b[width - 1 - i]) - borrowed[i];
       diff = String((total + 2) % 2) + diff; borrowed.push(total < 0 ? 1 : 0);
@@ -123,6 +132,8 @@
 
   // One shifted copy of left for each 1 bit of right, lowest first.
   function partialProducts(left, right) {
+    left = String(left).replace(/\s+/g, ""); right = String(right).replace(/\s+/g, "");
+    if (!/^[01]+$/.test(left) || !/^[01]+$/.test(right)) throw new RangeError("operands must be binary patterns");
     return right.split("").reverse().reduce(function (rows, bit, i) {
       return bit === "1" ? rows.concat(left + "0".repeat(i)) : rows;
     }, []);

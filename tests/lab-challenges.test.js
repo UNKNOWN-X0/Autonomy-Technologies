@@ -20,7 +20,7 @@ function fake() {
 function context(extra) {
   // EEI finds its experiments with querySelectorAll, so those selectors must return one element each.
   const document = new Proxy(fake(), { get: (t, p) => (p === "querySelectorAll" ? (sel) => (sel.includes("data-experiment=") ? [fake()] : []) : t[p]) });
-  const w = { document, getComputedStyle: fake(), matchMedia: fake(), requestAnimationFrame: () => {}, addEventListener: () => {}, ResizeObserver: fake(), console, ...extra };
+  const w = { document, getComputedStyle: fake(), matchMedia: fake(), requestAnimationFrame: () => {}, cancelAnimationFrame: () => {}, addEventListener: () => {}, ResizeObserver: fake(), console, ...extra };
   w.window = w;
   return vm.createContext(w);
 }
@@ -34,11 +34,11 @@ function labPages() {
   );
 }
 
-function loadExperiments(page) {
+function loadExperiments(page, extra = {}) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
   const scripts = [...html.matchAll(/<script src="\.\.\/(js\/[^"]+)"/g)].map((m) => m[1]).filter((s) => s !== "js/lab.js" && s !== "js/tooltip.js");
   const defs = [];
-  const ctx = context({ Lab: { experiment: (d) => (defs.push(d), {}), tween: () => Promise.resolve(), reduce: true } });
+  const ctx = context({ Lab: { experiment: (d) => (defs.push(d), {}), tween: () => Promise.resolve(), reduce: true }, ...extra });
   for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(ROOT, s), "utf8"), ctx);
   return defs;
 }
@@ -75,6 +75,57 @@ for (const page of labPages()) {
     assert.strictEqual(found.length, 0, found.length + " problems:\n" + found.join("\n"));
   });
 }
+
+test("APDR Chapter 3 fixed keys match independent integer and ASCII answers", () => {
+  const defs = loadExperiments("apdr/ch3-data-representation-lab.html");
+  assert.deepStrictEqual(Object.fromEntries(defs.flatMap(d => Array.from(d.challenges, c => [c.id, c.answer]))), {
+    "decimal-binary": "101110", "binary-decimal": "98", "binary-octal": "55", "binary-hex": "CA",
+    "unsigned-pattern": "−1", "sign-magnitude": "−5", "twos-pattern": "−5", "bcd-digits": "0101 1001",
+    "ascii-f": "F", "ascii-d": "d", "ascii-word": "Fred", "ascii-unicode": "A",
+    "binary-add": "1100101", "binary-multiply": "1111", "binary-divide": "q=101; r=100", "binary-subtract": "1101",
+    "positive-overflow": "yes", "negative-overflow": "yes", "mixed-sign": "no", "lower-bound": "yes",
+  });
+});
+
+function sandboxDocument(id, form) {
+  const section = { querySelector: key => key === "form" ? form : fake() };
+  return new Proxy(fake(), {
+    get: (target, key) => {
+      if (key === "querySelector") return selector => selector === `[data-experiment="${id}"]` ? section : fake();
+      return Reflect.get(target, key) || fake();
+    },
+  });
+}
+
+test("APDR Karnaugh sandbox shows the constant zero when the last minterm is cleared", () => {
+  const minterms = { value: "2", addEventListener(type, cb) { this[type] = cb; } };
+  const dontCares = { value: "5", addEventListener() {} };
+  const output = {};
+  const nodes = { '[data-own="m"]': minterms, '[data-own="dc"]': dontCares, '[data-out="result"]': output };
+  const form = { querySelector: key => nodes[key] || fake() };
+  loadExperiments("apdr/ch12a-boolean-algebra-lab.html", { document: sandboxDocument("kmap", form) });
+  minterms.input();
+  assert.strictEqual(output.textContent, "A′BC′");
+  minterms.value = "";
+  minterms.input();
+  assert.strictEqual(output.textContent, "0");
+});
+
+test("APDR IEEE sandbox encodes decimal text directly and displays negative zero", () => {
+  const task = { value: "encode" }, value = { value: "1.00000005960464477539062500000000001" }, out = {};
+  const nodes = { "[data-task]": task, "[data-value]": value, '[data-out="result"]': out };
+  const form = {
+    querySelector: key => nodes[key] || fake(),
+    addEventListener(type, handler) { this[type] = handler; },
+  };
+  loadExperiments("apdr/ch4-floating-point-numbers-lab.html", { document: sandboxDocument("ieee", form) });
+  form.input();
+  assert.strictEqual(out.textContent, "0x3F800001 · normalised");
+  task.value = "decode";
+  value.value = "80000000";
+  form.input();
+  assert.strictEqual(out.textContent, "−0 · negative zero");
+});
 
 function runEngine(challenge, setup) {
   const errors = [];
