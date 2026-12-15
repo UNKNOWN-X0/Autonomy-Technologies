@@ -313,3 +313,10 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | js/apdr/ch34-lab.js | c22d062946ca | 2026-12-15 | Uses exact decimal text in fraction expansion and cancellation, and shows the computed discriminant. Fixed keys verified. |
 | js/apdr/ch56-lab.js | 00908dc3afba | 2026-12-15 | Uses exact decimal text in cancellation and shows the computed discriminant. Fixed keys verified. |
 | js/apdr/ch12-lab.js | c3c782de7a2d | 2026-12-15 | An empty minterm list shows the constant zero function. Fixed keys verified. |
+| apdr/blackboard-exercise-2-worked-solutions.html | 5279c0c55dc6 | 2026-12-15 | 16 subparts. Diff verified against sheet and key. Recomputed arithmetic, encodings and Boolean rows. Paraphrased majority note and rebuilt print exports. |
+| apdr/blackboard-exercise-3-worked-solutions.html | 25344a445b21 | 2026-12-15 | 12 subparts. Diff verified against sheet and key. Recomputed word and byte interleaving and endianness. |
+| apdr/blackboard-exercise-4-worked-solutions.html | 9a58b481988b | 2026-12-15 | 7 subparts. Distinguished the worksheet TypeError from intended behaviour, ran all three snippets with stubs and rebuilt print exports. Hub still lists 6. |
+| apdr/blackboard-exercise-5-worked-solutions.html | a4f45b962a22 | 2026-12-15 | 7 subparts. Diff verified against sheet and key. Recomputed factorial, ran dream trace and checked all 36 shaded triangle positions. |
+| apdr/blackboard-exercise-6-worked-solutions.html | e354d1226ecb | 2026-12-15 | 29 subparts. Diff verified against sheet and key. Ran samples and reproduced the original exceptions and withdrawal edge case. |
+| apdr/blackboard-exercise-7-worked-solutions.html | d7b16172c3aa | 2026-12-15 | 19 subparts. Diff verified against sheet and key. Ran binary search and translated matrix pseudocode. Recomputed FFT and growth counts. |
+| apdr/blackboard-exercise-8-worked-solutions.html | 3a8af6fc6b83 | 2026-12-15 | 10 subparts. Full sheet and key fact check. Ran all code, matched traces and counts, refined the complexity explanation and rebuilt print exports. Hub link pending. |
