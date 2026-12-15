@@ -20,6 +20,16 @@ test("guide 7.5 worked example: the lecture's three prints make seven lines", ()
   assert.deepEqual(out(code), ["inside func_a", "None", "inside func_b", "7", "inside func_c", "inside func_a", "None"]);
 });
 
+test("the guide's multiline docstring is a string expression inside the function", () => {
+  const code = [
+    "def is_even(i):", '    """', "    Input: i, a positive int",
+    "    Returns True if i is even, otherwise False", '    """',
+    '    print("We are inside is_even")', "    return i % 2 == 0", "is_even(3)",
+  ];
+  assert.deepEqual(out(code), ["We are inside is_even"]);
+  assert.equal(said(["def f():", '    """unfinished']), "SyntaxError");
+});
+
 test("lab challenges and guide 7.4: the lecture's scope examples", () => {
   assert.deepEqual(out(G.scopeParam(3, 1)), ["in f(x): x = 4", "3 4"]);
   assert.equal(said(G.scopeF(5, 1, 1)), "2 | 5");
@@ -93,4 +103,52 @@ test("every step points at a real line and every reference at a drawn object", (
       for (const v of refs) assert.ok(ids.has(v.r));
     }
   }
+});
+
+test("the tuple example builds a one-element tuple and handles an empty input", () => {
+  assert.equal(said(G.getData([[-9, "a"]])), "(-9, -9, 1)");
+  assert.equal(said(G.getData([])), "ValueError");
+});
+
+test("CPython string results use code points, integer indices, and escaped repr", () => {
+  assert.deepEqual(out(["s = 'a😀b'", "print(len(s), s[-2], s[::-1])", "print(list(s))",
+    "print(sorted(['😀', '\uE000']))", "print('a b'.split(None))", "print(['\t'])"]), [
+    "3 😀 b😀a", "['a', '😀', 'b']", "['\uE000', '😀']", "['a', 'b']", "['\\t']",
+  ]);
+  assert.equal(said(["print([1]['0':])"]), "TypeError");
+  assert.equal(said(["print([1][::False])"]), "ValueError");
+  assert.equal(said(["print([1].pop('0'))"]), "TypeError");
+  assert.equal(said(["[1].insert('0', 2)"]), "TypeError");
+  assert.equal(said(["print(+[])"]), "TypeError");
+});
+
+test("the same Python name can shadow a builtin or name from JavaScript's prototype", () => {
+  assert.equal(said(["print(print is print)", "print = 3"]), "True");
+  assert.equal(said(["__proto__ = 9", "constructor = 8", "print(__proto__, constructor)"]), "9 8");
+  assert.equal(said(["print(constructor)"]), "NameError");
+  assert.equal(said(["x = 99", "def outer():", "    x = 7", "    def inner():", "        return x", "    return inner", "f = outer()", "print(f())"]), "7");
+});
+
+test("augmented assignment evaluates its target once and preserves list identity", () => {
+  assert.equal(said(["a = [1, 2]", "b = a", "a *= 2", "print(b, a is b)"]), "[1, 2, 1, 2] True");
+  assert.equal(said(["print([] * 1000000000000000, '' * 1000000000000000, () * 1000000000000000)"]), "[]  ()");
+  assert.deepEqual(out(["def index():", "    print('index')", "    return 0", "a = [2]", "a[index()] += 5", "print(a)"]), ["index", "[7]"]);
+});
+
+test("large ranges are exact and zero-argument Python calls fail or return a defined value", () => {
+  assert.equal(said(["r = range(20000)", "print(len(r), r[-1], 15000 in r, range(True) == range(1))"]), "20000 19999 True True");
+  assert.equal(said(["for i in range(1000000000000000):", "    print(i)", "    break"]), "0");
+  assert.equal(said(["print(int(), int('01_2'))"]), "0 12");
+  assert.equal(said(["print(int('99999999999999999'))"]), "OverflowError");
+  for (const code of ["range()", "range(0, 3, 1, 2)", "sorted()", "type()"]) assert.equal(said([code]), "TypeError");
+});
+
+test("invalid literals, duplicate parameters, and misplaced continue are reported as Python errors", () => {
+  for (const code of ["print(012)", "print(1__2)", "def f(x, x):\n    pass"]) assert.equal(said(code), "SyntaxError");
+  assert.equal(P.run(["print('before')", "continue"]).error, "SyntaxError: 'continue' not properly in loop");
+  assert.deepEqual(out(["print('before')", "continue"]), []);
+  assert.equal(said(["if False:", "    return"]), "SyntaxError");
+  assert.equal(said(["for i in [1]:", "    def f():", "        break"]), "SyntaxError");
+  assert.equal(said(["a, b = [1, 2, 3]"]), "ValueError");
+  assert.equal(said(["a = []", "b = []", "a.append(a)", "b.append(b)", "print(a == b)"]), "RecursionError");
 });

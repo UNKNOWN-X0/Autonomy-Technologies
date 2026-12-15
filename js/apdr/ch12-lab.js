@@ -242,7 +242,7 @@
     var section = document.querySelector('[data-experiment="kmap"]'), form = section.querySelector("form"), state = { kind: "kmap", minterms: [2, 3, 6, 7] };
     var maps = [[2,3,6,7],[4,5,6,7],[1,3,5,7],[1,2,5,6],[0,2,4,6]];
     function cubeText(pattern) { return pattern.split("").map(function (v, i) { return v === "-" ? "" : "ABC"[i] + (v === "0" ? "′" : ""); }).join("") || "1"; }
-    function set(m, dc) { state.minterms = m; state.dc = dc || []; state.cubes = P.minimize(m, 3, state.dc); state.result = state.cubes.map(function (c) { return cubeText(c.pattern); }).join(" + "); form.querySelector('[data-out="result"]').textContent = state.result; queue(section.querySelector("canvas"), state); }
+    function set(m, dc) { state.minterms = m; state.dc = dc || []; state.cubes = P.minimize(m, 3, state.dc); state.result = state.cubes.map(function (c) { return cubeText(c.pattern); }).join(" + ") || "0"; form.querySelector('[data-out="result"]').textContent = state.result; queue(section.querySelector("canvas"), state); }
     function prepare(m, dc) {
       set(m, dc); state.targetCubes = state.cubes; state.cubes = []; state.result = null;
       state.reveal = function (show, answer) {
@@ -264,7 +264,6 @@
     function ownMap() {
       try {
         var m = cells(mIn.value, "Minterms"), dc = cells(dcIn.value, "Don’t-cares").filter(function (x) { return m.indexOf(x) < 0; });
-        if (!m.length) return ownMsg(form, "Type at least one minterm, for example 1, 3, 5.");
         ownMsg(form, ""); set(m, dc);
       } catch (e) { ownMsg(form, e.message + "."); }
     }
@@ -280,7 +279,6 @@
       else if (dc.indexOf(min) >= 0) dc.splice(dc.indexOf(min), 1);
       else m.push(min);
       mIn.value = m.sort().join(", "); dcIn.value = dc.sort().join(", ");
-      if (!m.length) { state.minterms = []; state.dc = dc; state.cubes = []; state.result = "No true cells: f = 0"; form.querySelector('[data-out="result"]').textContent = "0"; queue(section.querySelector("canvas"), state); return; }
       ownMap();
     });
     form.querySelector("[data-map]").addEventListener("change", chosen);

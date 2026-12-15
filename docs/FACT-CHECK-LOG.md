@@ -279,3 +279,37 @@ while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "
 | eei/ch2-stationary-currents-lab.html | 04a987001a97 | 2026-12-14 | Corrected signed flux and electron drift, specified the laminar pipe model, and clarified drag and heat; checked against slides 119–125, 129, 137–139 and 153–159. |
 | js/eei/ch2-lab.js | 94cb8fd1b0a8 | 2026-12-14 | Verified start and reveal resistances of 0.020 → 0.040 Ω and 0.080 → 0.020 Ω against slide 139 and confirmed the keyed ratios 2 and 0.25. |
 | eei/ch3-dc-networks-lab.html | 53c3a1ded1ef | 2026-12-14 | Aligned the pipe analogy with the source polarity and signed junction and loop balances on slides 186–196, and clarified hydraulic losses. |
+| apdr/ch10-object-oriented-programming-lab.html | 23b164f35cac | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch10-object-oriented-programming.html | 6ab7b5e87783 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch1011a-advanced-object-oriented-programming.html | 2c229ea5f0bd | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch11-classes-inheritance-lab.html | f08376b47ce1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch11-classes-inheritance.html | dea7f4a51292 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch2-computers.html | 8c3d898fadcf | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch3-data-representation.html | 20ce955560a1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch34a-integer-and-floating-point.html | a1c286fec4bd | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch4-floating-point-numbers.html | 8e08c3cd91b0 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch5-memory-organisation.html | 316103c6baa5 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch56a-numbers-memory-models.html | e2fdac227fb1 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch6-branching-and-iteration.html | 2224a1e6f9d0 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch7-functions-tuples-lists.html | 150d3091992e | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch7a-advanced-concepts.html | 9e05e372b5cc | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch8-recursion-dictionaries.html | 4a7e94c86e4f | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch89a-concurrency-metaprogramming.html | 3ef7378a5c1b | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch9-testing-debugging-lab.html | 98c18b237f02 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| apdr/ch9-testing-debugging.html | 201c51081d42 | 2026-12-15 | Navigation-only edits since the previous row (692b16a Guide/Lab rail switch, bc5a3f6 skill-count folding); content unchanged. |
+| js/apdr/ch2-physics.js | ebef08128940 | 2026-12-15 | Checked Newton updates, Boolean tables, NAND and delay. Fixed intermediate overflow in the update and residual. |
+| js/apdr/ch3-physics.js | eee4cd1e563a | 2026-12-15 | Checked bases, encodings, ASCII, column arithmetic and signed overflow. Preserved exact 30-bit products and validated column inputs. |
+| js/apdr/ch34-physics.js | a174cec1b203 | 2026-12-15 | Checked integer rules, binary fractions, spacing and IEEE fields. Uses the corrected decimal cancellation, quadratic and Sterbenz calculations. |
+| js/apdr/ch4-physics.js | 408e8afe2352 | 2026-12-15 | Checked binary32 and binary64 boundaries with struct, Decimal and Fraction. Fixed rounding, special values, normalisation, and shared stability calculations. |
+| js/apdr/ch5-physics.js | 0ea47bac79a1 | 2026-12-15 | Checked address capacities, bank and row selection, chip and module capacity, and byte order through the supported boundaries. |
+| js/apdr/ch56-physics.js | f210145019af | 2026-12-15 | Checked the shared numeric rules, cache mapping, AMAT, MESI and store buffering. A read miss now distinguishes whether another cache holds a copy. |
+| js/apdr/ch6-physics.js | 61877127c154 | 2026-12-15 | Checked arithmetic, string and loop traces against CPython. Fixed nonfinite arithmetic, code-point indexing, zero divisors and the empty-loop trace. |
+| js/apdr/ch7-physics.js | c6aade835526 | 2026-12-15 | Ran guide and lab programs against CPython. Fixed tuple generation, string and range semantics, scope, augmented assignment, docstrings and syntax errors. |
+| js/apdr/ch7a-physics.js | 51849bfee414 | 2026-12-15 | Checked Python and C++ traces plus factorial from 0 to 12. Fixed blank input, inherited selectors, IR generation and CPython wording. |
+| js/apdr/ch89a-physics.js | 1907847a5d26 | 2026-12-15 | Checked scheduling, decorators, metaclasses and testing traces. Clarified GIL scope, decorator evaluation order and autospec, and validated selectors. |
+| js/apdr/ch1011a-physics.js | bcbedde8e109 | 2026-12-15 | Checked aliasing, descriptors, protocols, C3 and design traces. Fixed lookup precedence, super() search and inherited selectors. |
+| js/apdr/ch12-physics.js | d389aff41ae2 | 2026-12-15 | Checked Boolean tables, ANF, OBDDs and minimal covers against Python. Fixed the transition model and variable-order validation. |
+| js/apdr/ch4-lab.js | 809c4614427a | 2026-12-15 | Preserves decimal sandbox input for IEEE encoding and decimal arithmetic. Displays signed zero and handles special fields. Fixed keys verified. |
+| js/apdr/ch34-lab.js | c22d062946ca | 2026-12-15 | Uses exact decimal text in fraction expansion and cancellation, and shows the computed discriminant. Fixed keys verified. |
+| js/apdr/ch56-lab.js | 00908dc3afba | 2026-12-15 | Uses exact decimal text in cancellation and shows the computed discriminant. Fixed keys verified. |
+| js/apdr/ch12-lab.js | c3c782de7a2d | 2026-12-15 | An empty minterm list shows the constant zero function. Fixed keys verified. |

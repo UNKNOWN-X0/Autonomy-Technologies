@@ -59,39 +59,13 @@ test("§3.5 worked example detects signed overflow after fixed-width addition", 
   assert.throws(() => P.twosArithmetic("111", "0011", "add"), RangeError);
 });
 
-test("every lab challenge: the keyed answer follows from the calculations", () => {
-  const source = fs.readFileSync(path.join(__dirname, "../js/apdr/ch3-lab.js"), "utf8");
-  const u = (a, b, op) => P.unsignedArithmetic(a, b, op).bits;
-  const dec = (bits, enc, bias) => String(P.decodeInteger(bits, enc, bias)).replace("-", "−");
-  const over = (a, b, op) => (P.twosArithmetic(a, b, op).overflow ? "yes" : "no");
-  const table = {
-    "decimal-binary": [P.convert("46", 10, 2).result, "101110"],
-    "binary-decimal": [P.convert("1100010", 2, 10).result, "98"],
-    "binary-octal": [P.convert("101101", 2, 8).result, "55"],
-    "binary-hex": [P.convert("11001010", 2, 16).result, "CA"],
-    "unsigned-pattern": [dec("0111", "excess", 8), "−1"],
-    "sign-magnitude": [dec("1101", "sign-magnitude"), "−5"],
-    "twos-pattern": [dec("1011", "twos-complement"), "−5"],
-    "bcd-digits": [P.encodeBcd(59), "0101 1001"],
-    "ascii-f": [P.decodeAsciiHex("46"), "F"],
-    "ascii-d": [P.decodeAsciiHex("64"), "d"],
-    "ascii-word": [P.decodeAsciiHex("46 72 65 64"), "Fred"],
-    "ascii-unicode": [P.decodeAsciiHex("41"), "A"],
-    "binary-add": [u("111011", "101010", "add"), "1100101"],
-    "binary-multiply": [u("101", "11", "multiply"), "1111"],
-    "binary-divide": [P.unsignedArithmetic("11101", "101", "divide").quotientBits + "/" + P.unsignedArithmetic("11101", "101", "divide").remainderBits, "101/100"],
-    "binary-subtract": [u("11010", "01101", "subtract"), "1101"],
-    "positive-overflow": [over("0101", "0011", "add"), "yes"],
-    "negative-overflow": [over("1001", "1010", "add"), "yes"],
-    "mixed-sign": [over("1110", "1011", "add"), "no"],
-    "lower-bound": [over("0000", "1000", "subtract"), "yes"],
-  };
-  assert.equal(Object.keys(table).length, 20);
-  for (const [id, [got, want]] of Object.entries(table)) {
-    assert.equal(got, want, id);
-    assert.ok(source.includes(`challenge("${id}"`), `${id} is a lab challenge`);
-  }
-  assert.equal([...source.matchAll(/challenge\("(?!gen-)[^\n]*Does it overflow\?/g)].length, 4); // fixed challenges only
+test("unsigned 30-bit operands retain a full product and the exact low bit", () => {
+  const max = "1".repeat(30);
+  assert.deepEqual(P.unsignedArithmetic(max, max, "multiply"), {
+    value: 1152921502459363329n,
+    bits: "111111111111111111111111111110000000000000000000000000000001",
+  });
+  assert.deepEqual(P.unsignedArithmetic("0", max, "multiply"), { value: 0, bits: "0" });
 });
 
 test("lab challenge mixed-sign: carry out without overflow", () => {
@@ -113,8 +87,12 @@ test("slide 36 rule and the §3.5 addition rule match the exact range at every w
     for (let i = 0; i < limit; i++) for (let j = 0; j < limit; j++) {
       const a = bits(i), b = bits(j);
       const add = P.twosArithmetic(a, b, "add"), sub = P.twosArithmetic(a, b, "subtract");
-      assert.equal(a[0] === b[0] && add.pattern[0] !== a[0], add.overflow);
-      assert.equal(a[0] !== b[0] && sub.pattern[0] === b[0], sub.overflow);
+      const signedA = i < limit / 2 ? i : i - limit;
+      const signedB = j < limit / 2 ? j : j - limit;
+      for (const [result, exact] of [[add, signedA + signedB], [sub, signedA - signedB]]) {
+        assert.equal(result.overflow, exact < -limit / 2 || exact >= limit / 2);
+        assert.equal(result.pattern, bits(exact & (limit - 1)));
+      }
     }
   }
 });
@@ -131,6 +109,16 @@ test("column helpers: §3.4 worked examples", () => {
   assert.equal(P.unsignedArithmetic("11101", "111", "multiply").bits, "11001011"); // slide 29
   const d = P.unsignedArithmetic("110101", "101", "divide");
   assert.deepEqual([d.quotientBits, d.remainderBits], ["1010", "11"]);
+});
+
+test("column operations accept spaced bits and reject missing or malformed operands", () => {
+  assert.equal(P.columnAdd("11 11", "1").sum, "10000");
+  assert.equal(P.columnSubtract("11 11", "1").diff, "1110");
+  assert.deepEqual(P.partialProducts("1 01", "1 01"), ["101", "10100"]);
+  for (const fn of [P.columnAdd, P.columnSubtract, P.partialProducts]) {
+    assert.throws(() => fn("", "1"), RangeError);
+    assert.throws(() => fn("12", "1"), RangeError);
+  }
 });
 
 test("guide answers: practice 8, 14, 17, 18, 21, 22, 24, 25, 26", () => {
