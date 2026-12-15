@@ -33,6 +33,7 @@
         hook: ["A base only needs to register subclasses", "Class creation calls __init_subclass__", "A custom metaclass is not needed for this rule"],
       },
       design: {
+        dispatch: ["collide(a, b) depends on the types of both arguments", "singledispatch selects an implementation from the first argument only", "Use explicit branching, a visitor, or a multiple-dispatch library for the pair"],
         strategy: ["A client needs one sorting operation", "Two algorithms share the same operation contract", "Inject or swap a strategy without rewriting the client"],
         family: ["A UI needs matching buttons and checkboxes", "The platform choice selects both products", "An abstract factory keeps the product family compatible"],
         default: ["A list default is created at function definition", "Calls append through the same default object", "Use None and create a fresh list per call"],

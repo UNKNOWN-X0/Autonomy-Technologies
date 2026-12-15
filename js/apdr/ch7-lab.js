@@ -441,7 +441,7 @@
   });
 
   mount("py-listops", "7.8 List operations", [
-    { id: "four-removals", short: "remove, del and pop", ref: "7.8", prompt: "The lecture’s four removals run on L = [2, 1, 3, 6, 3, 7, 0]. What does the last line print?",
+    { id: "four-removals", short: "remove, del and pop", ref: "7.8", prompt: "The lecture’s four removals, run on a list that fits its results: L = [2, 1, 3, 6, 3, 7, 0]. What does the last line print?",
       code: ["L = [2, 1, 3, 6, 3, 7, 0]", "L.remove(2)", "L.remove(3)", "del(L[1])", "print(L.pop())", "print(L)"],
       options: [["a", "[1, 7]"], ["b", "[1, 3, 7]"], ["c", "[1, 3, 7, 0]"]], answer: "b",
       why: "remove(3) takes only the first 3: [1, 6, 3, 7, 0]. del(L[1]) deletes the 6, and pop() returns the last element, 0, and removes it: [1, 3, 7]." },
