@@ -194,7 +194,7 @@ Where does this address go? & Split module-selection and row bits. \\
 Hierarchy balances speed, capacity, cost, volatility, and flexibility. Registers are fastest and smallest; storage devices are largest and slowest.
 
 \Needspace{12\baselineskip}
-\begin{plainbox}\textbf{In plain words:} memory is a ladder of trade-offs: the faster a memory is, the smaller and more expensive it is. Registers inside the processor are fastest; RAM is larger and slower; disks and SSDs are largest and slowest but keep their contents without power. SRAM and DRAM are two ways to build RAM: SRAM is faster, DRAM denser and cheaper.\end{plainbox}
+\begin{plainbox}\textbf{In plain words:} memory is a ladder of trade-offs: the faster a memory is, the smaller and more expensive it is. Registers inside the processor are fastest; RAM is larger and slower; disks and memory sticks are largest and slowest but keep their contents without power. SRAM and DRAM are two ways to build RAM: SRAM is faster, DRAM denser and cheaper.\end{plainbox}
 
 \begin{equationcard}{Memory hierarchy}
 \[ \begin{gathered} \text{fastest}/\text{smallest}\, \to \, \text{registers}\, \to \, \text{RAM}\, \to \, \text{storage}\, \to \, \text{largest}/\text{slowest} \end{gathered} \]
@@ -208,16 +208,29 @@ Hierarchy balances speed, capacity, cost, volatility, and flexibility. Registers
 \node[,inner sep=1pt,font=\footnotesize] at (2.340,-0.216) {faster, smaller};
 \filldraw[draw=black!50,fill=Paperblue] (1.530,-0.432) rectangle (3.150,-0.972);
 \node[,inner sep=1pt,font=\small] at (2.340,-0.702) {Registers};
-\filldraw[draw=black!50,fill=Paperblue] (0.990,-1.080) rectangle (3.690,-1.620);
-\node[,inner sep=1pt,font=\small] at (2.340,-1.350) {RAM};
-\filldraw[draw=black!50,fill=Paperblue] (0.450,-1.728) rectangle (4.230,-2.268);
-\node[,inner sep=1pt,font=\small] at (2.340,-1.998) {Storage};
-\draw[-{Stealth[length=4pt]},black!80] (4.536,-2.268) -- (4.536,-0.432);
-\node[,inner sep=1pt,font=\footnotesize] at (2.340,-2.520) {larger, slower};
+\filldraw[draw=black!50,fill=Paperblue] (1.170,-1.080) rectangle (3.510,-1.620);
+\node[,inner sep=1pt,font=\small] at (2.340,-1.350) {Cache};
+\filldraw[draw=black!50,fill=Paperblue] (0.810,-1.728) rectangle (3.870,-2.268);
+\node[,inner sep=1pt,font=\small] at (2.340,-1.998) {RAM};
+\filldraw[draw=black!50,fill=Paperblue] (0.450,-2.376) rectangle (4.230,-2.916);
+\node[,inner sep=1pt,font=\small] at (2.340,-2.646) {Storage};
+\draw[-{Stealth[length=4pt]},black!80] (4.536,-2.916) -- (4.536,-0.432);
+\node[,inner sep=1pt,font=\footnotesize] at (2.340,-3.168) {larger, slower};
 \end{tikzpicture}\par\smallskip{\small\raggedright \textbf{The memory hierarchy.} Each level down holds more and costs less per bit, but takes longer to reach.\par}\end{minipage}
 \end{center}
 
-Memory holds data, instructions, and addresses as binary values. Contents change only when overwritten. Registers are fixed in the CPU; RAM is expandable main memory; disks and other devices provide expandable storage. The lecture’s comparison is qualitative: registers are expensive, small, fast, volatile; RAM is intermediate; disks are cheap, large, slower, and non-volatile.
+\Needspace{19\baselineskip}
+Memory appears in many places (slide 4): in the CPU (registers and the L1, L2 and sometimes L3 caches), on the mainboard (RAM, more caches, the registers and buffers of peripheral devices, video-card memory) and in storage devices (hard disks, CDs, DVDs, magnetic tapes, memory sticks, flash cards). The summary figure (slide 11) places a cache between the registers and RAM. Memory holds data, instructions, and addresses as binary values. Contents change only when overwritten. Registers are fixed in the CPU; RAM is expandable main memory; disks and other devices provide expandable storage. The lecture’s comparison is qualitative: registers are expensive, small, fast, volatile; RAM is intermediate; disks are cheap, large, slower, and non-volatile. Access is most flexible towards the registers and least flexible towards the hard disk (slide 11). Slides 7–9 add typical ranges for the three types:
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Type} & \textbf{Capacity} & \textbf{Access time} & \textbf{Contents without power} \\ \midrule
+CPU registers (fixed) & under 2 KB & under 1 ns & lost \\
+RAM, main memory (expandable) & 256 MB to 64 GB and more & 10–100 ns & lost \\
+Hard disk, storage (expandable) & 250 GB to 2 TB and more & 5–10 ms & kept \\
+\bottomrule\end{tabularx}\end{center}
+
+Here milli = 10\textsuperscript{\ensuremath{-}3}, micro = 10\textsuperscript{\ensuremath{-}6} and nano = 10\textsuperscript{\ensuremath{-}9}, so a disk is roughly five orders of magnitude slower than RAM (5–10 ms against 10–100 ns).
 
 \begin{keepsection}
 \Needspace{15\baselineskip}
@@ -289,8 +302,11 @@ A memory needs a way to identify locations and a unit that each address selects.
 \end{tikzpicture}\par\smallskip{\small\raggedright \textbf{16 address bits} number 2\textsuperscript{16} = 65 536 rows: each extra bit doubles the count.\par}\end{minipage}
 \end{center}
 
-\Needspace{12\baselineskip}
-RAM can be modelled as R rows of W bits: total capacity is R\ensuremath{\times}W bits. Byte-addressable memory assigns one address to each byte; word-addressable memory assigns one address to each processor word. For n address bits there are 2\textsuperscript{n} distinct addresses. If each address selects one byte, capacity is 2\textsuperscript{n} bytes. The slides use binary capacity units: 1 KB=2\textsuperscript{10} bytes, 1 MB=2\textsuperscript{20}, 1 GB=2\textsuperscript{30}, 1 TB=2\textsuperscript{40}.
+\Needspace{18\baselineskip}
+RAM can be modelled as R rows of W bits: total capacity is R\ensuremath{\times}W bits. Byte-addressable memory assigns one address to each byte; word-addressable memory assigns one address to each processor word. For n address bits there are 2\textsuperscript{n} distinct addresses. If each address selects one byte, capacity is 2\textsuperscript{n} bytes. The slides use binary capacity units: 1 KB=2\textsuperscript{10} bytes, 1 MB=2\textsuperscript{20}, 1 GB=2\textsuperscript{30}, 1 TB=2\textsuperscript{40} (the slides write KB, MB, GB, TB for these binary units; this guide writes KiB, MiB, GiB when it wants to stress the binary meaning; see Slips in the notes). The address is a positive number that identifies one memory location (slide 15), and the unit that one address selects depends on the architecture (slide 14). Memory in the slides’ picture (slide 16) is R rows of W bits, W normally a multiple of a byte such as 16 or 32, and you can read or write a whole row or just one byte of it. Take eight rows of 16 bits (slides 17 and 18). Word addressing numbers the rows 0 to 7, one address per row. Byte addressing gives every byte its own address, so the rows start at addresses 0, 2, 4, …, 14 and the byte at address 1 is the other half of row 0. Most modern computers are byte-addressable.
+
+\Needspace{10\baselineskip}
+A 32-bit machine with byte addressing has 2\textsuperscript{32} addresses, so its maximum memory is 2\textsuperscript{32} = 2\textsuperscript{2}\ensuremath{\times}2\textsuperscript{30} bytes = 4 GB (slide 30). Slide 30 leaves 64-bit addressing as a question: 2\textsuperscript{64} = 2\textsuperscript{4}\ensuremath{\times}2\textsuperscript{60} bytes = 16 EiB.
 
 \begin{workedbox}{Worked example}
 The lecture’s 1GB example has 256M rows \ensuremath{\times} 32 bits = 8,192M bits = 1,024M bytes = 1 GiB (binary units).
@@ -307,12 +323,13 @@ The lecture’s 1GB example has 256M rows \ensuremath{\times} 32 bits = 8,192M b
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} a 16-bit address looks as if it should give 16 rows, but it gives 2\textsuperscript{16} = 65 536 rows: each extra address bit doubles the count.\end{notebox}
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall check \ensuremath{\cdot} answer without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Why does byte addressing make the address increment by one byte?
 \item A RAM has 256M rows, 32 bits per row. How many bytes is this?
+\item What is the maximum memory of a 32-bit machine with byte addressing?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “5.2 RAM cells, addressing, and capacity” under Answers at the end.}
@@ -368,16 +385,25 @@ When a value spans multiple bytes, the byte order determines what appears at inc
 \end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Little-endian}: the same value with its least significant byte, 78, at the lowest address.\par}\end{minipage}
 \end{center}
 
-\Needspace{13\baselineskip}
+\Needspace{12\baselineskip}
 Big-endian stores the most significant byte first; little-endian stores the least significant byte first. Endianness changes the order of bytes in one multi-byte item, not the bit order inside each byte. A character string treated as individual ASCII bytes therefore retains its character order. Some architectures prohibit unaligned multi-byte accesses; the lecture identifies this as architecture-dependent.
+
+\Needspace{14\baselineskip}
+Slide 19 lists big-endian machines (Motorola 6800, IBM POWER, SPARC, System/360, ARM) and little-endian machines (x86, ARM, DEC Alpha, VAX, PDP-11); it lists ARM under both. The names come from Gulliver’s Travels (slide 20): in Lilliput an edict orders soft-boiled eggs to be cracked at the small end, and the rival kingdom of Blefuscu, which cracks them at the big end, gives the “Big-Endians” their name.
+
+\Needspace{18\baselineskip}
+The slides draw one 16-bit row at a time (slides 17–22). With big-endian order the left byte of a row is byte 0 and the right byte is byte 1 (slide 21); with little-endian order the right byte is byte 0 (slide 22). The little-endian examples are drawn twice. View 1 numbers the addresses upwards from the left, so the bytes look reversed. View 2 keeps the value’s bytes in their written order and numbers the addresses downwards (25, 24 for the 16-bit value; 27, 26, 25, 24 for the 32-bit value; slides 25 and 27). Both show the same memory, so read the address under each byte, not its position on the page.
 
 \begin{workedbox}{Worked example}
 A 16-bit value A9A1 beginning at byte address 2 is aligned in the slide’s example; F021 beginning at address 7 is unaligned.
 
-\Needspace{3\baselineskip}
+\Needspace{7\baselineskip}
 \begin{enumerate}
 \item Determine alignment from the access width and starting address; the lecture’s examples contrast 2 with 7. \hfill{\small\color{FAUblue}§5.3}
+\item In the slide’s 16-bit rows, row \textit{n} holds bytes 2\textit{n} and 2\textit{n}+1. A9A1 at address 2 is exactly row 1. F021 at address 7 is the second byte of row 3 (F0) plus the first byte of row 4 (21), so it spans two rows. \hfill{\small\color{FAUblue}§5.3}
 \end{enumerate}
+
+The slide asks why some architectures prohibit unaligned accesses without answering. The usual reason, which the slide does not state, is that a value spanning two rows needs two memory accesses.
 \end{workedbox}
 
 \Needspace{7\baselineskip}
@@ -490,14 +516,18 @@ Interleaving assigns addresses across modules so independent modules can serve r
 \end{center}
 
 \Needspace{13\baselineskip}
-The lecture’s example has 4M words, each 32 bits, built from four 1M\ensuremath{\times}32 modules. A 22-bit word address splits into 2 module bits and 20 row bits. High-order interleaving places module bits at the high end: consecutive addresses stay in one module for a large region. Low-order interleaving places module bits at the low end: consecutive addresses cycle across modules, supporting parallel access to adjacent data.
+The lecture’s example has 4M words, each 32 bits, built from four 1M\ensuremath{\times}32 modules. A 22-bit word address splits into 2 module bits and 20 row bits. High-order interleaving places module bits at the high end: consecutive addresses stay in one module for a large region. Low-order interleaving places module bits at the low end: consecutive addresses cycle across modules, supporting parallel access to adjacent data. In the slides’ tables (slides 39 and 41) address 2\textsuperscript{20}\ensuremath{-}1 is module 0, row 2\textsuperscript{20}\ensuremath{-}1 under high-order interleaving but module 3, row 2\textsuperscript{18}\ensuremath{-}1 under low-order, and address 2\textsuperscript{20} is module 1, row 0 under high-order but module 0, row 2\textsuperscript{18} under low-order.
+
+\Needspace{13\baselineskip}
+High-order interleaving suits different units using different modules at the same time, for example a CPU and a hard disk, or two CPUs (slide 40). Low-order interleaving suits a unit that asks for adjacent locations, such as array elements Array[N], Array[N+1], … or consecutive instructions, which an advanced CPU can prefetch (slide 42).
 
 \begin{workedbox}{Worked example}
 Low-order interleaving sends adjacent addresses to different modules; high-order interleaving groups a large contiguous range in one module.
 
-\Needspace{2\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item The address-bit positions determine whether nearby addresses are distributed or grouped. \hfill{\small\color{FAUblue}§5.5}
+\item Address 2\textsuperscript{20} in the 22-bit space: high-order gives module 1, row 0; low-order gives module 0, row 2\textsuperscript{18}. \hfill{\small\color{FAUblue}§5.5}
 \end{enumerate}
 \end{workedbox}
 
@@ -610,7 +640,7 @@ Try all 21 problems before showing the answers. The order mixes hierarchy, addre
 \subsection{1 \ensuremath{\cdot} Build and read a memory module \ensuremath{\cdot} 20 minutes}
 
 \Needspace{10\baselineskip}
-A system has 4M words of 32 bits, built from four 1M\ensuremath{\times}32 modules. It is byte-addressable and uses low-order interleaving.
+A system has 4M words of 32 bits, built from four 1M\ensuremath{\times}32 modules. As in the lecture’s interleaving example, addresses are word addresses, and the memory uses low-order interleaving.
 
 \Needspace{7\baselineskip}
 \begin{enumerate}
@@ -643,6 +673,22 @@ The 32-bit value 0x54BCFE30 begins at byte address 24 in a byte-addressable memo
 \end{keepsection}
 
 \begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{15\baselineskip}
+These were checked against the rendered slides.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Slide} & \textbf{Issue} & \textbf{This guide} \\ \midrule
+28, 29 & Error: the little-endian rows show “JIM BLOGGS” reversed, with S at address 24 and J at address 33, although the slides say that single-byte characters show “no difference”. A string is an array of bytes, so J is at address 24 in both orders. & §5.3 and practice 19 keep J at the lowest address. \\
+7, 30 & Notation clash: KB, MB, GB and TB are defined as 2\textsuperscript{10}, 2\textsuperscript{20}, 2\textsuperscript{30} and 2\textsuperscript{40} bytes, although kilo, mega, giga and tera normally mean 10\textsuperscript{3}, 10\textsuperscript{6}, 10\textsuperscript{9} and 10\textsuperscript{12} (slide 30 writes “Kilo = 2\textsuperscript{10} (10\textsuperscript{3})”). & §5.2 keeps the slides’ binary values and writes KiB, MiB, GiB where it stresses them. \\
+18 & Notation clash: the addresses 0, 2, 4, … of the byte-addressed memory are headed “Word Address”, while slides 21 and 22 head the same numbers “Byte Address”. & §5.2 calls them byte addresses. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
 \Needspace{10\baselineskip}
 \section{Self-check}
 
@@ -653,7 +699,7 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \item $\mdlgwhtsquare$\ Compare registers, RAM, and storage. (4, 9, 15)
 \item $\mdlgwhtsquare$\ Explain the SRAM and DRAM trade-offs and their main uses. (21)
 \item $\mdlgwhtsquare$\ Compute locations from address width. (1, 6)
-\item $\mdlgwhtsquare$\ Convert row width and count to bytes. (3, 11, 16)
+\item $\mdlgwhtsquare$\ Convert row width and count to bytes. (3, 11, 17)
 \item $\mdlgwhtsquare$\ Lay out a multi-byte value in either endian order. (2, 7, 12, 19)
 \item $\mdlgwhtsquare$\ Explain why byte order does not reorder single-byte ASCII. (19)
 \item $\mdlgwhtsquare$\ Combine chips to increase module width. (8, 17)
@@ -695,10 +741,11 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{keepsection}
 \begin{keepsection}\subsection{5.2 RAM cells, addressing, and capacity}
 
-\Needspace{5\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item Each distinct address selects one byte, so consecutive addresses select consecutive bytes. A word may span several byte addresses.
 \item 256M\ensuremath{\times}32 bits = 256M\ensuremath{\times}4 bytes = 1,024M bytes = 1 GiB using binary M.
+\item 2\textsuperscript{32} byte addresses, each selecting one byte: 2\textsuperscript{32} bytes = 4 GB.
 \end{enumerate}
 
 \end{keepsection}
@@ -773,7 +820,7 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \Needspace{10\baselineskip}
 \begin{enumerate}
-\item 4M=2\textsuperscript{22} words, so 22 word-address bits are needed. Each word is 4 bytes, so byte addresses would require 24 bits if byte-addressing the entire space. \hfill{\small\color{FAUblue}§5.2}
+\item 4M=2\textsuperscript{22} words, so 22 word-address bits are needed. (Giving every byte its own address instead would need 4M\ensuremath{\times}4 = 2\textsuperscript{24} addresses, so 24 bits.) \hfill{\small\color{FAUblue}§5.2}
 \item For the lecture’s word-addressed interleave example, 2 bits select one of four modules and 20 bits select the row. \hfill{\small\color{FAUblue}§5.5}
 \item Using word addresses 0–7: modules cycle 0,1,2,3,0,1,2,3, with row 0 for the first four and row 1 for the next four. \hfill{\small\color{FAUblue}§5.5}
 \item Adjacent words are in different modules, so a capable memory system may overlap accesses. \hfill{\small\color{FAUblue}§5.5}
