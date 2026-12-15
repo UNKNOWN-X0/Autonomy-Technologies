@@ -103,10 +103,10 @@ Work the concurrency cases by first naming the bottleneck, the shared state, and
 
 \Needspace{12\baselineskip}
 \begin{enumerate}
-\item \textbf{Day 0:} Study §8.1–8.3; solve practice 1–6.
-\item \textbf{Day 1:} Rebuild §8.4–8.5 and solve practice 7–10.
-\item \textbf{Day 3:} Study §9.1–9.3; solve practice 11–15.
-\item \textbf{About day 7:} Rebuild §9.4–9.6; solve practice 16–21.
+\item \textbf{Day 0:} Study §1.1–1.3; solve practice 1–6, 25 and 26.
+\item \textbf{Day 1:} Rebuild §1.4–1.5 and solve practice 7–10.
+\item \textbf{Day 3:} Study §2.1–2.3; solve practice 11–15 and 27.
+\item \textbf{About day 7:} Rebuild §2.4–3.1; solve practice 16–24 and 28–30.
 \item \textbf{About day 14:} Attempt both exam problems closed-book, then explain your uncertain choices aloud.
 \item \textbf{Before the exam:} Recheck only skills supported by the listed practice evidence; revisit the section links for missed answers.
 \end{enumerate}
@@ -127,28 +127,28 @@ First choose how work is scheduled; then inspect or alter program objects only w
 \Needspace{10\baselineskip}
 \begin{itemize}
 \item \Needspace{4\baselineskip}
-\textbf{Threads, processes, and tasks} \hfill{\small\color{FAUblue}§8.1}
+\textbf{Threads, processes, and tasks} \hfill{\small\color{FAUblue}§1.1}
 
 \Needspace{4\baselineskip}
 \texttt{shared memory \ensuremath{\cdot} separate process}
 
 Rests on: how the work shares data.
 \item \Needspace{4\baselineskip}
-\textbf{GIL and free-threaded builds} \hfill{\small\color{FAUblue}§8.2}
+\textbf{GIL and free-threaded builds} \hfill{\small\color{FAUblue}§1.2}
 
 \Needspace{4\baselineskip}
 \texttt{default build \ensuremath{\cdot} optional free-threading}
 
 Rests on: interpreter build and extensions.
 \item \Needspace{4\baselineskip}
-\textbf{Asyncio scheduling} \hfill{\small\color{FAUblue}§8.3}
+\textbf{Asyncio scheduling} \hfill{\small\color{FAUblue}§1.3}
 
 \Needspace{4\baselineskip}
 \texttt{await \ensuremath{\to} suspend \ensuremath{\to} resume}
 
 Rests on: the event loop and suspension points.
 \item \Needspace{4\baselineskip}
-\textbf{Workload and language models} \hfill{\small\color{FAUblue}§8.4–8.5}
+\textbf{Workload and language models} \hfill{\small\color{FAUblue}§1.4–1.5}
 
 \Needspace{4\baselineskip}
 \texttt{wait \ensuremath{\cdot} compute \ensuremath{\cdot} coordinate}
@@ -162,28 +162,28 @@ Rests on: bottleneck, sharing, and runtime.
 \Needspace{8\baselineskip}
 \begin{itemize}
 \item \Needspace{4\baselineskip}
-\textbf{Introspection} \hfill{\small\color{FAUblue}§9.1}
+\textbf{Introspection} \hfill{\small\color{FAUblue}§2.1}
 
 \Needspace{4\baselineskip}
 \texttt{type \ensuremath{\cdot} attributes \ensuremath{\cdot} signature}
 
 Rests on: runtime objects expose metadata.
 \item \Needspace{4\baselineskip}
-\textbf{Decorators} \hfill{\small\color{FAUblue}§9.2}
+\textbf{Decorators} \hfill{\small\color{FAUblue}§2.2}
 
 \Needspace{4\baselineskip}
 \texttt{name = decorate(function)}
 
 Rests on: functions are values that can be replaced.
 \item \Needspace{4\baselineskip}
-\textbf{Metaclasses and class hooks} \hfill{\small\color{FAUblue}§9.3}
+\textbf{Metaclasses and class hooks} \hfill{\small\color{FAUblue}§2.3}
 
 \Needspace{4\baselineskip}
 \texttt{class object \ensuremath{\to} metaclass}
 
 Rests on: classes are runtime objects.
 \item \Needspace{4\baselineskip}
-\textbf{Dynamic code and ASTs} \hfill{\small\color{FAUblue}§9.4}
+\textbf{Dynamic code and ASTs} \hfill{\small\color{FAUblue}§2.4}
 
 \Needspace{4\baselineskip}
 \texttt{syntax tree \ensuremath{\to} compiled code}
@@ -197,14 +197,14 @@ Rests on: code can be represented as data, then executed.
 \Needspace{6\baselineskip}
 \begin{itemize}
 \item \Needspace{4\baselineskip}
-\textbf{Instrumentation and patching} \hfill{\small\color{FAUblue}§9.5}
+\textbf{Instrumentation and patching} \hfill{\small\color{FAUblue}§2.5}
 
 \Needspace{4\baselineskip}
 \texttt{observe \ensuremath{\cdot} replace \ensuremath{\cdot} restore}
 
 Rests on: names are resolved at lookup sites.
 \item \Needspace{4\baselineskip}
-\textbf{Testing and debugging} \hfill{\small\color{FAUblue}§9.6}
+\textbf{Testing and debugging} \hfill{\small\color{FAUblue}§3.1}
 
 \Needspace{4\baselineskip}
 \texttt{reproduce \ensuremath{\to} reduce \ensuremath{\to} verify}
@@ -224,7 +224,7 @@ Failure depends on timing or input? & Reproduce, trace state, then add a focused
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{8.1 Threads and processes}
+\section{1.1 Threads and processes}
 
 \Needspace{7\baselineskip}
 Concurrency overlaps progress; parallelism runs work at the same instant. The memory-sharing choice affects both coordination and failure isolation.
@@ -237,11 +237,58 @@ Concurrency overlaps progress; parallelism runs work at the same instant. The me
 {\small These are OS/runtime concepts, not a promise that every task will run faster. Startup, copying, communication and scheduling all cost time.}
 \end{equationcard}
 
-\Needspace{9\baselineskip}
+\Needspace{10\baselineskip}
 Python’s \texttt{threading} suits overlapping waits and APIs that block. Threads can share objects cheaply, but shared mutation needs a clear synchronisation rule. \texttt{multiprocessing} uses processes that can run on multiple cores; their state is separate by default, so results cross a queue, pipe, or shared-memory interface.
 
-\Needspace{7\baselineskip}
+\Needspace{9\baselineskip}
+Starting a thread is lighter than starting a process: a thread lives inside an existing process, while a process needs its own interpreter, its own memory and more start-up time. In Python, threads and async tasks interleave work and so give concurrency on one CPU; separate processes are what can occupy several cores at once.
+
+\Needspace{6\baselineskip}
 A pool hides some lifecycle work. \texttt{ThreadPoolExecutor} and \texttt{ProcessPoolExecutor} submit callables and return futures. Select the pool from the workload and data movement: passing a huge object to another process can erase the benefit of parallel calculation.
+
+\Needspace{3\baselineskip}
+The lecture launches three workers each way. Run both listings from a file.
+
+\begin{codeblock}
+\codeline{0.0em}{import threading}
+\codeline{0.0em}{}
+\codeline{0.0em}{def worker(n):}
+\codeline{1.8em}{print(f"Worker \{n\} is running")}
+\codeline{0.0em}{}
+\codeline{0.0em}{threads = []}
+\codeline{0.0em}{for i in range(3):}
+\codeline{1.8em}{t = threading.Thread(target=worker, args=(i,))}
+\codeline{1.8em}{threads.append(t)}
+\codeline{1.8em}{t.start()}
+\codeline{0.0em}{for t in threads:}
+\codeline{1.8em}{t.join()}
+\end{codeblock}
+
+\begin{codeblock}
+\codeline{0.0em}{from multiprocessing import Process}
+\codeline{0.0em}{}
+\codeline{0.0em}{def worker(n):}
+\codeline{1.8em}{print(f"Process \{n\} is running")}
+\codeline{0.0em}{}
+\codeline{0.0em}{if \_\_name\_\_ == "\_\_main\_\_": \# needed when the start method is spawn or forkserver}
+\codeline{1.8em}{processes = []}
+\codeline{1.8em}{for i in range(3):}
+\codeline{3.6em}{p = Process(target=worker, args=(i,))}
+\codeline{3.6em}{processes.append(p)}
+\codeline{3.6em}{p.start()}
+\codeline{1.8em}{for p in processes:}
+\codeline{3.6em}{p.join()}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} three workers}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item The thread version prints \texttt{Worker 0 is running}, \texttt{Worker 1 is running} and \texttt{Worker 2 is running}, in whatever order the scheduler chooses. \texttt{join()} makes the main thread wait until all three have finished.
+\item The process version prints three \texttt{Process n is running} lines the same way, but each line comes from a separate interpreter with its own memory. A global changed inside a child is not changed in the parent.
+\item The guard line is not in the lecture listing. With the start methods spawn (macOS, Windows) and forkserver (Linux from Python 3.14) the child imports the main module again, so an unguarded script fails with \texttt{RuntimeError}; see the slips list.
+\item Check: three lines come out each time; only their order may change.
+\end{enumerate}
+\end{workedbox}
 
 \Needspace{7\baselineskip}
 \begin{notebox}\textbf{Trap:} “A process is always faster.” Process creation, serialisation and communication can cost more than the calculation.\end{notebox}
@@ -249,57 +296,77 @@ A pool hides some lifecycle work. \texttt{ThreadPoolExecutor} and \texttt{Proces
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Near miss:} Two threads increment one shared total and produce a stable answer in a tiny test. That does not prove the operation is atomic or safe under another schedule. Protect the whole update or avoid shared mutation.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Which memory is shared by threads?
 \item Name two costs to consider before using processes.
+\item Why does the process listing need the \texttt{\_\_main\_\_} guard on macOS?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “8.1 Threads and processes” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “1.1 Threads and processes” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{8.2 The Global Interpreter Lock}
+\section{1.2 The Global Interpreter Lock}
 
 \Needspace{7\baselineskip}
 The GIL affects CPU parallelism in ordinary CPython and is often overgeneralised as a rule about every Python implementation and build.
 
-\Needspace{13\baselineskip}
-\begin{plainbox}\textbf{In plain words:} In the usual GIL-enabled CPython build, a thread must hold the \textbf{Global Interpreter Lock} to operate on Python objects. The interpreter therefore serialises Python bytecode execution between threads, although I/O and some native code can release the lock.\end{plainbox}
+\Needspace{17\baselineskip}
+\begin{plainbox}\textbf{In plain words:} In the usual GIL-enabled CPython build, a thread must hold the \textbf{Global Interpreter Lock}, a mutex, to run Python bytecode. Threads that share one interpreter’s GIL therefore take turns, although I/O and some native code can release the lock.\end{plainbox}
 
-\begin{equationcard}{Three cases to separate}
-\[ \begin{gathered} \text{Default}\, \text{CPython}\, \text{build}\, \to \, \text{one}\, \text{thread}\, \text{at}\, \mathrm{a}\, \text{time}\, \text{executes}\, \text{Python}\, \text{bytecode} \\ \text{Free}-\text{threaded}\, \text{CPython}\, \text{build}\, \to \, \text{threads}\, \text{may}\, \text{execute}\, \text{Python}\, \text{code}\, \text{in}\, \text{parallel} \\ \text{Native}\, \text{extension}\, \text{releases}\, \text{GIL}\, \to \, \text{native}\, \text{work}\, \text{may}\, \text{overlap},\, \text{subject}\, \text{to}\, \text{that}\, \text{library}’\mathrm{s}\, \text{rules} \end{gathered} \]
-{\small Free-threading was added as an optional build in Python 3.13 and is officially supported as of Python 3.14; it is not the default. The Python 3.14 documentation notes that an extension not marked compatible may re-enable the GIL. Use explicit synchronisation for shared invariants.}
+\begin{equationcard}{Four cases to separate}
+\[ \begin{gathered} \text{Default}\, \text{build},\, \text{one}\, \text{shared}\, \text{GIL}\, \to \, \text{one}\, \text{thread}\, \text{runs}\, \text{bytecode} \\ \text{Separate}\, \text{interpreters},\, \text{own}\, \text{GIL}\, \text{each}\, \to \, \text{parallel}\, \text{Python}\, \text{code} \\ \text{Free}-\text{threaded}\, \text{build}\, \to \, \text{threads}\, \text{may}\, \text{run}\, \text{Python}\, \text{in}\, \text{parallel} \\ \text{Extension}\, \text{releases}\, \text{the}\, \text{GIL}\, \to \, \text{native}\, \text{work}\, \text{may}\, \text{overlap} \end{gathered} \]
+{\small Read these as: in the default build, threads that share one interpreter’s GIL take turns running Python bytecode; an interpreter can have its own GIL (since Python 3.12); a native extension that releases the GIL overlaps its native work, subject to that library’s rules. Free-threading was added as an optional build in Python 3.13 and is officially supported as of Python 3.14; it is not the default. The Python 3.14 documentation notes that an extension not marked compatible may re-enable the GIL. Python 3.14 also exposes multiple interpreters in the standard library (\texttt{concurrent.interpreters}, \texttt{InterpreterPoolExecutor}); they are isolated and do not share mutable objects. Use explicit synchronisation for shared invariants.}
 \end{equationcard}
 
-\Needspace{8\baselineskip}
-For CPU-bound Python code in the default build, multiple threads generally do not give multicore speed-up. Consider processes, a native library that releases the GIL, or a tested free-threaded deployment when its dependency stack supports it. For I/O-bound work, threads may improve throughput because a waiting thread does not monopolise useful CPU time.
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Why the lock exists, and what it costs}
+
+\Needspace{10\baselineskip}
+CPython counts references to every object. The GIL protects that bookkeeping, and the rest of the interpreter’s memory management, from race conditions between threads without a fine-grained lock on every object. This keeps single-threaded code fast and makes C extensions easier to write, because many of them assume one thread at a time.
+
+The cost is that CPU-bound Python threads sharing one GIL do not run in parallel. They can even run slower than one thread, because of switching and contention for the lock. I/O-bound threads still benefit: one thread runs while another waits. The lecture therefore points CPU-bound work to processes or native extensions.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Workarounds and the future}
+
+\Needspace{11\baselineskip}
+Use \texttt{multiprocessing}, or libraries such as joblib or dask that run separate processes. Use NumPy or other C extensions that release the GIL during heavy computation. PEP 703 (accepted, 2023) makes the GIL optional: a no-GIL build lets threads of one process run in parallel. That needs thread-safe reference counting or another memory-management scheme, plus fine-grained locks or atomic operations, and it can slow single-threaded code slightly. Python threads then behave more like Java or C++ threads: true parallelism, but races become your job, and C extensions must adapt.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The GIL does not make application-level operations or compound updates safe. It also says nothing universal about PyPy, Jython, or a free-threaded CPython build.\end{notebox}
 
 \Needspace{7\baselineskip}
-\begin{notebox}\textbf{Trap:} The GIL does not make application-level operations or compound updates safe. It also says nothing universal about PyPy, Jython, or a free-threaded CPython build.\end{notebox}
+\begin{notebox}\textbf{Trap:} “Threads sharing the GIL time-slice on one core.” They take turns on the lock, but the operating system may place the running thread on any core.\end{notebox}
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Near miss:} A package imports in free-threaded CPython, so you assume the GIL is disabled. A C extension may have enabled it during import; check the running interpreter’s state and the package’s support.\end{notebox}
 
-\Needspace{10\baselineskip}
+\Needspace{12\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Is free-threaded CPython the default in Python 3.14?
 \item Why can a native numerical routine still use several cores?
+\item What does the GIL protect, and why was it chosen?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “8.2 The Global Interpreter Lock” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “1.2 The Global Interpreter Lock” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{8.3 Asyncio and cooperative concurrency}
+\section{1.3 Asyncio and cooperative concurrency}
 
 \Needspace{7\baselineskip}
 Asyncio gives many I/O tasks a lightweight event-loop scheduler, but its scheduling points and shared-state rules must be understood.
@@ -312,11 +379,55 @@ Asyncio gives many I/O tasks a lightweight event-loop scheduler, but its schedul
 {\small This describes cooperative scheduling within an event loop. It is concurrency, not CPU parallelism by itself.}
 \end{equationcard}
 
-\Needspace{10\baselineskip}
+\Needspace{6\baselineskip}
 Use \texttt{asyncio.gather} or task groups to coordinate related coroutines, and use asynchronous I/O APIs instead of blocking calls. Move unavoidable blocking work to a suitable executor. Cancellation and exceptions are part of task control flow; ensure resources close in \texttt{finally} blocks or asynchronous context managers.
 
-\Needspace{8\baselineskip}
-A task is not pre-empted in the middle of ordinary straight-line Python code by another task on the same loop, but any awaited operation can expose partially updated state. If an invariant spans an \texttt{await}, another task may observe or change it. A shared async resource can be protected with \texttt{asyncio.Lock}; see the asyncio synchronisation documentation.
+\begin{codeblock}
+\codeline{0.0em}{import asyncio, time}
+\codeline{0.0em}{}
+\codeline{0.0em}{async def do\_work(name, delay):}
+\codeline{1.8em}{print(f"\{name\} started")}
+\codeline{1.8em}{await asyncio.sleep(delay) \# non-blocking sleep: yields control}
+\codeline{1.8em}{print(f"\{name\} finished after \{delay\}s")}
+\codeline{0.0em}{}
+\codeline{0.0em}{async def main():}
+\codeline{1.8em}{tasks = [asyncio.create\_task(do\_work("Task 1", 2)),}
+\codeline{5.8500000000000005em}{asyncio.create\_task(do\_work("Task 2", 3))]}
+\codeline{1.8em}{start = time.time()}
+\codeline{1.8em}{await asyncio.gather(*tasks)}
+\codeline{1.8em}{print(f"Completed in \{time.time() - start:.2f\} seconds")}
+\codeline{0.0em}{}
+\codeline{0.0em}{asyncio.run(main())}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} two sleeping tasks}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Both tasks are created before the first \texttt{await} suspends \texttt{main}, so \texttt{Task 1 started} and \texttt{Task 2 started} print first.
+\item While Task 1 sleeps for 2 s, the loop runs Task 2, which sleeps for 3 s; the waits overlap.
+\item Task 1 resumes after 2 s and prints \texttt{Task 1 finished after 2s}; Task 2 prints \texttt{Task 2 finished after 3s} at 3 s.
+\item Total time \ensuremath{\approx} max(2, 3) = 3 s, printed as \texttt{Completed in 3.00 seconds}. Run one after the other it would take 2 + 3 = 5 s.
+\end{enumerate}
+\end{workedbox}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Asyncio against threads}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{} & \textbf{Threads (pre-emptive)} & \textbf{Asyncio (cooperative)} \\ \midrule
+Who switches & The OS scheduler, at any moment & The task itself, only at \texttt{await} \\
+Shared data & Needs locks to avoid races & Fewer races, since switches are predictable; locks are still needed if an invariant spans an \texttt{await} \\
+Cost per unit & Stack memory and OS scheduling & Very light; tens of thousands of tasks are possible \\
+Code style & Ordinary blocking calls & \texttt{async}/\texttt{await}; blocking calls must be avoided or run in a thread pool \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+Many web frameworks and clients use asyncio for high concurrency (for example aiohttp, and FastAPI under an async server). For large numbers of I/O-bound tasks asyncio can be more efficient than many threads, but it has a learning curve and does not speed up CPU work.
+
+\Needspace{9\baselineskip}
+A task is not pre-empted in the middle of ordinary straight-line Python code by another task on the same loop, but any awaited operation can expose partially updated state. The lecture’s “no locks needed” holds only if each \texttt{await} is a safe point; if an invariant spans an \texttt{await}, another task may observe or change it. A shared async resource can be protected with \texttt{asyncio.Lock}; see the asyncio synchronisation documentation.
 
 \Needspace{7\baselineskip}
 \begin{notebox}\textbf{Trap:} “No locks are needed in async code.” Locks may be needed when a task releases control while an invariant is temporarily broken.\end{notebox}
@@ -324,30 +435,32 @@ A task is not pre-empted in the middle of ordinary straight-line Python code by 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Near miss:} Read a balance, await a network request, then write a new balance. A second task can make an update during the wait; make the critical operation atomic at the application level or hold an appropriate lock.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What does awaiting a pending future do to the current task?
 \item When can async shared state need a lock?
+\item Two tasks wait 2 s and 3 s under \texttt{gather}. How long does the program take?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “8.3 Asyncio and cooperative concurrency” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “1.3 Asyncio and cooperative concurrency” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{8.4 Concurrency models in other languages}
+\section{1.4 Concurrency models in other languages}
 
 \Needspace{7\baselineskip}
 Comparing models helps separate the idea of concurrent tasks from a language’s specific scheduler, memory model, and safety guarantees.
 
-\Needspace{10\baselineskip}
+\Needspace{15\baselineskip}
 \begin{plainbox}\textbf{In plain words:} Languages make different choices about who schedules tasks, how tasks communicate, and when the compiler checks shared-memory rules. A familiar word such as “thread” does not guarantee identical behaviour across runtimes.\end{plainbox}
 
-\Needspace{18\baselineskip}
-Go combines goroutines with channels and a runtime scheduler; it also supports shared memory and synchronisation. Rust provides OS threads and async runtimes, while its ownership and \texttt{Send}/\texttt{Sync} rules constrain safe sharing. Java provides platform threads, virtual threads, executors and locks. GHC Haskell offers lightweight threads and synchronisation tools such as STM and MVars.
+\Needspace{23\baselineskip}
+Go combines \textbf{goroutines} (lightweight threads that the Go runtime multiplexes onto fewer OS threads) with \textbf{channels} for communication; it has no GIL, so goroutines can run on several cores, and it also supports locks. Rust runs OS threads through \texttt{std::thread} with no GIL, and its ownership rules plus the \texttt{Send} and \texttt{Sync} traits prevent most data races at compile time; it also has \texttt{async}/\texttt{await} with an external runtime such as Tokio, and no built-in green threads. Java threads map to OS threads, and Java 21 adds lightweight virtual threads (Project Loom); it offers executors, futures, \texttt{synchronized}, locks and atomics. GHC Haskell offers green threads through \texttt{forkIO}, scheduled by the runtime onto OS threads; run with \texttt{+RTS -N} to use several cores. Its software transactional memory (STM) lets transactions on shared data commit or retry without explicit locks, and \texttt{MVar}s are also available.
 
 \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
@@ -357,6 +470,9 @@ Rust threads or async runtime & What data may safely cross threads? & Runtime an
 Java platform/virtual threads & Can blocking-style code scale across many tasks? & Shared mutable state still requires coordination. \\
 Haskell threads, STM or MVars & Can concurrent updates be coordinated transactionally? & Runtime and abstraction overhead remain trade-offs. \\
 \bottomrule\end{tabularx}\end{center}
+
+\Needspace{7\baselineskip}
+The lecture’s summary: Python favours ease of use and C integration, which is why the GIL exists; Go and Haskell build concurrency into their core design; Rust and Java give low-level control or traditional threads but need careful handling (Rust at compile time, Java at run time).
 
 \Needspace{7\baselineskip}
 \begin{notebox}\textbf{Trap:} “This language has no GIL, so races are impossible.” A runtime lock is only one possible source of coordination; it does not establish the correctness of every application invariant.\end{notebox}
@@ -371,13 +487,13 @@ Haskell threads, STM or MVars & Can concurrent updates be coordinated transactio
 \item Does message passing guarantee that referenced data cannot be changed elsewhere?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “8.4 Concurrency models in other languages” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “1.4 Concurrency models in other languages” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{8.5 Use cases and concurrency pitfalls}
+\section{1.5 Use cases and concurrency pitfalls}
 
 \Needspace{7\baselineskip}
 The right model follows the bottleneck and the state boundary; the wrong one can add complexity without useful overlap or speed.
@@ -390,8 +506,21 @@ The right model follows the bottleneck and the state boundary; the wrong one can
 {\small These are starting points, not performance guarantees. Measure the real workload.}
 \end{equationcard}
 
+\Needspace{16\baselineskip}
+I/O-bound examples from the lecture: web servers and microservices, crawlers that fetch many URLs, data pipelines with file and database calls, and GUI programs that keep the interface responsive during background I/O. CPU-bound examples: image processing and simulations, where a \texttt{ProcessPoolExecutor} (from \texttt{concurrent.futures}) can process chunks of data on several cores. Mixed workloads, such as a web server that waits on the network and also encodes JSON, can let asyncio or a threaded framework handle the I/O and offload the CPU part to a process pool or C extension. \texttt{concurrent.futures} (thread and process pools) and \texttt{asyncio} wrap much of this.
+
+\Needspace{16\baselineskip}
+Common failures include data races, deadlocks caused by inconsistent lock order, starvation (a task never gets CPU time or a resource), non-thread-safe libraries (check the documentation, and lock file writes or other shared resources), and synchronisation overhead: too many or too fine-grained locks serialise the program, and too many threads spend their time switching. Concurrency bugs are timing-dependent and hard to reproduce. Minimise shared mutable state, use queues, pools, futures or the actor model where they clarify ownership, and consider multiprocessing or an external task queue such as Celery to avoid the GIL entirely.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a lost update with threads}
 \Needspace{8\baselineskip}
-Common failures include data races, deadlocks caused by inconsistent lock order, starvation, hidden non-thread-safe library state, and overhead from excessive task or process creation. Minimise shared mutable state, use queues or higher-level pools where they clarify ownership, and measure end-to-end time including transfer and startup.
+\begin{enumerate}
+\item A global counter starts at 0 and two threads each run \texttt{counter = counter + 1}.
+\item Thread A reads 0. The interpreter switches threads before A writes.
+\item Thread B reads 0, adds 1 and writes 1. Then A resumes, adds 1 to its stale 0 and writes 1.
+\item Final value 1, not 2. The GIL did not prevent this, because the switch fell between the read and the write; a lock around the whole update does.
+\end{enumerate}
+\end{workedbox}
 
 \Needspace{7\baselineskip}
 \begin{notebox}\textbf{Trap:} A faster microbenchmark for one function does not prove the full pipeline is faster after copying, queueing and coordination.\end{notebox}
@@ -399,32 +528,33 @@ Common failures include data races, deadlocks caused by inconsistent lock order,
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Near miss:} Two locks appear harmless when acquired one at a time. If one path takes A then B and another takes B then A, both tasks can wait forever. Establish one global acquisition order or reduce the locks.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What makes a deadlock possible with two locks?
 \item What should a benchmark include when work crosses process boundaries?
+\item Why can a counter lose updates even with the GIL?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “8.5 Use cases and concurrency pitfalls” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Use cases and concurrency pitfalls” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{9\baselineskip}
-\section{9.1 Introspection}
+\section{2.1 Introspection}
 
 \Needspace{6\baselineskip}
 Introspection lets code adapt to objects and supports tools such as debuggers, frameworks and command-line help.
 
-\Needspace{8\baselineskip}
+\Needspace{9\baselineskip}
 \begin{plainbox}\textbf{In plain words:} A running program can ask an object what type it has and what names or call signature it exposes. This is \textbf{introspection}: examining live objects and their metadata.\end{plainbox}
 
-\Needspace{9\baselineskip}
-Use \texttt{type} for an exact runtime type, \texttt{isinstance} when subclasses count, \texttt{getattr} for a named attribute, and \texttt{dir} for a discoverable-name list. The \texttt{inspect} module can read signatures and docstrings. Its \texttt{getsource} helper works only when source can be retrieved; built-ins, interactive definitions, or generated code may not have accessible source.
+\Needspace{10\baselineskip}
+Use \texttt{type} for an exact runtime type, \texttt{isinstance} when subclasses count, \texttt{hasattr} and \texttt{getattr} to test for and read a named attribute, and \texttt{dir} for a discoverable-name list. An object’s \texttt{\_\_dict\_\_} holds its writable attributes, when it has one. The \texttt{inspect} module can read signatures and docstrings. Its \texttt{getsource} helper works only when source can be retrieved; built-ins, interactive definitions, or generated code may not have accessible source.
 
-\Needspace{12\baselineskip}
+\Needspace{16\baselineskip}
 Duck typing asks whether an object supports the operation the caller needs, rather than requiring one concrete class. Prefer the actual operation or a small protocol when possible; testing attribute presence alone may not prove that the attribute behaves as expected.
 
 \Needspace{10\baselineskip}
@@ -432,8 +562,36 @@ Duck typing asks whether an object supports the operation the caller needs, rath
 \textbf{Question} & \textbf{Tool} \\ \midrule
 Exact runtime class? & \texttt{type(obj)} \\
 Instance of class or subclass? & \texttt{isinstance(obj, C)} \\
+Attribute present, and its value? & \texttt{hasattr} / \texttt{getattr} \\
+Writable attributes as a dictionary? & \texttt{obj.\_\_dict\_\_} \\
 Call signature or documentation? & \texttt{inspect.signature} / \texttt{inspect.getdoc} \\
+Source text? & \texttt{inspect.getsource}, if the source is available \\
 \bottomrule\end{tabularx}\end{center}
+
+\begin{codeblock}
+\codeline{0.0em}{import inspect}
+\codeline{0.0em}{}
+\codeline{0.0em}{def greet(name="World"):}
+\codeline{1.8em}{"""Say hello to the name provided."""}
+\codeline{1.8em}{return f"Hello, \{name\}!"}
+\codeline{0.0em}{}
+\codeline{0.0em}{print(f"Signature: \{inspect.signature(greet)\}")}
+\codeline{0.0em}{print(f"Docstring: \{inspect.getdoc(greet)\}")}
+\codeline{0.0em}{print(f"Source:\textbackslash{}n\{inspect.getsource(greet)\}")}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} reading a function}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \texttt{inspect.signature(greet)} returns the parameter list with its default, printed \texttt{(name='World')}.
+\item \texttt{inspect.getdoc(greet)} returns the docstring, \texttt{Say hello to the name provided.}
+\item \texttt{inspect.getsource(greet)} returns the three source lines of the \texttt{def}, because \texttt{greet} was defined in a file.
+\item Check: \texttt{inspect.getsource(len)} raises \texttt{TypeError}, because a built-in has no Python source to read.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+Frameworks lean on this: ORMs such as SQLAlchemy inspect model classes to build a schema; Flask and Django inspect function signatures and annotations to map URLs or inject dependencies; IDEs and IPython use it for completion and help text. Serialisers can walk \texttt{obj.\_\_dict\_\_}.
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Trap:} \texttt{dir(obj)} is not a list of only public methods or a stable API contract.\end{notebox}
@@ -448,30 +606,56 @@ Call signature or documentation? & \texttt{inspect.signature} / \texttt{inspect.
 \item Why may \texttt{inspect.getsource} raise an error?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.1 Introspection” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “2.1 Introspection” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{9\baselineskip}
-\section{9.2 Decorators}
+\section{2.2 Decorators}
 
 \Needspace{6\baselineskip}
 Decorators give a function or class a transformation at definition time, with a compact syntax for wrapping cross-cutting behaviour.
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{plainbox}\textbf{In plain words:} A decorator receives a function or class and returns the object that will be bound to its name. A wrapper can run code before and after the original call.\end{plainbox}
 
 \begin{equationcard}{Decorator equivalence}
-\[ \begin{gathered} @\text{decorate}\, \text{on}\, \text{def}\, \mathrm{f}\, …\, ≡\, \mathrm{f}\, =\, \text{decorate}(\mathrm{f}) \end{gathered} \]
-{\small \emph{Read it as: “the name f is bound to the result of calling decorate with the original function f.”}\par  For stacked decorators, the one nearest the \texttt{def} is applied first; the outer decorator receives its result.}
+\[ \begin{gathered} @\text{decorate}\, \text{on}\, \text{def}\, \mathrm{f}\, …\, ≡\, \mathrm{f}\, =\, \text{decorate}(\mathrm{f}) \\ @\text{retry}(\mathrm{n}=3)\, \text{on}\, \text{def}\, \mathrm{f}\, …\, ≡\, \mathrm{f}\, =\, \text{retry}(\mathrm{n}=3)(\mathrm{f}) \end{gathered} \]
+{\small \emph{Read it as: “the name f is bound to the result of calling decorate with the original function f.”}\par  For stacked decorators, the one nearest the \texttt{def} is applied first; the outer decorator receives its result. A parameterised decorator is a factory: calling it with its arguments returns the real decorator.}
 \end{equationcard}
 
-\Needspace{9\baselineskip}
-A general function wrapper accepts \texttt{*args} and \texttt{**kwargs}, calls the wrapped function with both, and returns the result. Use \texttt{functools.wraps} so metadata such as the name, docstring and wrapped-function link is preserved. A parameterised decorator is a factory that returns a decorator. A class instance can also decorate if it is callable.
+\Needspace{6\baselineskip}
+A general function wrapper accepts \texttt{*args} and \texttt{**kwargs}, calls the wrapped function with both, and returns the result. Use \texttt{functools.wraps} so metadata such as the name, docstring and wrapped-function link is preserved. A class instance can also decorate if it implements \texttt{\_\_call\_\_}, which suits a decorator that keeps state such as a call count.
 
-\Needspace{7\baselineskip}
-Decorators are useful for caching, logging, validation and registration. Their order can change behaviour: a cache outside an authorisation wrapper may create a very different policy from the reverse.
+\begin{codeblock}
+\codeline{0.0em}{def log\_calls(func):}
+\codeline{1.8em}{def wrapper(*args, **kwargs):}
+\codeline{3.6em}{print(f"Calling \{func.\_\_name\_\_\} with \{args\}, \{kwargs\}")}
+\codeline{3.6em}{result = func(*args, **kwargs)}
+\codeline{3.6em}{print(f"\{func.\_\_name\_\_\} returned \{result\}")}
+\codeline{3.6em}{return result}
+\codeline{1.8em}{return wrapper}
+\codeline{0.0em}{}
+\codeline{0.0em}{@log\_calls}
+\codeline{0.0em}{def add(x, y):}
+\codeline{1.8em}{return x + y}
+\codeline{0.0em}{}
+\codeline{0.0em}{add(3, 4)}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a logging decorator}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item At definition time, \texttt{@log\_calls} runs \texttt{add = log\_calls(add)}, so the name \texttt{add} is bound to \texttt{wrapper}.
+\item \texttt{add(3, 4)} calls \texttt{wrapper(3, 4)} with \texttt{args = (3, 4)} and \texttt{kwargs = \{\}}, which prints \texttt{Calling add with (3, 4), \{\}}.
+\item The wrapper calls the original \texttt{add}, getting 7, and prints \texttt{add returned 7}.
+\item The wrapper returns 7. Check: without \texttt{return result} the caller would receive \texttt{None}.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{8\baselineskip}
+Decorators suit logging, timing, access control, caching (memoisation, for example \texttt{functools.lru\_cache}), validation and registration; built-ins such as \texttt{@staticmethod} and \texttt{@classmethod}, and Flask’s \texttt{@app.route}, are decorators. Their order can change behaviour: a cache outside an authorisation wrapper may create a very different policy from the reverse.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} A decorator that forgets to return the wrapped result changes the function’s return value to \texttt{None}.\end{notebox}
@@ -479,33 +663,65 @@ Decorators are useful for caching, logging, validation and registration. Their o
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} A wrapper logs positional arguments but rejects keyword arguments. Accept and forward both argument collections unless the wrapper intentionally defines a narrower signature.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{10\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What name is bound after a decorator is applied?
 \item Why use \texttt{functools.wraps}?
+\item What does \texttt{@retry(n=3)} expand to?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.2 Decorators” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “2.2 Decorators” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{9\baselineskip}
-\section{9.3 Metaclasses}
+\Needspace{10\baselineskip}
+\section{2.3 Metaclasses}
 
-\Needspace{6\baselineskip}
+\Needspace{7\baselineskip}
 Metaclasses can enforce or construct rules across a family of classes, though simpler class-level hooks often communicate intent better.
 
-\Needspace{8\baselineskip}
-\begin{plainbox}\textbf{In plain words:} An instance is created from a class; a class object is itself created by a \textbf{metaclass}. Python’s usual metaclass is \texttt{type}.\end{plainbox}
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An instance is created from a class; a class object is itself created by a \textbf{metaclass}. Python’s usual metaclass is \texttt{type}. A class defines how its instances behave; a metaclass defines how classes are created and behave.\end{plainbox}
 
-\Needspace{10\baselineskip}
-A custom metaclass can inspect or alter the class name, bases and namespace while the class is created. The three-argument form \texttt{type(name, bases, namespace)} creates a class dynamically. Metaclasses can register subclasses or validate declarations, but they can make behaviour hard to find.
+\Needspace{9\baselineskip}
+A custom metaclass is named with \texttt{class MyClass(..., metaclass=Meta):}. It can inspect or alter the class name, bases and namespace while the class is created. The three-argument form \texttt{type(name, bases, namespace)} creates a class dynamically. Metaclasses can register subclasses, enforce that subclasses implement certain methods, or add methods: \texttt{abc.ABCMeta} prevents instantiating a class whose abstract methods are not overridden, and ORMs such as Django’s use metaclasses to turn class attributes into fields. They can also log whenever a class is created, but they can make behaviour hard to find.
 
-\Needspace{13\baselineskip}
-Before writing a metaclass, consider a class decorator, \texttt{\_\_init\_subclass\_\_}, a factory, or composition. These often handle one-class or subclass-registration needs with less hidden machinery. Multiple metaclasses can conflict when base classes require incompatible metaclass hierarchies.
+\begin{codeblock}
+\codeline{0.0em}{class AutoLogger(type):}
+\codeline{1.8em}{def \_\_new\_\_(mcls, name, bases, attrs):}
+\codeline{3.6em}{cls = super().\_\_new\_\_(mcls, name, bases, attrs)}
+\codeline{3.6em}{for attr\_name, attr\_val in attrs.items():}
+\codeline{5.4em}{if callable(attr\_val) and not attr\_name.startswith("\_\_"):}
+\codeline{7.2em}{def make\_wrapper(method):}
+\codeline{9.0em}{def wrapper(self, *args, **kwargs):}
+\codeline{10.8em}{print(f"Calling \{name\}.\{method.\_\_name\_\_\}")}
+\codeline{10.8em}{return method(self, *args, **kwargs)}
+\codeline{9.0em}{return wrapper}
+\codeline{7.2em}{setattr(cls, attr\_name, make\_wrapper(attr\_val))}
+\codeline{3.6em}{return cls}
+\codeline{0.0em}{}
+\codeline{0.0em}{class MyClass(metaclass=AutoLogger):}
+\codeline{1.8em}{def hello(self):}
+\codeline{3.6em}{print("Hello!")}
+\codeline{0.0em}{}
+\codeline{0.0em}{MyClass().hello()}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} automatic call logging}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Python reaches the end of the \texttt{class MyClass} body and calls \texttt{AutoLogger("MyClass", (), attrs)}, with \texttt{attrs} holding \texttt{hello}.
+\item \texttt{\_\_new\_\_} builds the class, then finds \texttt{hello}, which is callable and not a dunder name, and replaces it with a wrapper.
+\item \texttt{MyClass().hello()} runs the wrapper, which prints \texttt{Calling MyClass.hello}, then the original prints \texttt{Hello!}.
+\item Check: the logging came from the metaclass at class-creation time, and \texttt{MyClass} itself contains no logging code.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+Before writing a metaclass, consider a class decorator, \texttt{\_\_init\_subclass\_\_}, a factory, or composition. These often handle one-class or subclass-registration needs with less hidden machinery; \texttt{dataclasses} generate \texttt{\_\_init\_\_} and \texttt{\_\_repr\_\_} with a class decorator, not a metaclass. A metaclass runs only when a class is created, so it adds no cost per instance. Multiple metaclasses can conflict when base classes require incompatible metaclass hierarchies.
 
 \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
@@ -529,13 +745,13 @@ Metaclass & Class-object creation rules \\
 \item Name a simpler alternative for subclass registration.
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.3 Metaclasses” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “2.3 Metaclasses” under Answers at the end.}
 \end{recallbox}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{10\baselineskip}
-\section{9.4 Dynamic code and abstract syntax trees}
+\section{2.4 Dynamic code and abstract syntax trees}
 
 \Needspace{7\baselineskip}
 Runtime code generation is powerful but crosses a trust boundary and can make behaviour harder to inspect and test.
@@ -543,8 +759,11 @@ Runtime code generation is powerful but crosses a trust boundary and can make be
 \Needspace{9\baselineskip}
 \begin{plainbox}\textbf{In plain words:} \texttt{eval} evaluates an expression, \texttt{exec} executes statements, and \texttt{compile} turns source or an AST into a code object. An \textbf{abstract syntax tree} represents code by its grammatical structure.\end{plainbox}
 
-\Needspace{9\baselineskip}
-Use a data format, mapping or ordinary function dispatch when those solve the problem. If generating code is justified, construct and validate it deliberately. An AST avoids some fragile string-building errors, but compiling and executing an AST still runs code; it is not a sandbox for untrusted input.
+\Needspace{11\baselineskip}
+Python compiles source to bytecode; \texttt{exec} compiles a string and then runs it. For example, running \texttt{exec("def foo(x): return x*2", globals())} defines \texttt{foo}, and \texttt{foo(5)} then gives 10. Typical uses are plugin systems that load code from files or the network and formulas built as strings at run time; you can often use \texttt{types.FunctionType} or \texttt{type()} instead.
+
+\Needspace{10\baselineskip}
+Use a data format, mapping or ordinary function dispatch when those solve the problem. If generating code is justified, construct and validate it deliberately. An AST avoids some fragile string-building errors, but compiling and executing an AST still runs code; it is not a sandbox for untrusted input. The \texttt{ast} module can also analyse or transform code before it runs, as linters and code transformers do.
 
 \Needspace{10\baselineskip}
 Never evaluate arbitrary user text as Python. Restricting the globals dictionary does not turn Python execution into a secure sandbox. If the goal is a small expression language, define and parse that language explicitly, with permitted operations and bounded resources.
@@ -554,39 +773,110 @@ Never evaluate arbitrary user text as Python. Restricting the globals dictionary
 {\small Every step still belongs to an execution path. Parsing structure does not grant safety.}
 \end{equationcard}
 
+\begin{codeblock}
+\codeline{0.0em}{import ast}
+\codeline{0.0em}{}
+\codeline{0.0em}{\# AST for: lambda x: x ** 2}
+\codeline{0.0em}{expr = ast.Expression(}
+\codeline{1.8em}{body=ast.Lambda(}
+\codeline{3.6em}{args=ast.arguments(posonlyargs=[], args=[ast.arg(arg="x")], vararg=None,}
+\codeline{12.15em}{kwonlyargs=[], kw\_defaults=[], defaults=[]),}
+\codeline{3.6em}{body=ast.BinOp(left=ast.Name("x", ast.Load()), op=ast.Pow(),}
+\codeline{10.35em}{right=ast.Constant(2))))}
+\codeline{0.0em}{ast.fix\_missing\_locations(expr) \# not on the slide; compile fails without it}
+\codeline{0.0em}{code\_obj = compile(expr, filename="\ensuremath{<}ast\ensuremath{>}", mode="eval")}
+\codeline{0.0em}{f = eval(code\_obj)}
+\codeline{0.0em}{print(f(4)) \# 16}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Creating a class with \texttt{type}}
+
+\Needspace{7\baselineskip}
+The built-in \texttt{type} has two uses: \texttt{type(obj)} returns a type, and \texttt{type(name, bases, dict)} creates a class, where \texttt{name} is a string, \texttt{bases} a tuple of base classes and \texttt{dict} the attributes. When you write a \texttt{class} statement, Python calls \texttt{type} (or the named metaclass) for you. This is cleaner and safer than generating class source for \texttt{exec}, and it suits classes built from input, such as one class per database table, mixins, or class factories.
+
+\begin{codeblock}
+\codeline{0.0em}{attrs = \{"greet": lambda self: f"Hello from \{self.\_\_class\_\_.\_\_name\_\_\}!"\}}
+\codeline{0.0em}{DynamicClass = type("DynamicClass", (object,), attrs)}
+\codeline{0.0em}{print(DynamicClass().greet()) \# Hello from DynamicClass!}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} from tree to function}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The tree has an \texttt{Expression} holding a \texttt{Lambda} whose body is \texttt{BinOp(Name("x"), Pow, Constant(2))}: the shape of \texttt{lambda x: x ** 2}.
+\item A hand-built tree carries no line numbers, so \texttt{ast.fix\_missing\_locations} fills them in before \texttt{compile}.
+\item \texttt{compile(..., mode="eval")} gives a code object, and \texttt{eval} of it returns the function.
+\item Calling it: \texttt{f(4) = 4 ** 2 = 16}. Check: leaving out the fix raises \texttt{TypeError: required field "lineno" missing from expr}.
+\end{enumerate}
+\end{workedbox}
+
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} “It is an AST, so it is safe.” Structure helps transformation; it does not remove execution authority.\end{notebox}
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} A calculator accepts \texttt{eval(user\_text)} because the interface asks for arithmetic only. The input remains arbitrary Python code. Parse a deliberately limited grammar instead.\end{notebox}
 
-\Needspace{9\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What is the main difference between \texttt{eval} and \texttt{exec}?
 \item Why is an AST not a sandbox?
+\item What do the three arguments of \texttt{type(name, bases, dict)} mean?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.4 Dynamic code and abstract syntax trees” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “2.4 Dynamic code and abstract syntax trees” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{9\baselineskip}
-\section{9.5 Instrumentation and monkey patching}
+\section{2.5 Code instrumentation and monkey patching}
 
 \Needspace{6\baselineskip}
 Instrumentation observes or changes behaviour at runtime; patching can help in tests but creates order-dependent global state.
 
-\Needspace{8\baselineskip}
+\Needspace{10\baselineskip}
 \begin{plainbox}\textbf{In plain words:} Instrumentation adds observation such as timing or tracing. A \textbf{monkey patch} replaces an existing attribute or callable while the program is running.\end{plainbox}
 
-\Needspace{9\baselineskip}
-A patch can be useful to isolate a dependency in a test or to work around a temporary defect. Patch the name where the code under test looks it up, scope the replacement to a context manager or fixture, and restore it afterwards. A method patched on a class should be a function with the expected binding behaviour.
+\Needspace{12\baselineskip}
+Functions and methods are attributes of modules and class objects, so they can be rebound at any time, and classes can be changed after definition. \texttt{setattr} patches attributes generically. A patch can be useful to isolate a dependency in a test, to work around a temporary defect in a third-party library, or to instrument calls: OpenTelemetry patches library functions such as HTTP client methods to record traces, and gevent patches the standard library for asynchronous I/O.
 
 \Needspace{10\baselineskip}
-Long-lived patches can depend on import order, collide with other patches, bypass invariants, and surprise code that holds an earlier reference. Prefer a supported extension point, dependency injection, or a wrapper you own when the behaviour is part of normal product design.
+Patch the name where the code under test looks it up, scope the replacement to a context manager or fixture, and restore it afterwards. A method patched on a class should be a function with the expected binding behaviour. Apply the patch before the target is first used, and save the original first if the replacement must call it.
+
+\Needspace{6\baselineskip}
+Long-lived patches can depend on import order, collide with other patches, bypass invariants, break when a library upgrade changes its internals, and surprise code that holds an earlier reference. Prefer a supported extension point, dependency injection, or a wrapper you own when the behaviour is part of normal product design.
+
+\begin{codeblock}
+\codeline{0.0em}{class A:}
+\codeline{1.8em}{def func(self):}
+\codeline{3.6em}{print("Original func()")}
+\codeline{0.0em}{}
+\codeline{0.0em}{a = A()}
+\codeline{0.0em}{a.func() \# Original func()}
+\codeline{0.0em}{}
+\codeline{0.0em}{def monkey\_func(self):}
+\codeline{1.8em}{print("monkey\_f() is being called")}
+\codeline{0.0em}{}
+\codeline{0.0em}{A.func = monkey\_func \# replace the method on the class}
+\codeline{0.0em}{a2 = A()}
+\codeline{0.0em}{a2.func() \# monkey\_f() is being called}
+\codeline{0.0em}{a.func() \# also monkey\_f() is being called}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} patching a class}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Before the patch, \texttt{a.func()} finds \texttt{func} on class \texttt{A} and prints \texttt{Original func()}.
+\item \texttt{A.func = monkey\_func} rebinds the name on the class object, not on any instance.
+\item A new instance \texttt{a2} looks up \texttt{func} on \texttt{A} and gets the new function.
+\item The old instance \texttt{a} also looks it up on \texttt{A} at call time, so it too prints \texttt{monkey\_f() is being called}. Check: the method is not copied into instances.
+\end{enumerate}
+\end{workedbox}
 
 \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
@@ -595,41 +885,121 @@ Long-lived patches can depend on import order, collide with other patches, bypas
 \texttt{import transport}, then \texttt{transport.send} & \texttt{transport.send} \\
 \bottomrule\end{tabularx}\end{center}
 
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{Metaprogramming in other languages}
+
+\Needspace{14\baselineskip}
+Python’s metaprogramming is mostly run-time reflection. Rust uses macros that write code at compile time (declarative \texttt{macro\_rules!} and procedural macros that work on the syntax tree) and has no run-time \texttt{eval} or reflection. Go has reflection through the \texttt{reflect} package, has had generics since 1.18 but no macros, and prefers code generation outside the language (\texttt{go:generate}); reflection is used sparingly, for example to marshal JSON. Java has a run-time reflection API, dynamic class loading, bytecode libraries (ASM, ByteBuddy) and compile-time annotation processing (as in JPA or Lombok); it has no \texttt{eval} for Java source text. Haskell has Template Haskell, which runs Haskell at compile time to produce Haskell code, while its type classes and generics cover many other uses. Python is easy and flexible at run-time cost; Rust and Haskell push the work to compile time, and Java and Go confine it to controlled frameworks or minimal reflection.
+
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} Patching \texttt{library.fetch} does not affect code that already imported and bound \texttt{fetch} into another module.\end{notebox}
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{notebox}\textbf{Near miss:} A test patches a global function and forgets to restore it. Later tests pass alone but fail in a suite depending on execution order. Use a scoped patch and verify cleanup.\end{notebox}
 
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item Where should a dependency usually be patched in a unit test?
 \item Why keep a monkey patch scoped?
+\item After \texttt{A.func = new\_function}, does an instance created earlier use the new function?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.5 Instrumentation and monkey patching” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “2.5 Code instrumentation and monkey patching” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
 \Needspace{9\baselineskip}
-\section{9.6 Debugging and testing}
+\section{3.1 Debugging and testing}
 
 \Needspace{6\baselineskip}
 Reliable fixes begin with a repeatable failure and end with a test that would have caught it.
 
-\Needspace{10\baselineskip}
 \begin{plainbox}\textbf{In plain words:} A test states what must hold; a debugger or trace helps show where execution diverges. Start with the smallest observation that distinguishes the expected result from the actual one.\end{plainbox}
 
+\begin{keepsection}
 \Needspace{11\baselineskip}
-In pytest, fixtures provide reusable setup and cleanup; parametrisation runs a case over explicit inputs. Property-based tools such as Hypothesis generate examples from a stated invariant and shrink failures. Mocks isolate external effects, while autospec can catch calls that do not match the real interface. Avoid mocks when they merely copy the implementation instead of checking a useful boundary.
+\subsection{pytest and Hypothesis}
 
+\Needspace{8\baselineskip}
+In pytest, \textbf{fixtures} provide reusable setup and cleanup: a fixture that uses \texttt{yield} runs its teardown after the test, its scope can be function, class, module or session, and \texttt{autouse} injects it without being named. \texttt{@pytest.mark.parametrize} runs one test over several input sets, and it combines with fixtures for data-driven tests. \textbf{Markers} label tests: define custom ones such as \texttt{integration} or \texttt{slow} in \texttt{pytest.ini}, and use \texttt{skip} or \texttt{xfail} to skip or expect a failure conditionally.
+
+\begin{codeblock}
+\codeline{0.0em}{@pytest.fixture(scope="module")}
+\codeline{0.0em}{def db\_conn():}
+\codeline{1.8em}{conn = connect\_db()}
+\codeline{1.8em}{yield conn}
+\codeline{1.8em}{conn.close()}
+\codeline{0.0em}{}
+\codeline{0.0em}{@pytest.mark.parametrize("x,y,expected", [(1, 2, 3), (5, 7, 12)])}
+\codeline{0.0em}{def test\_add(db\_conn, x, y, expected):}
+\codeline{1.8em}{assert add(x, y) == expected}
+\end{codeblock}
+
+\Needspace{5\baselineskip}
+Property-based tools such as \textbf{Hypothesis} state a property with \texttt{@given} and a strategy from the \texttt{strategies} module, generate many cases automatically, and \textbf{shrink} a failure to a minimal failing example. They suit invariants over lists or strings.
+
+\begin{codeblock}
+\codeline{0.0em}{from hypothesis import given, strategies as st}
+\codeline{0.0em}{}
+\codeline{0.0em}{@given(st.lists(st.integers()), st.integers())}
+\codeline{0.0em}{def test\_sum\_appends(xs, y):}
+\codeline{1.8em}{original\_sum = sum(xs)}
+\codeline{1.8em}{xs.append(y)}
+\codeline{1.8em}{assert sum(xs) == original\_sum + y}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} one generated case}
 \Needspace{9\baselineskip}
-For async code, inspect task names and stacks, enable event-loop debug mode when appropriate, and make task exceptions visible. For threads, collect stack traces and reason about lock ownership and ordering. \texttt{faulthandler} can dump Python tracebacks. Coverage reports which code ran; it does not prove that assertions were strong.
+\begin{enumerate}
+\item Hypothesis might draw \texttt{xs = [3, 5]} and \texttt{y = 2}.
+\item \texttt{original\_sum = 3 + 5 = 8}; after \texttt{xs.append(2)} the list is \texttt{[3, 5, 2]}.
+\item \texttt{sum(xs) = 10} and \texttt{original\_sum + y = 8 + 2 = 10}, so this case passes; Hypothesis repeats with many other lists.
+\item Check: for a broken property, say \texttt{sum(xs) == original\_sum}, the failure shrinks to something like \texttt{xs = []} and \texttt{y = 1}, a smallest counterexample.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{Mocks}
+
+\Needspace{6\baselineskip}
+Use \texttt{unittest.mock.patch} to replace objects or functions during a test, as a decorator or a context manager, for example \texttt{@patch("module.ClassName")}. \texttt{autospec} makes the mock match the real object’s signature, so invalid calls are caught. A spy, \texttt{Mock(wraps=original)}, calls the real implementation while recording the calls.
+
+\begin{codeblock}
+\codeline{0.0em}{from unittest.mock import patch}
+\codeline{0.0em}{}
+\codeline{0.0em}{@patch("mymodule.ExternalService")}
+\codeline{0.0em}{def test\_service(mock\_service):}
+\codeline{1.8em}{mock\_service.return\_value.get\_data.return\_value = 42}
+\codeline{1.8em}{result = mymodule.call\_service()}
+\codeline{1.8em}{mock\_service.assert\_called\_once()}
+\codeline{1.8em}{assert result == 42}
+\end{codeblock}
+
+Avoid mocks when they merely copy the implementation instead of checking a useful boundary.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{Debugging asyncio and threads}
+
+For async code, \texttt{asyncio.all\_tasks()} and \texttt{task.get\_stack()} show where coroutines are paused or where an exception occurred. Debug mode, \texttt{loop.set\_debug(True)}, reports slow callbacks and exceptions that were never retrieved; it adds overhead, so use it while developing. \texttt{threading.settrace(func)} installs a trace function for threads started afterwards, for example to log calls. \texttt{faulthandler} dumps Python tracebacks: \texttt{enable()} does so on a fatal crash, \texttt{dump\_traceback\_later(timeout)} does so if a program is still running after a timeout, which exposes a hang or deadlock, and \texttt{dump\_traceback()} dumps at the moment it is called. For threads, also reason about lock ownership and ordering.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Coverage, CI and tox}
+
+\Needspace{10\baselineskip}
+Coverage, measured with \texttt{coverage.py} or \texttt{pytest --cov=myproj}, reports which code ran; it does not prove that assertions were strong. Continuous integration runs the tests on every change: check out the code, set up Python, install pytest and pytest-cov, then run \texttt{pytest --cov=myproj}. \texttt{tox} runs the suite across several environments, listed in \texttt{tox.ini} with an \texttt{envlist} and the \texttt{commands} to run, to simulate a test matrix of Python versions and dependencies.
 
 \Needspace{13\baselineskip}
-Use CI to run tests on supported Python versions and dependency configurations. The lecture’s Python 3.8 and 3.9 matrix is obsolete: both releases are end-of-life. Choose a current supported range for the project and pin that policy in its tooling, using the Python version status.
+The lecture’s Python 3.8 and 3.9 matrix is obsolete: both releases are end-of-life. Choose a current supported range for the project and pin that policy in its tooling, using the Python version status.
 
 \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
@@ -638,6 +1008,14 @@ Failing minimal test & Reproduces a behaviour & Its root cause \\
 Coverage report & Which code executed & Whether assertions are strong \\
 Task/thread stack & Where work is paused or blocked & Whether the program’s intended invariant is correct \\
 \bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Testing tools in other languages}
+
+\Needspace{8\baselineskip}
+Go: \texttt{go test -race} detects data races; benchmarks are functions \texttt{func BenchmarkX(b *testing.B)}; table-driven tests loop over a slice of input and expected-output structs and run each with \texttt{t.Run}. Java: Mockito supplies mocks (\texttt{@Mock}, \texttt{@InjectMocks}), and JUnit 5 provides parameterised tests with \texttt{@ParameterizedTest} and \texttt{@CsvSource} or \texttt{@MethodSource}. Rust: \texttt{\#[test]} functions run under \texttt{cargo test}, and the \texttt{proptest} crate gives property testing like Hypothesis.
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Trap:} High line coverage means every important behaviour has been tested.\end{notebox}
@@ -645,16 +1023,18 @@ Task/thread stack & Where work is paused or blocked & Whether the program’s in
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} A mock returns the expected value for any call, including invalid arguments. Use a spec or a small integration test to verify the real boundary.\end{notebox}
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{recallbox}{Recall without looking}
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item What extra information does property-based testing provide beyond one example?
 \item What does coverage fail to establish?
+\item Which \texttt{faulthandler} call exposes a hang after 10 seconds?
 \end{enumerate}
 
-\nopagebreak[4]{\small\itshape Answers: see “9.6 Debugging and testing” under Answers at the end.}
+\nopagebreak[4]{\small\itshape Answers: see “3.1 Debugging and testing” under Answers at the end.}
 \end{recallbox}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -684,11 +1064,11 @@ Generate or execute code & Ordinary dispatch or constrained parser first & Trust
 
 \Needspace{12\baselineskip}
 \begin{enumerate}
-\item Route a workload: classify CPU versus I/O, shared versus isolated data, then compare setup and communication costs. \hfill{\small\color{FAUblue}§8.1–8.5}
-\item Trace a coroutine schedule around every \texttt{await} and mark which invariants remain true at each suspension. \hfill{\small\color{FAUblue}§8.3}
-\item Expand a decorated definition into the equivalent rebinding, then trace nested wrapper order and return value. \hfill{\small\color{FAUblue}§9.2}
-\item Trace class creation from name, bases and namespace through the metaclass hook. \hfill{\small\color{FAUblue}§9.3}
-\item Turn a flaky report into a minimal reproduction, a likely cause, a regression test and a measured fix. \hfill{\small\color{FAUblue}§9.6}
+\item Route a workload: classify CPU versus I/O, shared versus isolated data, then compare setup and communication costs. \hfill{\small\color{FAUblue}§1.1–1.5}
+\item Trace a coroutine schedule around every \texttt{await} and mark which invariants remain true at each suspension. \hfill{\small\color{FAUblue}§1.3}
+\item Expand a decorated definition into the equivalent rebinding, then trace nested wrapper order and return value. \hfill{\small\color{FAUblue}§2.2}
+\item Trace class creation from name, bases and namespace through the metaclass hook. \hfill{\small\color{FAUblue}§2.3}
+\item Turn a flaky report into a minimal reproduction, a likely cause, a regression test and a measured fix. \hfill{\small\color{FAUblue}§3.1}
 \end{enumerate}
 \end{keepsection}
 
@@ -716,7 +1096,7 @@ Generate or execute code & Ordinary dispatch or constrained parser first & Trust
 \section{Mixed practice}
 
 \Needspace{7\baselineskip}
-24 mixed problems. Constants: use the stated runtime and do not assume a particular scheduler interleaving unless the prompt says so.
+30 mixed problems. Constants: use the stated runtime and do not assume a particular scheduler interleaving unless the prompt says so.
 
 \begin{enumerate}
 \item Module \texttt{client} used \texttt{from transport import send}. Your test patches \texttt{transport.send}. Why may the client still call the original?
@@ -743,9 +1123,16 @@ Generate or execute code & Ordinary dispatch or constrained parser first & Trust
 \item Hypothesis reports a long failing list and then reduces it. What is the reduced value for?
 \item A calculator passes user text to \texttt{eval} after removing spaces. Is this a safe allowlist?
 \item An AST has been checked to contain a lambda. Does compiling it guarantee no dangerous behaviour?
+\item The lecture’s \texttt{multiprocessing.Process} listing is saved as a script and run on macOS without an \texttt{if \_\_name\_\_ == "\_\_main\_\_":} guard. What goes wrong, and what is the fix?
+\item Two coroutines run under \texttt{asyncio.gather} and sleep for 2 s and 3 s. Give the total time, and the total if they ran one after the other.
+\item The lecture’s \texttt{log\_calls} decorator wraps \texttt{add(x, y)}. What two lines does \texttt{add(3, 4)} print, and what does the call return?
+\item After \texttt{a = A()}, the class attribute is replaced with \texttt{A.func = monkey\_func}. Which function does \texttt{a.func()} call?
+\item A hand-built \texttt{ast.Expression} for \texttt{lambda x: x ** 2} makes \texttt{compile(expr, "\ensuremath{<}ast\ensuremath{>}", "eval")} raise \texttt{TypeError: required field "lineno" missing from expr}. What call fixes it, and what is \texttt{f(4)} afterwards?
+\item A program hangs only sometimes. Which \texttt{faulthandler} function prints every thread’s stack if it is still running after 10 s, and which call covers a fatal crash?
 \end{enumerate}
 
 \nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
 
 \begin{keepsection}
 \section{Exam-style problems}
@@ -788,17 +1175,22 @@ A framework discovers plugin classes and wraps each plugin’s \texttt{run} meth
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{18\baselineskip}
+\Needspace{32\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{15\baselineskip}
-These points were checked against the rendered lecture slides and current official Python documentation.
+\Needspace{32\baselineskip}
+These points were checked on the rendered slides, by running the code in Python 3, and against the official Python documentation.
 
-\Needspace{12\baselineskip}
+\Needspace{30\baselineskip}
 \begin{itemize}
-\item \textbf{Slide 3, GIL and parallelism.} The statement that only separate processes achieve parallelism is too broad for CPython: optional free-threaded builds allow Python threads to run in parallel. The later slides mention this direction, but do not qualify the broad claim. The Python 3.14 documentation describes the optional build. \hfill{\small\color{FAUblue}§8.2}
-\item \textbf{Slide 14, async locking.} The claim that locks are unnecessary because tasks only switch at awaits is too broad. An invariant can be interrupted across an await; the asyncio documentation provides a task lock for shared resources. \hfill{\small\color{FAUblue}§8.3}
-\item \textbf{Slides 53–54, Python version matrix.} The sample CI/tox targets Python 3.8 and 3.9; both are end-of-life according to the Python version status. Select maintained versions for a live project matrix. \hfill{\small\color{FAUblue}§9.6}
+\item \textbf{Error \ensuremath{\cdot} slide 3.} “In Python, only separate processes achieve true parallelism across cores” holds for the default GIL build only. Slide 10 itself describes an optional no-GIL build, and since Python 3.12 an interpreter can have its own GIL (free-threading documentation). \hfill{\small\color{FAUblue}§1.2}
+\item \textbf{Error \ensuremath{\cdot} slide 8.} “Two Python threads cannot execute Python code simultaneously in the same process” and “they time-slice on one core” are too strong. The GIL belongs to an interpreter, so interpreters in one process can run in parallel, and a thread waiting for its turn may be placed on any core. \hfill{\small\color{FAUblue}§1.2}
+\item \textbf{Error \ensuremath{\cdot} slide 7.} The \texttt{multiprocessing.Process} listing has no \texttt{if \_\_name\_\_ == "\_\_main\_\_":} guard. Run as printed it fails with \texttt{RuntimeError} where the start method is spawn or forkserver (macOS, Windows, and Linux from Python 3.14; checked on macOS). \hfill{\small\color{FAUblue}§1.1}
+\item \textbf{Uncertain \ensuremath{\cdot} slides 28, 32 and 38.} The rendered listings read \texttt{wrapper(*args, kwargs)} and the comment “x2”, which probably means \texttt{**kwargs} and \texttt{x ** 2} with the double star lost in typesetting. As printed, \texttt{add(3, 4)} would fail, so the guide uses \texttt{**kwargs}. \hfill{\small\color{FAUblue}§2.2}
+\item \textbf{Error \ensuremath{\cdot} slide 38.} The hand-built AST has no line numbers, so \texttt{compile} raises \texttt{TypeError: required field "lineno" missing from expr}. Adding \texttt{ast.fix\_missing\_locations(expr)} before \texttt{compile} gives the printed 16. \hfill{\small\color{FAUblue}§2.4}
+\item \textbf{Error \ensuremath{\cdot} slide 41.} \texttt{new\_func} calls \texttt{original\_func}, a name the snippet never defines, so it raises \texttt{NameError}. If the name meant \texttt{some\_module.original\_func}, it would call itself forever; save the original before patching. \hfill{\small\color{FAUblue}§2.5}
+\item \textbf{Uncertain \ensuremath{\cdot} slide 52.} \texttt{faulthandler.dump\_traceback()} dumps once, when called; it does not by itself catch a crash or a deadlock. The slide probably means \texttt{faulthandler.enable()} for crashes and \texttt{dump\_traceback\_later(timeout)} for hangs (faulthandler documentation). \hfill{\small\color{FAUblue}§3.1}
+\item \textbf{Error \ensuremath{\cdot} slides 53–54.} The sample CI and tox files target Python 3.8 and 3.9, which are end-of-life according to the Python version status. Select maintained versions for a live project matrix. \hfill{\small\color{FAUblue}§3.1}
 \end{itemize}
 \end{keepsection}
 
@@ -810,18 +1202,18 @@ These points were checked against the rendered lecture slides and current offici
 Tick a skill only in a later session, at least one day after studying, when you can demonstrate it without notes.
 
 \begin{itemize}
-\item $\mdlgwhtsquare$\ Choose threads or processes from sharing and workload. (2, 4, 6, exam 1)
+\item $\mdlgwhtsquare$\ Choose threads or processes from sharing and workload. (2, 4, 6, 25, exam 1)
 \item $\mdlgwhtsquare$\ Explain the GIL for default and free-threaded CPython. (4, 10, exam 1)
-\item $\mdlgwhtsquare$\ Trace task suspension and shared invariants. (8, 12)
+\item $\mdlgwhtsquare$\ Trace task suspension and shared invariants. (8, 12, 26)
 \item $\mdlgwhtsquare$\ Compare concurrency models without overclaiming. (14)
 \item $\mdlgwhtsquare$\ Recognise deadlock and transfer costs. (6, 15)
 \item $\mdlgwhtsquare$\ Use introspection with its limits. (16)
-\item $\mdlgwhtsquare$\ Expand and trace a decorator. (17, 19, exam 2)
+\item $\mdlgwhtsquare$\ Expand and trace a decorator. (17, 19, 27, exam 2)
 \item $\mdlgwhtsquare$\ Choose a class hook before a metaclass. (20, 21, exam 2)
-\item $\mdlgwhtsquare$\ Explain dynamic-code trust boundaries. (23, 24, exam 2)
-\item $\mdlgwhtsquare$\ Scope a monkey patch at the lookup site. (1, 3, exam 2)
-\item $\mdlgwhtsquare$\ Use fixtures, properties, mocks and coverage appropriately. (5, 7, 9, 11, 18, 22)
-\item $\mdlgwhtsquare$\ Reduce a flaky failure to a regression test. (13, exam 2)
+\item $\mdlgwhtsquare$\ Explain dynamic-code trust boundaries. (23, 24, 29, exam 2)
+\item $\mdlgwhtsquare$\ Scope a monkey patch at the lookup site. (1, 3, 28, exam 2)
+\item $\mdlgwhtsquare$\ Use fixtures, properties, mocks and coverage appropriately. (5, 7, 9, 11, 18, 22, 30)
+\item $\mdlgwhtsquare$\ Reduce a flaky failure to a regression test. (13, 30, exam 2)
 \item $\mdlgwhtsquare$\ Rebuild all five derivations listed above. (Derive it cold)
 \item $\mdlgwhtsquare$\ Complete both multi-part problems closed-book. (Exam-style problems)
 \end{itemize}
@@ -834,43 +1226,46 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \Needspace{12\baselineskip}
 \begin{enumerate}
-\item I/O-bound work can progress while another task waits. \hfill{\small\color{FAUblue}§8.1–8.3}
-\item It suspends the current task while the awaited operation is incomplete, allowing other tasks or I/O to run. \hfill{\small\color{FAUblue}§8.3}
-\item No. Since Python 3.13 there are optional free-threaded builds; Python 3.14 officially supports them, while the ordinary build still has the GIL. \hfill{\small\color{FAUblue}§8.2}
-\item Usually a replacement callable that wraps or otherwise changes the original function. \hfill{\small\color{FAUblue}§9.2}
-\item How a class object is created. \hfill{\small\color{FAUblue}§9.3}
-\item Its source may be unavailable, for example for built-ins or dynamically created code. \hfill{\small\color{FAUblue}§9.1}
+\item I/O-bound work can progress while another task waits. \hfill{\small\color{FAUblue}§1.1–1.3}
+\item It suspends the current task while the awaited operation is incomplete, allowing other tasks or I/O to run. \hfill{\small\color{FAUblue}§1.3}
+\item No. Since Python 3.13 there are optional free-threaded builds; Python 3.14 officially supports them, while the ordinary build still has the GIL. \hfill{\small\color{FAUblue}§1.2}
+\item Usually a replacement callable that wraps or otherwise changes the original function. \hfill{\small\color{FAUblue}§2.2}
+\item How a class object is created. \hfill{\small\color{FAUblue}§2.3}
+\item Its source may be unavailable, for example for built-ins or dynamically created code. \hfill{\small\color{FAUblue}§2.1}
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{8.1 Threads and processes}
+\begin{keepsection}\subsection{1.1 Threads and processes}
 
-\Needspace{5\baselineskip}
+\Needspace{7\baselineskip}
 \begin{enumerate}
 \item Threads in one process share its address space, though each thread has its own execution state.
 \item Startup and memory costs, plus communication or data-serialisation costs.
+\item macOS starts child processes with spawn, which imports the main module again; without the guard each child would try to start more children.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{8.2 The Global Interpreter Lock}
+\begin{keepsection}\subsection{1.2 The Global Interpreter Lock}
 
-\Needspace{5\baselineskip}
+\Needspace{7\baselineskip}
 \begin{enumerate}
 \item No. It is an officially supported optional build; the ordinary build remains GIL-enabled.
 \item It may release the GIL while native code runs; actual parallelism depends on the library and build.
+\item It protects reference counting and other interpreter memory management from races between threads. It keeps CPython simple, keeps single-threaded code fast and suits C extensions.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{8.3 Asyncio and cooperative concurrency}
+\begin{keepsection}\subsection{1.3 Asyncio and cooperative concurrency}
 
-\Needspace{5\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item It suspends that task and lets the event loop run other ready tasks or I/O.
 \item When an invariant spans a suspension point and another task could observe or change the shared state.
+\item About 3 s, the longer wait, because the waits overlap; sequentially it would be 5 s.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{8.4 Concurrency models in other languages}
+\begin{keepsection}\subsection{1.4 Concurrency models in other languages}
 
 \Needspace{5\baselineskip}
 \begin{enumerate}
@@ -879,16 +1274,17 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{8.5 Use cases and concurrency pitfalls}
+\begin{keepsection}\subsection{1.5 Use cases and concurrency pitfalls}
 
-\Needspace{4\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item Tasks can hold one lock while waiting for another held by the other task, forming a cycle.
 \item Startup and data-transfer/serialisation time as well as the calculation.
+\item A thread switch can fall between the read and the write, so two threads write values computed from the same old number.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.1 Introspection}
+\begin{keepsection}\subsection{2.1 Introspection}
 
 \Needspace{4\baselineskip}
 \begin{enumerate}
@@ -897,16 +1293,17 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.2 Decorators}
+\begin{keepsection}\subsection{2.2 Decorators}
 
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item The name is bound to the object returned by the decorator, often a wrapper.
 \item It copies useful metadata from the wrapped function and records the wrapped object.
+\item \texttt{f = retry(n=3)(f)}: the call \texttt{retry(n=3)} returns the decorator, which is then applied to \texttt{f}.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.3 Metaclasses}
+\begin{keepsection}\subsection{2.3 Metaclasses}
 
 \Needspace{4\baselineskip}
 \begin{enumerate}
@@ -915,30 +1312,33 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.4 Dynamic code and abstract syntax trees}
+\begin{keepsection}\subsection{2.4 Dynamic code and abstract syntax trees}
 
-\Needspace{5\baselineskip}
+\Needspace{7\baselineskip}
 \begin{enumerate}
 \item \texttt{eval} evaluates an expression and returns its value; \texttt{exec} executes statements.
 \item It can still be compiled and executed, so the generated program retains its authority to perform operations.
+\item The new class’s name as a string, a tuple of its base classes, and a dictionary of its attributes and methods.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.5 Instrumentation and monkey patching}
+\begin{keepsection}\subsection{2.5 Code instrumentation and monkey patching}
 
-\Needspace{4\baselineskip}
+\Needspace{6\baselineskip}
 \begin{enumerate}
 \item At the name lookup site used by the code under test.
 \item To restore global state and prevent import-order or test-order effects.
+\item Yes. Method lookup happens on the class at call time, so earlier instances see the change as well.
 \end{enumerate}
 
 \end{keepsection}
-\begin{keepsection}\subsection{9.6 Debugging and testing}
+\begin{keepsection}\subsection{3.1 Debugging and testing}
 
-\Needspace{4\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
 \item It explores many generated inputs and can shrink a failure to a smaller counterexample.
 \item It does not show that the tests asserted the right behaviour or exercised meaningful cases.
+\item \texttt{dump\_traceback\_later(10)}; \texttt{enable()} covers crashes and \texttt{dump\_traceback()} dumps immediately.
 \end{enumerate}
 
 \end{keepsection}
@@ -946,42 +1346,48 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \Needspace{16\baselineskip}
 \begin{enumerate}
-\item A thread waiting for I/O does not need to hold the interpreter while another thread can progress. The gain is overlapping waits, not parallel Python-bytecode execution. \hfill{\small\color{FAUblue}§8.1–8.2}
-\item Tasks can interleave at suspension points. If shared state is temporarily inconsistent across an await, another task can observe or change it. \hfill{\small\color{FAUblue}§8.3}
-\item Worker startup and moving data to and from processes can cost more than the saved calculation time. \hfill{\small\color{FAUblue}§8.1, §8.5}
-\item A decorator is usually clearer when one function or class needs a wrapper at definition time. A metaclass is broader and controls class creation. \hfill{\small\color{FAUblue}§9.2–9.3}
-\item An AST represents structure, but it can still compile into executable operations with the authority of the process. \hfill{\small\color{FAUblue}§9.4}
-\item A mock is less useful when it accepts invalid calls or mirrors implementation details instead of testing a meaningful boundary. \hfill{\small\color{FAUblue}§9.6}
+\item A thread waiting for I/O does not need to hold the interpreter while another thread can progress. The gain is overlapping waits, not parallel Python-bytecode execution. \hfill{\small\color{FAUblue}§1.1–1.2}
+\item Tasks can interleave at suspension points. If shared state is temporarily inconsistent across an await, another task can observe or change it. \hfill{\small\color{FAUblue}§1.3}
+\item Worker startup and moving data to and from processes can cost more than the saved calculation time. \hfill{\small\color{FAUblue}§1.1, §1.5}
+\item A decorator is usually clearer when one function or class needs a wrapper at definition time. A metaclass is broader and controls class creation. \hfill{\small\color{FAUblue}§2.2–2.3}
+\item An AST represents structure, but it can still compile into executable operations with the authority of the process. \hfill{\small\color{FAUblue}§2.4}
+\item A mock is less useful when it accepts invalid calls or mirrors implementation details instead of testing a meaningful boundary. \hfill{\small\color{FAUblue}§3.1}
 \end{enumerate}
 
 \end{keepsection}
 \begin{keepsection}\subsection{Mixed practice}
 
 \begin{enumerate}
-\item \texttt{client} already bound its own name \texttt{send}; patch the name where the code under test looks it up. \hfill{\small\color{FAUblue}§9.5}
-\item Threads or asyncio can overlap waits. Check whether the client API is blocking or asynchronous and whether rate limits/shared state need coordination. \hfill{\small\color{FAUblue}§8.1, §8.3, §8.5}
-\item Use a scoped patch context/decorator or a fixture finaliser so cleanup runs when the scope exits. \hfill{\small\color{FAUblue}§9.5}
-\item No. The GIL serialises bytecode execution between threads in that build. \hfill{\small\color{FAUblue}§8.2}
-\item Only that those lines executed; coverage does not establish that expected behaviour was checked. \hfill{\small\color{FAUblue}§9.6}
-\item Serialising, copying or transferring the input and starting/scheduling work can dominate the calculation. \hfill{\small\color{FAUblue}§8.1, §8.5}
-\item \texttt{faulthandler} can dump tracebacks. \hfill{\small\color{FAUblue}§9.6}
-\item No pre-emptive task switch happens between ordinary statements in one task; tasks switch when the running task suspends. This does not generalise to threads or free-threaded execution. \hfill{\small\color{FAUblue}§8.3}
-\item An unrestricted mock may accept invalid method calls and signatures; autospec constrains the mock to the real interface. \hfill{\small\color{FAUblue}§9.6}
-\item No. Free-threaded execution uses an optional build; the ordinary build is still GIL-enabled, and extensions may enable the GIL. \hfill{\small\color{FAUblue}§8.2}
-\item No. Both are end-of-life; choose versions that remain supported and match the project’s users. \hfill{\small\color{FAUblue}§9.6}
-\item Another task may change inventory during the await. Keep the invariant within a protected operation, use an async lock, or redesign around a single owner/queue. \hfill{\small\color{FAUblue}§8.3}
-\item Capture the failure and runtime conditions, reproduce it, reduce the case, inspect the relevant task and thread state, form one hypothesis, then add a regression test and rerun it. \hfill{\small\color{FAUblue}§8.5, §9.6}
-\item Goroutines are scheduled by the Go runtime; channels communicate values. Shared memory still requires safe coordination. \hfill{\small\color{FAUblue}§8.4}
-\item A deadlock cycle. Enforce a consistent acquisition order or restructure ownership. \hfill{\small\color{FAUblue}§8.5}
-\item It raises \texttt{TypeError} for a built-in function because Python source is not available in the expected form. \hfill{\small\color{FAUblue}§9.1}
-\item \texttt{None}, because the wrapper itself has no return statement carrying the result. \hfill{\small\color{FAUblue}§9.2}
-\item It runs the same test logic against explicit input/expected-output cases. \hfill{\small\color{FAUblue}§9.6}
-\item \texttt{f = outer(inner(f))}; the decorator nearest the definition is applied first. \hfill{\small\color{FAUblue}§9.2}
-\item \texttt{\_\_init\_subclass\_\_} on a base class is often a simpler registration hook. \hfill{\small\color{FAUblue}§9.3}
-\item A newly created class named \texttt{Worker} with the listed base and namespace. \hfill{\small\color{FAUblue}§9.3}
-\item It is a smaller counterexample that still violates the property, making the defect easier to understand. \hfill{\small\color{FAUblue}§9.6}
-\item No. Whitespace removal does not restrict Python syntax or execution authority. Parse a small explicit expression grammar. \hfill{\small\color{FAUblue}§9.4}
-\item No. The accepted AST and its names or operations still need a safe, bounded execution model; an AST is not a sandbox. \hfill{\small\color{FAUblue}§9.4}
+\item \texttt{client} already bound its own name \texttt{send}; patch the name where the code under test looks it up. \hfill{\small\color{FAUblue}§2.5}
+\item Threads or asyncio can overlap waits. Check whether the client API is blocking or asynchronous and whether rate limits/shared state need coordination. \hfill{\small\color{FAUblue}§1.1, §1.3, §1.5}
+\item Use a scoped patch context/decorator or a fixture finaliser so cleanup runs when the scope exits. \hfill{\small\color{FAUblue}§2.5}
+\item No. Threads sharing one interpreter’s GIL run bytecode one at a time, though the OS may place them on different cores in turn. \hfill{\small\color{FAUblue}§1.2}
+\item Only that those lines executed; coverage does not establish that expected behaviour was checked. \hfill{\small\color{FAUblue}§3.1}
+\item Serialising, copying or transferring the input and starting/scheduling work can dominate the calculation. \hfill{\small\color{FAUblue}§1.1, §1.5}
+\item \texttt{faulthandler} can dump tracebacks. \hfill{\small\color{FAUblue}§3.1}
+\item No pre-emptive task switch happens between ordinary statements in one task; tasks switch when the running task suspends. This does not generalise to threads or free-threaded execution. \hfill{\small\color{FAUblue}§1.3}
+\item An unrestricted mock may accept invalid method calls and signatures; autospec constrains the mock to the real interface. \hfill{\small\color{FAUblue}§3.1}
+\item No. Free-threaded execution uses an optional build; the ordinary build is still GIL-enabled, and extensions may enable the GIL. \hfill{\small\color{FAUblue}§1.2}
+\item No. Both are end-of-life; choose versions that remain supported and match the project’s users. \hfill{\small\color{FAUblue}§3.1}
+\item Another task may change inventory during the await. Keep the invariant within a protected operation, use an async lock, or redesign around a single owner/queue. \hfill{\small\color{FAUblue}§1.3}
+\item Capture the failure and runtime conditions, reproduce it, reduce the case, inspect the relevant task and thread state, form one hypothesis, then add a regression test and rerun it. \hfill{\small\color{FAUblue}§1.5, §3.1}
+\item Goroutines are scheduled by the Go runtime; channels communicate values. Shared memory still requires safe coordination. \hfill{\small\color{FAUblue}§1.4}
+\item A deadlock cycle. Enforce a consistent acquisition order or restructure ownership. \hfill{\small\color{FAUblue}§1.5}
+\item It raises \texttt{TypeError} for a built-in function because Python source is not available in the expected form. \hfill{\small\color{FAUblue}§2.1}
+\item \texttt{None}, because the wrapper itself has no return statement carrying the result. \hfill{\small\color{FAUblue}§2.2}
+\item It runs the same test logic against explicit input/expected-output cases. \hfill{\small\color{FAUblue}§3.1}
+\item \texttt{f = outer(inner(f))}; the decorator nearest the definition is applied first. \hfill{\small\color{FAUblue}§2.2}
+\item \texttt{\_\_init\_subclass\_\_} on a base class is often a simpler registration hook. \hfill{\small\color{FAUblue}§2.3}
+\item A newly created class named \texttt{Worker} with the listed base and namespace. \hfill{\small\color{FAUblue}§2.3}
+\item It is a smaller counterexample that still violates the property, making the defect easier to understand. \hfill{\small\color{FAUblue}§3.1}
+\item No. Whitespace removal does not restrict Python syntax or execution authority. Parse a small explicit expression grammar. \hfill{\small\color{FAUblue}§2.4}
+\item No. The accepted AST and its names or operations still need a safe, bounded execution model; an AST is not a sandbox. \hfill{\small\color{FAUblue}§2.4}
+\item Spawn, the start method on macOS, imports the main module again in each child, so the unguarded script tries to start processes during bootstrapping and Python raises \texttt{RuntimeError}. Put the process-starting code under \texttt{if \_\_name\_\_ == "\_\_main\_\_":}. \hfill{\small\color{FAUblue}§1.1}
+\item About 3 s, the longer wait, because the sleeps overlap; one after the other it is 2 + 3 = 5 s. \hfill{\small\color{FAUblue}§1.3}
+\item \texttt{Calling add with (3, 4), \{\}} and then \texttt{add returned 7}. The wrapper returns \texttt{result}, so the call returns 7. \hfill{\small\color{FAUblue}§2.2}
+\item The new function, so it prints \texttt{monkey\_f() is being called}. Method lookup happens on the class at call time, so instances created earlier see the patch too. \hfill{\small\color{FAUblue}§2.5}
+\item \texttt{ast.fix\_missing\_locations(expr)} before \texttt{compile} fills in the missing line numbers; then \texttt{f(4) = 4 ** 2 = 16}. \hfill{\small\color{FAUblue}§2.4}
+\item \texttt{dump\_traceback\_later(10)} dumps every thread’s stack after 10 s; \texttt{enable()} dumps on a fatal crash. \hfill{\small\color{FAUblue}§3.1}
 \end{enumerate}
 
 \end{keepsection}
@@ -989,10 +1395,10 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \Needspace{13\baselineskip}
 \begin{enumerate}
-\item Downloads are I/O-bound; normalisation is CPU-bound. Threads or asyncio can overlap downloads; the CPU stage may use a process pool or native implementation if measurement justifies transfer costs. \hfill{\small\color{FAUblue}§8.1, §8.3, §8.5}
-\item No. In the default build, the GIL serialises Python bytecode between threads. Processes or suitable native code are alternatives. \hfill{\small\color{FAUblue}§8.2}
-\item Concurrent increments may lose updates. Use a lock around the whole update, one aggregator that owns the count, or return local counts and combine them. \hfill{\small\color{FAUblue}§8.1, §8.5}
-\item Check that the interpreter is actually a free-threaded build with the GIL disabled, and that C extensions/dependencies support free-threading without re-enabling the GIL. Also measure workload performance and test shared-state correctness. \hfill{\small\color{FAUblue}§8.2}
+\item Downloads are I/O-bound; normalisation is CPU-bound. Threads or asyncio can overlap downloads; the CPU stage may use a process pool or native implementation if measurement justifies transfer costs. \hfill{\small\color{FAUblue}§1.1, §1.3, §1.5}
+\item No. In the default build, threads sharing one interpreter’s GIL run Python bytecode one at a time. Processes or suitable native code are alternatives. \hfill{\small\color{FAUblue}§1.2}
+\item Concurrent increments may lose updates. Use a lock around the whole update, one aggregator that owns the count, or return local counts and combine them. \hfill{\small\color{FAUblue}§1.1, §1.5}
+\item Check that the interpreter is actually a free-threaded build with the GIL disabled, and that C extensions/dependencies support free-threading without re-enabling the GIL. Also measure workload performance and test shared-state correctness. \hfill{\small\color{FAUblue}§1.2}
 \end{enumerate}
 
 \end{keepsection}
@@ -1000,15 +1406,14 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \Needspace{11\baselineskip}
 \begin{enumerate}
-\item The decorator receives the function and returns a wrapper that is bound to \texttt{run}. Use \texttt{functools.wraps} to preserve metadata and identify the original callable. \hfill{\small\color{FAUblue}§9.2}
-\item Use a base class’s \texttt{\_\_init\_subclass\_\_} or a class decorator if it suffices. \hfill{\small\color{FAUblue}§9.3}
-\item An AST can still compile into executable code. Structural representation does not constrain what the resulting program can access or do. \hfill{\small\color{FAUblue}§9.4}
-\item Reproduce and minimise the failure; inspect task and thread stacks and order of patch setup; patch the transport name where the plugin looks it up; scope cleanup; add a deterministic regression test. \hfill{\small\color{FAUblue}§8.5, §9.5–9.6}
+\item The decorator receives the function and returns a wrapper that is bound to \texttt{run}. Use \texttt{functools.wraps} to preserve metadata and identify the original callable. \hfill{\small\color{FAUblue}§2.2}
+\item Use a base class’s \texttt{\_\_init\_subclass\_\_} or a class decorator if it suffices. \hfill{\small\color{FAUblue}§2.3}
+\item An AST can still compile into executable code. Structural representation does not constrain what the resulting program can access or do. \hfill{\small\color{FAUblue}§2.4}
+\item Reproduce and minimise the failure; inspect task and thread stacks and order of patch setup; patch the transport name where the plugin looks it up; scope cleanup; add a deterministic regression test. \hfill{\small\color{FAUblue}§1.5, §2.5–3.1}
 \end{enumerate}
 
 \end{keepsection}
 
-\vfill{\small Personal study guide based on “89a.pdf” (59 slides, 15 November 2025), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
-\end{keepsection}
+\vfill{\small Personal study guide based on “Lecture 89a.pdf” (59 slides, 15 November 2025), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
 
 \end{document}

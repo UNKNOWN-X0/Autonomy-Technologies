@@ -196,8 +196,14 @@ Rests on: a deliberate meaning for syntax.
 {\small \emph{Read it as: “attributes describe the object; methods define its operations”.}\par Data and behaviour belong together in one reusable type.}
 \end{equationcard}
 
-\Needspace{6\baselineskip}
+\Needspace{14\baselineskip}
 When implementing a type, decide what data represents it and what operations form its interface. When using the type, create instances and call those operations. A class groups related methods in one namespace, supports modular testing, and makes behaviour reusable.
+
+\Needspace{14\baselineskip}
+The class is written once, in general terms. Its name is the type, \texttt{(object)} names its parent (in Python everything is an object, and class \texttt{object} supplies basic operations such as binding variables), and \texttt{self} stands for whichever instance a method is working on. The special method \texttt{\_\_init\_\_(self, age)} creates an instance: \texttt{myanimal = Animal(3)} maps 3 to \texttt{age} and stores it in \texttt{self.age}. \texttt{self.name = None} still makes \texttt{name} a data attribute, although no parameter supplies it. Two instances such as \texttt{Coordinate(1, 2)} and \texttt{Coordinate(3, 4)} share the class’s structure but hold different values, so \texttt{c1.x} and \texttt{c2.x} differ. Data attributes say what an object is (x and y for a coordinate, age and name for an animal). Methods say what it does (the distance between two coordinates, a sound for an animal).
+
+\Needspace{6\baselineskip}
+Classes let you build your own collections of data, organise information, divide work, reach information in a consistent way and add layers of complexity. Like functions, they are a tool for decomposition and abstraction.
 
 \Needspace{4\baselineskip}
 \Needspace{5\baselineskip}
@@ -229,8 +235,8 @@ When implementing a type, decide what data represents it and what operations for
 {\small \emph{Read it as: “call a method to read or update the hidden field”.}\par Callers need not know the field’s name.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-If Animal renames \texttt{age} to \texttt{years}, \texttt{get\_age()} can still return \texttt{self.years} while callers keep using the same method. This reduces coupling and helps maintenance. Python does not enforce privacy: direct attribute reads, writes, and new attributes are possible, so using getters and setters is a design convention rather than a security boundary.
+\Needspace{13\baselineskip}
+If Animal renames \texttt{age} to \texttt{years}, \texttt{get\_age()} can still return \texttt{self.years} while callers keep using the same method. This reduces coupling and helps maintenance. Dot notation reaches both data and methods (\texttt{a.age}, \texttt{a.get\_age()}), but outside the class the deck prefers the getter. Python does not enforce privacy: direct attribute reads, writes such as \texttt{a.age = "infinite"}, and new attributes such as \texttt{a.size = "tiny"} are all possible, so using getters and setters is a design convention rather than a security boundary.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} rename safely}
 \Needspace{5\baselineskip}
@@ -271,8 +277,8 @@ If Animal renames \texttt{age} to \texttt{years}, \texttt{get\_age()} can still 
 {\small \emph{Read it as: “if newname is omitted, use the empty string”.}\par An explicitly supplied argument replaces the default.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-An Animal can initialise age and set name to \texttt{None}, then provide \texttt{get\_age}, \texttt{get\_name}, \texttt{set\_age}, and \texttt{set\_name}. With \texttt{set\_name(newname="")}, calling \texttt{a.set\_name()} stores an empty string; calling \texttt{a.set\_name("Fluffy")} stores the provided name.
+\Needspace{12\baselineskip}
+An Animal can initialise age and set name to \texttt{None}, then provide \texttt{get\_age}, \texttt{get\_name}, \texttt{set\_age}, and \texttt{set\_name}. Its \texttt{\_\_str\_\_} returns \texttt{"animal:"+str(self.name)+":"+str(self.age)}, so \texttt{print(Animal(3))} shows \texttt{animal:None:3}. With \texttt{set\_name(newname="")}, calling \texttt{a.set\_name()} stores an empty string; calling \texttt{a.set\_name("Fluffy")} stores the provided name.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} default versus supplied value}
 \Needspace{7\baselineskip}
@@ -363,8 +369,8 @@ Cat, Rabbit, and Dog can each extend Animal. A Cat may add \texttt{speak()}; a p
 {\small \emph{Read it as: “the closest matching definition wins”.}\par If it is absent, lookup continues upward.}
 \end{equationcard}
 
-\Needspace{12\baselineskip}
-Dog can initialise its own name and age by calling \texttt{Animal.\_\_init\_\_(self, age)}, then add a friends list. It can add \texttt{add\_friend} and \texttt{age\_diff}, and override \texttt{\_\_str\_\_} to print a dog-specific prefix. Shepherd can inherit from Dog, call Dog’s initialiser, add a skill, and override \texttt{speak} and \texttt{\_\_str\_\_}. In a single-inheritance chain, the first definition found supplies the behaviour.
+\Needspace{16\baselineskip}
+Dog can initialise its own name and age by calling \texttt{Animal.\_\_init\_\_(self, age)}, then add a friends list. It can add \texttt{get\_friends}, \texttt{add\_friend} (which appends a name only if it is not already in the list) and \texttt{age\_diff} (which prints the absolute age difference, for example \texttt{3 year difference}), override \texttt{speak} to print \texttt{wuff}, and override \texttt{\_\_str\_\_} to print a dog-specific prefix. Shepherd can inherit from Dog, call Dog’s initialiser, add a skill, and override \texttt{speak} and \texttt{\_\_str\_\_}. The Shepherd’s \texttt{speak} draws \texttt{r = random.random()}, a float in [0, 1), and prints \texttt{wuff}, \texttt{wuff wuff}, \texttt{wuff wuff wuff} or \texttt{grrrrr} as \texttt{r} falls in the first, second, third or last quarter. In a single-inheritance chain, the first definition found supplies the behaviour.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} Dog initialisation}
 \Needspace{7\baselineskip}
@@ -409,8 +415,8 @@ This lecture uses an explicit parent call. Python also provides \texttt{super()}
 {\small \emph{Read it as: “copy the shared next number to this rabbit, then advance the shared counter”.}\par Initialise \texttt{Rabbit.tag} once in the class.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-Rabbit can start with class variable \texttt{tag = 1}. Each new instance stores the current tag in its own \texttt{rid}, then increments \texttt{Rabbit.tag}. The next instance receives the next number. A getter can format the ID with leading zeros, such as \texttt{001}.
+\Needspace{12\baselineskip}
+Rabbit can start with class variable \texttt{tag = 1}. Each new instance stores the current tag in its own \texttt{rid}, then increments \texttt{Rabbit.tag}. The next instance receives the next number. A getter can format the ID with leading zeros: \texttt{get\_rid} returns \texttt{str(self.rid).zfill(3)}, so ID 1 reads \texttt{001}. Rabbit also has \texttt{get\_parent1} and \texttt{get\_parent2}; \texttt{get\_name} and \texttt{get\_age} are inherited from Animal.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} unique IDs}
 \Needspace{7\baselineskip}
@@ -602,15 +608,20 @@ Rabbit stores a class counter, an instance ID, and two optional parent reference
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{16\baselineskip}
+\Needspace{28\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{13\baselineskip}
+\Needspace{25\baselineskip}
+Each slip was checked on the rendered slide and, for code, by running it in Python 3. The labels are Error, Notation clash and Uncertain.
+
+\Needspace{22\baselineskip}
 \begin{itemize}
-\item Slides 6–7, 13 and 19 show malformed constructor spellings or calls (for example, \texttt{def\_init\_} and \texttt{Animal.\_init\_}). Valid Python uses \texttt{def \_\_init\_\_} and \texttt{Animal.\_\_init\_\_}.
-\item Slides 7, 13, 14 and 17 miss or misplace underscores around the string hook (for example, \texttt{def\_str\_\_} or \texttt{def str}). The special method is \texttt{def \_\_str\_\_(self):}.
-\item Slide 21’s code label is rendered as \texttt{def\_eq\_}, which is not a Python method definition. The intended special method is \texttt{def \_\_eq\_\_(self, other):}; the slide’s accompanying text refers to \texttt{\_\_eq\_\_}.
-\item The Rabbit equality example dereferences each parent’s \texttt{rid}, although both parent parameters default to \texttt{None}. Comparing root rabbits would therefore raise \texttt{AttributeError}. This guide calls out the required missing-parent case.
+\item \textbf{Slides 6, 7, 13 and 19, constructor definition. Error.} Slide 6 prints \texttt{def\_\_init\_} and slides 7, 13 and 19 print \texttt{def\_init\_}, and slide 19 also calls \texttt{Animal.\_init\_(self, age)}. Python needs two underscores on each side: \texttt{def \_\_init\_\_} and \texttt{Animal.\_\_init\_\_}. \hfill{\small\color{FAUblue}§11.5}
+\item \textbf{Slides 17 and 18, parent constructor calls. Error.} The calls print as \texttt{Dog. init (…)} and \texttt{Animal. init (…)}, with no underscores at all. They must read \texttt{Dog.\_\_init\_\_(…)} and \texttt{Animal.\_\_init\_\_(…)}. \hfill{\small\color{FAUblue}§11.5}
+\item \textbf{Slides 7, 13, 14 and 17, string method. Error.} The definition prints as \texttt{def\_str\_\_}, \texttt{def\_str\_} or \texttt{def str}, with the underscores missing or misplaced. The special method is \texttt{def \_\_str\_\_(self):}. \hfill{\small\color{FAUblue}§11.3}
+\item \textbf{Slide 21, equality method. Error.} The definition prints as \texttt{def\_eq\_}, which is not a Python method definition. The slide’s own text calls the method \texttt{\_\_eq\_\_}, so the intended line is \texttt{def \_\_eq\_\_(self, other):}. \hfill{\small\color{FAUblue}§11.7}
+\item \textbf{Slides 16 and 17, quotation marks. Error.} Strings such as \texttt{print(”wuff")} and \texttt{return ”dog:"+…} open with a curly quote, which Python rejects. The guide uses straight quotes. \hfill{\small\color{FAUblue}§11.5}
+\item \textbf{Slide 21, root rabbits. Uncertain.} The slide does not say how rabbits without parents should compare. As printed, the method reads \texttt{.rid} on parents that default to \texttt{None}, so comparing two root rabbits raises \texttt{AttributeError}; the guide treats the missing-parent case as part of the rule. \hfill{\small\color{FAUblue}§11.7}
 \end{itemize}
 \end{keepsection}
 
