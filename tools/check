@@ -46,6 +46,14 @@ class Skip(RuntimeError):
     """An optional dependency or prerequisite is unavailable."""
 
 
+class BatchFail(RuntimeError):
+    """A batch command failed on some of its pages; the rest passed."""
+
+    def __init__(self, message, failed):
+        super().__init__(message)
+        self.failed = failed
+
+
 @dataclass(frozen=True)
 class Check:
     kinds: str
@@ -84,7 +92,8 @@ class Run:
         log.write_text(result.stdout, encoding="utf-8")
         if result.returncode:
             lines = result.stdout.strip().splitlines()
-            relevant = [line for line in lines if re.search(r"fail|error|stale|not found|quotient|^!", line, re.I)]
+            relevant = [line for line in lines if re.search(r"fail|error|stale|not found|quotient|^!", line, re.I)
+                        and not re.search(r": 0 errors", line)]
             excerpt = "\n".join((relevant or lines)[-8:])
             raise RuntimeError(f"{name} exited {result.returncode} ({log.relative_to(ROOT)})\n{excerpt}")
         return result.stdout
@@ -104,7 +113,19 @@ class Run:
 def command_check(command, batch=False):
     def run(ctx, pages, folder):
         args = pages if batch else ()
-        output = ctx.command([*command, *args], folder, folder.parts[-1])
+        try:
+            output = ctx.command([*command, *args], folder, folder.parts[-1])
+        except Skip:
+            raise
+        except RuntimeError as error:
+            if not batch:
+                raise
+            # check-guide prints "page: N errors"; stack-fractions --check prints "page: quotient ..."
+            log = (folder / f"{folder.parts[-1]}.log").read_text(encoding="utf-8")
+            failed = sorted(set(re.findall(r"^(\S+\.html): (?:[1-9]\d* errors|quotient)", log, re.M)))
+            if not failed:
+                raise
+            raise BatchFail(str(error), failed) from error
         return [line.strip() for line in output.splitlines() if line.startswith("  warning ")]
     return run
 
@@ -529,7 +550,7 @@ def execute(ctx, name, pages, cache):
     folder = ctx.dir / name
     if REGISTRY[name].per_page:
         folder /= pages[0].parent / pages[0].stem
-    status, messages, artifacts = "PASS", [], None
+    status, messages, artifacts, failed = "PASS", [], None, None
     if ctx.args.dry_run:
         status, messages = "SKIP", ["dry run"]
     elif name.startswith("lab-") and not ctx.main_checkout:
@@ -552,6 +573,9 @@ def execute(ctx, name, pages, cache):
                 atomic_json(entry, {"fingerprint": key, "messages": messages, "artifacts": artifacts})
         except Skip as error:
             status, messages = "SKIP", [str(error)]
+        except BatchFail as error:
+            entry.unlink(missing_ok=True)
+            status, messages, failed = "FAIL", [str(error)], error.failed
         except (OSError, RuntimeError) as error:
             entry.unlink(missing_ok=True)
             status, messages = "FAIL", [str(error)]
@@ -559,7 +583,7 @@ def execute(ctx, name, pages, cache):
         page, = pages
         ctx.pdfs[page] = ROOT / artifacts / page.with_suffix(".pdf").name if status in {"PASS", "CACHED"} else None
     return {"check": name, "status": status, "seconds": perf_counter() - start, "pages": [p.as_posix() for p in pages],
-            "messages": messages, "artifacts": artifacts}
+            "messages": messages, "artifacts": artifacts, "failed": failed}
 
 
 def positive(value):
@@ -654,7 +678,11 @@ def main():
             results.extend(items)
             counts = Counter()
             for item in items:
-                counts[item["status"]] += len(item["pages"]) or 1
+                if item.get("failed"):
+                    counts["FAIL"] += len(item["failed"])
+                    counts["PASS"] += len(item["pages"]) - len(item["failed"])
+                else:
+                    counts[item["status"]] += len(item["pages"]) or 1
             if not items:
                 counts["SKIP"] = 1
             status = next(state for state in ("FAIL", "PASS", "SKIP", "CACHED") if counts[state])
