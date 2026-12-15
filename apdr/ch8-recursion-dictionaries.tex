@@ -217,8 +217,20 @@ A loop repeats a block while its condition holds; recursion expresses repetition
 \codeline{1.8em}{return a + mult(a, b - 1)}
 \end{codeblock}
 
-\Needspace{9\baselineskip}
+\Needspace{8\baselineskip}
 For \texttt{mult(5, 4)}, the recursive calls ask for \texttt{mult(5, 3)}, then \texttt{mult(5, 2)}, then the base \texttt{mult(5, 1)}. The result returns as \texttt{5}, \texttt{10}, \texttt{15}, then \texttt{20}.
+
+\Needspace{6\baselineskip}
+The lecture first solves the same problem with a loop. The loop keeps its state in two variables: a counter \texttt{b} that falls by one each pass, and a running sum \texttt{result} that gains \texttt{a} each pass. It stops when \texttt{b} reaches 0 and the answer is in \texttt{result}. The recursive version keeps no such variables; the changing argument \texttt{b} and the returned value carry the same state.
+
+\begin{codeblock}
+\codeline{0.0em}{def mult\_iter(a, b):}
+\codeline{1.8em}{result = 0}
+\codeline{1.8em}{while b \ensuremath{>} 0:}
+\codeline{3.6em}{result += a}
+\codeline{3.6em}{b -= 1}
+\codeline{1.8em}{return result}
+\end{codeblock}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} factorial}
 \Needspace{7\baselineskip}
@@ -321,8 +333,8 @@ A trace shows one run. To reason that the recursive pattern works for every allo
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{7\baselineskip}
-For recursive code, say what the function promises to return. Verify that promise at the base case. Then assume the smaller call returns its promised answer and show the current step transforms it into the right answer.
+\Needspace{10\baselineskip}
+For recursive code, say what the function promises to return. Verify that promise at the base case. Then assume the smaller call returns its promised answer and show the current step transforms it into the right answer. The loop version \texttt{mult\_iter} needs a termination argument instead: \texttt{b} starts positive and falls by one each pass, so it must eventually drop below 1. The recursive \texttt{mult} with \texttt{b = 1} makes no call and stops; with \texttt{b \ensuremath{>} 1} it calls itself with a smaller \texttt{b}, so it reaches \texttt{b = 1}.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} the induction hypothesis is for the smaller case \texttt{k}; do not assume the very statement for \texttt{k + 1} that you are trying to prove.\end{notebox}
@@ -379,8 +391,8 @@ Some recursive definitions branch into more than one smaller call, so the same s
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{8\baselineskip}
-Slides 40–43 report 11,405,773 recursive calls for naive \texttt{fib(34)} and 65 for the cached version, using the slides’ \texttt{fib(1)=1}, \texttt{fib(2)=2} indexing. This guide uses a 0-based shift, so its call totals differ; compare algorithms only under the same convention. The important lesson is that caching avoids recalculating completed subproblems.
+\Needspace{10\baselineskip}
+Slide 43 reports 11,405,773 recursive calls for naive \texttt{fib(34)} and 65 for the cached version. These counts belong to the code on slides 40 and 42, whose base cases are \texttt{fib(1) = 1} and \texttt{fib(2) = 2} (cache \texttt{\{1: 1, 2: 2\}}). It is the same sequence of values as above, but the base cases differ from this guide’s \texttt{fib(0)} and \texttt{fib(1)}, so the call totals differ: 18,454,929 naive calls and 67 cached calls for \texttt{fib(34)}. Compare algorithms only with the same base cases. The important lesson is that caching avoids recalculating completed subproblems.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} caching works only if a result depends on the function’s input, not on hidden changing state or side effects. The same key must mean the same answer.\end{notebox}
@@ -471,8 +483,8 @@ Parallel lists can store related fields, but every list must stay aligned and ev
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{10\baselineskip}
-Keys need to be \textbf{hashable}: their hash must remain stable while they are in the dictionary. Integers, strings and booleans are common keys; a tuple is usable if all its contents are hashable. A list is not hashable and cannot be a key. A float can technically be a key, but exact floating-point equality can make it a poor choice.
+\Needspace{12\baselineskip}
+A list is an ordered sequence indexed by integers. A dictionary has no integer positions: you look up a value by its key, which can be any hashable object. Keys need to be \textbf{hashable}: their hash must remain stable while they are in the dictionary. Integers, strings and booleans are common keys; a tuple is usable if all its contents are hashable. A list is not hashable and cannot be a key. A float can technically be a key, but exact floating-point equality can make it a poor choice.
 
 \Needspace{7\baselineskip}
 Python 3 dictionaries preserve insertion order. Updating an existing key keeps its position; deleting and re-adding it places it at the end. The lecture slide saying there is “no order” describes older Python behavior. Do not rely on order when the task is about key lookup unless the course explicitly asks about iteration order.
@@ -521,6 +533,16 @@ Once a word can be used as a key, its value can record how many times it has app
 \codeline{1.8em}{return counts}
 \end{codeblock}
 
+\begin{codeblock}
+\codeline{0.0em}{def most\_common\_words(freqs):}
+\codeline{1.8em}{best = max(freqs.values())}
+\codeline{1.8em}{words = []}
+\codeline{1.8em}{for k in freqs:}
+\codeline{3.6em}{if freqs[k] == best:}
+\codeline{5.4em}{words.append(k)}
+\codeline{1.8em}{return (words, best)}
+\end{codeblock}
+
 \begin{workedbox}{Worked example \ensuremath{\cdot} count and find a tie}
 \Needspace{7\baselineskip}
 \begin{enumerate}
@@ -531,8 +553,8 @@ Once a word can be used as a key, its value can record how many times it has app
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{7\baselineskip}
-The lecture’s \texttt{words\_often} repeatedly finds the current most common words, records them if their count is at least the threshold, and deletes them from the dictionary. Deletion changes the dictionary passed in. If the caller must keep the original counts, make a copy first.
+\Needspace{9\baselineskip}
+The lecture’s \texttt{words\_often} repeatedly finds the current most common words, records them if their count is at least the threshold, and deletes them from the dictionary. Deletion changes the dictionary passed in. If the caller must keep the original counts, make a copy first. The loop ends only when the best remaining count is below the threshold, so it needs a word that falls short; the slips list covers what happens when every word qualifies.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} when several words share the maximum, return all of them. Stopping at the first key loses valid answers.\end{notebox}
@@ -553,14 +575,14 @@ The lecture’s \texttt{words\_often} repeatedly finds the current most common w
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\Needspace{13\baselineskip}
 \section{8.8 Choosing recursion}
 
-\Needspace{8\baselineskip}
+\Needspace{10\baselineskip}
 Recursion is not automatically the best implementation; it is especially useful when the input naturally contains nested levels.
 
-\Needspace{12\baselineskip}
-\begin{plainbox}\textbf{In plain words:} A list may contain another list, which contains another list, with no fixed depth. Recursion can process one level and call itself on each nested level. This is harder to express with a fixed number of loops. For a simple known sequence, iteration may be clearer and use less call-stack space.\end{plainbox}
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A list may contain another list, which contains another list, with no fixed depth. Recursion can process one level and call itself on each nested level. This is harder to express with a fixed number of loops. For a simple known sequence, iteration may be clearer and use less call-stack space. The lecture compares \texttt{factorial\_iter} (a \texttt{for} loop with a running product) with the recursive \texttt{factorial}: recursion may be simpler and more intuitive, and efficient from the programmer’s point of view, but not always efficient from the computer’s point of view.\end{plainbox}
 
 \begin{equationcard}{Divide and conquer}
 \[ \begin{gathered} \text{Break}\, \mathrm{a}\, \text{problem}\, \text{into}\, \text{smaller}\, \text{problems}\, \text{of}\, \text{the}\, \text{same}\, \text{kind}. \\ \text{Solve}\, \text{each}\, \text{smaller}\, \text{problem},\, \text{then}\, \text{combine}\, \text{their}\, \text{answers}. \end{gathered} \]
@@ -676,7 +698,7 @@ Try all 20 problems before opening the answers. The problems mix traces, correct
 \item Can a dictionary have two different keys with the same value? Give a valid example.
 \item What does \texttt{word in d} check: keys or values? Write a check for a value of 3.
 \item Why is flattening an arbitrarily nested list difficult with a fixed number of loops?
-\item In \texttt{words\_often(freqs, 2)}, the dictionary is \texttt{\{'a': 4, 'b': 2, 'c': 2\}}. If it removes every current maximum before repeating, what does it return and what remains?
+\item In \texttt{words\_often(freqs, 2)}, the dictionary is \texttt{\{'a': 4, 'b': 2, 'c': 2, 'd': 1\}}. If it removes every current maximum before repeating, what does it return and what remains?
 \item Why can a tuple be a dictionary key only sometimes?
 \item A memoized function reads a changing global variable as well as its argument. Why might its cache give a wrong result?
 \item Write the base case and recursive rule for summing a list using head and tail. State the empty-list answer.
@@ -726,21 +748,23 @@ Given \texttt{words = ['oak', 'elm', 'oak', 'ash', 'elm', 'oak', 'ash']} and thr
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{30\baselineskip}
+\Needspace{10\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{27\baselineskip}
-These corrections preserve the lecture’s intended lesson while making the examples accurate for Python 3. Each is checked against the slide text and current language behavior.
+\Needspace{7\baselineskip}
+Each slip was checked on the rendered slide and, for code, by running it in Python 3. The labels are Error, Notation clash and Uncertain.
 
-\Needspace{24\baselineskip}
 \begin{itemize}
-\item \textbf{Slide 13, induction step.} The first instruction in the induction-step bullets says to assume the statement for \texttt{n+1}, but the next bullet correctly says to use the assumption for \texttt{n}. The hypothesis must be for \texttt{n}, which is then used to prove \texttt{n+1}. \hfill{\small\color{FAUblue}§8.3}
-\item \textbf{Slide 19, Fibonacci docstring.} The closing quotes in the displayed function are malformed, so the code does not parse as written. The guide uses a valid function definition. \hfill{\small\color{FAUblue}§8.4}
-\item \textbf{Slide 32, dictionary views.} The examples show \texttt{keys()} and \texttt{values()} as lists. In Python 3 they return dynamic view objects, not lists; convert a view with \texttt{list(...)} when a list is needed. \hfill{\small\color{FAUblue}§8.6}
-\item \textbf{Slide 34, dictionary order.} The slide says there is “no order to keys or values.” Python 3.7 and later guarantee insertion order for dictionaries. The lesson here is key-based lookup, not sorting; the guide states the modern rule explicitly. \hfill{\small\color{FAUblue}§8.6}
-\item \textbf{Slide 34, keys.} It says “immutable type” and lists floats and tuples. The exact requirement is hashability: a tuple is valid only if all its elements are hashable, while custom immutable objects may be hashable or not. \hfill{\small\color{FAUblue}§8.6}
-\item \textbf{Slides 16–19 and 40–42, Fibonacci indexing.} The rabbit table and slide 19 use \texttt{fib(0)=fib(1)=1}, while slides 40 and 42 use \texttt{fib(1)=1}, \texttt{fib(2)=2}. These are the same sequence with indices shifted by one. This guide follows the rabbit table’s 0-based convention. \hfill{\small\color{FAUblue}§8.4}
-\item \textbf{Slide 43, call counts.} The slide’s \texttt{fib(34)} totals use the later one-based indexing. With the guide’s 0-based indexing, the totals for the same argument differ; the reliable comparison is that naive recursion repeats subproblems while memoization reuses them. \hfill{\small\color{FAUblue}§8.4}
+\item \textbf{Slide 13, induction step. Error.} The first sub-bullet says to assume the statement for \texttt{n+1}, but the next bullet uses the assumption for \texttt{n}. The hypothesis must be for \texttt{n}, which is then used to prove \texttt{n+1}. \hfill{\small\color{FAUblue}§8.3}
+\item \textbf{Slide 19, Fibonacci docstring. Error.} The closing triple quote ends in a curly quote, so the code does not parse as printed. The guide uses a valid function definition. \hfill{\small\color{FAUblue}§8.4}
+\item \textbf{Slide 22, normalized string. Error.} The slide converts the phrase to \texttt{ablewasiereisawleba}, but the normalized string is \texttt{ablewasiereisawelba}, as the slide’s own \texttt{isPalindrome} call shows. The guide uses \texttt{ablewasiereisawelba}. \hfill{\small\color{FAUblue}§8.5}
+\item \textbf{Slides 30–32, Ana and Joe. Notation clash.} The code defines \texttt{grades} with \texttt{'Ana'} but the tables beside it show \texttt{'Joe'}, and slide 31’s \texttt{del(grades['Joe'])} would raise \texttt{KeyError} for the dictionary as printed. The guide’s example uses \texttt{'Joe'} throughout. \hfill{\small\color{FAUblue}§8.6}
+\item \textbf{Slide 32, dictionary views. Error.} The examples show \texttt{keys()} and \texttt{values()} as lists. In Python 3 they return view objects; convert with \texttt{list(...)} when a list is needed. \hfill{\small\color{FAUblue}§8.6}
+\item \textbf{Slides 32, 34 and 35, dictionary order. Error.} The slides say “no order” and “no guaranteed order”, and slide 32 lists the keys as \texttt{['Denise', 'Katy', 'John', 'Ana']}. Python 3.7 and later keep insertion order, so that literal gives \texttt{['Ana', 'John', 'Denise', 'Katy']}; the lesson is still key-based lookup. \hfill{\small\color{FAUblue}§8.6}
+\item \textbf{Slide 34, keys. Error.} It says all immutable types are hashable and lists \texttt{tuple} as a valid key type. A tuple is hashable only if all its elements are, so \texttt{(1, [2])} raises \texttt{TypeError}. \hfill{\small\color{FAUblue}§8.6}
+\item \textbf{Slides 41 and 42, Fibonacci tables. Error.} The side tables list \texttt{fib(2) = 1} and \texttt{fib(6) = 8}, but the code on slides 40 and 42 has \texttt{fib(2) = 2}, so \texttt{fib\_efficient(6, d)} prints 13. The rabbit table on slide 17 and slide 19 agree with the code. \hfill{\small\color{FAUblue}§8.4}
+\item \textbf{Slide 39, \texttt{words\_often}. Error.} If every word meets \texttt{minTimes}, the loop deletes all keys and then \texttt{max()} fails on the empty dictionary with \texttt{ValueError}. It works only when some word falls below the threshold. \hfill{\small\color{FAUblue}§8.7}
+\item \textbf{Slides 16 to 19 and 40, Fibonacci start. Uncertain.} Slide 40’s code has no case for \texttt{n = 0}, so \texttt{fib(0)} would recurse without end, while slide 19 defines \texttt{fib(0) = 1}. It reads as two code styles for one sequence; this guide uses slide 19’s \texttt{fib(0) = fib(1) = 1}. \hfill{\small\color{FAUblue}§8.4}
 \end{itemize}
 \end{keepsection}
 
@@ -888,7 +912,7 @@ Tick a skill only in a later session, at least one day after studying, when you 
 \item Yes: \texttt{\{'Mina': 'A', 'Noah': 'A'\}}. Keys are unique; values may repeat. \hfill{\small\color{FAUblue}§8.6}
 \item It checks keys. Use \texttt{3 in d.values()} to check values. \hfill{\small\color{FAUblue}§8.6}
 \item The nesting depth is not fixed; another nested list may appear at any level. Recursion repeats the same operation at each depth. \hfill{\small\color{FAUblue}§8.8}
-\item It returns \texttt{(['a'], 4)}; after deleting \texttt{a}, it returns \texttt{(['b', 'c'], 2)}. The dictionary ends empty because all remaining counts meet the threshold. \hfill{\small\color{FAUblue}§8.7}
+\item It returns \texttt{[(['a'], 4), (['b', 'c'], 2)]} and deletes \texttt{a}, \texttt{b} and \texttt{c}. Only \texttt{\{'d': 1\}} remains, because its count 1 is below 2 and ends the loop. \hfill{\small\color{FAUblue}§8.7}
 \item A tuple is hashable only when each element is hashable; a tuple containing a list is not. \hfill{\small\color{FAUblue}§8.6}
 \item The same key could produce different answers as the global changes, so the cached result may no longer match the current state. Cache only when the key captures all relevant inputs and there are no interfering side effects. \hfill{\small\color{FAUblue}§8.4}
 \item Base: sum of an empty list is 0. Recursive: sum of a non-empty list is its first element plus the sum of the remaining list. \hfill{\small\color{FAUblue}§8.8}

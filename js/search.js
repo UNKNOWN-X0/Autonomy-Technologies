@@ -114,7 +114,7 @@
     if (nav) {
       var row = nav.querySelector(".home-row");
       if (row) row.appendChild(createButton());
-      else nav.insertBefore(createButton(), nav.querySelector("ol"));
+      else nav.insertBefore(createButton(), nav.querySelector(":scope > ol"));
     }
     if (tools) tools.insertBefore(createButton(), tools.lastChild);
   }
