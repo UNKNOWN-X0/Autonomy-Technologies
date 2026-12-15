@@ -1,0 +1,1124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 12}
+\fancyhead[R]{\small\sffamily Program efficiency 1}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Program efficiency 1}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 12\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Choose what to count, trace how an input changes that count, and use Big O to compare how algorithms scale. Work through linear searches, factorial and a nested subset test.}
+
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Start from memory}
+
+\Needspace{11\baselineskip}
+Answer before reading.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item What can make the same Python code take different amounts of time?
+\item When does an early-return linear search make the fewest comparisons?
+\item What part of a step count matters for large inputs?
+\item How do you combine the costs of two consecutive loops? What changes if one is inside the other?
+\item What does a tight bound say about a cost function?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{How to use this guide}
+
+\Needspace{16\baselineskip}
+Attempt each recall check before opening its answers. For a cost question, write down the input size and the operation you are counting before tracing the code.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0.} Read §§12.1–12.3 and solve practice 1, 2, 4, 9 and 13.
+\item \textbf{Day 1.} Recall the difference between a case and a bound. Read §§12.4–12.5 and try practice 6, 7, 14 and 15.
+\item \textbf{Day 3.} Read §§12.6–12.8. Attempt the remaining mixed practice in order, and mark the answers you guessed.
+\item \textbf{About day 7.} Rebuild the derivations on blank paper and redo the practice you missed.
+\item \textbf{About day 14.} Do both timed problems before opening the worked answers.
+\item \textbf{Before the exam.} Use the self-check and redo a cited problem for each skill you cannot yet demonstrate.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} Trace a tiny input. Mark every comparison or loop body you count, then explain which marks increase as the input grows.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{5\baselineskip}
+\textbf{Measure}
+
+\Needspace{3\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Operation count} \hfill{\small\color{FAUblue}§12.1}
+
+\Needspace{4\baselineskip}
+fixed steps + repeated steps
+
+Rests on: a stated convention for which steps count.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Define}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Input size and case} \hfill{\small\color{FAUblue}§12.2}
+
+\Needspace{4\baselineskip}
+best, average, worst
+
+Rests on: comparable runs at a fixed size, with a distribution for an average.
+\item \Needspace{4\baselineskip}
+\textbf{Asymptotic upper bound} \hfill{\small\color{FAUblue}§12.3}
+
+\Needspace{4\baselineskip}
+\textit{f}(\textit{n}) \ensuremath{\leq} \textit{c} \ensuremath{\cdot} \textit{g}(\textit{n})
+
+Rests on: one cost function and a threshold beyond which the inequality always holds.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Derive}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Combined cost} \hfill{\small\color{FAUblue}§12.4}
+
+\Needspace{4\baselineskip}
+add sequential costs or count repeated inner work
+
+Rests on: which blocks execute and how often each is reached.
+\item \Needspace{4\baselineskip}
+\textbf{Tight growth class} \hfill{\small\color{FAUblue}§12.8}
+
+\Needspace{4\baselineskip}
+Θ(\textit{g}(\textit{n}))
+
+Rests on: an upper and a lower bound of the same order on the same cost function.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How many seconds did this run take? & Subtract two timer readings. \\
+How much work can this input trigger? & Trace the loop and the stopping condition. \\
+How does the work scale? & Choose a case, combine costs and find the dominant term. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{12.1 Measuring efficiency}
+
+\Needspace{8\baselineskip}
+As data sets grow, the algorithm can matter more than the speed of one computer. This lecture focuses on time. Saving precomputed results for later lookup, as with Fibonacci, illustrates the trade-off between time and storage. (Slides 4–12.)
+
+\begin{plainbox}\textbf{In plain words:} A stopwatch measures how long one trip through a program takes. An \textbf{operation count} tallies selected steps. The \textbf{order of growth} describes how that tally changes as the problem gets bigger.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{Time one conversion}
+
+\begin{equationcard}{Elapsed time}
+\[ \begin{gathered} Δ{t}\, =\, {t}_{\text{end}}\, -\, {t}_{\text{start}} \end{gathered} \]
+{\small \emph{Read it as: “elapsed time is the end reading minus the start reading”.}\par  Both readings and the difference are in seconds (s).}
+\end{equationcard}
+
+\begin{codeblock}
+\codeline{0.0em}{import time}
+\codeline{0.0em}{}
+\codeline{0.0em}{def c\_to\_f(c):}
+\codeline{1.8em}{return c * 9 / 5 + 32}
+\codeline{0.0em}{}
+\codeline{0.0em}{t0 = time.time()}
+\codeline{0.0em}{fahrenheit = c\_to\_f(100000)}
+\codeline{0.0em}{elapsed = time.time() - t0}
+\codeline{0.0em}{print(fahrenheit)}
+\codeline{0.0em}{print(elapsed, "s")}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} separate the result from the timing}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The call converts 100,000 °C to 180,032 °F. The result is a temperature.
+\item Subtract the start reading from the end reading. The second printed value is the elapsed time in seconds and can vary each run.
+\item As a check, changing the temperature leaves the three arithmetic operations in the conversion expression the same under the lecture’s counting model.
+\end{enumerate}
+\end{workedbox}
+
+A timer includes the effects of the machine and the implementation. Counting removes the machine from the calculation once you state the model. In this lecture, an arithmetic operation, comparison, assignment or memory access counts as constant work. Factorial therefore counts multiplications at unit cost even as the integers in the calculation grow.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Count the steps of a sum}
+
+\begin{codeblock}
+\codeline{0.0em}{def mysum(x):}
+\codeline{1.8em}{total = 0}
+\codeline{1.8em}{for i in range(x + 1):}
+\codeline{3.6em}{total += i}
+\codeline{1.8em}{return total}
+\end{codeblock}
+
+\begin{equationcard}{Selected steps in \texttt{mysum}}
+\[ \begin{gathered} 1\, +\, 3\, \cdot \, ({x}\, +\, 1) \end{gathered} \]
+{\small \emph{Read it as: “one initialisation plus three steps for each of the x plus one iterations”.}\par  For a nonnegative integer \textit{x}, count loop binding, addition and assignment each iteration. This count excludes range setup and return.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} \texttt{mysum(3)}}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{range(4)} produces 0, 1, 2 and 3. The sum returned is 6.
+\item Count one initialisation and four rounds of three steps. That makes 13 selected operations. As a check, the round for zero still adds and assigns.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} The largest value from \texttt{range(x + 1)} is \textit{x}. Counting from zero gives one extra iteration.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} One timing at one input size answers how long that run took. To study scaling, model how the number of repeated steps changes with the size.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What do you subtract to get the elapsed time?
+\item How many rounds does \texttt{mysum(0)} execute, and how many selected steps does that give?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.1 Measuring efficiency” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.2 Input size and cases}
+
+\Needspace{7\baselineskip}
+The same number of items can give very different costs when a function can return early. (Slides 13–15.)
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} When you look for a name on a list, the \textbf{input size} is the length of the list. The \textbf{best case} finds it immediately and the \textbf{worst case} reads the whole list. The \textbf{average case} depends on how often you find a name and where it tends to be.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Case} & \textbf{Definition at fixed size} & \textbf{Equality checks for this search} \\ \midrule
+Best & Minimum cost. & 1 for a match at the front. \\
+Average & Expected cost under a stated input distribution. & {\small\ensuremath{\dfrac{{n}\, +\, 1}{2}}} if every search hits and the first match is equally likely at every position. \\
+Worst & Maximum cost. & \textit{n} for a miss or a first match at the end. \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{5\baselineskip}
+Here \textit{n} is \texttt{len(L)} and the table assumes a nonempty list. An empty list needs zero equality checks. For \texttt{mysum(x)} the lecture measures size by the value \textit{x}. When there are two lists, you may need both lengths.
+
+\begin{codeblock}
+\codeline{0.0em}{def search\_for\_elmt(L, e):}
+\codeline{1.8em}{for item in L:}
+\codeline{3.6em}{if item == e:}
+\codeline{5.4em}{return True}
+\codeline{1.8em}{return False}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} same length, different visits}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item In \texttt{[7, 2, 9, 4]}, looking for 7 costs one equality check. Looking for 4 or 0 costs four.
+\item If a hit is guaranteed and each position is equally likely, add the four costs and divide by four. The mean is 2.5 checks.
+\item In general, pair the first and last costs, the second and second-last, and so on. Each pair averages {\small\ensuremath{\dfrac{{n}\, +\, 1}{2}}}, and an unpaired middle cost equals that mean. The mean lies between the best and worst counts.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Fix the size before comparing the cases. A short list and a long list answer a different question about scaling.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} “Half the list on average” needs an assumption. With a target that always misses, the average is the full list length.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which successful search ties the cost of a miss?
+\item What must you specify to compute an average?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.2 Input size and cases” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.3 Orders of growth and Big O}
+
+\Needspace{7\baselineskip}
+Once you have a cost function, use an asymptotic bound to describe how it grows for large inputs. The lecture usually selects the worst-case cost function. (Slides 16–21.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Big O} puts a ceiling on growth. You may scale the ceiling by a fixed factor and start checking beyond a fixed threshold. From then on the ceiling has to stay above the cost or meet it.\end{plainbox}
+
+\begin{equationcard}{Big O condition}
+\[ \begin{gathered} {f}({n})\, \leq \, {c}\, \cdot \, {g}({n})\, \text{for}\, \text{all}\, {n}\, \geq \, {n}_{0} \end{gathered} \]
+{\small \emph{Read it as: “from n zero onwards, f of n is at most c times g of n”.}\par  Write \textit{f}(\textit{n}) \ensuremath{\in} O(\textit{g}(\textit{n})) when some positive constants \textit{c} and \textit{n}\textsubscript{0} make the condition true. Here \textit{g} is the comparison function.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (4.572,-2.628);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] (0.720,-2.492) -- (4.392,-0.866);
+\draw[black!85,line width=1pt] (0.720,-2.628) -- (4.392,-0.460);
+\fill[FAUblue] (2.694,-1.462) circle (0.063);
+\node[anchor=east,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.550,-1.282) {4n};
+\fill[FAUblue] (3.244,-1.374) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.388,-1.554) {3n + 2};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.916) {\textit{n}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{steps}};
+\draw[black!80] (1.638,-2.556) -- (1.638,-2.700);
+\node[,inner sep=1pt,font=\footnotesize] at (1.638,-2.916) {2};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{An eventual upper bound.} Here the line for 4\textit{n} meets the cost 3\textit{n} + 2 at \textit{n} = 2 and stays above it after that point.\par}\end{minipage}
+\end{center}
+
+Since 2 \ensuremath{\leq} \textit{n} for \textit{n} \ensuremath{\geq} 2, the cost 3\textit{n} + 2 is at most 4\textit{n}. This gives \textit{c} = 4 and \textit{n}\textsubscript{0} = 2. Keep the fastest-growing term and omit fixed multipliers.
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Exact counts for \texttt{while} factorial}
+
+\begin{codeblock}
+\codeline{0.0em}{def fact\_iter(n):}
+\codeline{1.8em}{answer = 1}
+\codeline{1.8em}{while n \ensuremath{>} 1:}
+\codeline{3.6em}{answer *= n}
+\codeline{3.6em}{n -= 1}
+\codeline{1.8em}{return answer}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} from trace to O(\textit{n})}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \texttt{fact\_iter(5)} multiplies 5, 4, 3 and 2 to get 120. It takes four body rounds and five guard checks.
+\item Count five steps per successful round (guard, two arithmetic operations and two assignments). Initialisation, the failed guard and return add three steps. The total is 23.
+\item For integer \textit{n} \ensuremath{\geq} 0, there are \textit{b} = max(\textit{n} \ensuremath{-} 1, 0) body rounds. The cost 5\textit{b} + 3 is O(\textit{n}). At zero, the result is 1.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Simplify a growth expression}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Step-count expression} & \textbf{Big O bound} & \textbf{Dominant term} \\ \midrule
+\textit{n}\textsuperscript{2} + 2\textit{n} + 2 & O(\textit{n}\textsuperscript{2}) & The squared term outgrows the linear term. \\
+\textit{n}\textsuperscript{2} + 100,000\textit{n} + 3\textsuperscript{1000} & O(\textit{n}\textsuperscript{2}) & The squared term still dominates. The last term is constant. \\
+log \textit{n} + \textit{n} + 4 & O(\textit{n}) & The linear term outgrows the logarithm. \\
+0.0001 \ensuremath{\cdot} \textit{n} log \textit{n} + 300\textit{n} & O(\textit{n} log \textit{n}) & The log factor grows without bound, even with its small multiplier. \\
+2\textit{n}\textsuperscript{30} + 3\textsuperscript{\textit{n}} & O(3\textsuperscript{\textit{n}}) & The exponential term outgrows the fixed power. \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A larger coefficient can matter in a measurement. It does not determine which term eventually grows faster.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} 3\textit{n} + 2 is O(\textit{n}\textsuperscript{2}) by the upper-bound definition, but O(\textit{n}) gives a tighter description of its growth.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Does the upper-bound inequality need to hold below the threshold?
+\item Which part of 3\textsuperscript{1000} + 100,000\textit{n} + \textit{n}\textsuperscript{2} determines the growth class?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.3 Orders of growth and Big O” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{12.4 Combining costs}
+
+\Needspace{6\baselineskip}
+Use the control flow to build the full count before selecting a dominant term. (Slides 23–24.)
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} If you finish one stack of jobs and then start a second, their costs add. If you have to do the same set of jobs for every item in the first stack, their counts multiply. These are \textbf{sequential} and \textbf{nested} work.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Structure} & \textbf{Cost bound} & \textbf{How to read it} \\ \midrule
+One block followed by another & O(\textit{f}(\textit{n}) + \textit{g}(\textit{n})) & Add the bounds on the two block costs. \\
+Repeated inner block & O(\textit{f}(\textit{n}) \ensuremath{\cdot} \textit{g}(\textit{n})) & Multiply the bound on outer iterations by a bound that holds for every inner run. \\
+\bottomrule\end{tabularx}\end{center}
+
+Let \textit{n} be a nonnegative integer. Count calls to \texttt{print} and treat printing a fixed character as constant work in the model.
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Count calls in two loop layouts}
+
+\begin{codeblock}
+\codeline{0.0em}{def sequential(n):}
+\codeline{1.8em}{for i in range(n):}
+\codeline{3.6em}{print("a")}
+\codeline{1.8em}{for j in range(n * n):}
+\codeline{3.6em}{print("b")}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} add two counts}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item With \textit{n} = 4, the first loop prints 4 lines and the second prints 16.
+\item The total is 20 calls. In general it is \textit{n} + \textit{n}\textsuperscript{2}, so the combined cost is O(\textit{n}\textsuperscript{2}). The second loop starts once.
+\end{enumerate}
+\end{workedbox}
+
+\begin{codeblock}
+\codeline{0.0em}{def nested(n):}
+\codeline{1.8em}{for i in range(n):}
+\codeline{3.6em}{for j in range(n):}
+\codeline{5.4em}{print("a")}
+\end{codeblock}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} count each restart}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item With \textit{n} = 4, there are four outer rounds, each with four print calls.
+\item That makes 16 calls. In general there are \textit{n}\textsuperscript{2} calls and the cost is O(\textit{n}\textsuperscript{2}). At \textit{n} = 0 neither version prints anything.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Read the inner range and its stop conditions. Indentation alone gives no count of how many times the body runs.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} Adding \textit{n} + \textit{n} fits two consecutive loops of length \textit{n}. With both loops fully nested, count \textit{n} inner rounds for each of the \textit{n} outer rounds.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Where do the two terms in the sequential example’s count come from?
+\item What lets you multiply the two ranges to get an exact count in the nested example?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.4 Combining costs” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.5 Complexity classes}
+
+\Needspace{7\baselineskip}
+Use the growth class to compare how much extra work a larger input can require. (Slides 22 and 25–27.)
+
+\begin{plainbox}\textbf{In plain words:} \textbf{Constant} work stays the same as the input grows. \textbf{Logarithmic} work climbs slowly, while \textbf{linear} work grows in proportion to the input. \textbf{Log-linear} growth adds a logarithmic factor, \textbf{quadratic} growth squares the size, and \textbf{exponential} growth puts the size in the exponent.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{Read the classes in growth order}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Class, in eventual growth order} & \textbf{Representative function} & \textbf{What changes with size \textit{n}} \\ \midrule
+O(1), constant & 1 & Stays fixed. \\
+O(log \textit{n}), logarithmic & log \textit{n} & Multiplying the input by the base adds one. \\
+O(\textit{n}), linear & \textit{n} & Doubling the input doubles the function. \\
+O(\textit{n} log \textit{n}), log-linear & \textit{n} log \textit{n} & Grows faster than linear by a logarithmic factor. \\
+O(\textit{n}\textsuperscript{\textit{p}}), polynomial & \textit{n}\textsuperscript{\textit{p}}, fixed \textit{p} \ensuremath{>} 1 & Uses a fixed power. A power of two is quadratic. \\
+O(\textit{a}\textsuperscript{\textit{n}}), exponential & \textit{a}\textsuperscript{\textit{n}}, fixed \textit{a} \ensuremath{>} 1 & Increasing the input by one multiplies the function by \textit{a}. \\
+\bottomrule\end{tabularx}\end{center}
+
+The logarithm can use any fixed base greater than one for its Big O class. Changing between such bases rescales the logarithm by a constant. For the numerical comparison below, use base ten, which gives the values on slide 27.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Compare the size of the representative functions}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Function} & \textbf{\textit{n} = 10} & \textbf{\textit{n} = 100} & \textbf{\textit{n} = 1000} & \textbf{\textit{n} = 1,000,000} \\ \midrule
+1 & 1 & 1 & 1 & 1 \\
+log\textsubscript{10} \textit{n} & 1 & 2 & 3 & 6 \\
+\textit{n} & 10 & 100 & 1000 & 1,000,000 \\
+\textit{n} log\textsubscript{10} \textit{n} & 10 & 200 & 3000 & 6,000,000 \\
+\textit{n}\textsuperscript{2} & 100 & 10,000 & 1,000,000 & 10\textsuperscript{12} \\
+2\textsuperscript{\textit{n}} & 1024 & \ensuremath{\approx} 1.27 \ensuremath{\times} 10\textsuperscript{30} & \ensuremath{\approx} 1.07 \ensuremath{\times} 10\textsuperscript{301} & 301,030 decimal digits \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} ten times as much input}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item From 10 to 100, the linear reference grows by a factor of 10.
+\item The base-ten logarithm rises from 1 to 2, so the log-linear reference grows by a factor of 20.
+\item The quadratic reference grows by a factor of 100. As a check, squaring a tenfold increase gives a hundredfold increase.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} The table gives values of reference functions. An actual operation count can also have coefficients and lower-order terms.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{n}\textsuperscript{2} is polynomial. Switching the base and exponent gives 2\textsuperscript{\textit{n}}, which is exponential.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Where does log-linear growth fit relative to linear and quadratic growth?
+\item What happens to 2\textsuperscript{\textit{n}} when \textit{n} increases by one?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.5 Complexity classes” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{12.6 Linear algorithms}
+
+\Needspace{6\baselineskip}
+A loop that processes each item once with constant work per visit scales linearly. Early exits can reduce the visits on particular inputs. (Slides 28–29 and 31–33.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{linear scan} walks through items in order. With sorted items you can stop when you pass the target’s possible position. Some targets still take you all the way to the end.\end{plainbox}
+
+\begin{equationcard}{Single pass}
+\[ \begin{gathered} \mathrm{O}({n})\, \cdot \, \mathrm{O}(1)\, =\, \mathrm{O}({n}) \end{gathered} \]
+{\small \emph{Read it as: “at most linear visits, each with fixed cost, give a linear bound”.}\par  Use the length of the list or string, or the number of rounds specified by the integer input.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Search an unsorted or sorted list}
+
+\begin{codeblock}
+\codeline{0.0em}{def linear\_search(L, e):}
+\codeline{1.8em}{found = False}
+\codeline{1.8em}{for i in range(len(L)):}
+\codeline{3.6em}{if e == L[i]:}
+\codeline{5.4em}{found = True}
+\codeline{1.8em}{return found}
+\codeline{0.0em}{}
+\codeline{0.0em}{def search(L, e):}
+\codeline{1.8em}{for i in range(len(L)):}
+\codeline{3.6em}{if L[i] == e:}
+\codeline{5.4em}{return True}
+\codeline{3.6em}{if L[i] \ensuremath{>} e:}
+\codeline{5.4em}{return False}
+\codeline{1.8em}{return False}
+\end{codeblock}
+
+\Needspace{6\baselineskip}
+The flag version always visits all \textit{n} entries. The sorted version needs ascending order and permits ties. It can still visit all \textit{n} entries, and at most two comparisons per visit give an O(\textit{n}) worst-case bound.
+
+\Needspace{9\baselineskip}
+Trace both searches on the same list.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Seek 5 in \texttt{[2, 4, 6, 8, 10]}. The flag version makes five equality checks and returns \texttt{False}.
+\item The sorted version visits 2, 4 and 6, using three equality and three order checks. The check 6 \ensuremath{>} 5 stops the search.
+\item Seek 10 instead. The sorted version reaches the last entry with five equality and four order checks, confirming a full traversal is possible.
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Digits and \texttt{for} factorial}
+
+\begin{codeblock}
+\codeline{0.0em}{def addDigits(s):}
+\codeline{1.8em}{val = 0}
+\codeline{1.8em}{for c in s:}
+\codeline{3.6em}{val += int(c)}
+\codeline{1.8em}{return val}
+\codeline{0.0em}{}
+\codeline{0.0em}{def fact\_for(n):}
+\codeline{1.8em}{prod = 1}
+\codeline{1.8em}{for i in range(1, n + 1):}
+\codeline{3.6em}{prod *= i}
+\codeline{1.8em}{return prod}
+\end{codeblock}
+
+\Needspace{11\baselineskip}
+\texttt{addDigits} makes one pass over a string of decimal digits, taking O(\texttt{len(s)}) steps. For integer \textit{n} \ensuremath{\geq} 0, \texttt{fact\_for} binds, multiplies and assigns each round. Counting initialisation and return as well, and omitting range setup, gives 3\textit{n} + 2 steps and O(\textit{n}) growth.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} one step count per input size}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \texttt{addDigits("309")} adds 3, 0 and 9 in three rounds, giving 12.
+\item \texttt{fact\_for(4)} multiplies 1 through 4 to get 24. The 14 selected steps include the round for 1, which leaves the product unchanged.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The sorted version still advances one item at a time. Sorting enables its stopping rule, while the worst case can still visit the entire list.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} Calling \texttt{search([7, 2, 9, 4], 2)} stops at 7 and returns \texttt{False}. Use the unsorted version when the order is unknown.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.6}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Does the flag version stop on the first hit?
+\item Why does the \texttt{for} factorial have one more round than the \texttt{while} factorial when \textit{n} is positive?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.6 Linear algorithms” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.7 Nested loops and subsets}
+
+\Needspace{7\baselineskip}
+For two input lists, track both lengths before deciding whether the cost is quadratic. (Slides 34–37.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} To check whether one list is a \textbf{subset} of another, search the second list for each item in the first. A match ends that inner search. A missing item proves the answer is false and ends the whole function.\end{plainbox}
+
+\begin{equationcard}{Subset comparison cap}
+\[ \begin{gathered} \text{comparisons}\, \leq \, {m}\, \cdot \, {k} \end{gathered} \]
+{\small \emph{Read it as: “at most m searches, each making at most k equality checks”.}\par  Here \textit{m} is the length of \texttt{L1} and \textit{k} the length of \texttt{L2}. Assume the lists have no duplicates, as in the slides.}
+\end{equationcard}
+
+\begin{codeblock}
+\codeline{0.0em}{def isSubset(L1, L2):}
+\codeline{1.8em}{for e1 in L1:}
+\codeline{3.6em}{matched = False}
+\codeline{3.6em}{for e2 in L2:}
+\codeline{5.4em}{if e1 == e2:}
+\codeline{7.2em}{matched = True}
+\codeline{7.2em}{break}
+\codeline{3.6em}{if not matched:}
+\codeline{5.4em}{return False}
+\codeline{1.8em}{return True}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Early exits in a two-list scan}
+
+\Needspace{13\baselineskip}
+The test \texttt{if not matched} runs once per outer round reached, after the inner loop. Including outer overhead and fixed setup, the total is bounded by O(1 + \textit{m} + \textit{m} \ensuremath{\cdot} \textit{k}). For both lengths positive this simplifies to O(\textit{m} \ensuremath{\cdot} \textit{k}), and for comparable lengths to O(\textit{m}\textsuperscript{2}).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} count each completed search}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Scan \texttt{[7, 4, 9]} against \texttt{[4, 2, 7, 1]}. The search for 7 uses three checks and the search for 4 uses one.
+\item All four checks for 9 fail, so the function returns \texttt{False}. The total is 8 equality checks, below the cap of 12.
+\item For two identical duplicate-free lists of length \textit{n}, the hit moves one position deeper each time. The checks are 1 + 2 + … + \textit{n}. Pairing the sequence with its reverse gives {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)}{2}}}, which grows quadratically. For four entries this gives 10 checks.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{4\baselineskip}
+\subsection{Full ranges give an exact product}
+
+\begin{codeblock}
+\codeline{0.0em}{def g(n):}
+\codeline{1.8em}{x = 0}
+\codeline{1.8em}{for i in range(n):}
+\codeline{3.6em}{for j in range(n):}
+\codeline{5.4em}{x += 1}
+\codeline{1.8em}{return x}
+\end{codeblock}
+
+\Needspace{6\baselineskip}
+For a nonnegative integer \textit{n}, each of the \textit{n} outer rounds executes all \textit{n} increments. At \textit{n} = 3 there are 9 increments and the result is 9. In general the result and the exact increment count are both \textit{n}\textsuperscript{2}. The order of growth is quadratic.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{break} stops the inner loop. \texttt{return False} exits the function.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} The subset test has two loops, but if the second list keeps a fixed nonzero length, the product bound is linear in the first length. Squaring one length requires a relation between the two lengths.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.7}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What is the maximum number of equality checks in one inner search?
+\item What happens if \texttt{L1} is empty?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.7 Nested loops and subsets” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.8 Upper, lower and tight bounds}
+
+\Needspace{7\baselineskip}
+The final slide shows three ways to bound a running-time curve. Decide which case supplies the curve before choosing the kind of bound. (Slide 38.)
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An \textbf{upper bound} gives a ceiling and a \textbf{lower bound} gives a floor. A \textbf{tight bound} has both, using scaled copies of the same growth function. You can apply either kind of bound to the cost for any case you have defined.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Notation} & \textbf{Condition from a fixed threshold onwards} \\ \midrule
+O(\textit{g}(\textit{n})) & \textit{f}(\textit{n}) \ensuremath{\leq} \textit{c}\textsubscript{2} \ensuremath{\cdot} \textit{g}(\textit{n}) \\
+Ω(\textit{g}(\textit{n})) & \textit{c}\textsubscript{1} \ensuremath{\cdot} \textit{g}(\textit{n}) \ensuremath{\leq} \textit{f}(\textit{n}) \\
+Θ(\textit{g}(\textit{n})) & \textit{c}\textsubscript{1} \ensuremath{\cdot} \textit{g}(\textit{n}) \ensuremath{\leq} \textit{f}(\textit{n}) \ensuremath{\leq} \textit{c}\textsubscript{2} \ensuremath{\cdot} \textit{g}(\textit{n}) \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{8\baselineskip}
+Here \textit{f} is a chosen cost function, \textit{g} the comparison function, and \textit{c}\textsubscript{1} and \textit{c}\textsubscript{2} positive constants.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (4.572,-2.628);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] (0.720,-2.431) -- (4.392,-1.377);
+\draw[black!85,line width=1pt] (0.720,-2.628) -- (4.392,-0.521);
+\draw[black!55,dashed] (0.720,-2.628) -- (4.392,-2.101);
+\fill[FAUblue] (2.694,-1.496) circle (0.063);
+\node[anchor=east,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.550,-1.316) {4n};
+\fill[FAUblue] (3.336,-1.680) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.480,-1.860) {2n + 3};
+\fill[FAUblue] (3.474,-2.233) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.618,-2.413) {n};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.916) {\textit{n}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{steps}};
+\draw[black!80] (1.638,-2.556) -- (1.638,-2.700);
+\node[,inner sep=1pt,font=\footnotesize] at (1.638,-2.916) {2};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{One cost between two multiples of \textit{n}.} From \textit{n} = 2 onwards, \textit{n} is below 2\textit{n} + 3 and 4\textit{n} is above it. Both bounds are linear.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} tight worst-case search cost}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Choose \textit{f}(\textit{n}) as the worst-case equality count of early-return linear search. A miss takes exactly \textit{n} checks, and no search uses more.
+\item Use \textit{g}(\textit{n}) = \textit{n}. Both inequalities hold with multipliers of 1 for \textit{n} \ensuremath{\geq} 1, giving Θ(\textit{n}).
+\item As a check, the best-case equality count for a nonempty list is 1. This is a separate function and has tight bound Θ(1).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Best, average and worst say which inputs define the cost. O, Ω and Θ describe a bound on the resulting function.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} A lower bound on the best case and an upper bound on the worst case are bounds on different functions. For Θ, use both bounds on the same function.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §12.8}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Can a worst-case cost have a lower bound?
+\item What must match for an upper and a lower bound to give Θ?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.8 Upper, lower and tight bounds” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Decision map}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{What you need} & \textbf{Relation or rule} & \textbf{What it measures} \\ \midrule
+Time one run & End reading \ensuremath{-} start reading & Elapsed seconds \\
+Cost at a fixed size & Minimum, weighted mean or maximum over inputs & Selected steps in the best, average or worst case \\
+Cost of blocks in sequence & Add the block costs. & Selected steps \\
+Cost of a nested block & Count inner work over the outer rounds. Multiply by a per-round cap for an upper bound. & Selected steps \\
+Growth of the chosen cost & Find an eventual upper bound (O), lower bound (Ω) or both with the same reference function (Θ). & Growth class \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer.} Name the input size and case. State whether you count visits, comparisons or primitive steps. Trace an empty or smallest valid input, then try one that reaches the last iteration.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{Derive it cold}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Start from the values produced by \texttt{range(x + 1)} and rebuild the selected step count for \texttt{mysum}. \hfill{\small\color{FAUblue}§12.1}
+\item Pair the hit-position costs and derive the uniform successful-search mean. \hfill{\small\color{FAUblue}§12.2}
+\item Count successful and failed guards in the \texttt{while} factorial, then give a linear bound. \hfill{\small\color{FAUblue}§12.3}
+\item Write the print counts for the consecutive and nested loops, and reduce each to a growth class. \hfill{\small\color{FAUblue}§12.4}
+\item Derive a two-length upper bound for \texttt{isSubset}, then produce equal-length inputs that require quadratic work. \hfill{\small\color{FAUblue}§12.7}
+\item Give upper and lower bounds on the worst-case equality count of early-return linear search. \hfill{\small\color{FAUblue}§12.8}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Explain it}
+
+\Needspace{12\baselineskip}
+Answer aloud in two or three sentences before checking.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why can two computers give different timings while agreeing on an operation count?
+\item When would a successful linear search use the full worst-case number of comparisons?
+\item Why can an enormous fixed term be dropped from a growth class?
+\item When does multiplying loop lengths give an exact count?
+\item Why can the sorted list search stop early and still have a linear worst case?
+\item Why can you use a lower bound when discussing worst-case running time?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 20 problems in order. Write the count and your confidence before opening the answer key. Treat each selected operation as constant work.
+
+\begin{enumerate}
+\item For early-return search on eight entries, count the equality checks for a first-position hit and for a miss.
+\item Find the dominant growth class of 4\textit{n}\textsuperscript{2} + 900\textit{n} + 15. Give a multiplier and a threshold for your upper bound.
+\item Trace \texttt{isSubset([2, 8], [5, 8, 2, 9])}. What does it return and how many equality checks does it make?
+\item A timer reads 2.125 s before the call and 2.375 s after it. Find the elapsed time.
+\item What does \texttt{addDigits("8074")} return, and how many rounds does its loop run?
+\item One loop prints once per round for seven rounds. Another loop runs all seven squared rounds afterwards, also printing once per round. How many calls are there?
+\item Find \textit{n} log\textsubscript{10} \textit{n} at \textit{n} = 10,000.
+\item Give an upper and a lower constant multiple of \textit{n} that bound 2\textit{n} + 7 from \textit{n} = 1 onwards. State the tight class.
+\item A list has nine entries and the target’s first match is equally likely at every position. Find the mean equality count. What would the mean be if every search missed instead?
+\item Trace \texttt{isSubset([9, 1, 7], [1, 2, 3])}. Does it search for 1, and how many equality checks does it make?
+\item For the \texttt{while} factorial at \textit{n} = 6, count body rounds, guard checks and selected operations. What is the result?
+\item Seek 8 in \texttt{[3, 6, 9, 12, 15]}. How many equality checks do \texttt{linear\_search} and \texttt{search} use? Give the sorted version’s stop condition on this input.
+\item For \texttt{mysum(5)}, give the returned sum and the selected operation count.
+\item Compare the print count of two successive nine-round loops with that of two fully nested nine-round loops, each with a single print in its body (the inner body for the nested case).
+\item Increase the size from 12 to 24. By what factor does \textit{n}\textsuperscript{2} grow? By what factor does 2\textsuperscript{\textit{n}} grow?
+\item Someone labels early-return linear search “Ω(1), so that’s its best case”. Can Ω(1) also bound the worst-case equality cost? What is the tight worst-case class?
+\item Two runs of the same version on the same input have different elapsed times. Which of the two measurement methods gives the same answer across those runs, and why?
+\item Give an equality-check cap for the subset test with list lengths 4 and 9. If the two lists instead both grow to the same length, what is the worst-case growth class?
+\item Find the dominant class of 10\textsuperscript{40} + 7\textit{n}. Which term explains why a small input can be misleading?
+\item For the \texttt{for} factorial with \textit{n} = 7, give the returned product and the selected operation count.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each problem. Write your reasoning before opening its worked answer.
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{A. Search at fixed size}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Consider early-return linear search on a list of 12 distinct entries. Count the equality checks for a first-position hit, a last-position hit and a miss.
+\item Assume a hit with each position equally likely. Compute the mean equality count.
+\item Now use the sorted version to seek 5 in \texttt{[2, 4, 6, 8]}. Trace the visited entries and count the equality and order checks separately.
+\item If the length grows from 12 to 48, by what factor does the worst-case equality count grow? Give the tight worst-case class for the original search.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{B. Build a bound for nested work}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Use the subset test on \texttt{[2, 4, 12, 6, 8]} and the ascending list of integers 1 through 8. Give the return value and the equality-check count.
+\item Give the general comparison cap with both list lengths as parameters. Apply it here, then triple both lengths. How does the cap change?
+\item Suppose instead the input lists are identical, duplicate-free and of length \textit{n}. Derive the exact comparison count and use it to classify the worst case over pairs of length \textit{n}.
+\item At equal lengths, an extra sequential pass always visits the first list once before calling the subset test. Count its per-item steps as one each. Does the pass change the tight worst-case growth class?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{6\baselineskip}
+The references use the numbers printed on the slides.
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slide 7.} \texttt{import time} imports a module, and the closing quotation mark in the final \texttt{print} is curly. Use matching straight quotes around the unit string in Python.
+\item \textbf{Error \ensuremath{\cdot} Slide 9.} \texttt{range(x + 1)} executes \textit{x} + 1 rounds for nonnegative \textit{x}, so the indicated counting scheme gives 1 + 3 \ensuremath{\cdot} (\textit{x} + 1) selected steps. The slide gives 1 + 3\textit{x}.
+\item \textbf{Uncertain \ensuremath{\cdot} Slides 14–15.} The “about half” average needs an input distribution, such as guaranteed hits with equally likely first-match positions. A miss is one worst-case input, and a first hit at the end ties it.
+\item \textbf{Notation clash \ensuremath{\cdot} Slides 17–18 and 38.} The lecture often uses Big O for a worst-case cost, but the definition on slide 18 bounds any specified cost function from above. Slide 38 calls Ω “best case”, although it gives a lower bound on whichever cost function you choose, including the worst case.
+\item \textbf{Error \ensuremath{\cdot} Slide 19.} The annotation 1 + 5\textit{n} + 1 counts as if the \texttt{while} body ran \textit{n} times. It runs max(\textit{n} \ensuremath{-} 1, 0) times and the guard is checked once more at the end.
+\item \textbf{Error \ensuremath{\cdot} Slide 23.} The first \texttt{print} uses typographic single quotes around \texttt{a}. Use straight quotes in Python.
+\item \textbf{Notation clash \ensuremath{\cdot} Slides 25–27.} The growth classes reuse the letter \textit{c} for a polynomial exponent and an exponential base. The ordering shown needs an exponent greater than 1 and a base greater than 1, and the table’s logarithm values imply base ten.
+\item \textbf{Uncertain \ensuremath{\cdot} Slide 29.} The slide gives 4\textit{n} + 2 inside its O expression without specifying the tally. The assignment to \texttt{found} depends on the number of matches, while there are exactly \textit{n} equality checks.
+\item \textbf{Error \ensuremath{\cdot} Slide 33.} The factorial code multiplies by uppercase \texttt{I}, which the loop has not defined. The intended factor is lowercase \texttt{i}.
+\item \textbf{Error \ensuremath{\cdot} Slide 36.} Searching for one item can take the length of \texttt{L2} in equality checks, and \texttt{if not matched} is a conditional inside the outer loop. The product of list lengths caps the comparisons, with early exits often giving fewer.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a skill in a later session, at least one day after studying, once you can demonstrate it from memory.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I calculate elapsed time and interpret timing variation (4, 17).
+\item $\mdlgwhtsquare$\  I state my counting convention and account for each round (11, 13, 20).
+\item $\mdlgwhtsquare$\  I choose the input size for one or two inputs (1, 18).
+\item $\mdlgwhtsquare$\  I identify best and worst inputs at a fixed size (1, 16).
+\item $\mdlgwhtsquare$\  I compute an average under a stated input distribution (9).
+\item $\mdlgwhtsquare$\  I give a multiplier and threshold for a bound (2, 8).
+\item $\mdlgwhtsquare$\  I identify the dominant term in a cost expression (2, 19).
+\item $\mdlgwhtsquare$\  I add consecutive costs and count repeated inner work (6, 14).
+\item $\mdlgwhtsquare$\  I compare reference growth functions as size increases (7, 15).
+\item $\mdlgwhtsquare$\  I trace single passes and their stopping conditions (5, 12, 20).
+\item $\mdlgwhtsquare$\  I trace subset exits and bound the scans by both lengths (3, 10, 18).
+\item $\mdlgwhtsquare$\  I justify a tight bound for one specified cost function (8, 16, 18).
+\item $\mdlgwhtsquare$\  I rebuild all six derivations without notes.
+\item $\mdlgwhtsquare$\  I solve both exam-style problems before checking the worked answers.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The computer and the input can change the elapsed time. \hfill{\small\color{FAUblue}§12.1}
+\item For a nonempty list, when the first item matches. \hfill{\small\color{FAUblue}§12.2}
+\item The fastest-growing term determines the growth class. \hfill{\small\color{FAUblue}§12.3}
+\item Add consecutive costs. Multiply the outer iteration count by the cost per inner run when that cost is the same each time. \hfill{\small\color{FAUblue}§12.4}
+\item For sufficiently large inputs, positive constant multiples of the same growth function bound the cost above and below. \hfill{\small\color{FAUblue}§12.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.1 Measuring efficiency}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Subtract the start reading from the end reading. \hfill{\small\color{FAUblue}§12.1}
+\item One round for zero, so 1 + 3 = 4 selected steps. \hfill{\small\color{FAUblue}§12.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.2 Input size and cases}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item A search whose first match is the last item. \hfill{\small\color{FAUblue}§12.2}
+\item Specify how likely each input or search outcome is at the chosen size. \hfill{\small\color{FAUblue}§12.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.3 Orders of growth and Big O}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item No. It must hold for every \textit{n} at or above the threshold. \hfill{\small\color{FAUblue}§12.3}
+\item The squared term. The other terms are fixed and linear respectively. \hfill{\small\color{FAUblue}§12.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.4 Combining costs}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Each loop contributes its own count because the second starts after the first finishes. \hfill{\small\color{FAUblue}§12.4}
+\item The inner loop completes all \textit{n} rounds for every outer round. \hfill{\small\color{FAUblue}§12.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.5 Complexity classes}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item It eventually grows faster than linear and slower than quadratic. \hfill{\small\color{FAUblue}§12.5}
+\item It doubles because the base is two. \hfill{\small\color{FAUblue}§12.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.6 Linear algorithms}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item It sets the flag and keeps scanning until the loop ends. \hfill{\small\color{FAUblue}§12.6}
+\item The \texttt{for} version includes the multiplication by 1. \hfill{\small\color{FAUblue}§12.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.7 Nested loops and subsets}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item At most the length of \texttt{L2}. \hfill{\small\color{FAUblue}§12.7}
+\item The outer loop is skipped and the function returns \texttt{True} after zero equality checks. \hfill{\small\color{FAUblue}§12.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.8 Upper, lower and tight bounds}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Yes. The worst-case search count is at least \textit{n} because a miss takes \textit{n} checks. \hfill{\small\color{FAUblue}§12.8}
+\item Both must apply to the same cost function and use positive multiples of the same reference function. \hfill{\small\color{FAUblue}§12.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Each machine can take a different amount of time per operation. The selected steps of the same implementation on the same input are fixed under the counting convention. \hfill{\small\color{FAUblue}§12.1}
+\item If the first match is at the last entry, the scan must check every earlier entry too. A miss does the same number of equality checks. \hfill{\small\color{FAUblue}§12.2}
+\item A fixed term stays the same while a growing term keeps increasing. The fixed term can dominate at small inputs without changing the eventual order of growth. \hfill{\small\color{FAUblue}§12.3}
+\item Use the product when every outer round runs all the same inner rounds. With an early exit, the product of the full ranges is an upper bound. \hfill{\small\color{FAUblue}§12.4, §12.7}
+\item Ascending order lets it stop after an entry exceeds the target. For a target larger than the last item, no such stop is available and the scan visits every entry. \hfill{\small\color{FAUblue}§12.6}
+\item The worst case defines a maximum cost at each fixed size. A lower bound describes how much work that maximum must grow to, as proved by inputs that force that much work. \hfill{\small\color{FAUblue}§12.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item One check for a hit at the front. A miss visits all eight entries, so it takes eight checks. \hfill{\small\color{FAUblue}§12.2}
+\item For \textit{n} \ensuremath{\geq} 1, both \textit{n} and 1 are at most \textit{n}\textsuperscript{2}. Thus the expression is at most 919\textit{n}\textsuperscript{2}, so O(\textit{n}\textsuperscript{2}) with multiplier 919 and threshold 1. \hfill{\small\color{FAUblue}§12.3}
+\item \texttt{True}. Finding 2 takes three checks and finding 8 takes two, for five in total. \hfill{\small\color{FAUblue}§12.7}
+\item 2.375 s \ensuremath{-} 2.125 s = 0.250 s. \hfill{\small\color{FAUblue}§12.1}
+\item Four rounds. Adding 8, 0, 7 and 4 gives 19. \hfill{\small\color{FAUblue}§12.6}
+\item Add 7 and 49 because each loop starts once. The result is 56 calls. \hfill{\small\color{FAUblue}§12.4}
+\item 10,000 is 10\textsuperscript{4}, so the logarithm is 4 and the product is 40,000. \hfill{\small\color{FAUblue}§12.5}
+\item 2\textit{n} is a lower bound. Since 7 \ensuremath{\leq} 7\textit{n} for \textit{n} \ensuremath{\geq} 1, 9\textit{n} is an upper bound. This gives Θ(\textit{n}). \hfill{\small\color{FAUblue}§12.8}
+\item The equally weighted costs 1 through 9 average 5 checks. A guaranteed miss needs all 9 checks every time. \hfill{\small\color{FAUblue}§12.2}
+\item It makes all three checks for 9 and returns \texttt{False} immediately, so it never starts looking for 1. \hfill{\small\color{FAUblue}§12.7}
+\item Five body rounds use 6 down to 2. There are six guard checks and 5 \ensuremath{\cdot} 5 + 3 = 28 selected steps. The product is 720. \hfill{\small\color{FAUblue}§12.3}
+\item The flag version scans all five entries. The sorted version makes three equality checks and stops when the third entry, 9, exceeds 8. \hfill{\small\color{FAUblue}§12.6}
+\item The six values from 0 to 5 sum to 15. The count is 1 + 3 \ensuremath{\cdot} 6 = 19 selected steps. \hfill{\small\color{FAUblue}§12.1}
+\item Add the successive loop counts to get 18. Multiply the nested loop counts to get 81. \hfill{\small\color{FAUblue}§12.4}
+\item The square grows by a factor of 4 (144 to 576). The exponential picks up 12 factors of 2, giving a factor of 4096. \hfill{\small\color{FAUblue}§12.5}
+\item Yes. The worst-case function is \textit{n} checks, so it is at least 1 for every positive length. Its tight class is Θ(\textit{n}). \hfill{\small\color{FAUblue}§12.8}
+\item The operation count uses the same convention and follows the same steps on this input. Elapsed time can vary between runs. \hfill{\small\color{FAUblue}§12.1}
+\item Four inner searches of at most nine checks each give a cap of 36. At equal lengths \textit{n}, the cap is \textit{n}\textsuperscript{2} and identical duplicate-free lists attain a quadratic count, giving Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§12.7, §12.8}
+\item For \textit{n} \ensuremath{\geq} 1 the whole expression is at most (10\textsuperscript{40} + 7) \ensuremath{\cdot} \textit{n}, so it is O(\textit{n}). The huge fixed term can dominate at small sizes. \hfill{\small\color{FAUblue}§12.3}
+\item Multiplying 1 through 7 gives 5040. Seven rounds of three steps plus two fixed steps give 23. \hfill{\small\color{FAUblue}§12.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The first position takes one check. The last position and a miss both take 12 because the search must reach the last entry. \hfill{\small\color{FAUblue}§12.2}
+\item The costs 1 through 12 have mean {\small\ensuremath{\dfrac{1\, +\, 12}{2}}} = 6.5 checks. Each position contributes equally. \hfill{\small\color{FAUblue}§12.2}
+\item It visits 2, 4 and 6. Equality fails at each, then the third order check finds 6 \ensuremath{>} 5 and returns \texttt{False}. That makes three equality checks and three order checks. \hfill{\small\color{FAUblue}§12.6}
+\item The count rises from 12 to 48, so the factor is 4. A miss achieves \textit{n} checks and \textit{n} is also the cap, giving Θ(\textit{n}). \hfill{\small\color{FAUblue}§12.2, §12.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Finding 2 takes two checks and finding 4 takes four. All eight checks for 12 fail. The function returns \texttt{False} after 14 checks. \hfill{\small\color{FAUblue}§12.7}
+\item Multiply the number of possible searches by the cap for each search. The cap rises from 5 \ensuremath{\cdot} 8 = 40 to 15 \ensuremath{\cdot} 24 = 360, a factor of 9. \hfill{\small\color{FAUblue}§12.4, §12.7}
+\item Each successive match is one position deeper. The sum of 1 through \textit{n} is {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)}{2}}}, at least half of \textit{n}\textsuperscript{2}. The cap of \textit{n}\textsuperscript{2} holds for every pair, so the worst-case count is Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§12.7, §12.8}
+\item The pass adds \textit{n} steps. The upper bound remains quadratic and the subset calls that already require quadratic work still supply a quadratic lower bound. The tight worst-case class stays Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§12.4, §12.7, §12.8}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on the supplied APDR Lecture 12, “Understanding program efficiency”, in 12\_Program\_efficiency\_1.pdf. Written in my own words. No lecture pages or figures are reproduced. References use the printed numbers, which jump from 29 to 31. This is a personal publication for study. Check course details against the current FAU notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
