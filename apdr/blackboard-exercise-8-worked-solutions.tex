@@ -1,0 +1,482 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Blackboard Exercise 8}
+\fancyhead[R]{\small\sffamily Blackboard Exercise 8: Worked solutions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Blackboard Exercise 8: Worked solutions}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Blackboard Exercise 8\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Trace Bubble Sort and Merge Sort, count their operations, and compare the time and memory each uses.}
+
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{Exercise 8.1: Bubble Sort}
+
+\Needspace{5\baselineskip}
+\textbf{Connected topics:} For loops (§6.8) \ensuremath{\cdot} Changing a list in place (§7.7)
+
+\Needspace{4\baselineskip}
+The supplied algorithm sorts into ascending order by comparing neighbours. It changes the original list. Let \textit{n} be its length, and count one exchange each time two entries trade places.
+
+\begin{codeblock}
+\codeline{0.0em}{def bubble\_sort(arr):}
+\codeline{1.8em}{for end in range(len(arr) - 1, 0, -1):}
+\codeline{3.6em}{for i in range(end):}
+\codeline{5.4em}{if arr[i] \ensuremath{>} arr[i + 1]:}
+\codeline{7.2em}{temp = arr[i]}
+\codeline{7.2em}{arr[i] = arr[i + 1]}
+\codeline{7.2em}{arr[i + 1] = temp}
+\codeline{0.0em}{}
+\codeline{0.0em}{arr = [5, 2, 21, 1, 8, 13, 4]}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{8.1.1 Trace the first pass}
+
+\Needspace{6\baselineskip}
+Record the list after every comparison in the first outer pass, including when a pair stays in place.
+
+\Needspace{4\baselineskip}
+Try first. Underline the two entries being compared and move one index to the right after each comparison.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Bubble Sort” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.1.2 Explain the temporary variable}
+
+\Needspace{5\baselineskip}
+Explain what \texttt{temp} preserves during an exchange.
+
+\Needspace{4\baselineskip}
+Try first. Start with \texttt{[5, 2]} and run the first list assignment on paper. What can you still read from the list?
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Bubble Sort” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{8.1.3 Count comparisons and exchanges}
+
+\Needspace{6\baselineskip}
+Find the running time of the supplied loops and identify the fewest and most exchanges among permutations of distinct entries.
+
+\Needspace{4\baselineskip}
+Try first. List the lengths of the successive inner loops. Then ask when each comparison actually exchanges a pair.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Bubble Sort” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.1.4 Stop after a pass with no exchanges}
+
+\Needspace{5\baselineskip}
+Change the outer loop so it can finish as soon as the order is known.
+
+\Needspace{4\baselineskip}
+Try first. What does a whole pass with no exchanges tell you about the adjacent pairs in the part still being sorted?
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.1: Bubble Sort” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Exercise 8.2: Merge Sort}
+
+\Needspace{6\baselineskip}
+\textbf{Connected topics:} Tracing recursive calls (§8.2) \ensuremath{\cdot} List operations and slices (§7.8)
+
+\Needspace{5\baselineskip}
+Each call takes a list, prints it on entry, and prints it again after sorting it. This version preserves the sheet’s split, comparison, and print order. The three cursors track the next unused entry in each half and the slot to fill in \texttt{arr}.
+
+\begin{codeblock}
+\codeline{0.0em}{def merge\_sort(arr):}
+\codeline{1.8em}{print("splitting", arr)}
+\codeline{1.8em}{if len(arr) \ensuremath{>} 1:}
+\codeline{3.6em}{mid = len(arr) // 2}
+\codeline{3.6em}{left = arr[:mid]}
+\codeline{3.6em}{right = arr[mid:]}
+\codeline{3.6em}{merge\_sort(left)}
+\codeline{3.6em}{merge\_sort(right)}
+\codeline{0.0em}{}
+\codeline{3.6em}{i = j = k = 0}
+\codeline{3.6em}{while i \ensuremath{<} len(left) and j \ensuremath{<} len(right):}
+\codeline{5.4em}{if left[i] \ensuremath{<} right[j]:}
+\codeline{7.2em}{arr[k] = left[i]}
+\codeline{7.2em}{i += 1}
+\codeline{5.4em}{else:}
+\codeline{7.2em}{arr[k] = right[j]}
+\codeline{7.2em}{j += 1}
+\codeline{5.4em}{k += 1}
+\codeline{3.6em}{while i \ensuremath{<} len(left):}
+\codeline{5.4em}{arr[k] = left[i]}
+\codeline{5.4em}{i += 1}
+\codeline{5.4em}{k += 1}
+\codeline{3.6em}{while j \ensuremath{<} len(right):}
+\codeline{5.4em}{arr[k] = right[j]}
+\codeline{5.4em}{j += 1}
+\codeline{5.4em}{k += 1}
+\codeline{1.8em}{print("merging", arr)}
+\codeline{0.0em}{}
+\codeline{0.0em}{arr = [54, 26, 93, 17, 77, 31]}
+\codeline{0.0em}{merge\_sort(arr)}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.2.1 Trace both print statements}
+
+\Needspace{5\baselineskip}
+Write all console lines in the order they appear, including calls on single entries.
+
+\Needspace{4\baselineskip}
+Try first. Draw each slice as a child of its caller. Follow the left child all the way down and back before starting the right child.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.2: Merge Sort” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.2.2 Find the time complexity}
+
+\Needspace{5\baselineskip}
+Account for both the recursion and the copying done by each call.
+
+\Needspace{4\baselineskip}
+Try first. Count the total entries across a level of the call tree. Then estimate how many halvings it takes to get down to single entries.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.2: Merge Sort” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Exercise 8.3: Comparison of Sorting Algorithms}
+
+\Needspace{6\baselineskip}
+\textbf{Connected topics:} Early exit with break (§6.9) \ensuremath{\cdot} Comparing recursive and iterative approaches (§8.8)
+
+\Needspace{4\baselineskip}
+Use the three lists below. Count key comparisons separately from assignments and exchanges. For the algorithm comparison, consider the sorting work with diagnostic printing turned off.
+
+\begin{codeblock}
+\codeline{0.0em}{arr1 = [1, 2, 3, 4, 5, 6]}
+\codeline{0.0em}{arr2 = [6, 5, 4, 3, 2, 1]}
+\codeline{0.0em}{arr3 = [1, 2, 3, 5, 4, 6]}
+\end{codeblock}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{8.3.1 Count Bubble Sort exchanges}
+
+\Needspace{4\baselineskip}
+Find the number of exchanges needed to sort each list and explain the difference.
+
+\Needspace{3\baselineskip}
+Try first. Circle each pair that appears in the opposite order from the ascending result.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Comparison of Sorting Algorithms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.3.2 Test Merge Sort’s sensitivity to order}
+
+\Needspace{5\baselineskip}
+Decide whether the three input orders change Merge Sort’s asymptotic running time.
+
+\Needspace{4\baselineskip}
+Try first. Hold the list length fixed and ask which parts of the code could do less work on an already sorted list.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Comparison of Sorting Algorithms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.3.3 Double the input length}
+
+\Needspace{5\baselineskip}
+Compare the effect of replacing \textit{n} with 2\textit{n} in each worst-case growth law.
+
+\Needspace{4\baselineskip}
+Try first. Substitute 2\textit{n} in the quadratic and log-linear work models. For Merge Sort, think about the extra depth.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Comparison of Sorting Algorithms” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{8.3.4 Choose a sort for the situation}
+
+\Needspace{5\baselineskip}
+Describe when you would prefer Bubble Sort and when Merge Sort’s extra storage is worth using.
+
+\Needspace{4\baselineskip}
+Try first. Compare a short, already sorted list with a large list whose order is unknown. Include memory as well as running time.
+
+\nopagebreak[4]{\small\itshape Answers: see “Exercise 8.3: Comparison of Sorting Algorithms” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Exercise 8.1: Bubble Sort}
+
+\begin{workedbox}{8.1.1 Trace the first pass}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item There are seven entries, so \texttt{end} starts at 6 and \texttt{i} runs from 0 to 5. Each comparison leaves the larger of the pair at \texttt{i + 1}.
+\item \Needspace{14\baselineskip}
+Use each row’s resulting list as the starting list for the next comparison.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{\texttt{i}} & \textbf{Pair and action} & \textbf{List afterwards} \\ \midrule
+0 & 5, 2 (swap) & \texttt{[2, 5, 21, 1, 8, 13, 4]} \\
+1 & 5, 21 (keep) & \texttt{[2, 5, 21, 1, 8, 13, 4]} \\
+2 & 21, 1 (swap) & \texttt{[2, 5, 1, 21, 8, 13, 4]} \\
+3 & 21, 8 (swap) & \texttt{[2, 5, 1, 8, 21, 13, 4]} \\
+4 & 21, 13 (swap) & \texttt{[2, 5, 1, 8, 13, 21, 4]} \\
+5 & 21, 4 (swap) & \texttt{[2, 5, 1, 8, 13, 4, 21]} \\
+\bottomrule\end{tabularx}\end{center}
+\item \textbf{Check.} The pass makes six comparisons and five exchanges. The maximum, 21, is now at index 6, so the next pass can leave that slot alone.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.1: Bubble Sort}
+
+\begin{workedbox}{8.1.2 Explain the temporary variable}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \texttt{temp = arr[i]} saves the original left entry, 5. The next assignment puts 2 into that slot, leaving the list temporarily at \texttt{[2, 2]}.
+\item Writing \texttt{temp} to the right slot restores the saved 5 there and gives \texttt{[2, 5]}. Reading the left slot again at that point would give 2.
+\item \textbf{Check.} The result contains one 5 and one 2, just as the input did.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.1: Bubble Sort}
+
+\begin{workedbox}{8.1.3 Count comparisons and exchanges}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Each outer pass removes one position from the next pass. For \textit{n} \ensuremath{\geq} 2, the comparison count \textit{C}(\textit{n}) is the same on every input of length \textit{n}.
+
+\Needspace{5\baselineskip}
+\begin{equation*}{C}({n})\, =\, ({n}\, -\, 1)\, +\, ({n}\, -\, 2)\, +\, …\, +\, 1\, =\, \dfrac{{n}({n}\, -\, 1)}{2}.\end{equation*}
+
+Each comparison and any resulting exchange take constant time for these integers, so the original code takes Θ(\textit{n}\textsuperscript{2}) time even on a sorted list.
+\item An \textbf{inversion} is a pair whose larger entry appears first. Exchanging an inverted adjacent pair removes exactly that inversion. Every other entry stays to the same side of both neighbours. Sorting removes every inversion, one per exchange. The starting inversion count therefore gives the exact exchange count.
+\item Ascending order needs zero exchanges. Descending order inverts every pair and needs {\small\ensuremath{\dfrac{{n}({n}\, -\, 1)}{2}}} exchanges. In a uniformly random permutation each pair is inverted with probability {\small\ensuremath{\dfrac{1}{2}}}, giving {\small\ensuremath{\dfrac{{n}({n}\, -\, 1)}{4}}} expected exchanges.
+\item \textbf{Check.} With two distinct entries there is one comparison, and only the descending arrangement requires an exchange.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.1: Bubble Sort}
+
+\begin{workedbox}{8.1.4 Stop after a pass with no exchanges}
+\begin{enumerate}
+\item Reset a flag at the start of each pass and set it whenever two entries exchange. A pass that leaves the flag clear has verified every adjacent pair in the active prefix. That prefix is ordered, and previous passes have already placed the largest entries in the suffix.
+\item \begin{codeblock}
+\codeline{0.0em}{def bubble\_sort\_early(arr):}
+\codeline{1.8em}{for end in range(len(arr) - 1, 0, -1):}
+\codeline{3.6em}{swapped = False}
+\codeline{3.6em}{for i in range(end):}
+\codeline{5.4em}{if arr[i] \ensuremath{>} arr[i + 1]:}
+\codeline{7.2em}{arr[i], arr[i + 1] = arr[i + 1], arr[i]}
+\codeline{7.2em}{swapped = True}
+\codeline{3.6em}{if not swapped:}
+\codeline{5.4em}{break}
+\end{codeblock}
+\item For \textit{n} \ensuremath{\geq} 2, a sorted input takes one pass with \textit{n} \ensuremath{-} 1 comparisons, giving Θ(\textit{n}) best-case time. On reverse order with distinct keys, every pass makes exchanges and the worst case stays Θ(\textit{n}\textsuperscript{2}).
+\item \textbf{Check.} On the seven-entry example, the pass with \texttt{end = 2} makes no exchanges. The change skips the final comparison, so the count falls from 21 to 20 with the same 10 exchanges.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.2: Merge Sort}
+
+\begin{workedbox}{8.2.1 Trace both print statements}
+\begin{enumerate}
+\item The first split makes \texttt{[54, 26, 93]} and \texttt{[17, 77, 31]}. Each length-three slice gives a single left entry and two right entries because \texttt{mid} uses floor division. Each singleton skips the sorting block and prints both lines immediately.
+\item The two recursive calls finish with \texttt{[26, 54, 93]} and \texttt{[17, 31, 77]}. The top-level merge takes the smaller available head each time, so it takes 17, 26, 31, 54 and 77 in that order. Then it copies the remaining 93 from the left.
+\item \Needspace{3\baselineskip}
+Read the trace from top to bottom. Each \texttt{merging} line shows the list on exit from its call.
+
+\begin{codeblock}
+\codeline{0.0em}{splitting [54, 26, 93, 17, 77, 31]}
+\codeline{0.0em}{splitting [54, 26, 93]}
+\codeline{0.0em}{splitting [54]}
+\codeline{0.0em}{merging [54]}
+\codeline{0.0em}{splitting [26, 93]}
+\codeline{0.0em}{splitting [26]}
+\codeline{0.0em}{merging [26]}
+\codeline{0.0em}{splitting [93]}
+\codeline{0.0em}{merging [93]}
+\codeline{0.0em}{merging [26, 93]}
+\codeline{0.0em}{merging [26, 54, 93]}
+\codeline{0.0em}{splitting [17, 77, 31]}
+\codeline{0.0em}{splitting [17]}
+\codeline{0.0em}{merging [17]}
+\codeline{0.0em}{splitting [77, 31]}
+\codeline{0.0em}{splitting [77]}
+\codeline{0.0em}{merging [77]}
+\codeline{0.0em}{splitting [31]}
+\codeline{0.0em}{merging [31]}
+\codeline{0.0em}{merging [31, 77]}
+\codeline{0.0em}{merging [17, 31, 77]}
+\codeline{0.0em}{merging [17, 26, 31, 54, 77, 93]}
+\end{codeblock}
+\item \textbf{Check.} Six singleton calls and five calls that split give 11 calls. Two lines per call give 22 lines, and the final line contains all six original entries in ascending order.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.2: Merge Sort}
+
+\begin{workedbox}{8.2.2 Find the time complexity}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item A call on \textit{m} entries splits into almost equal halves. Taking both slices copies \textit{m} references. Merging performs at most \textit{m} \ensuremath{-} 1 key comparisons and writes exactly \textit{m} entries, including the tail of the half that still has items. So the nonrecursive work is Θ(\textit{m}).
+\item For \textit{n} \ensuremath{\geq} 2, take log\textsubscript{2} \textit{n} rounded down. That many levels, counting from the top, contain only sublists of length at least two, so each writes back all \textit{n} entries. At most one further level does any merge work, on at most \textit{n} entries. This gives Θ(\textit{n} log \textit{n}) time in the best, average, and worst cases.
+\item With fixed-size integer representations and output charged by characters, the two diagnostic prints per call produce Θ(\textit{n} log \textit{n}) characters in total. The time class stays the same.
+\item \textbf{Check.} For \textit{n} = 8, the three merge levels write 8 entries each, for 24 writes. The official solution’s count of \textit{n} writes per level applies to full merge levels. In the six-entry trace, the deepest merge level writes just four entries because two branches have already reached singletons.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Comparison of Sorting Algorithms}
+
+\begin{workedbox}{8.3.1 Count Bubble Sort exchanges}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+In \texttt{arr1} every pair is in ascending order, so there are \textbf{0 exchanges}. In \texttt{arr2} every pair is inverted, so there are \textbf{15 exchanges}.
+
+\begin{equation*}\dfrac{6\, \times \, (6\, -\, 1)}{2}\, =\, 15.\end{equation*}
+\item In \texttt{arr3} only the pair 5 and 4 is inverted. They are neighbours and exchanging them completes the sort, so there is \textbf{1 exchange}.
+\item \textbf{Check.} The original code makes 15 comparisons for each of the three lists. With the no-exchange rule it makes 5, 15, and 9 comparisons respectively, while the exchange counts stay 0, 15, and 1.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Comparison of Sorting Algorithms}
+
+\begin{workedbox}{8.3.2 Test Merge Sort’s sensitivity to order}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The slice sizes depend only on length. Each merge still writes all entries back to its input list. The order can affect how soon one half runs out and therefore how many key comparisons the merge makes.
+\item \textbf{Check.} Summed across all merges, \texttt{arr1}, \texttt{arr2}, and \texttt{arr3} take 7, 9, and 8 key comparisons respectively. Each makes 16 merge writes across sublists of lengths 2, 3, 2, 3, and 6. The time class is Θ(\textit{n} log \textit{n}) in all three cases.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Comparison of Sorting Algorithms}
+
+\begin{workedbox}{8.3.3 Double the input length}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Bubble Sort’s quadratic work model grows by a factor of 4. In the actual comparison count, the factor approaches 4 from above.
+
+\begin{equation*}\dfrac{(2{n})^{2}}{{n}^{2}}\, =\, 4,
+\dfrac{{C}(2{n})}{{C}({n})}\, =\, 4\, +\, \dfrac{2}{{n}\, -\, 1}.\end{equation*}
+\item \Needspace{5\baselineskip}
+Merge Sort has twice the entries per full level and one extra halving in the base-two growth model. For \textit{n} \ensuremath{>} 1 the factor is above 2 and approaches 2 as \textit{n} grows.
+
+\begin{equation*}\dfrac{2{n}\, \log _{2}(2{n})}{{n}\, \log _{2}\, {n}}\, =\, 2\, +\, \dfrac{2}{\log _{2}\, {n}}.\end{equation*}
+\item \textbf{Check.} Doubling 8 entries to 16 takes the Bubble Sort comparison count from 28 to 120. Merge Sort’s writes grow from 24 to 64 because the number of full merge levels grows from three to four. These are counts of operations. Actual elapsed time depends on their costs.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exercise 8.3: Comparison of Sorting Algorithms}
+
+\begin{workedbox}{8.3.4 Choose a sort for the situation}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Bubble Sort is simple and uses Θ(1) auxiliary space. For a very short list with tight memory limits it is a reasonable choice between these two implementations. The early-exit version also does well when the input needs only a few passes, as with \texttt{arr3}. Either Bubble Sort version preserves the order of equal keys because it exchanges only strictly inverted pairs.
+\item Merge Sort gives dependable Θ(\textit{n} log \textit{n}) time on large inputs regardless of initial order. The Python version here uses Θ(\textit{n}) peak auxiliary space for sliced lists, plus Θ(log \textit{n}) stack frames. The simultaneously live slice lengths along a recursion path shrink geometrically. Slicing and recursive calls add overhead on small inputs. When equal keys occur in opposite halves, the sheet’s comparison puts the later one first. Choosing from the left on ties with \texttt{\ensuremath{<}=} makes the merge stable.
+\item \textbf{Check.} A small inversion count alone gives no guarantee of an early exit. In \texttt{[2, 3, 4, 5, 6, 1]}, the 1 moves left one slot per pass. The early-exit version does all 15 comparisons even though it exchanges only five pairs.
+\end{enumerate}
+\end{workedbox}
+
+\end{keepsection}
+
+\vfill{\small Personal worked solutions based on the supplied APDR Blackboard Exercise 8, \emph{Searching and Sorting}, 11 December 2026. For exam preparation, verify course details against the official FAU materials. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
