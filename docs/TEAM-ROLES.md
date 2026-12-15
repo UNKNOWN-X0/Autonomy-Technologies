@@ -17,6 +17,20 @@ The researcher hands source notes and conflicts to the author or reviewer. The r
 
 For shared working trees, check `git status` and coordinate file ownership through the issue or direct session messaging. GitHub issues are the durable cross-agent channel; private Claude memory is only a local pointer, not the shared source of truth.
 
+## Issue labels
+
+Every open issue carries one or more labels from each group that applies. Set them when you open the issue, and change them when its state changes.
+
+| Group | Labels | Meaning |
+|---|---|---|
+| Type | `type: content` · `type: accuracy` · `type: feature` · `type: bug` · `type: docs` | New study material · a re-check or fact check of existing material · a site feature, tool or check · something broken · project docs |
+| Course | `course: APDR` · `course: EEI` · `course: MEI` · `course: MATLAB` | The course whose pages change |
+| Area | `area: site` · `area: accessibility` | Hub, shared CSS/JS, service worker, tooling or CI · a barrier for readers with disabilities |
+| Plan | `roadmap: now` · `roadmap: next` · `roadmap: later` | Where the item sits in ROADMAP.md; keep the two in step |
+| Blocked | `waiting: material` · `needs decision` | Waits for course material from the owner · waits for an owner decision in the workspace DECISIONS.md |
+
+An issue that adds study material and also re-checks existing pages takes both `type: content` and `type: accuracy`. Remove a `waiting:` or `needs decision` label as soon as the block clears.
+
 ## Agent files
 
 Claude Code agent files carry these roles; the workspace [ROLES.md](../../../ROLES.md) sets their models. Course Materials Researcher: `.claude/agents/at-researcher.md`. Content Accuracy Reviewer: `.claude/agents/at-fact-checker.md`. The author the handoffs name: `.claude/agents/at-author.md`. Issue Resolution Lead: the workspace `worker` role, given the issue. Chief of Staff: the workspace `education-lead`.
