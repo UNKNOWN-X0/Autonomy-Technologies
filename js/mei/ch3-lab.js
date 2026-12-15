@@ -118,17 +118,19 @@
     }
     prediction(svg, said);
   }
+  var POLAR = 28; // pixels per unit of r: radius 4 stays inside the 560×360 stage and clear of the captions
   function polarDraw(svg, angle, radius, phase, said) {
     reset(svg, "Polar radius with its Cartesian horizontal and vertical components");
-    var cx = 280, cy = 184, scale = 48, x = cx + scale * radius * Math.cos(angle), y = cy - scale * radius * Math.sin(angle);
+    var cx = 280, cy = 184, scale = POLAR, x = cx + scale * radius * Math.cos(angle), y = cy - scale * radius * Math.sin(angle);
     line(svg, 52, cy, 508, cy); line(svg, cx, 48, cx, 316);
     line(svg, cx, cy, cx + (x - cx) * phase, cy + (y - cy) * phase, tok("--course"), 4);
     line(svg, x, y, x, cy, tok("--fau-mark"), 2, "5 5"); line(svg, x, y, cx, y, tok("--fau-mark"), 2, "5 5");
     node("circle", { cx: x, cy: y, r: 9, fill: tok("--act"), stroke: tok("--paper"), "stroke-width": 3 }, svg);
     if (phase > .82) {
       var c = P.polarToCartesian(radius, angle);
-      text(svg, "r=" + radius + "   φ=" + angle.toFixed(2) + " rad", 280, 45, 15, tok("--ink"), "middle", 700);
-      text(svg, "x=" + c.x.toFixed(2) + "   y=" + c.y.toFixed(2), 280, 320, 16, tok("--act"), "middle", 800);
+      var two = function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); }; // no "−0.00"
+      text(svg, radius === 0 ? "r=0   φ: any angle" : "r=" + radius + "   φ=" + angle.toFixed(2) + " rad", 280, 45, 15, tok("--ink"), "middle", 700);
+      text(svg, "x=" + two(c.x) + "   y=" + two(c.y), 280, 320, 16, tok("--act"), "middle", 800);
     }
     prediction(svg, said);
   }
@@ -215,7 +217,7 @@
     polar: [
       ch("polar-quadrant", "3.6", "Choose the quadrant", "Convert (x,y)=(−√3,−1) using r≥0 and 0≤φ<2π.", [option("5", "(2, 5π/6)"), option("pi6", "(2, π/6)"), option("7", "(2, 7π/6)")], "7", "The radius is √(3+1)=2. arctan(y/x)=arctan(1/√3)=π/6, but both coordinates are negative, so the point is in quadrant III: φ=π/6+π=7π/6.", function (s, p, g) { polarDraw(s, 7 * Math.PI / 6, 2, p, g); }, function () { var v = P.cartesianToPolar(-Math.sqrt(3), -1); return Math.abs(v.r - 2) < 1e-10 && Math.abs(v.phi - 7 * Math.PI / 6) < 1e-10 ? "7" : "pi6"; }),
       ch("polar-components", "3.6", "Cartesian components", "For (r,φ)=(2,5π/6), what is (x,y)?", [option("sign", "(√3, 1)"), option("right", "(−√3, 1)"), option("swap", "(1, −√3)")], "right", "Use x=r cosφ=2·(−√3/2)=−√3 and y=r sinφ=2·(1/2)=1. The angle 5π/6 is in quadrant II, so x is negative and y positive.", function (s, p, g) { polarDraw(s, 5 * Math.PI / 6, 2, p, g); }, function () { var v = P.polarToCartesian(2, 5 * Math.PI / 6); return Math.abs(v.x + Math.sqrt(3)) < 1e-10 && Math.abs(v.y - 1) < 1e-10 ? "right" : "sign"; }),
-      ch("polar-equivalent", "3.6", "Equivalent angle", "With positive r, which angle gives the same point as (2,π/4)?", [option("pi2", "3π/2"), option("same", "9π/4"), option("zero", "0")], "same", "Adding 2π preserves both sine and cosine, so (2,π/4) and (2,9π/4) describe the same point. A chosen angle interval selects one representative.", function (s, p, g) { polarDraw(s, Math.PI / 4, 2, p, g); }, function () { var a = P.polarToCartesian(2, Math.PI / 4), b = P.polarToCartesian(2, Math.PI / 4 + 2 * Math.PI); return Math.hypot(a.x - b.x, a.y - b.y) < 1e-10 ? "same" : "zero"; }),
+      ch("polar-equivalent", "3.6", "Equivalent angle", "With positive r, which angle gives the same point as (2,π/4)?", [option("pi2", "3π/2"), option("same", "9π/4"), option("zero", "0")], "same", "Adding 2π preserves both sine and cosine, so (2,π/4) and (2,9π/4) describe the same point. The notes’ interval [0,2π) keeps only π/4, so 9π/4 is the same point but not a coordinate pair there; a chosen angle interval selects one representative.", function (s, p, g) { polarDraw(s, Math.PI / 4, 2, p, g); }, function () { var a = P.polarToCartesian(2, Math.PI / 4), b = P.polarToCartesian(2, Math.PI / 4 + 2 * Math.PI); return Math.hypot(a.x - b.x, a.y - b.y) < 1e-10 ? "same" : "zero"; }),
       ch("polar-origin", "3.6", "The origin exception", "At the origin, is the polar angle uniquely determined?", [option("yes", "Yes; the angle is 0"), option("pi", "Only π is allowed"), option("no", "No; every angle gives the origin when r=0")], "no", "For r=0, x=r cosφ and y=r sinφ are both zero for every φ. The origin has no unique polar angle, even when one angle interval is chosen.", function (s, p, g) { polarDraw(s, Math.PI / 4, 0, p, g); }, function () { return P.cartesianToPolar(0, 0).phi === null ? "no" : "yes"; }),
     ],
   };
@@ -223,6 +225,8 @@
   function fmt(v) { if (!isFinite(v)) return "undefined"; var r = Math.round(v * 1000) / 1000; return String(r).replace("-", "−"); }
   function nums(text) { return String(text).split(/[,;\s]+/).filter(Boolean).map(function (t) { return Number(t.replace("−", "-")); }).filter(function (v) { return isFinite(v); }); }
   function ownMapping(f, xs, ys) {
+    function distinct(list) { return list.filter(function (v, i) { return list.indexOf(v) === i; }); }
+    xs = distinct(xs); ys = distinct(ys); // X and Y are sets: a repeated entry is one element
     var pairs = xs.map(function (x) { return [x, Math.round(f(x) * 1000) / 1000]; }), image = [];
     pairs.forEach(function (q) { if (isFinite(q[1]) && image.indexOf(q[1]) < 0) image.push(q[1]); });
     var cod = ys.length ? ys.slice() : image.slice(), outside = pairs.filter(function (q) { return !isFinite(q[1]) || cod.indexOf(q[1]) < 0; });
@@ -333,7 +337,7 @@
       var angs = [[0, "0"], [Math.PI / 6, "π/6"], [Math.PI / 3, "π/3"], [Math.PI / 2, "π/2"], [2 * Math.PI / 3, "2π/3"], [Math.PI, "π"]], A = angs[pick(angs.length)], r = 1 + pick(4),
         c = P.polarToCartesian(r, A[0]), right = Math.round(c.x * 100) / 100;
       return ch("gen-polar", "3.6", "Polar to Cartesian", "For r=" + r + " and φ=" + A[1] + ", what is x = r cos φ?", numOpts(right, [Math.round(c.y * 100) / 100, r, -right]), fmt(right),
-        "x = r cos φ = " + r + " · cos(" + A[1] + ") = " + fmt(right) + "; the vertical part is y = r sin φ = " + fmt(Math.round(c.y * 100) / 100) + ".",
+        "x = r cos φ = " + r + " · cos(" + A[1] + ") " + (Math.abs(c.x - right) < 1e-9 ? "=" : "≈") + " " + fmt(right) + "; the vertical part is y = r sin φ = " + fmt(Math.round(c.y * 100) / 100) + ".",
         function (sv, p) { polarDraw(sv, A[0], r, p); });
     },
   };
@@ -370,7 +374,7 @@
         }
         if (id === "mappings") mappingDraw(visual, values.rule, 1);
         else if (id === "inverse") graphDraw(visual, values.function, 1);
-        else if (id === "composition") compositionDraw(visual, values.order, 1);
+        else if (id === "composition") compositionDraw(visual, values.order, 1, null, values.order === "domain" ? 0.5 : 2);
         else if (id === "elementary") elementaryDraw(visual, values.family, 1);
         else if (root._polar && root._polarSet === values.angle + "|" + values.radius) polarDraw(visual, root._polar.angle, root._polar.radius, 1);
         else { root._polar = null; root._polarSet = values.angle + "|" + values.radius; polarDraw(visual, +values.angle, +values.radius, 1); }
@@ -387,7 +391,7 @@
           var q = at(ev);
           if (id === "polar") {
             var ang = Math.atan2(184 - q.y, q.x - 280); if (ang < 0) ang += 2 * Math.PI;
-            root._polar = { angle: ang, radius: Math.max(0.2, Math.min(4, Math.round(Math.hypot(q.x - 280, q.y - 184) / 48 * 10) / 10)) };
+            root._polar = { angle: ang, radius: Math.max(0.2, Math.min(4, Math.round(Math.hypot(q.x - 280, q.y - 184) / POLAR * 10) / 10)) };
             polarDraw(visual, root._polar.angle, root._polar.radius, 1);
           } else if (id === "inverse" && root._own && root._graph) {
             var gr = root._graph, yv = gr.lo + (gr.B - Math.max(gr.T, Math.min(gr.B, q.y))) / (gr.B - gr.T) * (gr.hi - gr.lo);

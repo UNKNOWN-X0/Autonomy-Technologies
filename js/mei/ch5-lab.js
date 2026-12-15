@@ -3,6 +3,8 @@
   'use strict';
   var P=window.MEI5, ns='http://www.w3.org/2000/svg';
   function el(svg,tag,attrs,content){var e=document.createElementNS(ns,tag);Object.keys(attrs).forEach(function(k){e.setAttribute(k,attrs[k]);});if(content!=null)e.textContent=content;svg.appendChild(e);return e;}
+  function mn(v){return String(v).replace('-','−');}
+  function r6(v){return mn(+v.toFixed(6));}
   function colour(name){return getComputedStyle(document.body).getPropertyValue(name).trim();}
   function draw(svg,spec,phase,said){
     svg.innerHTML='';svg.setAttribute('role','img');svg.setAttribute('aria-label',spec.aria);
@@ -80,13 +82,13 @@
     span:function(){var a=[rand(3),rand(3)],parallel=Math.random()<0.5,b=parallel?P.scale(a,2):[a[0]+1,a[1]];
       if(!parallel&&P.det2(a,b)===0)b=[a[0],a[1]+1];
       var dep=P.det2(a,b)===0;
-      return mk('gen-span','5.1','Fresh span check','Do a=('+a.join(',')+') and b=('+b.join(',')+') span ℝ²?',[["yes","Yes"],["no","No"]],dep?'no':'yes','det(a,b)='+P.det2(a,b)+'. A zero determinant means one direction; a non-zero determinant gives a basis of ℝ².',[[a,'a'],[b,'b']],[[P.add(a,b),'a+b']],'det = '+P.det2(a,b));},
+      return mk('gen-span','5.1','Fresh span check','Do a=('+a.join(',')+') and b=('+b.join(',')+') span ℝ²?',[["yes","Yes"],["no","No"]],dep?'no':'yes','det(a,b)='+mn(P.det2(a,b))+'. A zero determinant means one direction; a non-zero determinant gives a basis of ℝ².',[[a,'a'],[b,'b']],[[P.add(a,b),'a+b']],'det = '+mn(P.det2(a,b)));},
     basis:function(){var alpha=rand(4),beta=rand(4),a=[0,1],b=[1,1],x=P.add(P.scale(a,alpha),P.scale(b,beta)),key=alpha+','+beta;
       return mk('gen-basis','5.2','Fresh coordinates','In basis (0,1),(1,1), which coefficients give x=('+x.join(',')+')?',[[key,'('+key+')'],[beta+','+alpha,'('+beta+','+alpha+')'],[(alpha+1)+','+beta,'('+(alpha+1)+','+beta+')']].filter(function(o,j,all){return all.findIndex(function(t){return t[0]===o[0];})===j;}),key,'Solve x=α(0,1)+β(1,1): β='+x[0]+' and α='+x[1]+'−'+x[0]+'='+alpha+'.',[[a,'b₁'],[b,'b₂']],[[x,'x']],'coordinates ('+key+')');},
     dot:function(){var a=rand(4),b=rand(4),x=[a,b],y=[1,0],v=P.dot(x,y),key=String(v);
       return mk('gen-dot','5.4','Fresh projection','Project x=('+x.join(',')+') onto the horizontal unit direction. What is its horizontal component?',[[key,key],[String(v+1),String(v+1)],[String(b),String(b)]].filter(function(o,j,all){return all.findIndex(function(t){return t[0]===o[0];})===j;}),key,'〈x,(1,0)〉='+v+', so the projection is ('+v+',0).',[[x,'x']],[[P.projection(x,y),'projection']],'horizontal component '+v);},
     cross:function(){var a=rand(4),b=rand(4),v=[a,0,0],w=[0,b,0],z=P.cross(v,w)[2],key=String(z);
-      return mk('gen-cross','5.5','Fresh normal','For v=('+v.join(',')+') and w=('+w.join(',')+'), what is the x₃ component of v×w?',[[key,key],[String(-z),String(-z)],['0','0']],key,'v×w=(0,0,'+z+'). Swapping order would give '+(-z)+'.',[[[a,0],'v'],[[0,b],'w']],[[[0,0],'normal']],'normal x₃ = '+z);}
+      return mk('gen-cross','5.5','Fresh normal','For v=('+v.join(',')+') and w=('+w.join(',')+'), what is the x₃ component of v×w?',[[key,key],[String(-z),mn(-z)],['0','0']],key,'v×w=(0,0,'+z+'). Swapping order would give '+mn(-z)+'.',[[[a,0],'v'],[[0,b],'w']],[[[0,0],'normal']],'normal x₃ = '+z);}
   };
   Object.keys(data).forEach(function(id){
     var root=document.querySelector('[data-experiment="'+id+'"]'),svg=root.querySelector('svg'),current=null;
@@ -100,10 +102,10 @@
         if(Array.from(own).some(function(input){return input.value.trim()==='';})||a.concat(b).some(function(v){return !Number.isFinite(v)||Math.abs(v)>20;})){msg.textContent='Enter four finite components between −20 and 20.';return;}
         if(id==='dot'&&P.norm(b)===0){msg.textContent='The projection direction must be non-zero.';display({aria:'Projection undefined for zero direction',given:[[a,'a']],result:[],note:'Choose a non-zero direction'},1,null);return;}
         var c=data[id][Number(select.value)],out,note;
-        if(id==='span'){out=[P.add(a,b),'a+b'];note='det(a,b) = '+P.det2(a,b)+(P.det2(a,b)===0?' · dependent':' · independent');}
-        if(id==='basis'){var xy=P.coordinates(a,b,[3,2]);out=[[3,2],'x=(3,2)'];note=xy?'coordinates: ('+xy.map(function(v){return +v.toFixed(2);}).join(', ')+')':'dependent: no basis';}
-        if(id==='dot'){out=[P.projection(a,b)||[0,0],'projection'];note='a·b = '+P.dot(a,b)+'; ‖a‖ = '+P.norm(a).toFixed(2);}
-        if(id==='cross'){var cr=P.cross([a[0],a[1],0],[b[0],b[1],0]);out=[[0,0],'normal'];note='normal along x₃: '+cr[2];}
+        if(id==='span'){out=[P.add(a,b),'a+b'];note='det(a,b) = '+r6(P.det2(a,b))+(P.det2(a,b)===0?' · dependent':' · independent');}
+        if(id==='basis'){var xy=P.coordinates(a,b,[3,2]);out=[[3,2],'x=(3,2)'];note=xy?'coordinates: ('+xy.map(function(v){return mn(+v.toFixed(2));}).join(', ')+')':'dependent: no basis';}
+        if(id==='dot'){out=[P.projection(a,b)||[0,0],'projection'];note='a·b = '+r6(P.dot(a,b))+'; ‖a‖ = '+P.norm(a).toFixed(2);}
+        if(id==='cross'){var cr=P.cross([a[0],a[1],0],[b[0],b[1],0]);out=[[0,0],'normal'];note='normal along x₃: '+r6(cr[2]);}
         var spec={aria:'Your vector experiment',given:[[a,'a'],[b,'b']],result:[out],note:note,kind:id==='cross'?'cross':null,normal:id==='cross'?cr[2]:null,givenText:'a=('+a.join(',')+'), b=('+b.join(',')+')'};
         msg.textContent=note;display(spec,1,null);
       }
