@@ -101,15 +101,21 @@ One sign system, modelled on German systematic signage: FAU blue sign fields, sq
 
 ### Hosting
 
-Published by **GitHub Pages** through `.github/workflows/checks.yml`, with no Jekyll build. Every push and pull request lints the workflows with a pinned, checksum-verified `actionlint`, then runs the unit tests, `tools/check-guide.py` on every page (PDF-age checks are skipped there, because a fresh checkout dates every file the same) and `tools/check-offline.py`. On `main`, once those pass, the `deploy` job uploads the tracked site files (everything except dot-folders, `tests/`, `tools/`, `docs/`, `graphify-out/` and the root `.md` files) and publishes them within a minute or two; a failing check publishes nothing. The repository must stay public for free Pages hosting. The pages are not self-contained: they need their `css/`, `js/` and `assets/` folders.
+Published by **GitHub Pages** through `.github/workflows/checks.yml`, with no Jekyll build. Every push and pull request lints the workflows with a pinned, checksum-verified `actionlint`, then runs the quick preset with a fresh check of every input. CI skips PDF-age checks because a fresh checkout dates every file the same. On `main`, the `deploy` job publishes the tracked site files only after the checks pass. The repository must stay public for free Pages hosting. The pages need their `css/`, `js/` and `assets/` folders.
 
 ## Tests
 
 ```sh
-node --test tests/*.test.js
+tools/check --level quick
+tools/check --changed --base origin/main --dry-run
+tools/check --level standard --changed
 ```
 
-The unit tests cover each lab's physics, the lab challenges and generators, and the shared progress rules. `tools/page-check.sh` (above) runs the per-page checks.
+Quick runs markup, fractions, unit tests, search, offline checks, and fact-check hash warnings. CI runs quick with `--no-cache`. Standard adds TeX and PDF builds for changed print pages, browser probes, and the phone lab player. Full adds contact sheets, a wider browser matrix, the WebKit reload probe, and the desktop lab player. Use `tools/check --list` to see the registry and presets.
+
+`--changed` defaults to `origin/main` and includes working-tree changes and untracked files. For shared CSS or JavaScript edits, standard probes the hub plus one guide, lab, and worked-solutions page per course and runs the phone lab player on the sampled labs. Full covers every page and lab after a shared edit. Use `--only` and `--skip` with comma-separated check IDs and `--pages 'eei/ch2-*.html'` to narrow page checks. Reports, timings, logs, and generated artifacts live under `check-out/`. See the [tooling standard](docs/TOOLING-STANDARD.md#batch-checks) for browser setup and cache details.
+
+`tools/page-check.sh` still runs the per-page authoring pipeline. It will become a wrapper around the runner later.
 
 ## Project structure
 
@@ -121,7 +127,7 @@ apdr/ mei/ eei/   One folder per subject: each chapter's guide (the HTML is the 
 about/            How to use the site, and the version log
 css/  js/         Shared by every page of a kind; chapter scripts live in js/<subject>/
 tests/            Physics, lab-challenge, generator, and progress tests (node --test)
-tools/            Offline helpers, not loaded by the site: page-check.sh, check-guide.py,
+tools/            Offline helpers, not loaded by the site: check, page-check.sh, check-guide.py,
                   guide-to-tex.py, print-sheet.cjs, stack-fractions.py, graph-describe.py,
                   graph-orb.py
 docs/             The standards: MARKUP, GUIDE, LAB, APPENDIX, EXERCISE-SOLUTIONS, TOOLING
