@@ -8,7 +8,15 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-Nothing in progress: both open directions wait for course material.
+**APDR: check the existing pages against the supplied slides** (stated 2026-12-15, [#80](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/80)). The owner supplied the 29 lecture decks. *Done when* every existing APDR guide, lab and physics module is checked against its deck and has a current fact-check log row.
+
+**APDR Blackboard Exercises** (stated 2026-12-15, [#84](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/84)). The sheets and official solutions for 2–8 arrived. *Done when* pages 2–7 are checked against the official solutions and Exercise 8 has its own page.
+
+**APDR: Lectures 12–18** (stated 2026-12-15, [#81](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/81)). *Done when* each new lecture has a guide and a lab checked against its deck, with a hub row.
+
+**A modular check runner** (stated 2026-12-15, [#83](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/83)). Full checks take about an hour. *Done when* `tools/check --changed` checks a typical change in under five minutes and reports a time for each check.
+
+**WebKit page error after a quick reload** (reopened 2026-12-15, [#60](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/60)). *Done when* repeated WebKit probes of guide and lab pages are clean.
 
 ## Next
 
