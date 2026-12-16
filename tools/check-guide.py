@@ -25,6 +25,7 @@ MIN_PROBLEMS, MIN_EXPLAIN, MIN_EXAM, MIN_COLD = 20, 6, 2, 4
 # Block order from GUIDE-STANDARD's page structure table; every sec-* topic section ranks as "topic".
 ORDER = ["cold-start", "plan", "route", "topic", "formula-map", "derivations", "explain", "practice", "exam", "slips", "checklist"]
 SLIPS_TITLE = "Slips in the notes"
+FONT_CMAP = os.path.join(ROOT, "tools", "newcm-pdf-cmap.txt")
 # A fresh checkout (GitHub sets CI) gives every file the same new date, so PDF-age checks only mean something locally.
 DATES = not os.environ.get("CI")
 
@@ -54,7 +55,7 @@ def answers_of(node):
 
 class Report:
     def __init__(self, name):
-        self.name, self.errors, self.warnings = name, [], []
+        self.name, self.errors, self.warnings, self.note = name, [], [], None
 
     def err(self, msg):
         self.errors.append(msg)
@@ -177,6 +178,11 @@ def check_files(root, html, path, page_dir, rep):
             rep.err("download link to %s%s missing" % (base, ext))
     tex, pdf = stem + ".tex", stem + ".pdf"
     if os.path.exists(tex):
+        unsupported = sorted({ord(ch) for ch in text_mode_tex(open(tex, encoding="utf-8").read())
+                              if ord(ch) > 127 and not font_supports(ord(ch))})
+        if unsupported:
+            chars = ", ".join("%s (U+%04X)" % (chr(cp), cp) for cp in unsupported)
+            rep.warn("PDF text contains characters outside the NewCM fonts: %s" % chars)
         with tempfile.TemporaryDirectory() as d:
             fresh = os.path.join(d, "fresh.tex")
             g2t.main(path, fresh)
@@ -346,9 +352,13 @@ def check(path):
     with open(path, encoding="utf-8") as page:
         if re.search(r"https?://fonts\.(?:googleapis|gstatic)\.com", page.read(), re.I):
             rep.err("external Google Fonts request found; use the self-hosted Hanken Grotesk font")
-    if APPENDIX.fullmatch(os.path.relpath(path, ROOT)):
-        return check_appendix(path, os.path.relpath(path, ROOT), rep)
-    worked = WORKED_PAGE.fullmatch(os.path.relpath(path, ROOT))
+    rel = os.path.relpath(path, ROOT)
+    if not is_study_page(rel):
+        rep.note = "not a study page; only site-wide checks ran"
+        return rep
+    if APPENDIX.fullmatch(rel):
+        return check_appendix(path, rel, rep)
+    worked = WORKED_PAGE.fullmatch(rel)
     if worked:
         kind = "Blackboard exercise" if worked.group(2) == "blackboard-exercise" else worked.group(2).capitalize()
         return check_exercise(path, os.path.relpath(path, ROOT), rep, kind)
@@ -576,6 +586,76 @@ def check(path):
     return rep
 
 
+def is_study_page(rel):
+    return bool(APPENDIX.fullmatch(rel) or WORKED_PAGE.fullmatch(rel)
+                or re.fullmatch(r"[a-z]+/ch\d+[a-z]?-[a-z0-9-]+(?:-lab)?\.html", rel))
+
+
+def font_supports(codepoint):
+    with open(FONT_CMAP, encoding="ascii") as cmap:
+        for line in cmap:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            bounds = line.split("-")
+            start = int(bounds[0], 16)
+            end = int(bounds[-1], 16)
+            if start <= codepoint <= end:
+                return True
+    return False
+
+
+def text_mode_tex(source):
+    """Remove math spans and ensuremath arguments before checking text-font glyph coverage."""
+    source = re.sub(r"\\\[.*?\\\]", "", source, flags=re.S)
+    source = re.sub(r"\\\(.*?\\\)", "", source, flags=re.S)
+    source = re.sub(r"(?<!\\)\$\$?.*?(?<!\\)\$\$?", "", source, flags=re.S)
+    while True:
+        match = re.search(r"\\ensuremath\s*\{", source)
+        if not match:
+            break
+        start = match.end() - 1
+        depth, end = 0, start
+        for end in range(start, len(source)):
+            if source[end] == "{": depth += 1
+            elif source[end] == "}":
+                depth -= 1
+                if depth == 0:
+                    end += 1
+                    break
+        source = source[:match.start()] + (source[end:] if depth == 0 else "")
+    return source
+
+
+def refresh_font_cmap():
+    fonts = []
+    for name in ("NewCM10-Book.otf", "NewCMMath-Book.otf"):
+        font = subprocess.check_output(["kpsewhich", name], text=True).strip()
+        if not font:
+            raise RuntimeError("kpsewhich could not find " + name)
+        fonts.append((name, subprocess.check_output(["otfinfo", "-u", font], text=True)))
+    codepoints = set()
+    for _, listing in fonts:
+        for line in listing.splitlines():
+            match = re.match(r"(?:uni|u)([0-9A-Fa-f]{4,6})\b", line)
+            if match:
+                codepoints.add(int(match.group(1), 16))
+    if not codepoints:
+        raise RuntimeError("otfinfo returned no Unicode character map entries")
+    ranges = []
+    for cp in sorted(codepoints):
+        if not ranges or cp > ranges[-1][1] + 1:
+            ranges.append([cp, cp])
+        else:
+            ranges[-1][1] = cp
+    with open(FONT_CMAP, "w", encoding="ascii") as out:
+        out.write("# Generated from NewCM10-Book.otf and NewCMMath-Book.otf with otfinfo -u.\n")
+        out.write("# Regenerate: python3 -I tools/check-guide.py --refresh-font-cmap\n")
+        for start, end in ranges:
+            out.write("%04X%s\n" % (start, "-%04X" % end if end != start else ""))
+    print("Wrote %d Unicode characters in %d ranges to tools/newcm-pdf-cmap.txt" % (len(codepoints), len(ranges)))
+
+
 def check_rail_groups(html, name, rep, lab=None):
     """The rail of a chapter guide or lab (DESIGN.md): group headings for nav.js to fold, the phone contents list,
     and the Guide | Lab switch whenever the chapter has a lab."""
@@ -641,6 +721,8 @@ def main(paths):
             p = guide
         rep = check(p)
         print("%s: %d errors, %d warnings" % (rep.name, len(rep.errors), len(rep.warnings)))
+        if rep.note:
+            print("  note    " + rep.note)
         for e in rep.errors:
             print("  error   " + e)
         for w in rep.warnings:
@@ -650,4 +732,11 @@ def main(paths):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:] or [os.path.join(ROOT, p) for p in []]))
+    if sys.argv[1:] == ["--refresh-font-cmap"]:
+        try:
+            refresh_font_cmap()
+        except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
+            print("Could not refresh the NewCM10 character map: %s" % error, file=sys.stderr)
+            sys.exit(1)
+    else:
+        sys.exit(main(sys.argv[1:] or [os.path.join(ROOT, p) for p in []]))
