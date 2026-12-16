@@ -27,25 +27,41 @@ const pdf = src.replace(/\.html$/, ".pdf");
   const browser = await chromium.launch();
   // Heading animations must not change the text or its metrics during printing.
   const tab = await browser.newPage({ viewport: { width: 794, height: 1123 }, reducedMotion: "reduce" });
-  await tab.goto("file://" + src, { waitUntil: "networkidle" });
   await tab.emulateMedia({ media: "print", colorScheme: "light" });
-  // measure only in the real print face: fonts.ready alone can resolve before a web font is even requested
-  await tab.evaluate(async () => {
-    const face = getComputedStyle(document.querySelector(".sheet-side")).getPropertyValue("--f-sheet").split(",")[0].trim();
-    if (face) await Promise.all(["400", "700", "italic 400"].map((w) => document.fonts.load(`${w} 10px ${face}`)));
-    await document.fonts.ready;
-  });
+  // a fresh load of the page from disk, measured only in the real print face: fonts.ready alone can resolve before a
+  // web font is even requested
+  const load = async () => {
+    await tab.goto("file://" + src, { waitUntil: "networkidle" });
+    await tab.evaluate(async () => {
+      const face = getComputedStyle(document.querySelector(".sheet-side")).getPropertyValue("--f-sheet").split(",")[0].trim();
+      if (face) await Promise.all(["400", "700", "italic 400"].map((w) => document.fonts.load(`${w} 10px ${face}`)));
+      await document.fonts.ready;
+    });
+  };
+  await load();
   const ids = await tab.$$eval("main[data-print='sheet'] section.sheet-side", (s) => s.map((x) => x.id));
   if (!ids.length) throw new Error("no section.sheet-side inside <main data-print=\"sheet\">");
 
   // true when the side's cards need more columns than the side has, i.e. they spill past its right edge
-  const overflows = (id, pt) =>
-    tab.evaluate(([id, pt]) => {
+  // Each fit trial starts from a fresh load: multi-column layout keeps state from the previous size, so measuring
+  // one size after another in the same page drifted by a step (6.55pt on one run, 6.5pt on the next).
+  const overflows = async (id, pt, fresh = fit) => {
+    if (fresh) await load();
+    return tab.evaluate(([id, pt]) => {
       const side = document.getElementById(id);
-      if (pt) side.style.setProperty("--pt", pt + "pt");
-      const cards = side.querySelector(".sheet-cards");
-      return cards.scrollWidth > cards.clientWidth + 1 || cards.scrollHeight > cards.clientHeight + 1;
+      if (pt !== null) side.style.setProperty("--pt", pt + "pt");
+      const face = getComputedStyle(side).getPropertyValue("--f-sheet").split(",")[0].trim();
+      const fonts = face ? Promise.all(["400", "700", "italic 400"].map((w) => document.fonts.load(`${w} 10px ${face}`))) : Promise.resolve();
+      return fonts.then(() => document.fonts.ready).then(() => {
+      void side.offsetHeight;
+      return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        .then(() => {
+          const cards = side.querySelector(".sheet-cards");
+          return cards.scrollWidth > cards.clientWidth + 1 || cards.scrollHeight > cards.clientHeight + 1;
+        });
+      });
     }, [id, pt]);
+  };
 
   const sizes = {};
   for (const id of ids) {
@@ -57,7 +73,6 @@ const pdf = src.replace(/\.html$/, ".pdf");
         if (mid <= lo || mid >= hi) break;
         if (await overflows(id, mid)) hi = mid; else lo = mid;
       }
-      await overflows(id, lo);
       sizes[id] = lo;
     } else if (await overflows(id, null)) {
       console.error(`FAIL ${id}: the cards overflow the side; run with --fit or cut content`);
@@ -74,6 +89,11 @@ const pdf = src.replace(/\.html$/, ".pdf");
       html = html.replace(re, `$1${sizes[id]}pt`);
     }
     fs.writeFileSync(src, html);
+    // print what was written: reload the page with every side at its fitted size and confirm each one fits
+    await load();
+    for (const id of ids) {
+      if (await overflows(id, null, false)) throw new Error(`${id} overflows at its fitted ${sizes[id]}pt after reload`);
+    }
   }
 
   await tab.pdf({ path: pdf, printBackground: true, preferCSSPageSize: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
