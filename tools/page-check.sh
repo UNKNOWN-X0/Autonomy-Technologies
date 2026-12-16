@@ -5,6 +5,7 @@
 # the single source), scans the LaTeX log, renders a contact sheet of the PDF pages, runs tools/check-guide.py
 # (which fails on errors; a quotient still written with "/" also fails here), then the workspace browser probe.
 # For a lab page it checks the lab through its guide and probes the lab. About pages only run the browser probe.
+# Pages containing figure.viz also run tools/label-check.cjs in Chromium and WebKit.
 # Prints PASS/FAIL/SKIP; exit 1 on any FAIL.
 # The probe tests the checkout this script runs from: in the main folder it uses the workspace preview server
 # (8765); in any other checkout (a git worktree) it serves that checkout on a free loopback port for the probe
@@ -99,6 +100,12 @@ PY
       skip "pdf: --no-pdf (check-guide will still fail on a stale .tex)"
     fi ;;
 esac
+
+if grep -q 'figure class="viz' "$page"; then
+  if node tools/label-check.cjs "$page" >"$out/labels.log" 2>&1; then
+    pass "diagram labels: $(tr '\n' ';' <"$out/labels.log")"
+  else fail "diagram labels: $(tr '\n' ';' <"$out/labels.log")"; fi
+fi
 
 if [ -n "$checked" ]; then
   # Search index follows the course HTML source and is checked by check-guide.
