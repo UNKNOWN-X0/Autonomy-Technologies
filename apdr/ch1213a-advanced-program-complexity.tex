@@ -1,0 +1,891 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 1213a}
+\fancyhead[R]{\small\sffamily Advanced program complexity and runtime efficiency}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Advanced program complexity and runtime efficiency}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 1213a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large This advanced chapter builds on Chapter 12’s cost models and Chapter 13’s growth classes, then adds sequence bounds, memory transfers, recurrences, runtime internals, measurement, and scaling. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Start from memory}
+
+\Needspace{10\baselineskip}
+Answer these before reading.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item How can a sequence have constant amortised append cost when one append copies many items?
+\item What do little o and little ω add to O and Ω?
+\item When can the classic Master Theorem be applied?
+\item Does NP mean “not polynomial”?
+\item Why can several Python threads fail to speed up CPU-bound bytecode?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{How to use this guide}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§12.1–12.5 and attempt derivations.
+\item \textbf{Day 1:} solve mixed practice 1–8 and use the matching lab experiments.
+\item \textbf{Day 3:} explain §§13.1–13.5 aloud, then solve 9–16.
+\item \textbf{About day 7:} redo all missed questions and solve 17–24.
+\item \textbf{About day 14:} complete both exam problems closed-book.
+\item \textbf{Before the exam:} rebuild the recurrence tools and speedup limits from memory.
+\end{enumerate}
+
+\textbf{When stuck:} state the cost being counted, the input size, and the theorem’s assumptions before calculating.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{7\baselineskip}
+\textbf{Measure}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Sequence cost} \hfill{\small\color{FAUblue}§12.1}
+
+\Needspace{4\baselineskip}
+Total cost over n operations is O(n)
+
+Rests on: summing actual work across a worst-case sequence.
+\item \Needspace{4\baselineskip}
+\textbf{Block transfers} \hfill{\small\color{FAUblue}§12.2}
+
+\Needspace{4\baselineskip}
+Θ({\small\ensuremath{\dfrac{{n}}{{B}}}})
+
+Rests on: contiguous accesses and a block size B.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+\textbf{Define}
+
+\Needspace{4\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Asymptotic relations} \hfill{\small\color{FAUblue}§12.3}
+
+\Needspace{4\baselineskip}
+O, Ω, Θ, o, ω
+
+Rests on: eventual function inequalities.
+\item \Needspace{4\baselineskip}
+\textbf{Decision classes} \hfill{\small\color{FAUblue}§13.1}
+
+\Needspace{4\baselineskip}
+P \ensuremath{\subseteq} NP
+
+Rests on: polynomial algorithms and certificates.
+\end{itemize}
+
+\Needspace{7\baselineskip}
+\textbf{Derive}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Divide and conquer} \hfill{\small\color{FAUblue}§12.4}
+
+\Needspace{4\baselineskip}
+\textit{T}(\textit{n}) = \textit{a}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}}}}) + \textit{f}(\textit{n})
+
+Rests on: branches, subproblem size, and combine work.
+\item \Needspace{4\baselineskip}
+\textbf{Scaling} \hfill{\small\color{FAUblue}§13.5}
+
+\Needspace{4\baselineskip}
+S(N)={\small\ensuremath{\dfrac{1}{\mathrm{s}+\dfrac{1-\mathrm{s}}{\mathrm{N}}}}}
+
+Rests on: separating serial and parallel fractions.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Can one expensive operation be affordable in a sequence? & Aggregate, accounting, or potential analysis. \\
+Which growth claim is justified? & Compare functions and state the cost case. \\
+How do recursive branches add up? & Recursion tree, Master, or Akra–Bazzi. \\
+Will an optimisation help in practice? & Profile the workload and benchmark equivalent work. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.1 Amortised analysis}
+
+\Needspace{7\baselineskip}
+A single append can trigger a large copy, but a sequence bound can still be small. (Slides 4–12.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Amortised analysis bounds a worst-case sequence of operations. It does not assume random inputs. Aggregate sums all actual costs; accounting assigns charges and stores credit; potential tracks stored work as energy.\end{plainbox}
+
+\begin{equationcard}{Potential method}
+\[ \begin{gathered} \text{amortised}\, \text{cost}_{\mathrm{i}}\, =\, \text{actual}\, \text{cost}_{\mathrm{i}}\, +\, Φ(\mathrm{D}_{\mathrm{i}})\, -\, Φ(\mathrm{D}_{\mathrm{i}-1}) \end{gathered} \]
+{\small \emph{Read it as: “amortised cost equals actual cost plus the change in potential”.}\par  With Φ(D\textsubscript{0})=0 and nonnegative final potential, amortised totals upper-bound actual totals.}
+\end{equationcard}
+
+\Needspace{12\baselineskip}
+For a dynamic array that doubles, the total copied entries after n appends is less than 2n. Including n insertions, total work is O(n), hence O(1) amortised cost per append. The accounting method gets the same result by charging 3 per append: 1 pays for the insert and 2 are stored as credit on the new element, so the credit stored since the last resize pays for the next copy. The potential Φ(D) = 2\textit{k} \ensuremath{-} \textit{m} (\textit{k} elements, capacity \textit{m}) is 0 just after a resize, when \textit{k} = {\small\ensuremath{\dfrac{{m}}{2}}}, and equals \textit{m} just before the next one, when \textit{k} = \textit{m}: enough to pay for copying \textit{m} elements. The lecture also names union-find (O(\textit{m}α(\textit{n})) for \textit{m} operations), splay trees (O(log \textit{n}) amortised) and rehashing hash tables (O(1) expected or amortised) as amortised examples.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} An amortised bound is about a sequence, not a promise that every individual operation is cheap. A resize append can still cost Θ(n).\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A structure that resizes every append is not the doubling-array model; its total copying can be quadratic. (The lecture does not discuss this case; it follows from summing 1 + 2 + … + (\textit{n} \ensuremath{-} 1).)\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 12.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.1 Amortised analysis” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.2 Cache-aware and cache-oblivious algorithms}
+
+\Needspace{7\baselineskip}
+Counting arithmetic alone misses the cost of moving data through a memory hierarchy. (Slides 14–18.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Caches move nearby values together in blocks. Spatial locality uses neighbours; temporal locality reuses recent data. Cache-aware code uses cache size M and block size B explicitly. Cache-oblivious code uses recursive structure without those parameters.\end{plainbox}
+
+\begin{equationcard}{Scan transfers}
+\[ \begin{gathered} Θ\left(\dfrac{{n}}{{B}}\right) \end{gathered} \]
+{\small \emph{Read it as: “n values occupy about n over B blocks”.}\par  B is block size; this is I/O cost, not arithmetic count.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+A scan of n contiguous values moves Θ({\small\ensuremath{\dfrac{{n}}{{B}}}}) blocks. Matrix tiling reuses blocks while they fit in cache: untiled \textit{n} \ensuremath{\times} \textit{n} matrix multiplication can need Θ({\small\ensuremath{\dfrac{{n}^{3}}{{B}}}}) transfers, while blocked or cache-oblivious versions reach Θ({\small\ensuremath{\dfrac{{n}^{3}}{{B}\sqrt{{M}}}}}). The lecture’s cache-oblivious examples are recursive mergesort and recursive matrix transpose.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The I/O model counts block transfers between fast memory of size M and slow memory; it is a separate cost measure from arithmetic operations.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Near miss:} A cache-oblivious algorithm does not ignore the cache. It avoids hard-coding its dimensions.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 12.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.2 Cache-aware and cache-oblivious algorithms” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{12.3 Tight and strict asymptotic bounds}
+
+\Needspace{7\baselineskip}
+Chapter 13 used O for upper bounds. This section distinguishes upper, lower, tight, and strict growth statements. (Slides 20–34.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} O(g) is an eventual upper bound; Ω(g) is an eventual lower bound; Θ(g) means both. Little o means strictly slower growth, while little ω means strictly faster growth. Constants and lower-order terms do not change Θ classes.\end{plainbox}
+
+\begin{equationcard}{Relations}
+\[ \begin{gathered} \mathrm{f}\, \in \, Θ(\mathrm{g})\, \Leftrightarrow \, \mathrm{f}\, \in \, \mathrm{O}(\mathrm{g})\, \text{and}\, \mathrm{f}\, \in \, Ω(\mathrm{g}) \\ \mathrm{f}\, \in \, \mathrm{o}(\mathrm{g})\, \Leftrightarrow \, \text{lim}\, \dfrac{{f}({n})}{{g}({n})}\, =\, 0 \\ \mathrm{f}\, \in \, ω(\mathrm{g})\, \Leftrightarrow \, \text{lim}\, \dfrac{{f}({n})}{{g}({n})}\, =\, \infty  \end{gathered} \]
+{\small Limits are as n \ensuremath{\to} \ensuremath{\infty}; assume nonnegative functions as in the slides.}
+\end{equationcard}
+
+\Needspace{9\baselineskip}
+For f(n) = 3\textit{n}\textsuperscript{2} + 5\textit{n} + 7, f \ensuremath{\in} Θ(\textit{n}\textsuperscript{2}), also f \ensuremath{\in} O(\textit{n}\textsuperscript{3}), and f \ensuremath{\in} Ω(\textit{n}\textsuperscript{2}). But f \ensuremath{\notin} o(\textit{n}\textsuperscript{2}). A ratio tending to zero proves little o; a finite positive ratio limit proves Θ. Each step in 1, log \textit{n}, \textit{n}, \textit{n} log \textit{n}, \textit{n}\textsuperscript{2}, 2\textsuperscript{\textit{n}}, \textit{n}! is strictly slower than the next. For example, \textit{n} log \textit{n} \ensuremath{\in} o(\textit{n}\textsuperscript{1.5}) and log \textit{n} \ensuremath{\in} o(\ensuremath{\sqrt{{n}}}). Constants still matter at small sizes: 100\textit{n} log\textsubscript{2} \textit{n} is larger than 2\textit{n}\textsuperscript{2} until \textit{n} reaches 439 (the lecture says only “for example \textit{n} \ensuremath{<} 1000”), although Θ(\textit{n} log \textit{n}) wins eventually.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} The cost function must be named: worst case, average case under a stated model, or best case. Notation alone does not choose it.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} f\ensuremath{\in}O(g) does not say f is exactly g or that O is the tightest bound.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 12.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.3 Tight and strict asymptotic bounds” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{12.4 Recursion trees and the Master Theorem}
+
+\Needspace{5\baselineskip}
+A recurrence records both recursive subproblems and the work outside them. (Slides 36–47.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} For \textit{T}(\textit{n}) = \textit{a}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}}}}) + \textit{f}(\textit{n}), a recursion tree has \textit{a}\textsuperscript{\textit{i}} nodes at level \textit{i}, each with size {\small\ensuremath{\dfrac{{n}}{{b}^{{i}}}}}. Its depth is about log\textsubscript{\textit{b}} \textit{n}. Compare f(n) with \textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}}, the leaf-growth function.\end{plainbox}
+
+\begin{equationcard}{Master critical function}
+\[ \begin{gathered} {T}({n})\, =\, {a}{T}\left(\dfrac{{n}}{{b}}\right)\, +\, {f}({n}) \end{gathered} \]
+{\small Compare f(n) with n\textsuperscript{log\textsubscript{b}a}; apply only the stated case conditions.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+The three cases compare f(n) with this function. Case 1: f(n) is smaller by a polynomial factor, so the leaves dominate and T(n) = Θ(\textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}}). Case 3: f(n) is larger by a polynomial factor and meets the regularity condition, so the root dominates and T(n) = Θ(f(n)). For example, 3T({\small\ensuremath{\dfrac{{n}}{4}}}) + \textit{n} log \textit{n} has log\textsubscript{4}3 \ensuremath{\approx} 0.79, so \textit{n} log \textit{n} dominates and T(n) = Θ(\textit{n} log \textit{n}).
+
+\Needspace{7\baselineskip}
+In case 2, if f(n) = Θ(\textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}}), each level contributes the same order and T(n) = Θ(\textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}} log \textit{n}). For mergesort, a=b=2 and f(n)=Θ(n), giving Θ(n log n).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The classic Master Theorem needs equal-size branches and polynomial separation in cases 1 and 3; case 3 also needs regularity. Borderline logarithmic factors may need a recursion tree.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} For 2T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+n log n, do not force a classic case: summing levels gives Θ(\textit{n} log\textsuperscript{2} \textit{n}).\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 12.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.4 Recursion trees and the Master Theorem” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{12.5 Uneven recurrences and Akra–Bazzi}
+
+\Needspace{6\baselineskip}
+When branches shrink by different factors, a single Master Theorem comparison no longer fits. (Slides 48–57.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} For \textit{T}(\textit{n}) = $\sum_{{i}=1}^{{k}} $ \textit{a}\textsubscript{\textit{i}}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}_{{i}}}}}) + \textit{g}(\textit{n}), find \textit{p} from $\sum_{{i}=1}^{{k}} $ \textit{a}\textsubscript{\textit{i}}\textit{b}\textsubscript{\textit{i}}\textsuperscript{\ensuremath{-}\textit{p}} = 1. Akra–Bazzi then combines \textit{n}\textsuperscript{\textit{p}} with an integral of the extra work.\end{plainbox}
+
+\begin{equationcard}{Akra–Bazzi exponent}
+\[ \begin{gathered} \sum_{{i}=1}^{{k}} \, {a}_{{i}}{b}_{{i}}^{-{p}}\, =\, 1 \end{gathered} \]
+{\small For positive \textit{a}\textsubscript{\textit{i}}, \textit{b}\textsubscript{\textit{i}} \ensuremath{>} 1 and a suitable positive extra-work function.}
+\end{equationcard}
+
+\Needspace{5\baselineskip}
+For T(n)=T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+T({\small\ensuremath{\dfrac{\mathrm{n}}{3}}})+n, p\ensuremath{\approx}0.788. The integral grows as Θ(\textit{n}\textsuperscript{1\ensuremath{-}\textit{p}}), so \textit{n}\textsuperscript{\textit{p}} times that term is Θ(n).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Use a recursion tree or substitution when a theorem’s conditions do not match. “The theorem does not apply” is not a solution.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} Unequal branches do not mean exponential time automatically; count total work by levels or use the appropriate theorem.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 12.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “12.5 Uneven recurrences and Akra–Bazzi” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.1 P, NP, NP-complete, and NP-hard}
+
+\Needspace{7\baselineskip}
+Growth classes describe resource bounds; complexity classes group decision problems by what algorithms can do. (Slides 59–63.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} P contains decision problems solvable in polynomial time. NP contains problems whose proposed certificates can be verified in polynomial time. NP-hard means every NP problem reduces to it in polynomial time; NP-complete means both NP and NP-hard.\end{plainbox}
+
+\begin{equationcard}{Class relationship}
+\[ \begin{gathered} \mathrm{P}\, ⊆\, \text{NP} \end{gathered} \]
+{\small \emph{Read it as: “every polynomial-time solvable decision problem has a polynomial-time checkable certificate”.}\par }
+\end{equationcard}
+
+\Needspace{6\baselineskip}
+If one NP-complete problem has a polynomial-time algorithm, every NP problem does, so P=NP. Whether P=NP remains open.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} “Can verify quickly” does not mean “can find quickly”. NP is not shorthand for “not polynomial”.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} An NP-hard problem need not itself be in NP; membership is an extra condition for NP-completeness.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 13.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.1 P, NP, NP-complete, and NP-hard” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{13.2 CPython memory and the GIL}
+
+\Needspace{8\baselineskip}
+Abstract operation counts do not expose object allocation, reference management, or interpreter limits. (Slides 65–71.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} CPython objects carry implementation metadata and commonly use reference counting; cyclic garbage collection handles unreachable cycles. Slots can omit an instance dictionary. PyMalloc groups small allocations into arenas, pools, and blocks. In the standard GIL build, one thread at a time executes Python bytecode.\end{plainbox}
+
+\begin{equationcard}{Reference-count update}
+\[ \begin{gathered} \text{count}(\mathrm{x})\, ←\, \text{count}(\mathrm{x})\, +\, 1\, \text{or}\, \text{count}(\mathrm{x})\, -\, 1 \end{gathered} \]
+{\small CPython implementation detail; a zero count can trigger deallocation, while cycles need separate collection.}
+\end{equationcard}
+
+\Needspace{6\baselineskip}
+Threads can overlap blocking I/O. CPU-bound pure Python threads usually do not run bytecode on multiple cores at once in a standard GIL build; processes can, with communication and startup costs.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} These are CPython implementation details and may vary by version or build.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Reference counting alone cannot reclaim a cycle whose members keep each other referenced.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 13.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.2 CPython memory and the GIL” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.3 Timsort and Introsort}
+
+\Needspace{7\baselineskip}
+The same asymptotic worst-case class can hide different strategies and stability guarantees. (Slides 73–75.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Python’s sort uses stable Timsort: it detects ordered runs, extends short runs, and merges them. Introsort begins with quicksort, switches to heapsort when recursion depth grows too far, and uses insertion sort on small partitions.\end{plainbox}
+
+\begin{equationcard}{Worst-case comparison class}
+\[ \begin{gathered} \mathrm{T}_{\text{sort}}(\mathrm{n})\, =\, \mathrm{O}(\mathrm{n}\, \log \, \mathrm{n}) \end{gathered} \]
+{\small The lecture gives this upper bound for both Timsort and Introsort.}
+\end{equationcard}
+
+\Needspace{6\baselineskip}
+Both have O(n log n) worst-case time in the lecture. Stability preserves original relative order among equal keys; Timsort is stable, while std::sort is not guaranteed stable.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The precise implementation can change by language and version. The algorithm name does not decide which runtime wins on a particular data set.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} A sort that is fast on random data may still have a poor worst case; introsort’s fallback addresses that risk.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 13.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.3 Timsort and Introsort” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.4 Profiling and Python versus C++}
+
+\Needspace{7\baselineskip}
+Choose an optimisation from measured costs, then compare implementations on equivalent work. (Slides 77–80.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} cProfile locates function-level time and call counts. timeit is for controlled small snippets. Python integers and bytecode operations carry runtime overhead; native code can use primitive types and compiler optimisations.\end{plainbox}
+
+\begin{equationcard}{Optimisation loop}
+\[ \begin{gathered} \text{measure}\, \to \, \text{identify}\, \text{hotspot}\, \to \, \text{change}\, \to \, \text{measure}\, \text{again} \end{gathered} \]
+{\small Use cProfile for function-level evidence and timeit for small snippets.}
+\end{equationcard}
+
+\Needspace{6\baselineskip}
+A built-in such as sum can move a loop into C-level code. Benchmark equivalent inputs, outputs, warm-up, and environment; report distributions or repeated runs rather than one timing.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A single microbenchmark does not establish a general speed ratio. Profile the real workload before changing code.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} A faster implementation with different output or omitted validation is not a fair comparison.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 13.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.4 Profiling and Python versus C++” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.5 Concurrency, parallelism, and scaling laws}
+
+\Needspace{7\baselineskip}
+More workers help only when the work can be divided and coordination costs stay controlled. (Slides 82–86.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Amdahl’s law fixes problem size: with serial fraction s and N workers, S={\small\ensuremath{\dfrac{1}{\mathrm{s}+\dfrac{1-\mathrm{s}}{\mathrm{N}}}}}, capped at {\small\ensuremath{\dfrac{1}{\mathrm{s}}}}. Gustafson’s law scales the workload and gives S=1\ensuremath{-}p+pN for parallel fraction p.\end{plainbox}
+
+\begin{equationcard}{Amdahl’s fixed-size speedup}
+\[ \begin{gathered} \mathrm{S}(\mathrm{N})\, =\, \dfrac{1}{\mathrm{s}\, +\, \dfrac{1\, -\, \mathrm{s}}{\mathrm{N}}} \end{gathered} \]
+{\small s is serial fraction. Gustafson’s scaled-size model: S\textsubscript{G}(N)=1\ensuremath{-}p+pN.}
+\end{equationcard}
+
+\Needspace{6\baselineskip}
+At s=0.01 and N=100, Amdahl speedup is about 50.25. For p=0.99 and N=100, Gustafson scaled speedup is 99.01. Threads suit I/O overlap; processes suit CPU work with overhead.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Asyncio coordinates many waiting I/O tasks; it does not make CPU-bound Python bytecode execute in parallel. Distributed work adds serialization and network costs.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Four threads do not imply four-core speedup for CPU-bound Python under a standard GIL build.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 13.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the central definition or assumption in your own words.
+\item Give one condition under which the tool is useful and one limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.5 Concurrency, parallelism, and scaling laws” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{Formula map and units}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Tool} & \textbf{Relation} & \textbf{Conditions} \\ \midrule
+Dynamic-array append & O(1) amortised; O(n) total & Capacity doubles \\
+Contiguous scan & Θ({\small\ensuremath{\dfrac{{n}}{{B}}}}) transfers & Ideal two-level I/O model \\
+Asymptotics & Θ = O \ensuremath{\cap} Ω; o and ω strict & Eventual behaviour \\
+Master & critical \textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}} & Equal branches and case assumptions \\
+Akra–Bazzi & $\sum_{{i}=1}^{{k}} $ \textit{a}\textsubscript{\textit{i}}\textit{b}\textsubscript{\textit{i}}\textsuperscript{\ensuremath{-}\textit{p}} = 1 & Uneven branches \\
+Amdahl & S(N)={\small\ensuremath{\dfrac{1}{\mathrm{s}+\dfrac{1-\mathrm{s}}{\mathrm{N}}}}} & Fixed problem size \\
+Gustafson & S\textsubscript{G}(N)=1\ensuremath{-}p+pN & Scaled problem size \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} name the model, state its assumptions, include nonrecursive and data-movement work, and distinguish an upper bound from a tight bound.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Derive it cold}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Sum powers of two to bound dynamic-array copying. \hfill{\small\color{FAUblue}§12.1}
+\item Count blocks in a contiguous scan and explain the role of B. \hfill{\small\color{FAUblue}§12.2}
+\item Use a ratio limit to distinguish Θ, o, and ω. \hfill{\small\color{FAUblue}§12.3}
+\item Build the mergesort recursion tree level by level. \hfill{\small\color{FAUblue}§12.4}
+\item Set up p and the integral for the uneven recurrence. \hfill{\small\color{FAUblue}§12.5}
+\item Derive Amdahl’s limit as N tends to infinity. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why does amortised cost not contradict one expensive resize?
+\item When can cache-aware tiling help even if operation count is unchanged?
+\item Why is little o stronger than O?
+\item When does a recursion tree help diagnose a Master Theorem mismatch?
+\item Why does NP membership concern verification?
+\item Why should CPython object-size claims name a version and build?
+\item When would multiprocessing be a better fit than threads?
+\item Why profile before optimising?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+Try all 24 problems before opening the answer key. Problems cross section boundaries.
+
+\begin{enumerate}
+\item An array starts with capacity 1 and doubles. How many total old entries are copied across resizes before reaching capacity 16?
+\item For a scan of 240 values and block size 8, how many block transfers are needed in the ideal model?
+\item Classify 4\textit{n}\textsuperscript{3} + 2\textit{n} as tightly as possible.
+\item Solve T(n)=4T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+n.
+\item Why is T(n)=T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+T({\small\ensuremath{\dfrac{\mathrm{n}}{3}}})+n not a classic Master form?
+\item A verifier checks a proposed certificate in polynomial time. Which class definition does this match?
+\item What happens to an unreachable two-object reference cycle under reference counting alone?
+\item What ordering guarantee does stable sorting give records with equal keys?
+\item A profile shows one function consumes 70\% of runtime. What should you do next?
+\item With serial fraction 0.05, what is Amdahl’s limiting speedup as workers grow without bound?
+\item For 5 appends in a doubling array, what is amortised cost class per append?
+\item Name the two locality effects caches exploit.
+\item If {\small\ensuremath{\dfrac{{f}({n})}{{g}({n})}}} tends to a finite positive constant, what relation holds?
+\item For mergesort T(n)=2T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+Θ(n), what is the total class and why?
+\item The slide’s uneven recurrence has p\ensuremath{\approx}0.788 and g(n)=n. What final class is reported?
+\item Can an NP-hard problem be outside NP?
+\item Why might a slotted CPython instance use less memory?
+\item Which of Timsort and Introsort is stable by default in the lecture comparison?
+\item Which tool is better suited to function call counts across a program: timeit or cProfile?
+\item With p=0.99 and N=100, compute Gustafson scaled speedup.
+\item Does O(2ⁿ) mean a cost is exactly 2ⁿ?
+\item What does the classic Master Theorem require about subproblem sizes?
+\item Does asyncio make a CPU-bound single-threaded task parallel across cores?
+\item Why can two implementations in the same Θ class run at different speeds?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each. Attempt before revealing the steps.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{A \ensuremath{\cdot} Recurrence diagnosis}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Solve 2T({\small\ensuremath{\dfrac{\mathrm{n}}{2}}})+n log n using a recursion tree.
+\item Explain why the basic Master case 2 does not fit.
+\item Solve T(n)=T(n\ensuremath{-}1)+n by expansion.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{B \ensuremath{\cdot} Runtime and scaling choice}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item A CPU-bound Python workload uses four threads and does not improve. Explain the likely limitation.
+\item Compute Amdahl speedup for s=0.02 and N=8.
+\item Name one cost to check before distributing the workload.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{6\baselineskip}
+Items below were checked against the rendered slides; references are printed slide numbers.
+
+\begin{itemize}
+\item \textbf{Qualification \ensuremath{\cdot} Slide 8.} The accounting example says each stored element has 2 units of credit when a resize happens. Only the elements added since the previous resize carry credit: they are half of the \textit{m} elements, with 2 units each, which is exactly enough to pay for copying all \textit{m}.
+\item \textbf{Notation clash \ensuremath{\cdot} Slides 21 and 40.} The letter \textit{c} is a constant in the definitions of O and Ω on slide 21 and the critical exponent log\textsubscript{\textit{b}}\textit{a} on slide 40. The guide writes log\textsubscript{\textit{b}}\textit{a} for the exponent and reserves \textit{c} for a constant.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 44–46.} Cases 1 and 3 are drawn with o and ω. The theorem on slide 39 needs a polynomial gap (\textit{n}\textsuperscript{\textit{ε}}) in those cases, as exercise 5 on slide 56 uses; a gap of only a logarithmic factor is not enough.
+\item \textbf{Error \ensuremath{\cdot} Slide 52, Example 3.} For T(\textit{n}) = T({\small\ensuremath{\dfrac{{n}}{2}}}) + T({\small\ensuremath{\dfrac{{n}}{4}}}) + \textit{n}, the equation ({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{\textit{p}} + ({\small\ensuremath{\dfrac{1}{4}}})\textsuperscript{\textit{p}} = 1 gives \textit{p} \ensuremath{\approx} 0.694, not 1 (at \textit{p} = 1 the sum is {\small\ensuremath{\dfrac{3}{4}}}). With \textit{p} \ensuremath{<} 1 the integral grows as Θ(\textit{n}\textsuperscript{1\ensuremath{-}\textit{p}}) and adds no log factor. The stated result Θ(\textit{n}) is still right.
+\item \textbf{Error \ensuremath{\cdot} Slide 56, exercise 5.} The exercise on slide 54 is T(\textit{n}) = 2T({\small\ensuremath{\dfrac{{n}}{2}}}) + {\small\ensuremath{\dfrac{{n}}{\log \, {n}}}}, and the solution keeps that term. The classic Master Theorem does not apply, as the slide says, but the closing claim Θ(\textit{n}) is wrong. Level \textit{i} costs {\small\ensuremath{\dfrac{{n}}{\log \, {n}\, -\, {i}}}}, a harmonic sum over the levels, so T(\textit{n}) = Θ(\textit{n} log log \textit{n}).
+\item \textbf{Qualification \ensuremath{\cdot} Slide 63.} The picture shows three nested ovals with only P and NP-Complete labelled; NP and NP-Hard are unlabelled and NP-Complete is not drawn as an overlap. Use the two sentences beside it: NP-complete is NP \ensuremath{\cap} NP-hard, and P \ensuremath{\neq} NP is believed but unproven.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 66–67.} The small-integer range and PyMalloc size threshold are examples tied to a CPython implementation/version; they are not language guarantees.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 78.} \texttt{timeit} temporarily turns off garbage collection while it times the statement; it does not disable compiler or interpreter optimisations. “Reliable” still means repeated runs on one machine.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 80.} “Fraction of a second” and “many seconds” are illustrative timings, not portable performance guarantees. Compare equivalent work on the target environment.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick only in a later session, at least one day after studying, when you can demonstrate the skill without notes.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can explain sequence bounds (1, 11).
+\item $\mdlgwhtsquare$\  I can count block transfers and locality (2, 12).
+\item $\mdlgwhtsquare$\  I can use tight and strict bounds (3, 13, 21).
+\item $\mdlgwhtsquare$\  I can solve Master and tree recurrences (4, 14, 22).
+\item $\mdlgwhtsquare$\  I can recognise uneven recurrences (5, 15).
+\item $\mdlgwhtsquare$\  I can distinguish P, NP, NP-hard and complete (6, 16).
+\item $\mdlgwhtsquare$\  I can explain CPython memory and GIL (7, 17).
+\item $\mdlgwhtsquare$\  I can explain stability and hybrid sorting (8, 18).
+\item $\mdlgwhtsquare$\  I can use profiling evidence and fair comparison (9, 19, 24).
+\item $\mdlgwhtsquare$\  I can compute and interpret scaling laws (10, 20, 23).
+\item $\mdlgwhtsquare$\  I can rebuild the six derivations (Derive it cold).
+\item $\mdlgwhtsquare$\  I can complete both multi-part problems closed-book (Exam-style problems).
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Rare resize copies form a geometric sum, so total sequence work is linear. \hfill{\small\color{FAUblue}§12.1}
+\item They express strict asymptotic separation. \hfill{\small\color{FAUblue}§12.3}
+\item For equal subdivision recurrence form and when the case conditions hold. \hfill{\small\color{FAUblue}§12.4}
+\item No. NP means polynomial-time verifiable certificates. \hfill{\small\color{FAUblue}§13.1}
+\item The standard CPython GIL permits one thread at a time to execute Python bytecode. \hfill{\small\color{FAUblue}§13.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.1 Amortised analysis}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Amortised analysis bounds a worst-case sequence of operations. It does not assume random inputs. Aggregate sums all actual costs; accounting assigns charges and stores credit; potential tracks stored work as energy. \hfill{\small\color{FAUblue}12.1 }
+\item An amortised bound is about a sequence, not a promise that every individual operation is cheap. A resize append can still cost Θ(n). \hfill{\small\color{FAUblue}12.1 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.2 Cache-aware and cache-oblivious algorithms}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Caches move nearby values together in blocks. Spatial locality uses neighbours; temporal locality reuses recent data. Cache-aware code uses cache size M and block size B explicitly. Cache-oblivious code uses recursive structure without those parameters. \hfill{\small\color{FAUblue}12.2 }
+\item The I/O model counts block transfers between fast memory of size M and slow memory; it is a separate cost measure from arithmetic operations. \hfill{\small\color{FAUblue}12.2 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.3 Tight and strict asymptotic bounds}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item O(g) is an eventual upper bound; Ω(g) is an eventual lower bound; Θ(g) means both. Little o means strictly slower growth, while little ω means strictly faster growth. Constants and lower-order terms do not change Θ classes. \hfill{\small\color{FAUblue}12.3 }
+\item The cost function must be named: worst case, average case under a stated model, or best case. Notation alone does not choose it. \hfill{\small\color{FAUblue}12.3 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.4 Recursion trees and the Master Theorem}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item For \textit{T}(\textit{n}) = \textit{a}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}}}}) + \textit{f}(\textit{n}), a recursion tree has \textit{a}\textsuperscript{\textit{i}} nodes at level \textit{i}, each with size {\small\ensuremath{\dfrac{{n}}{{b}^{{i}}}}}. Its depth is about log\textsubscript{\textit{b}} \textit{n}. Compare f(n) with \textit{n}\textsuperscript{log\textsubscript{\textit{b}}\textit{a}}, the leaf-growth function. \hfill{\small\color{FAUblue}12.4 }
+\item The classic Master Theorem needs equal-size branches and polynomial separation in cases 1 and 3; case 3 also needs regularity. Borderline logarithmic factors may need a recursion tree. \hfill{\small\color{FAUblue}12.4 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{12.5 Uneven recurrences and Akra–Bazzi}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For \textit{T}(\textit{n}) = $\sum_{{i}=1}^{{k}} $ \textit{a}\textsubscript{\textit{i}}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}_{{i}}}}}) + \textit{g}(\textit{n}), find \textit{p} from $\sum_{{i}=1}^{{k}} $ \textit{a}\textsubscript{\textit{i}}\textit{b}\textsubscript{\textit{i}}\textsuperscript{\ensuremath{-}\textit{p}} = 1. Akra–Bazzi then combines \textit{n}\textsuperscript{\textit{p}} with an integral of the extra work. \hfill{\small\color{FAUblue}12.5 }
+\item Use a recursion tree or substitution when a theorem’s conditions do not match. “The theorem does not apply” is not a solution. \hfill{\small\color{FAUblue}12.5 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.1 P, NP, NP-complete, and NP-hard}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item P contains decision problems solvable in polynomial time. NP contains problems whose proposed certificates can be verified in polynomial time. NP-hard means every NP problem reduces to it in polynomial time; NP-complete means both NP and NP-hard. \hfill{\small\color{FAUblue}13.1 }
+\item “Can verify quickly” does not mean “can find quickly”. NP is not shorthand for “not polynomial”. \hfill{\small\color{FAUblue}13.1 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.2 CPython memory and the GIL}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item CPython objects carry implementation metadata and commonly use reference counting; cyclic garbage collection handles unreachable cycles. Slots can omit an instance dictionary. PyMalloc groups small allocations into arenas, pools, and blocks. In the standard GIL build, one thread at a time executes Python bytecode. \hfill{\small\color{FAUblue}13.2 }
+\item These are CPython implementation details and may vary by version or build. \hfill{\small\color{FAUblue}13.2 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.3 Timsort and Introsort}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Python’s sort uses stable Timsort: it detects ordered runs, extends short runs, and merges them. Introsort begins with quicksort, switches to heapsort when recursion depth grows too far, and uses insertion sort on small partitions. \hfill{\small\color{FAUblue}13.3 }
+\item The precise implementation can change by language and version. The algorithm name does not decide which runtime wins on a particular data set. \hfill{\small\color{FAUblue}13.3 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.4 Profiling and Python versus C++}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item cProfile locates function-level time and call counts. timeit is for controlled small snippets. Python integers and bytecode operations carry runtime overhead; native code can use primitive types and compiler optimisations. \hfill{\small\color{FAUblue}13.4 }
+\item A single microbenchmark does not establish a general speed ratio. Profile the real workload before changing code. \hfill{\small\color{FAUblue}13.4 }
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.5 Concurrency, parallelism, and scaling laws}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Amdahl’s law fixes problem size: with serial fraction s and N workers, S={\small\ensuremath{\dfrac{1}{\mathrm{s}+\dfrac{1-\mathrm{s}}{\mathrm{N}}}}}, capped at {\small\ensuremath{\dfrac{1}{\mathrm{s}}}}. Gustafson’s law scales the workload and gives S=1\ensuremath{-}p+pN for parallel fraction p. \hfill{\small\color{FAUblue}13.5}
+\item Asyncio coordinates many waiting I/O tasks; it does not make CPU-bound Python bytecode execute in parallel. Distributed work adds serialization and network costs. \hfill{\small\color{FAUblue}13.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item The average is over the whole worst-case sequence; an individual operation can still be linear. \hfill{\small\color{FAUblue}§12.1}
+\item It reuses values already loaded into cache and reduces block transfers. \hfill{\small\color{FAUblue}§12.2}
+\item It requires the ratio to tend to zero; O only requires some constant upper bound. \hfill{\small\color{FAUblue}§12.3}
+\item It can sum work by level without forcing an inapplicable theorem. \hfill{\small\color{FAUblue}§12.4}
+\item A certificate is a candidate answer whose validity can be checked in polynomial time. \hfill{\small\color{FAUblue}§13.1}
+\item Object layout and allocator details are implementation-dependent. \hfill{\small\color{FAUblue}§13.2}
+\item For CPU-bound work that can be split enough to outweigh process and communication overhead. \hfill{\small\color{FAUblue}§13.5}
+\item Measurement identifies the work that limits the actual program. \hfill{\small\color{FAUblue}§13.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 1+2+4+8=15 copied entries, less than 16. \hfill{\small\color{FAUblue}§12.1}
+\item {\small\ensuremath{\dfrac{240}{8}}}=30 block transfers. \hfill{\small\color{FAUblue}§12.2}
+\item Θ(\textit{n}\textsuperscript{3}): the cubic term bounds above and below eventually. \hfill{\small\color{FAUblue}§12.3}
+\item \textit{a} = 4, \textit{b} = 2 gives \textit{n}\textsuperscript{log\textsubscript{2}4} = \textit{n}\textsuperscript{2}; f(n) = \textit{n} is smaller, so Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§12.4}
+\item It has distinct split factors. Use Akra–Bazzi or a recursion tree; the supplied example is Θ(n). \hfill{\small\color{FAUblue}§12.5}
+\item NP. It says nothing by itself about finding the certificate quickly. \hfill{\small\color{FAUblue}§13.1}
+\item Each object still has a positive reference count, so reference counting alone misses it; cycle collection can reclaim it. \hfill{\small\color{FAUblue}§13.2}
+\item Their original relative order is preserved. \hfill{\small\color{FAUblue}§13.3}
+\item Inspect and optimise that measured hotspot, then profile again on the same workload. \hfill{\small\color{FAUblue}§13.4}
+\item {\small\ensuremath{\dfrac{1}{0.05}}}=20. \hfill{\small\color{FAUblue}§13.5}
+\item O(1), because total inserts plus geometric copies are O(n). \hfill{\small\color{FAUblue}§12.1}
+\item Spatial locality uses nearby addresses; temporal locality reuses recent values. \hfill{\small\color{FAUblue}§12.2}
+\item f\ensuremath{\in}Θ(g). \hfill{\small\color{FAUblue}§12.3}
+\item Each tree level contributes Θ(n), with Θ(log n) levels, so Θ(n log n). \hfill{\small\color{FAUblue}§12.4}
+\item Θ(n); the integral contribution combines with \textit{n}\textsuperscript{\textit{p}} to produce linear growth. \hfill{\small\color{FAUblue}§12.5}
+\item Yes. NP-hardness does not require membership in NP. \hfill{\small\color{FAUblue}§13.1}
+\item It can avoid a per-instance \_\_dict\_\_ when bases and declared storage allow it. \hfill{\small\color{FAUblue}§13.2}
+\item Timsort is stable; std::sort’s Introsort is not guaranteed stable. \hfill{\small\color{FAUblue}§13.3}
+\item cProfile records function-level time and call counts. \hfill{\small\color{FAUblue}§13.4}
+\item 1\ensuremath{-}0.99+0.99\ensuremath{\cdot}100=99.01. \hfill{\small\color{FAUblue}§13.5}
+\item No. It is an upper bound; constants and smaller terms are abstracted away. \hfill{\small\color{FAUblue}§12.3}
+\item Equal divisions {\small\ensuremath{\dfrac{{n}}{{b}}}} in the recurrence form \textit{a}\textit{T}({\small\ensuremath{\dfrac{{n}}{{b}}}}) + \textit{f}(\textit{n}). \hfill{\small\color{FAUblue}§12.4}
+\item No. It coordinates cooperative tasks, especially while they wait for I/O. \hfill{\small\color{FAUblue}§13.5}
+\item Asymptotic notation hides constants, memory behaviour, interpreter overhead, and workload effects. \hfill{\small\color{FAUblue}§13.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item At level i, total work is Θ(n(log n\ensuremath{-}i)); summing Θ(log n) levels gives Θ(\textit{n} log\textsuperscript{2} \textit{n}). \hfill{\small\color{FAUblue}§12.4}
+\item f(n)=n log n is not Θ(n); it has an extra logarithmic factor and is not polynomially separated as the classic cases require. \hfill{\small\color{FAUblue}§12.4}
+\item Expand to a base term plus 2+3+…+n, which is Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§12.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item In a standard GIL build, only one thread executes Python bytecode at a time. \hfill{\small\color{FAUblue}§13.2}
+\item {\small\ensuremath{\dfrac{1}{0.02+\dfrac{0.98}{8}}}}={\small\ensuremath{\dfrac{1}{0.1425}}}\ensuremath{\approx}7.02. \hfill{\small\color{FAUblue}§13.5}
+\item Serialization, network transfer, startup, or coordination overhead. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “Lecture 1213a.pdf” (89 slides, 26 November 2025). Written in my own words; no lecture pages or figures are reproduced. References use the printed slide numbers. Not an official FAU publication; check course details against current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
