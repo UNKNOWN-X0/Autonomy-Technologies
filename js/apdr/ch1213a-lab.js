@@ -86,7 +86,8 @@
         var tree = M.recursionTree(n);
         state.lines = ['model: mergesort, T(N) = 2T(N/2) + Θ(N)', 'levels L = ' + n + ', size N = 2' + sup(n) + ' = ' + tree.size.toLocaleString('en-US'), 'work per level ≈ N = ' + tree.perLevel.toLocaleString('en-US'), 'tree total ≈ N × L = ' + tree.total.toLocaleString('en-US')];
       } else if (id === 'cpython') {
-        state.lines = ['requested threads = ' + n, 'simultaneous bytecode executors ≤ 1', 'I/O waits can overlap', 'CPU parallelism: consider processes'];
+        var g = M.gil(n);
+        state.lines = ['threads = ' + n + ', each runs cpu_work (10⁷ steps)', 'total loop steps = ' + g.iterations.toLocaleString('en-US'), 'GIL: elapsed ≈ ' + g.gilTime + ' × one run (speedup 1×)', 'ideal ' + n + ' cores ≈ ' + g.idealTime + ' × one run (needs processes)', 'I/O waits overlap: ≈ ' + g.ioOverlapped + ' unit, not ' + g.ioSequential];
       } else {
         state.lines = ['workers N = ' + n, 'Amdahl, s=0.05: ' + M.amdahl(0.05, n).toFixed(2) + '× (limit 20×)', 'Amdahl, s=0.01: ' + M.amdahl(0.01, n).toFixed(2) + '× (limit 100×)', 'Gustafson, p=0.99: ' + M.gustafson(0.99, n).toFixed(2) + '×'];
       }
