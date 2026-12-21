@@ -1,6 +1,8 @@
 /* APDR Chapter 1213a: live advanced complexity sandboxes and challenges. */
 (function () {
   'use strict';
+  var M = window.APDR1213A;
+  if (!M) { console.error('ch1213a-physics.js did not load'); return; }
   var specs = {
     amortised: {
       ref: '12.1', max: 1024,
@@ -75,20 +77,18 @@
       }
       msg.textContent = 'Live result for n = ' + n + '.'; state.guess = '';
       if (id === 'amortised') {
-        var cap = 1, copies = 0, resizes = 0;
-        for (var i = 0; i < n; i++) { if (i === cap) { copies += cap; cap *= 2; resizes++; } }
-        state.lines = ['appends = ' + n, 'resize events = ' + resizes, 'old entries copied = ' + copies, 'total actual operations ≤ ' + (n + copies)];
+        var am = M.amortised(n);
+        state.lines = ['appends = ' + n, 'resize events = ' + am.resizes, 'old entries copied = ' + am.copies, 'total actual operations ≤ ' + am.operations];
       } else if (id === 'bounds') {
-        var a = n * Math.log2(n), b = Math.pow(n, 1.5);
-        state.lines = ['f(n) = n log₂ n ≈ ' + Math.round(a), 'g(n) = n¹·⁵ ≈ ' + Math.round(b), 'ratio f/g ≈ ' + (a / b).toFixed(4), 'as n grows, ratio → 0'];
+        var bd = M.bounds(n);
+        state.lines = ['f(n) = n log₂ n ≈ ' + Math.round(bd.f), 'g(n) = n¹·⁵ ≈ ' + Math.round(bd.g), 'ratio f/g ≈ ' + bd.ratio.toFixed(4), 'as n grows, ratio → 0'];
       } else if (id === 'master') {
-        var size = Math.pow(2, n), total = 0; for (var level = 0; level < n; level++) total += Math.pow(2, level) * (size / Math.pow(2, level));
-        state.lines = ['model: mergesort, T(N) = 2T(N/2) + Θ(N)', 'levels L = ' + n + ', size N = 2' + sup(n) + ' = ' + size.toLocaleString('en-US'), 'work per level ≈ N = ' + size.toLocaleString('en-US'), 'tree total ≈ N × L = ' + total.toLocaleString('en-US')];
+        var tree = M.recursionTree(n);
+        state.lines = ['model: mergesort, T(N) = 2T(N/2) + Θ(N)', 'levels L = ' + n + ', size N = 2' + sup(n) + ' = ' + tree.size.toLocaleString('en-US'), 'work per level ≈ N = ' + tree.perLevel.toLocaleString('en-US'), 'tree total ≈ N × L = ' + tree.total.toLocaleString('en-US')];
       } else if (id === 'cpython') {
         state.lines = ['requested threads = ' + n, 'simultaneous bytecode executors ≤ 1', 'I/O waits can overlap', 'CPU parallelism: consider processes'];
       } else {
-        var amdahl = function (serial) { return 1 / (serial + (1 - serial) / n); }, gust = 0.01 + 0.99 * n;
-        state.lines = ['workers N = ' + n, 'Amdahl, s=0.05: ' + amdahl(0.05).toFixed(2) + '× (limit 20×)', 'Amdahl, s=0.01: ' + amdahl(0.01).toFixed(2) + '× (limit 100×)', 'Gustafson, p=0.99: ' + gust.toFixed(2) + '×'];
+        state.lines = ['workers N = ' + n, 'Amdahl, s=0.05: ' + M.amdahl(0.05, n).toFixed(2) + '× (limit 20×)', 'Amdahl, s=0.01: ' + M.amdahl(0.01, n).toFixed(2) + '× (limit 100×)', 'Gustafson, p=0.99: ' + M.gustafson(0.99, n).toFixed(2) + '×'];
       }
       draw();
     }
