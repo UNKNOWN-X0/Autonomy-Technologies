@@ -1,0 +1,650 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 14}
+\fancyhead[R]{\small\sffamily Searching and sorting}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Searching and sorting}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 14\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{4\baselineskip}
+{\large Lecture 14 builds on the cost models from Lectures 12 and 13: read exact traces first, then compare their growth and memory costs. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Start from memory}
+
+\Needspace{9\baselineskip}
+Answer before reading.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What information does binary search need that linear search does not?
+\item How many comparisons can bubble sort make on a list of \textit{n} items?
+\item What work happens when merge sort combines two sorted lists?
+\item Why can first-pivot quicksort be quadratic?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{How to use this guide}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§14.1–14.5 and trace each algorithm by hand.
+\item \textbf{Day 1:} do practice 1–8 and the search and elementary-sort lab.
+\item \textbf{Day 3:} explain the merge and quicksort recurrences aloud; do 9–14.
+\item \textbf{About day 7:} redo misses and solve 15–20.
+\item \textbf{About day 14:} complete both exam problems closed-book.
+\item \textbf{Before the exam:} rebuild the comparison table and explain when preprocessing is worthwhile.
+\end{enumerate}
+
+\textbf{When stuck:} write each list state after a pass or partition and count comparisons from the code.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{8\baselineskip}
+\textbf{Measure}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Search cost} \hfill{\small\color{FAUblue}§14.1}
+
+\Needspace{4\baselineskip}
+\textit{n} checks or log\textsubscript{2} \textit{n} checks
+
+Rests on: list order and the range each comparison eliminates.
+\item \Needspace{4\baselineskip}
+\textbf{Repeated passes} \hfill{\small\color{FAUblue}§14.2}
+
+\Needspace{4\baselineskip}
+Θ(\textit{n}\textsuperscript{2}) comparisons (bubble: worst case)
+
+Rests on: nested scans over a shrinking unsorted region.
+\end{itemize}
+
+\Needspace{7\baselineskip}
+\textbf{Define}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Merge sort} \hfill{\small\color{FAUblue}§14.3}
+
+\Needspace{4\baselineskip}
+2\textit{T}({\small\ensuremath{\dfrac{{n}}{2}}}) + Θ(\textit{n})
+
+Rests on: two half-sized sorts and a linear merge.
+\item \Needspace{4\baselineskip}
+\textbf{Quicksort} \hfill{\small\color{FAUblue}§14.4}
+
+\Needspace{4\baselineskip}
+balanced Θ(\textit{n} log \textit{n}); worst Θ(\textit{n}\textsuperscript{2})
+
+Rests on: partition balance and linear work per level.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\textbf{Choose}
+
+\Needspace{3\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Algorithm properties} \hfill{\small\color{FAUblue}§14.5}
+
+\Needspace{4\baselineskip}
+time \ensuremath{\cdot} space \ensuremath{\cdot} stability
+
+Rests on: the data, required guarantees and memory budget.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Is a target present? & Linear search for any order; binary search for sorted data. \\
+How do repeated comparisons scale? & Count passes and comparisons, then use the Lecture 12 and 13 bounds. \\
+Which sort fits? & Compare worst case, space, stability and practical data shape. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{14.1 Searching}
+
+\Needspace{7\baselineskip}
+Search is a focused application of earlier cost models: the key difference is how much a comparison lets you rule out. (Slides 3–11.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{search algorithm} looks for an item with a required property. Linear search checks in sequence. Binary search checks the middle and discards half, but only when the list is sorted.\end{plainbox}
+
+\begin{equationcard}{Search costs}
+\[ \begin{gathered} \text{linear}\, \text{search}:\, Θ({n}) \\ \text{binary}\, \text{search}:\, Θ(\log \, {n}) \end{gathered} \]
+{\small Here \textit{n} is the list length and both costs are worst cases. Binary search assumes sorted order and a correct boundary implementation.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+Linear search works on unsorted data. In the worst case it checks all \textit{n} elements, including when the item is absent. On sorted data it may stop once it reaches a value greater than the target. Binary search halves the remaining index range each step, so it takes logarithmically many comparisons. The lecture’s recursive version (slides 8–9) passes the list and the low and high indices instead of copying slices, so each call does constant work and there are O(log \textit{n}) calls.
+
+\Needspace{7\baselineskip}
+A collection can also be implicit: finding a square root by enumeration, bisection or Newton–Raphson is a search too (slide 3). This chapter searches explicit lists.
+
+\Needspace{6\baselineskip}
+Sorting once and searching once does not pay off asymptotically: sorting requires at least looking at every item, while one linear search is already Θ(\textit{n}). If the same list will receive many searches, the one-time sort cost can be amortised across them (slide 11).
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Binary search on an unsorted list can discard the half containing the target.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A sorted list is not enough if the update uses the wrong interval boundary; the algorithm can skip an item or fail to make progress.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 14.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What sorted-order fact makes the binary-search discard valid?
+\item Why can sorting first be worthwhile when many searches follow?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.1 Searching” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{14.2 Bubble and selection sort}
+
+\Needspace{7\baselineskip}
+These simple algorithms make comparison counts and loop structure visible before the divide-and-conquer sorts. (Slides 15–19.)
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Bubble sort} swaps out-of-order neighbours, moving a large value to the right on each pass. \textbf{Selection sort} finds the smallest value in the unsorted suffix and puts it at the next prefix position.\end{plainbox}
+
+\begin{equationcard}{Pass comparison counts}
+\[ \begin{gathered} \text{bubble}:\, \text{up}\, \text{to}\, ({n}\, -\, 1)\, \text{comparisons}\, \text{per}\, \text{pass}\, \times \, \text{up}\, \text{to}\, {n}\, \text{passes}\, =\, \mathrm{O}({n}^{2}) \\ \text{selection}:\, {n}\, +\, ({n}\, -\, 1)\, +\, …\, +\, 1\, =\, \dfrac{{n}({n}\, +\, 1)}{2} \end{gathered} \]
+{\small Selection sort makes Θ(\textit{n}\textsuperscript{2}) comparisons on every input. Bubble sort is Θ(\textit{n}\textsuperscript{2}) in the worst case but Θ(\textit{n}) on sorted input. It compares all adjacent pairs on every pass and stops after a pass with no swap, so a reversed list takes \textit{n} passes: \textit{n} \ensuremath{-} 1 that swap and one that confirms.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+Bubble sort compares adjacent values and swaps only when the left value is greater. The largest remaining value reaches the end of the unsorted region each pass. This implementation preserves the relative order of equal values because it does not swap equals. Selection sort maintains a sorted prefix (slide 18’s loop invariant: the prefix is sorted and no prefix value exceeds the smallest suffix value, so an empty suffix means a sorted list); each pass locates the suffix minimum and swaps it into place. This version can swap several times during a pass and includes a self-comparison at the suffix start; its comparison total is {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)}{2}}}.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} “At most \textit{n} passes” does not mean linear time: each pass scans many pairs.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Swapping a selected minimum into place is not the same operation as inserting it by shifts; the particular lecture selection sort is not stable.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 14.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item After a complete bubble pass, which value has a guaranteed position?
+\item Why does selection sort remain quadratic even when it makes few swaps?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.2 Bubble and selection sort” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{14.3 Merge sort}
+
+\Needspace{7\baselineskip}
+Merge sort replaces repeated full scans with balanced subdivision and a linear combine step. (Slides 20–48.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Divide and conquer} splits a problem into smaller problems, solves them, then combines their answers. Merge sort splits until lists have at most one item, then merges sorted lists.\end{plainbox}
+
+\begin{equationcard}{Merge-sort recurrence}
+\[ \begin{gathered} {T}({n})\, =\, 2{T}\left(\dfrac{{n}}{2}\right)\, +\, Θ({n}) \\ {T}({n})\, =\, Θ({n}\, \log \, {n}) \end{gathered} \]
+{\small Assume two roughly equal halves and linear merge work.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+During a merge, compare the first remaining items of the two sorted lists and append the smaller. Once one list is empty, append the other list’s remainder. Each element is copied once, so merging lists of lengths \textit{p} and \textit{q} takes Θ(\textit{p} + \textit{q}) work. At each recursion level the total list length merged is \textit{n}, and there are Θ(log \textit{n}) levels. The recursion works depth-first, finishing the smallest pieces down one branch before moving to larger ones (slide 29). On the 8-item example of slides 30–47, [8, 4, 1, 6, 5, 9, 2, 0], the code makes 7 merges and 16 comparisons. The lecture’s implementation slices and returns new lists: each level copies about \textit{n} values, but the live copies at any moment total Θ(\textit{n}), the figure used in the table below. Slide 27 compares with a strict \ensuremath{<}, so on equal values it takes the right item first; that version is not stable, and taking the left item on ties (\ensuremath{\leq}) makes it stable.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The merge does not compare every item with every other item; it advances through the two sorted lists once.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Concatenating two sorted halves without merging does not generally produce a sorted whole list.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 14.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What is the base case and what makes each merge linear?
+\item Why does the recursion tree have logarithmically many levels?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.3 Merge sort” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{14.4 Quicksort}
+
+\Needspace{6\baselineskip}
+Quicksort also partitions recursively, but the pivot determines whether its recursion stays balanced. (Slides 49–59.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{pivot} is used to split values into smaller and larger groups. Recursively sorting the groups then allows them to be concatenated around the pivot.\end{plainbox}
+
+\begin{equationcard}{Quicksort recurrence shapes}
+\[ \begin{gathered} \text{balanced}:\, 2{T}\left(\dfrac{{n}}{2}\right)\, +\, Θ({n})\, =\, Θ({n}\, \log \, {n}) \\ \text{extreme}\, \text{pivot}:\, {T}({n}\, -\, 1)\, +\, Θ({n})\, =\, Θ({n}^{2}) \end{gathered} \]
+{\small Partitioning scans the current sublist once. The recurrence follows the partition sizes.}
+\end{equationcard}
+
+\Needspace{15\baselineskip}
+The lecture first shows a version that creates smaller and larger arrays, then an in-place partition with low and high pointers and swaps. Both depend on pivot balance. The in-place version (slides 56–58) moves the pivot out of the way, then moves a low pointer up past values below the pivot and a high pointer down past values at least as large, swapping the two values where they stop; where the pointers meet is the pivot’s final place, and it is swapped in. Slide 58 runs this on a 15-item list with pivot 4.
+
+\Needspace{10\baselineskip}
+Slides 54–55 weigh four pivot rules. The first element is very fast to choose, but already sorted or reverse-sorted input repeatedly produces an extreme split. The exact median can be found in \textit{O}(\textit{n}) time with QuickSelect, but it is complicated and its constant factors are poor, so it is not used in practice. The median of the first, last and middle elements is the most commonly used rule; it is a practical heuristic, still quadratic in the worst case. A random pivot gives O(\textit{n} log \textit{n}) with probability at least 1 \ensuremath{-} {\small\ensuremath{\dfrac{1}{{n}^{2}}}} and has no simple bad input, though any single choice can still be extreme. Quicksort is not stable in these versions.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Average or typical Θ(\textit{n} log \textit{n}) behaviour does not erase the Θ(\textit{n}\textsuperscript{2}) worst case.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A pivot value near the numerical median is not necessarily at the middle index; balance concerns partition sizes.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 14.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What two costs form one quicksort recursion level?
+\item Why does a random pivot help without guaranteeing a balanced split each time?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.4 Quicksort” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{14.5 Choosing a sorting algorithm}
+
+\Needspace{6\baselineskip}
+The lecture closes by comparing properties rather than naming one universal winner. (Slides 13–14, 60–61.)
+
+\Needspace{18\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Stability} preserves the earlier order of equal-key items. \textbf{In-place} means using constant extra storage beyond the input, under the algorithm’s stated implementation.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Algorithm} & \textbf{Best} & \textbf{Worst} & \textbf{Extra space} & \textbf{Stable?} \\ \midrule
+Bogo (monkey) sort & Θ(\textit{n}) check & Unbounded (average Θ(\textit{n}!)) & Θ(1) & No \\
+Bubble & Θ(\textit{n}) with early stop & Θ(\textit{n}\textsuperscript{2}) & Θ(1) & Yes, this version \\
+Selection & Θ(\textit{n}\textsuperscript{2}) & Θ(\textit{n}\textsuperscript{2}) & Θ(1) & No, this version \\
+Insertion (slide 61 only) & Θ(\textit{n}) & Θ(\textit{n}\textsuperscript{2}) & Θ(1) & Yes \\
+Merge & Θ(\textit{n} log \textit{n}) & Θ(\textit{n} log \textit{n}) & Θ(\textit{n}) live (slide 61: O(\textit{n} log \textit{n}), O(\textit{n}) optimised) & Yes if ties take the left item; slide 27’s code takes the right \\
+Quicksort & Θ(\textit{n} log \textit{n}) & Θ(\textit{n}\textsuperscript{2}) & Θ(\textit{n}) for v1; Θ(1) auxiliary for in-place partition & No \\
+Heap sort & Θ(\textit{n}) (slides; equal keys) & Θ(\textit{n} log \textit{n}) & Θ(\textit{n}) output; Θ(1) for in-place variant & No \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+Bubble is not in slide 61’s table; its row comes from slides 15–16. Slide 60’s heap section says bottom-up heap construction is linear and repeated remove-min operations cost Θ(\textit{n} log \textit{n}); its displayed output-array implementation uses Θ(\textit{n}) extra space. The summary distinguishes that from in-place heap sort. The slide’s Python implementation summary is simplified: Python’s built-in \texttt{sorted} and \texttt{list.sort} use stable Timsort; the lecture’s primitive-array dual-pivot quicksort claim concerns Java, not Python.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Pick by required guarantee, data shape, memory and stability—not by best-case complexity alone.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} “In-place” and “stable” are separate properties; an algorithm can be one, both or neither depending on its implementation.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 14.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What does stability guarantee when two records have equal keys?
+\item Why does the lecture list heap sort twice?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.5 Choosing a sorting algorithm” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Summary and checks}
+
+\begin{equationcard}{Core costs}
+\[ \begin{gathered} \text{linear}\, \text{search}:\, Θ({n}) \\ \text{binary}\, \text{search}:\, Θ(\log \, {n}) \\ \text{bubble}\, \text{and}\, \text{selection}:\, Θ({n}^{2})\, \text{comparisons} \\ \text{merge}\, \text{sort}:\, Θ({n}\, \log \, {n}) \\ \text{quicksort}:\, \text{balanced}\, Θ({n}\, \log \, {n}),\, \text{worst}\, Θ({n}^{2}) \end{gathered} \]
+{\small These bounds describe the implementations and cases stated in the sections above.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Check every answer:} Confirm the input precondition (sorted or unsorted), count comparisons from the code, distinguish comparisons from swaps, and name whether a bound is best, expected, balanced or worst case.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Derive it cold}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Sum the shrinking pass lengths for bubble or selection sort. \hfill{\small\color{FAUblue}§14.2}
+\item Build the merge-sort recurrence from two halves and one linear merge. \hfill{\small\color{FAUblue}§14.3}
+\item Use level cost and number of levels to derive Θ(\textit{n} log \textit{n}) for merge sort. \hfill{\small\color{FAUblue}§14.3}
+\item Expand \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + Θ(\textit{n}) for an extreme-pivot quicksort. \hfill{\small\color{FAUblue}§14.4}
+\item Explain the one-time sort cost across \textit{K} searches. \hfill{\small\color{FAUblue}§14.1}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Explain it}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Why} is a sorted list an essential precondition for binary search?
+\item \textbf{When} can sorting before searching be useful?
+\item \textbf{Why} does a no-swap bubble pass allow early stopping?
+\item \textbf{Why} does selection sort still make many comparisons if the list is already sorted?
+\item \textbf{Why} is merging two sorted lists linear?
+\item \textbf{When} does quicksort’s recursion become unbalanced?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Mixed practice}
+
+\Needspace{10\baselineskip}
+Attempt these 20 questions in mixed order. Use integer values and count one comparison each time the code tests a list value against another list value or the target: one per element examined for linear search (slide 6 version, which returns at the match), one per midpoint for binary search, one per value compared with the pivot for first-pivot quicksort. Bubble, selection and merge counts follow the lecture code (slides 16, 19 and 27).
+
+\begin{enumerate}
+\item Linear-search 9 in [2, 5, 9, 12]. How many element comparisons?
+\item For \textit{n}=6 in the worst case, how many comparisons can the lecture bubble sort make?
+\item A merge receives [2, 6, 9] and [1, 4, 8]. Give its result.
+\item First-pivot quicksort on [1, 2, 3, 4] makes how many partition comparisons?
+\item Which is stable in the lecture table: merge sort or quicksort?
+\item Binary-search 7 in [1, 3, 5, 7, 9, 11, 13]. List the midpoints checked.
+\item Bubble pass [4, 2, 5, 1]: give the list after the pass.
+\item Merge lengths 7 and 5. What is the worst comparison count?
+\item Write the extreme-pivot recurrence shape.
+\item Which needs more auxiliary space in the shown implementations: merge sort or in-place quicksort?
+\item Can binary search be trusted on [4, 1, 8, 2]? Try the targets 8 and 4.
+\item Selection-sort [7, 3, 5, 1]: what value becomes the first value after the first pass?
+\item Classify 2\textit{T}({\small\ensuremath{\dfrac{{n}}{2}}}) + Θ(\textit{n}).
+\item Why does median-of-three not remove the quicksort worst case?
+\item What is the best-case comparison class for bubble sort with early stopping?
+\item How many comparisons does lecture selection sort make on 5 items?
+\item For \textit{n}=16, how many halving levels to reach singleton lists?
+\item For 100 repeated searches, compare 1 sort plus 100 binary searches against 100 linear searches symbolically.
+\item Heap construction is Θ(\textit{n}); \textit{n} remove-min operations cost Θ(\textit{n} log \textit{n}). What is the combined class?
+\item Name two properties, besides runtime, that can affect sort choice.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each problem. Work from the algorithm trace before revealing.
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{A \ensuremath{\cdot} Search and preprocessing}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item A sorted list has 1024 values. Give the maximum binary-search comparison scale.
+\item For one query, explain why a prior sort is not asymptotically cheaper than linear search.
+\item For \textit{K} queries, write the comparison model for sorting once and then binary searching. Name a sort property that could also matter when records share keys.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{B \ensuremath{\cdot} Sort trace and recurrence}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Give the first two bubble passes on [6, 2, 5, 1].
+\item State merge-sort recurrence and solve its class.
+\item For first-pivot quicksort on sorted data, derive the total class from the recurrence.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{7\baselineskip}
+Only items checked on the rendered slides are listed. Slide numbers are PDF page numbers; wherever a slide prints a number, it is the same.
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slide 16.} The slide says the code makes len(L) \ensuremath{-} 1 comparisons and len(L) \ensuremath{-} 1 passes. The loop stops only after a pass with no swap, so a reversed list needs len(L) \ensuremath{-} 1 passes that swap plus one confirming pass: \textit{n} passes, as slide 15 says (“at most \textit{n} passes”). The guide counts \textit{n} passes (practice 2: 30, not 25). The O(\textit{n}\textsuperscript{2}) conclusion is unchanged.
+\item \textbf{Error \ensuremath{\cdot} Slide 18.} The prefix is L[0:i] but the suffix is written L[i+1:len(L)], which leaves out element \textit{i}. The suffix must be L[i:len(L)] for the two to cover the list. The guide uses the first \textit{i} values and the rest.
+\item \textbf{Error \ensuremath{\cdot} Slide 19.} In the printed code, \texttt{suffixSt += 1} is indented to the level of \texttt{def}, outside the while loop, so the loop would never end; it belongs inside the while, after the for loop. The bullet “inner loop executes len(L) \ensuremath{-} i times” should read len(L) \ensuremath{-} suffixSt, as the red label beside the code says. The guide uses the corrected code, whose comparison total is {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)}{2}}} (the first comparison is a value with itself).
+\item \textbf{Qualification \ensuremath{\cdot} Slides 27 and 61.} The merge code uses a strict \texttt{\ensuremath{<}}, so on equal values it appends the right item first, which swaps the order of equal records. Slide 61 nevertheless marks merge sort stable. Stability needs \texttt{\ensuremath{<}=}, taking the left item on ties; the guide’s table says so.
+\item \textbf{Error \ensuremath{\cdot} Slide 50.} In the combine row the right-hand array reads 1, 6, 7, 55. It should be 22, 55, 91, the sorted larger part, as slide 52 shows.
+\item \textbf{Error \ensuremath{\cdot} Slides 53 and 57.} The base case is \texttt{list.length == 1}, but getSmaller or getBigger can return an empty list (for sorted input the smaller part is empty at every step), and the recurrences on the same slides use \textit{n} \ensuremath{\leq} 1. The base case should cover lengths 0 and 1; the guide’s trace code does.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 61, merge sort space.} The table gives O(\textit{n} log \textit{n}) with a footnote “O(\textit{n}) optimized”. The listed code copies about \textit{n} values per level, so Θ(\textit{n} log \textit{n}) values are copied in total, but the copies alive at once probably total Θ(\textit{n}). The guide reports the live figure and names both table entries.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 60 and 61, heap sort.} Slide 60’s code fills a separate output list, so the Θ(\textit{n}) space in slide 61’s row describes that version; the in-place row is a separate variant (“if we get clever”). The best case Θ(\textit{n}) on both slides probably holds only when most keys are equal; for distinct keys the \textit{n} remove-min steps already cost Θ(\textit{n} log \textit{n}).
+\item \textbf{Qualification \ensuremath{\cdot} Slide 61, Python.} The summary asks “What does Python do?” and then describes object sorting with Timsort and primitive sorting with dual-pivot quicksort. This combines behaviours from different language runtimes; Python’s built-in sorting is stable Timsort for both ordinary objects and primitive values. The “48 elements” threshold is also not a portable Python rule.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{Self-check}
+
+\Needspace{16\baselineskip}
+Tick only in a later session, at least one day after studying, when you can demonstrate the skill without notes.
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can choose and trace linear or binary search (1, 6, 11, 18).
+\item $\mdlgwhtsquare$\  I can trace bubble passes and count comparisons (2, 7, 15).
+\item $\mdlgwhtsquare$\  I can trace selection sort and its comparison count (12, 16).
+\item $\mdlgwhtsquare$\  I can merge sorted lists and derive merge-sort cost (3, 8, 13, 17).
+\item $\mdlgwhtsquare$\  I can compare balanced and extreme quicksort cases (4, 9, 14).
+\item $\mdlgwhtsquare$\  I can compare stability, space and worst-case costs (5, 10, 19, 20).
+\item $\mdlgwhtsquare$\  I can rebuild the five derivations in Derive it cold.
+\item $\mdlgwhtsquare$\  I can solve both multi-part problems closed-book.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The list must be sorted so the midpoint comparison tells which half can be discarded. \hfill{\small\color{FAUblue}§14.1}
+\item Each pass makes \textit{n} \ensuremath{-} 1 comparisons and the lecture code can need up to \textit{n} passes, so up to \textit{n}(\textit{n} \ensuremath{-} 1) comparisons, which is Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§14.2}
+\item Compare the first remaining item from each list and copy the smaller; append the remainder when one side empties. \hfill{\small\color{FAUblue}§14.3}
+\item A pivot at an extreme leaves subproblems of sizes 0 and \textit{n} \ensuremath{-} 1 repeatedly. \hfill{\small\color{FAUblue}§14.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.1 Searching}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Every value left of the midpoint is no greater than it, and every value right of it is no smaller; the comparison identifies a half that cannot contain the target. \hfill{\small\color{FAUblue}§14.1}
+\item The sort is paid once, then each later search costs logarithmic rather than linear time; enough repeated searches can outweigh preprocessing. \hfill{\small\color{FAUblue}§14.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.2 Bubble and selection sort}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The largest value in the current unsorted region is at its right end. \hfill{\small\color{FAUblue}§14.2}
+\item It searches the remaining suffix for a minimum on every pass; the comparison counts sum to {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)}{2}}}. \hfill{\small\color{FAUblue}§14.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.3 Merge sort}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Lists of length zero or one are already sorted. Each merge advances through both inputs and copies each value once. \hfill{\small\color{FAUblue}§14.3}
+\item Each recursive level halves the subproblem size until it reaches one, which takes about log\textsubscript{2} \textit{n} halvings. \hfill{\small\color{FAUblue}§14.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.4 Quicksort}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Linear partition work over the current subarray, plus the recursive costs of the two resulting partitions. \hfill{\small\color{FAUblue}§14.4}
+\item It makes a fixed adversarial input less likely to trigger the same poor pivot repeatedly, but any one random choice can still be extreme. \hfill{\small\color{FAUblue}§14.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.5 Choosing a sorting algorithm}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Their relative order from before sorting remains the same after sorting. \hfill{\small\color{FAUblue}§14.5}
+\item The shown version writes into a separate output array; a distinct in-place variant uses constant auxiliary space. \hfill{\small\color{FAUblue}§14.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Order lets a midpoint comparison rule out one entire side. Without order, the target could be anywhere in either half. \hfill{\small\color{FAUblue}§14.1}
+\item When enough later searches reuse the sorted collection, the one-time sorting cost can be offset by cheaper searches. \hfill{\small\color{FAUblue}§14.1}
+\item A full pass with no adjacent inversion means the entire list is already ordered. \hfill{\small\color{FAUblue}§14.2}
+\item Its definition still scans each suffix to establish the minimum; sortedness does not skip those comparisons in this implementation. \hfill{\small\color{FAUblue}§14.2}
+\item Each comparison removes one item from the front of one input, so each item is visited a constant number of times. \hfill{\small\color{FAUblue}§14.3}
+\item When pivots repeatedly leave one partition empty or very small, as with first-pivot selection on already ordered data. \hfill{\small\color{FAUblue}§14.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 3: checks 2, 5 and 9. \hfill{\small\color{FAUblue}§14.1}
+\item A reversed 6-item list needs 5 passes that swap and a sixth that finds no swap, and each pass makes 5 comparisons: 6 \ensuremath{\times} 5 = 30 (slide 16’s “\textit{n} \ensuremath{-} 1 passes” would give 25; see the slips). \hfill{\small\color{FAUblue}§14.2}
+\item [1, 2, 4, 6, 8, 9]. \hfill{\small\color{FAUblue}§14.3}
+\item 3 + 2 + 1 = 6: each pivot is the smallest remaining value, and the sublist after it is scanned once. \hfill{\small\color{FAUblue}§14.4}
+\item Merge sort is stable in the table; quicksort is not. \hfill{\small\color{FAUblue}§14.5}
+\item The first midpoint is index 3, which holds 7, so only one midpoint is checked and the search succeeds. \hfill{\small\color{FAUblue}§14.1}
+\item [2, 4, 1, 5]; each adjacent inversion swaps once. \hfill{\small\color{FAUblue}§14.2}
+\item At most 7+5\ensuremath{-}1 = 11 comparisons before one list empties. \hfill{\small\color{FAUblue}§14.3}
+\item \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + Θ(\textit{n}), with constant-size base case. \hfill{\small\color{FAUblue}§14.4}
+\item Merge sort, which creates/copies lists, uses Θ(\textit{n}) extra space; in-place quicksort uses Θ(1) auxiliary partition space in the table. \hfill{\small\color{FAUblue}§14.5}
+\item No. For 8 the first midpoint is index 1 (value 1); 1 \ensuremath{<} 8 sends the search right and it finds 8 by luck. For 4 the same step goes right too, so it returns False although 4 is in the list. Discarding a half is only valid on sorted data. \hfill{\small\color{FAUblue}§14.1}
+\item 1, after the code swaps each smaller value into the suffix start as it scans. \hfill{\small\color{FAUblue}§14.2}
+\item Θ(\textit{n} log \textit{n}): linear work at each of logarithmically many levels. \hfill{\small\color{FAUblue}§14.3}
+\item It is a heuristic and can still produce repeated unbalanced partitions on some arrangements. \hfill{\small\color{FAUblue}§14.4}
+\item Θ(\textit{n}): one pass of \textit{n} \ensuremath{-} 1 comparisons. \hfill{\small\color{FAUblue}§14.2}
+\item 5+4+3+2+1 = 15. \hfill{\small\color{FAUblue}§14.2}
+\item Four halvings: 16\ensuremath{\to}8\ensuremath{\to}4\ensuremath{\to}2\ensuremath{\to}1 (five levels if counting the leaf level). \hfill{\small\color{FAUblue}§14.3}
+\item Sort once plus 100\ensuremath{\cdot}Θ(log \textit{n}) searches versus 100\ensuremath{\cdot}Θ(\textit{n}) searches; actual break-even depends on constants and data. \hfill{\small\color{FAUblue}§14.1}
+\item Θ(\textit{n} log \textit{n}), since the remove-min work dominates linear construction. \hfill{\small\color{FAUblue}§14.5}
+\item Stability and extra space are two examples; worst-case guarantee and data shape also matter. \hfill{\small\color{FAUblue}§14.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item log\textsubscript{2} 1024 = 10 halvings, so about 10 midpoint checks; the slide 8 version needs at most 11, because the last one-item range is also checked. \hfill{\small\color{FAUblue}§14.1}
+\item Sorting itself must inspect every item, so it costs at least linear time, and one linear search is already linear. \hfill{\small\color{FAUblue}§14.1}
+\item Sort cost plus \textit{K}\ensuremath{\cdot}Θ(log \textit{n}), compared with \textit{K}\ensuremath{\cdot}Θ(\textit{n}) for repeated linear scans; if equal-key records must retain their order, choose a stable sort such as merge sort. \hfill{\small\color{FAUblue}§14.1} \hfill{\small\color{FAUblue}§14.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Pass one: [2, 5, 1, 6]. Pass two compares all three pairs again, as the lecture code does: [2, 1, 5, 6]. \hfill{\small\color{FAUblue}§14.2}
+\item \textit{T}(\textit{n}) = 2\textit{T}({\small\ensuremath{\dfrac{{n}}{2}}}) + Θ(\textit{n}); each level costs Θ(\textit{n}) and there are Θ(log \textit{n}), giving Θ(\textit{n} log \textit{n}). \hfill{\small\color{FAUblue}§14.3}
+\item \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + Θ(\textit{n}); summing \textit{n} + (\textit{n} \ensuremath{-} 1) + … + 1 gives Θ(\textit{n}\textsuperscript{2}). \hfill{\small\color{FAUblue}§14.4} \hfill{\small\color{FAUblue}§14.2}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “14\_Searching\_and\_sorting.pdf” (61 slides, 7 December 2025). Written in my own words; no lecture pages or figures are reproduced. References use printed slide numbers. Not an official FAU publication; check course details against current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
