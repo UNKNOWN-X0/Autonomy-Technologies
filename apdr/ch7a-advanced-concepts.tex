@@ -219,8 +219,11 @@ A program manipulates names, values, and objects. Distinguishing them explains a
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{9\baselineskip}
-C++ examples often describe automatic local objects as “on the stack” and dynamic allocations as “on the heap”. These are useful implementation pictures, not a language guarantee that every local occupies a hardware stack. In Python, object storage is managed by the implementation; call frames hold local bindings. Do not infer exact physical placement from the source syntax.
+\Needspace{11\baselineskip}
+C++ examples often describe automatic local objects as “on the stack” and dynamic allocations as “on the heap”. These are useful implementation pictures, not a language guarantee that every local occupies a hardware stack. The lecture’s picture (slides 6–10): in C++ \texttt{x} and the pointer \texttt{p} sit in the call frame while \texttt{new int(10)} lives on the heap, and omitting \texttt{delete p} leaks it; in Python the frame holds only names referring to heap objects, even for the \texttt{int} 5. Do not infer exact physical placement from the source syntax.
+
+\Needspace{8\baselineskip}
+C++ \texttt{int b = a;} copies the value; Python \texttt{list2 = list1} copies the reference (slide 11). Immutable \texttt{int}, \texttt{str} and \texttt{tuple} only look like values; \texttt{x = "hi"} rebinds \texttt{x}. C++ buys control and predictable lifetimes with diligence; Python buys safety with runtime overhead (slide 12).
 
 \Needspace{7\baselineskip}
 In C++, a pointer stores an address and can be null or invalid; dereferencing an invalid pointer is undefined behaviour. A reference aliases an existing object and cannot be reseated. Python hides raw addresses and pointer arithmetic from ordinary code.
@@ -250,22 +253,22 @@ In C++, a pointer stores an address and can be null or invalid; dereferencing an
 \Needspace{6\baselineskip}
 A type system determines which operations are permitted and when errors are detected. Polymorphism lets one piece of code work with different values through shared operations.
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{plainbox}\textbf{In plain words:} \textbf{static typing} checks types before a program runs; \textbf{dynamic typing} checks what an operation can do at runtime. Neither means that a language has no type rules.\end{plainbox}
 
 \begin{equationcard}{Three common forms of polymorphism}
 \[ \begin{gathered} \text{Ad}-\text{hoc}\, \cdot \, \text{Parametric}\, \cdot \, \text{Subtype} \end{gathered} \]
-{\small \emph{Read it as: “separate implementations, one generic implementation, or one subtype used through a parent interface”.}\par C++ supports overloads, templates, and virtual dispatch. Python supports runtime operator dispatch, duck typing, and subtype dispatch.}
+{\small \emph{Read it as: “separate implementations, one generic implementation, or one subtype used through a parent interface”.}\par C++ supports overloads, templates, and virtual dispatch. Python supports runtime operator dispatch, duck typing, and subtype dispatch; the lecture notes that Python has no overloading of functions by signature (slide 16).}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
+\Needspace{17\baselineskip}
 C++ is statically typed: an expression’s type is established before execution, with limited inference such as \texttt{auto}. Python is dynamically and strongly typed: names can be rebound to values of different types, but incompatible operations still raise errors. Type annotations in Python are primarily for tools and documentation; Python itself does not generally enforce them.
 
-\Needspace{10\baselineskip}
-In ad-hoc polymorphism, overloaded functions or operators select among implementations. Parametric polymorphism uses a generic definition, such as a C++ template. Subtype polymorphism lets a derived object be used through a base interface; C++ uses \texttt{virtual} for dynamic dispatch, while Python methods dispatch dynamically by default. Duck typing asks whether an object supports the needed operations, rather than requiring a declared parent class.
+\Needspace{17\baselineskip}
+In ad-hoc polymorphism, overloaded functions or operators select among implementations. Parametric polymorphism uses a generic definition, such as a C++ template. Subtype polymorphism lets a derived object be used through a base interface; C++ uses \texttt{virtual} for dynamic dispatch, while Python methods dispatch dynamically by default. Duck typing asks whether an object supports the needed operations, rather than requiring a declared parent class. In C++, a pure virtual member such as \texttt{virtual std::string speak() = 0;} makes the base class abstract; calling \texttt{speak()} through an \texttt{Animal*} reaches \texttt{Dog::speak()} or \texttt{Cat::speak()} by the object’s vtable, and without \texttt{virtual} the call would bind at compile time (slides 18–19). A C++ template such as \texttt{template \ensuremath{<}typename T\ensuremath{>} T add(T a, T b)} generates one version per type used at compile time and fails to compile for a type without \texttt{+}; the Python \texttt{add(a, b)} is one function whose \texttt{a + b} raises \texttt{TypeError} at runtime for unsupported types (slide 20).
 
-\Needspace{7\baselineskip}
-Type inference derives types without spelling them out. C++ deduces some types locally; Hindley–Milner systems infer more general types. A Python type checker can infer and check annotations statically, but this is an external analysis rather than Python runtime enforcement.
+\Needspace{8\baselineskip}
+Type inference derives types without spelling them out. C++ deduces some types locally (\texttt{auto x = 42;} gives \texttt{int}); Hindley–Milner systems (ML, Haskell; Algorithm W) infer the most general type of a let-bound variable. A Python type checker can infer and check annotations statically, but this is an external analysis rather than Python runtime enforcement.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} “dynamic” does not mean “untyped”, and a Python annotation does not by itself reject a wrong value at runtime.\end{notebox}
@@ -300,14 +303,17 @@ A stable interface lets a component change internally without forcing every call
 {\small \emph{Read it as: “callers use the promised behaviour without depending on the internal layout”.}\par A contract describes valid inputs, observable results, and relevant errors.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-C++ access specifiers (\texttt{public}, \texttt{protected}, \texttt{private}) are enforced by the compiler; a \texttt{class} defaults to private members while a \texttt{struct} defaults to public. Python relies more on convention: a leading underscore signals internal use. Double-leading underscores trigger name mangling to reduce accidental clashes; they do not make an attribute inaccessible to determined code.
+\Needspace{14\baselineskip}
+C++ access specifiers (\texttt{public}, \texttt{protected}, \texttt{private}) are enforced by the compiler; a \texttt{class} defaults to private members while a \texttt{struct} defaults to public. Python relies more on convention: a leading underscore signals internal use. A name that starts with two underscores and does not end with two underscores is mangled: in the lecture’s \texttt{MyClass}, \texttt{self.\_\_secret} is stored as \texttt{\_MyClass\_\_secret}, so \texttt{obj.\_\_secret} raises \texttt{AttributeError} while \texttt{obj.\_MyClass\_\_secret} still gives 42 (slide 26). Names that also end in two underscores, such as \texttt{\_\_init\_\_}, are not mangled. Mangling reduces accidental clashes; it does not make an attribute inaccessible to determined code.
 
 \Needspace{11\baselineskip}
 Modules and packages organize code. Python modules are files; package behavior includes regular packages with \texttt{\_\_init\_\_.py} and namespace packages that may omit it. \texttt{\_\_all\_\_} affects wildcard imports, not whether a name can be accessed directly. C++ headers declare interfaces and source files commonly contain definitions; namespaces organize names, while unnamed namespaces or internal linkage can limit visibility.
 
-\Needspace{7\baselineskip}
-Python permits runtime introspection and monkey patching, which can help testing but can make invariants harder to maintain. C++ class layout and declarations are generally fixed by compilation, though dynamic libraries and polymorphism still allow runtime extension through designed interfaces.
+\Needspace{12\baselineskip}
+Procedural abstraction hides a function’s workings behind its specification; data abstraction does the same for a class’s operations (slide 24). Abstraction costs speed and memory (slide 30): the lecture puts a Python loop perhaps 10 to 100 times slower than optimised C++, and \texttt{int[1000]} takes 4000 bytes against far more for a Python list of integers.
+
+\Needspace{9\baselineskip}
+Python permits runtime introspection and monkey patching, which can help testing but can make invariants harder to maintain. For example, \texttt{SomeClass.new\_method = lambda self: …} adds a method to every instance at runtime, and iterating an object’s \texttt{\_\_dict\_\_} can serialise it without extra support (slide 29). C++ class layout and declarations are generally fixed by compilation, though dynamic libraries and polymorphism still allow runtime extension through designed interfaces.
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Trap:} do not present Python’s double underscore as a security boundary.\end{notebox}
@@ -342,14 +348,14 @@ Allocated memory and other resources need clear ownership and a release point. T
 {\small \emph{Read it as: “give each resource a clear owner and a clear end to its lifetime”.}\par Ownership can be shared by an explicit design, but cycles and failure paths need attention.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-In C, \texttt{malloc}/\texttt{free} pair allocation and release; in C++, \texttt{new}/\texttt{delete} exist, but modern C++ usually prefers automatic objects and standard containers. RAII releases resources in destructors when scope ends, including during exception unwinding. \texttt{std::unique\_ptr} expresses exclusive ownership; \texttt{std::shared\_ptr} shares reference-counted ownership; \texttt{std::weak\_ptr} can observe shared objects without keeping them alive and can break ownership cycles.
+\Needspace{16\baselineskip}
+In C, \texttt{malloc}/\texttt{free} pair allocation and release; in C++, \texttt{new}/\texttt{delete} exist, but modern C++ usually prefers automatic objects and standard containers. RAII releases resources in destructors when scope ends, including during exception unwinding. \texttt{std::unique\_ptr} expresses exclusive ownership; \texttt{std::shared\_ptr} shares reference-counted ownership; \texttt{std::weak\_ptr} can observe shared objects without keeping them alive and can break ownership cycles. Smart pointers are available from C++11; Rust extends the idea with compile-time ownership rules that need no collector (slide 38).
 
-\Needspace{9\baselineskip}
-CPython primarily uses reference counting and supplements it with cyclic garbage collection. Other Python implementations may use different strategies. Unreachable cycles can be reclaimed, but objects retained by live references are not garbage. Garbage collection does not replace deterministic cleanup for files or sockets; use context managers such as \texttt{with open(...)}.
+\Needspace{17\baselineskip}
+CPython primarily uses reference counting: when an object’s count drops to zero its memory is freed at once, so most deallocation is prompt (slide 36). It supplements this with a cyclic garbage collector that runs periodically, for example when an allocation threshold is exceeded, and a program may trigger it with \texttt{gc.collect()}. Other Python implementations may use different strategies. Unreachable cycles can be reclaimed, but objects retained by live references are not garbage. Garbage collection does not replace deterministic cleanup for files or sockets; use context managers such as \texttt{with open(...)}.
 
-\Needspace{7\baselineskip}
-Common manual-management errors include leaks, dangling pointers, double frees, and out-of-bounds writes. Automatic collection reduces some lifetime errors but cannot prevent all memory growth or resource misuse.
+\Needspace{12\baselineskip}
+Common manual-management errors (slide 35) are: a leak (\texttt{p = malloc(1024);} with no \texttt{free(p)}); a dangling pointer (\texttt{int *p = new int(5); delete p; int x = *p;} is a use-after-free); a double free (\texttt{free(p); free(p);}); and a buffer overflow (writing the 11th element of a 10-element array). Valgrind and sanitizers help detect them but do not replace discipline. Manual management can be faster and more compact, with no collector overhead and memory freed at precise times; automatic management removes many of these errors but costs CPU time, can pause, and frees memory only when a collection runs (slides 33–34). Automatic collection cannot prevent all memory growth or resource misuse.
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} a garbage collector cannot free an object that remains reachable through a live reference.\end{notebox}
@@ -384,8 +390,11 @@ Source code is transformed into forms a runtime or processor can execute. Interm
 {\small \emph{Read it as: “parse source, check its meaning, optimize an intermediate form, then generate and link target code”.}\par Compilers vary: stages can be combined, repeated, or omitted, and optimization is not guaranteed to improve every input.}
 \end{equationcard}
 
-\Needspace{10\baselineskip}
-CPython compiles source to bytecode and its virtual machine executes that bytecode; \texttt{.pyc} files cache compiled code for imports. The bytecode format and runtime details can vary by version and implementation. PyPy uses a tracing JIT for hot paths; Cython can compile selected Python-like code to native extensions.
+\Needspace{11\baselineskip}
+The lecture contrasts C++ (ahead-of-time machine code: fast, platform-specific, recompile after changes) with Python (bytecode on a virtual machine: flexible, slower). Mixes exist: PyPy’s JIT, \texttt{dlopen} plugins in C++, and Cython or PyInstaller for Python (slides 41–42).
+
+\Needspace{12\baselineskip}
+CPython compiles source to bytecode and its virtual machine executes that bytecode; \texttt{.pyc} files cache compiled code for imports. The bytecode format and runtime details can vary by version and implementation. For \texttt{x + y} the virtual machine loads both operands onto an evaluation stack and calls the C API on two \texttt{PyObject}s, checking operand types at run time; in C++ the same expression is typically one machine \texttt{ADD} with operands in registers (slides 44–45). PyPy uses a tracing JIT for hot paths; Cython can compile selected Python-like code to native extensions.
 
 \Needspace{11\baselineskip}
 Static Single Assignment form gives each assigned variable a single definition by creating versions such as \texttt{x1} and \texttt{x2}. At a control-flow join, a phi-function selects the version supplied by the path taken. The phi is an intermediate representation concept, not necessarily a machine instruction.
@@ -443,6 +452,14 @@ Recursion expresses a solution through smaller instances. A correct design must 
 \end{enumerate}
 \end{workedbox}
 
+\Needspace{18\baselineskip}
+The lecture states this with a measure \texttt{µ: X \ensuremath{\to} \ensuremath{\mathbb{N}}} that strictly decreases on every recursive call (slides 50–51, 56). To \textbf{unfold} is to expand the calls down to the base cases; to \textbf{fold} is to combine the sub-results back up. Check three things: the measure, that it decreases on every call, and that the base cases cover every minimal input. Common measures are the length of a list, the size of a tree, a numeric value, or a tuple compared lexicographically. To design a recursive solution, choose µ, list the minimal base cases, decide how to split and combine, take the “recursive leap of faith” that the smaller calls are correct, and keep invariants that hold before and after each call.
+
+\begin{equationcard}{Recursive schemas on numbers, lists and trees}
+\[ \begin{gathered} \texttt{f(0, x) = g(x)},\, \texttt{f(n + 1, x) = h(n, x, f(n, x))} \\ \texttt{s([]) = b},\, \texttt{s(x :: xs) = alpha(x, s(xs))} \\ \texttt{sum(Empty) = 0},\, \texttt{sum(Node(v, L, R)) = v + sum(L) + sum(R)} \end{gathered} \]
+{\small \emph{Read it as: “give the answer for the smallest input, then build each larger answer from the answer for a smaller part”.}\par The first line is the primitive recursion schema; \texttt{x :: xs} is a list with head \texttt{x} and tail \texttt{xs}; \texttt{alpha} combines the head with the result for the tail (slide 52).}
+\end{equationcard}
+
 \Needspace{11\baselineskip}
 With multiple recursive branches, each must reduce a suitable measure. Naive Fibonacci revisits subproblems; memoization stores results so each distinct input is solved once, aside from dictionary and output costs.
 
@@ -451,11 +468,19 @@ With multiple recursive branches, each must reduce a suitable measure. Naive Fib
 {\small \emph{Read it as: “each term from n=2 is the sum of the two preceding terms”.}\par The lecture’s code returns n for n\ensuremath{\leq}1; adding a cache avoids recomputing overlapping calls.}
 \end{equationcard}
 
-\Needspace{9\baselineskip}
+\Needspace{13\baselineskip}
 Recursion suits trees and divide-and-conquer: solve smaller inputs and combine results. Backtracking explores choices depth-first and returns when a branch cannot succeed. In mutual recursion, one measure must decrease across the call cycle. Iteration makes state explicit and can avoid call overhead and stack growth. Primitive recursion restricts recursion form; general recursion is more expressive, as Ackermann’s function illustrates.
 
-\Needspace{6\baselineskip}
-\begin{notebox}\textbf{Trap:} a base case does not guarantee termination if some path skips it or fails to reduce the measure.\end{notebox}
+\Needspace{15\baselineskip}
+Three more patterns appear in the lecture. \emph{Divide and conquer} (merge sort, quicksort) splits into independent sub-instances; splitting size \texttt{n} into two halves gives the cost recurrence \texttt{T(n) = 2T(n/2) + combineCost(n)} (slide 62). \emph{Backtracking} (N-Queens, a maze, Sudoku) extends a partial solution depth-first and abandons a branch as soon as it cannot succeed (slide 63). \emph{Mutual recursion} has functions call each other: \texttt{is\_even(n)} calls \texttt{is\_odd(n-1)} and \texttt{is\_odd(n)} calls \texttt{is\_even(n-1)}, so \texttt{µ(n) = n} is a shared measure that falls to the base case \texttt{n = 0} (slide 64).
+
+\begin{equationcard}{Tail recursion with an accumulator}
+\[ \begin{gathered} \texttt{def fact\_tail(n, acc=1):} \\ \texttt{if n == 0: return acc}\, \cdot \, \texttt{return fact\_tail(n-1, acc*n)} \end{gathered} \]
+{\small \emph{Read it as: “carry the product so far in \texttt{acc}; when \texttt{n} reaches zero, \texttt{acc} is the answer”.}\par The recursive call is the last action, so a runtime with tail-call optimisation could reuse one frame; Python does not (slides 65–66). For \texttt{fact\_tail(4,1)} the accumulator takes 1, 4, 12, 24, 24 as \texttt{n} goes 4, 3, 2, 1, 0.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} a base case does not guarantee termination if some path skips it or fails to reduce the measure. The lecture’s three warning signs (slide 70) are no base case, no progress toward it, and duplicated sub-calls such as naive Fibonacci, which memoisation or a bottom-up loop fixes. Python stops with a recursion error after about 1000 nested calls by default (slide 54).\end{notebox}
 
 \Needspace{5\baselineskip}
 \begin{notebox}\textbf{Near miss:} the call \texttt{f(n)} inside \texttt{f(n)} is recursive syntax but gives no progress toward termination.\end{notebox}
@@ -498,8 +523,21 @@ Induction proves statements about every input size or recursively built structur
 \end{enumerate}
 \end{workedbox}
 
-\Needspace{11\baselineskip}
-Weak induction assumes the immediately smaller case; strong induction may assume all smaller natural numbers; well-founded induction generalizes this to any relation with no infinite descending chain. The Ackermann function is a classic total computable function that is not primitive recursive. Under the lecture’s recurrence, \texttt{A(4,1)=65,533}, and \texttt{A(4,2)=2\textsuperscript{65,536}\ensuremath{-}3}, which has 19,729 decimal digits. General recursion, lambda-definability, and Turing computability describe equivalent classes of effectively computable functions; practical runtimes still impose resource limits.
+\Needspace{13\baselineskip}
+To prove a recursive algorithm correct, let \texttt{P(n)} say that it returns the specified result for inputs of size \texttt{n}. The lecture’s form of the step assumes \texttt{P(k)} for all \texttt{k \ensuremath{<} n} and proves \texttt{P(n)} (slide 57); each code base case becomes a proof base case, and the way the code combines sub-results is how the hypothesis is used.
+
+\begin{workedbox}{Worked proof \ensuremath{\cdot} tree height}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Define \texttt{height(Empty) = 0} and \texttt{height(Node(v, L, R)) = 1 + max(height(L), height(R))}.
+\item Claim: \texttt{height(T)} is the longest root-to-leaf path in \texttt{T}, counted in nodes.
+\item Base: \texttt{Empty} has no nodes, so both sides are 0.
+\item Step: assume the claim for \texttt{L} and \texttt{R}. The longest path in \texttt{Node(v, L, R)} is the root plus the longer of the two subtree paths, which is \texttt{1 + max(height(L), height(R))}.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{13\baselineskip}
+Weak induction assumes the immediately smaller case; strong induction may assume all smaller natural numbers; well-founded induction generalizes this to any relation with no infinite descending chain. The Ackermann function is a classic total computable function that is not primitive recursive. Under the lecture’s recurrence, \texttt{A(4,1)=65,533}, and \texttt{A(4,2)=2\textsuperscript{65,536}\ensuremath{-}3}, which has 19,729 decimal digits. General recursion (Kleene), lambda-definability (Church) and Turing computability describe the same class of effectively computable functions, which is the Church–Turing thesis; practical runtimes still impose resource limits. Ackermann’s function shows that a bound fixed in advance on loop depth, as in primitive recursion, cannot capture every computable function (slides 67–69).
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} when proving a recursive algorithm, match each code base case to a proof base and each recursive branch to the induction assumption it uses.\end{notebox}
@@ -652,16 +690,18 @@ Consider recursive flattening of a nested list, and the triangular-number formul
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\Needspace{19\baselineskip}
 \section{Slips in the notes}
 
-\Needspace{10\baselineskip}
-These corrections were checked against the rendered lecture slides and the stated examples.
+\Needspace{16\baselineskip}
+These points were checked against the rendered lecture slides.
 
-\Needspace{8\baselineskip}
+\Needspace{14\baselineskip}
 \begin{itemize}
-\item \textbf{Slide 29, monkey-patching example.} The displayed assignment \texttt{SomeClass.newmethod} = \texttt{lambda self: …} is malformed Python. A valid method assignment needs a function definition or a compatible callable, and the formatting should preserve its body. \hfill{\small\color{FAUblue}§7.3}
-\item \textbf{Slide 67, Ackermann digit count.} The slide says \texttt{A(4,2)} is on the order of \texttt{10\textasciicircum{}19,000} digits. For the displayed recurrence, \texttt{A(4,2)} = \texttt{2\textasciicircum{}65,536 \ensuremath{-} 3}, which has 19,729 decimal digits (about 20,000 digits), not 10\textasciicircum{}19,000 digits. \hfill{\small\color{FAUblue}§7.7}
+\item \textbf{Error \ensuremath{\cdot} Slide 25, name mangling.} The slide says the interpreter mangles “\texttt{\_\_}-prefixed attributes”. As written this also covers \texttt{\_\_init\_\_}, which slide 26 defines unmangled; only names that start with two underscores and do not end with two underscores are mangled. \hfill{\small\color{FAUblue}§7.3}
+\item \textbf{Error \ensuremath{\cdot} Slide 29, monkey patching.} The example line and the last bullet are set in maths italics, so the sentence runs into the code and \texttt{new\_method} and \texttt{\_\_dict\_\_} print garbled. The intended \texttt{SomeClass.new\_method = lambda self: …} is valid Python, and this guide uses that reading. \hfill{\small\color{FAUblue}§7.3}
+\item \textbf{Notation clash \ensuremath{\cdot} Slide 61, path length.} “Length of the longest root-to-leaf path” is counted in nodes here, since \texttt{height(Empty) = 0} and a one-node tree has height 1; counted in edges, that tree would be 0. The guide counts nodes, as the slide’s proof needs. \hfill{\small\color{FAUblue}§7.7}
+\item \textbf{Error \ensuremath{\cdot} Slide 67, Ackermann size.} The slide calls \texttt{A(4,2)} “on the order of \texttt{10\textasciicircum{}19,000} digits”. It is \texttt{2\textasciicircum{}65,536 \ensuremath{-} 3}, about \texttt{2 \ensuremath{\times} 10\textasciicircum{}19,728}, so the number has 19,729 decimal digits. \hfill{\small\color{FAUblue}§7.7}
 \end{itemize}
 \end{keepsection}
 
@@ -833,6 +873,6 @@ Tick a skill only in a later session, at least one day after studying, when you 
 
 \end{keepsection}
 
-\vfill{\small Personal study guide based on “lecture7a.pdf” (70 slides, 8 November 2025), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+\vfill{\small Personal study guide based on the supplied “Lecture 7a.pdf” (70 slides, 8 November 2025), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
 
 \end{document}

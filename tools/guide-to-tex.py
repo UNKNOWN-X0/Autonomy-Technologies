@@ -71,7 +71,7 @@ TEXT_MATH = {"′": r"{}^{\prime}", "∑": r"\textstyle\sum", "∏": r"\textstyl
              "×": r"\times", "−": "-", "√": r"\surd", "∞": r"\infty", "Σ": r"\Sigma",
              "½": r"\tfrac12", "⅓": r"\tfrac13", "ℓ": r"\ell", "∥": r"\parallel", "≫": r"\gg", "↔": r"\leftrightarrow", "¬": r"\neg", "∧": r"\land", "∨": r"\lor",
              "⇒": r"\Rightarrow", "⇔": r"\Leftrightarrow", "∀": r"\forall", "∃": r"\exists",
-             "∈": r"\in", "∉": r"\notin", "⊂": r"\subset", "⊆": r"\subseteq", "⊊": r"\subsetneq",
+             "∈": r"\in", "∉": r"\notin", "⊂": r"\subset", "⊆": r"\subseteq", "⊊": r"\subsetneq", "⊇": r"\supseteq", "⇐": r"\Leftarrow", "⊥": r"\perp", "∠": r"\angle",
              "∪": r"\cup", "∩": r"\cap", "∅": r"\emptyset", "ℕ": r"\mathbb{N}",
              "ℤ": r"\mathbb{Z}", "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}",
              "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}", "⟨": r"\langle", "⟩": r"\rangle", "<": "<", ">": ">"}
@@ -135,7 +135,7 @@ MATH_MAP = {"′": "'", "−": "-", "∘": r"\circ ", "↦": r"\mapsto ", "·": 
             "Σ": r"\sum", "→": r"\to ", "∝": r"\propto ", "≪": r"\ll ", "√": r"\sqrt",
             "∞": r"\infty ", "≥": r"\geq ", "≤": r"\leq ", "±": r"\pm ", "∓": r"\mp ",
             "¬": r"\neg ", "∧": r"\land ", "∨": r"\lor ", "⇒": r"\Rightarrow ", "⇔": r"\Leftrightarrow ",
-            "∀": r"\forall ", "∃": r"\exists ", "∈": r"\in ", "∉": r"\notin ", "⊂": r"\subset ", "⊊": r"\subsetneq ",
+            "∀": r"\forall ", "∃": r"\exists ", "∈": r"\in ", "∉": r"\notin ", "⊂": r"\subset ", "⊊": r"\subsetneq ", "⊇": r"\supseteq ", "⇐": r"\Leftarrow ", "⊥": r"\perp ", "∠": r"\angle ",
             "∪": r"\cup ", "∩": r"\cap ", "∅": r"\emptyset ", "ℕ": r"\mathbb{N}", "ℤ": r"\mathbb{Z}",
             "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}", "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}",
             "⟨": r"\langle", "⟩": r"\rangle", "{": r"\{", "}": r"\}", "%": r"\%", "&": r"\&", "#": r"\#"}

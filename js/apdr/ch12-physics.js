@@ -89,7 +89,7 @@
     return best ? best.cubes : [];
   }
   function obdd(n, order, fn) {
-    if (!Number.isInteger(n) || n < 1 || n > 4 || order.length !== n || new Set(order).size !== n || order.some(function (x) { return x < 0 || x >= n; })) throw new RangeError("order must list every variable once");
+    if (!Number.isInteger(n) || n < 1 || n > 4 || !Array.isArray(order) || order.length !== n || new Set(order).size !== n || [...order].some(function (x) { return !Number.isInteger(x) || x < 0 || x >= n; })) throw new RangeError("order must list every variable once");
     var unique = new Map();
     function build(level, assignment) {
       if (level === n) return Number(!!fn.apply(null, assignment));
@@ -105,11 +105,14 @@
     return { root: root, nodes: Array.from(unique.values()) };
   }
   function obddNodeCount(n, order, fn) { return obdd(n, order, fn).nodes.length; }
+  // x is the initial input; the old product switches off before the new one switches on.
   function hazard(x, y, z, tau, t) {
     if (![0, 1].includes(x) || ![0, 1].includes(y) || ![0, 1].includes(z)) throw new RangeError("inputs must be bits");
+    if (!Number.isFinite(tau) || tau < 0 || !Number.isFinite(t)) throw new RangeError("use a finite time and a non-negative finite delay");
     var off = Number(t >= tau * 0.25), on = Number(t >= tau * 0.75);
-    var left = (x && y) || (!x && z), overlap = y && z;
-    return { direct: Number(left), products: Number((x && y && !off) || (!x && z && on)), consensus: Number((x && y && !off) || (!x && z && on) || overlap), overlap: Number(!!overlap) };
+    var before = x ? y : z, after = x ? z : y, overlap = y & z;
+    var products = Number((before && !off) || (after && on));
+    return { direct: before, products: products, consensus: products | overlap, overlap: overlap };
   }
   return { truthTable: truthTable, op: op, shannon: shannon, toAnf: toAnf, anfSteps: anfSteps, evalAnf: evalAnf, minimize: minimize, obdd: obdd, obddNodeCount: obddNodeCount, hazard: hazard };
 });

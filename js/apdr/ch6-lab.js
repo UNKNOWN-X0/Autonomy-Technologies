@@ -285,7 +285,7 @@
     exprSpec("floor", "// rounds down", "-7 // 2", [["-3", "-3"], ["-4", "-4"], ["-3.5", "-3.5"]], "-4",
       "// rounds the quotient down, towards minus infinity: −3.5 becomes −4, not −3. Casting with int() is the one that cuts towards zero."),
     exprSpec("same-row", "* and / share a row", "8 / 2 * 4", [["16.0", "16.0"], ["1.0", "1.0"], ["16", "16"]], "16.0",
-      "* and / have the same precedence and go left to right: 8 / 2 is 4.0, then 4.0 * 4 is 16.0. The slide lists them on separate rows, but Python does not."),
+      "* and / have the same precedence and go left to right: 8 / 2 is 4.0, then 4.0 * 4 is 16.0. The slide lists them on separate rows, but in Python they share one level."),
     exprSpec("chain", "Full precedence", "2 + 3 * 4 ** 2 // 5", [["16", "16"], ["11.0", "11.0"], ["11", "11"]], "11",
       "** first (16), then * and // left to right (48, then 9), then + (11). Every operand is an int and there is no /, so the answer is the int 11."),
   ], genOps, function (form) {

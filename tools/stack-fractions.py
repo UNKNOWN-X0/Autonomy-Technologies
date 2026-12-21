@@ -2,6 +2,7 @@
 """Turn "/" quotients in study pages into stacked fractions (span.frac), in display lines and in running text.
 
     python3 -I tools/stack-fractions.py --list eei/ch1-electrostatic-fields.html   # show what would change
+    python3 -I tools/stack-fractions.py --check eei/ch1-electrostatic-fields.html  # fail if a slash quotient remains
     python3 -I tools/stack-fractions.py eei/ch1-electrostatic-fields.html           # rewrite the page
 
 The numerator is the product written right before the slash (atoms with no space between them: letters, digits,
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 
 VOID = {"br", "img", "input", "meta", "link", "hr", "wbr", "source", "col"}
-SKIP = {"head", "script", "style", "svg", "code", "pre", "sup", "sub", "a", "title", "nav", "header", "footer", "button", "summary", "h1", "h2"}
+SKIP = {"head", "script", "style", "svg", "code", "pre", "sup", "sub", "a", "title", "nav", "header", "footer", "button", "summary", "h1", "h2", "option"}
 ATOM_TAGS = {"var", "sub", "sup", "span", "i", "em"}
 CHARS = re.compile(r"[\w′'∂Δ∇∞√⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀₁₂₃₄₅₆₇₈₉*]")
 MATHY = re.compile(r"[0-9α-ωΑ-Ωϑϱϕϵ∂∇√π∞<]")  # "<" stands for any tag group (var, sqrt, sub/sup)
@@ -255,9 +256,16 @@ def find(html):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     show = "--list" in sys.argv
+    check = "--check" in sys.argv
+    failed = False
     for f in args:
         p = Path(f)
         old = p.read_text(encoding="utf-8")
+        if check:
+            for quotient in find(old):
+                print(f"{f}: quotient written with \"/\": {quotient}")
+                failed = True
+            continue
         new, changes, hand = convert(old)
         print(f"{f}: {len(changes)} stacked" + (f", {len(hand)} to check by hand" if hand else ""))
         if show:
@@ -267,3 +275,4 @@ if __name__ == "__main__":
             print("    check by hand:", h)
         if not show and new != old:
             p.write_text(new, encoding="utf-8")
+    sys.exit(int(failed))

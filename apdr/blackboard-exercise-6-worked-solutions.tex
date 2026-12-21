@@ -131,7 +131,7 @@ Try first: Ask whether both variables were constructed by the same class.
 
 \begin{keepsection}
 \Needspace{6\baselineskip}
-\subsection{6.1.4 Compare bound and class method calls}
+\subsection{6.1.4 Compare calls through the instance and class}
 
 \Needspace{3\baselineskip}
 Try first: Account for the first argument in each way of calling \texttt{length}.
@@ -144,7 +144,7 @@ Try first: Account for the first argument in each way of calling \texttt{length}
 \subsection{6.1.5 Implement distance}
 
 \Needspace{5\baselineskip}
-Add \texttt{distance(self, other)} to \texttt{Vector2D} so it returns the Euclidean distance between two vectors.
+Add \texttt{distance(self, other)} to \texttt{Vector2D} so it returns the Euclidean distance between two vectors. For \texttt{a = Vector2D(1, 2)} and \texttt{b = Vector2D(4, 6)}, the expected distance is \texttt{5.0}.
 
 \Needspace{3\baselineskip}
 Try first: Subtract coordinates before applying the same square-root pattern as \texttt{length}.
@@ -164,7 +164,7 @@ Test what direct attribute access can break, then add a guarded withdrawal.
 \textbf{Connected topics:} Getters and information hiding (§11.2) \ensuremath{\cdot} Initialisation and attributes (§10.3)
 
 \Needspace{3\baselineskip}
-Use this account class. Assume balances and transaction amounts are numeric.
+Use this account class. Assume balances and transaction amounts are real numbers.
 
 \begin{codeblock}
 \codeline{0.0em}{class Account(object):}
@@ -449,11 +449,11 @@ Use this class, starting with \texttt{Item.counter == 0}:
 \end{codeblock}
 
 \begin{keepsection}
-\Needspace{7\baselineskip}
+\Needspace{8\baselineskip}
 \subsection{6.5.1 Predict the IDs and counter}
 
-\Needspace{4\baselineskip}
-Find \texttt{print(a.id)}, \texttt{print(b.id)}, \texttt{print(c.id)} and \texttt{print(Item.counter)}.
+\Needspace{5\baselineskip}
+Create \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")} in that order. Find the output of \texttt{print(a.id)}, \texttt{print(b.id)}, \texttt{print(c.id)} and \texttt{print(Item.counter)}.
 
 \Needspace{3\baselineskip}
 Try first: Trace the shared counter after constructing A, B and C.
@@ -536,7 +536,7 @@ Try first: Use cross-products for the new numerator and multiply the denominator
 \subsection{6.6.2 Compare equivalent fractions}
 
 \Needspace{5\baselineskip}
-Make mathematically equal fractions compare equal even if their stored fields differ; avoid floating-point division.
+Compare fractions without floating-point division. For example, \texttt{Fraction(1, 2) == Fraction(2, 4)} should be \texttt{True} even though the stored fields differ.
 
 \Needspace{3\baselineskip}
 Try first: Cross-multiply without converting to floats.
@@ -620,7 +620,7 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \end{keepsection}
 \begin{keepsection}\subsection{Exercise 6.1: Objects, classes and methods}
 
-\begin{workedbox}{6.1.4 Compare bound and class method calls}
+\begin{workedbox}{6.1.4 Compare calls through the instance and class}
 \Needspace{5\baselineskip}
 \begin{enumerate}
 \item \texttt{v1.length()} looks up the function on the class and binds \texttt{v1} as \texttt{self} automatically.
@@ -634,7 +634,12 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{workedbox}{6.1.5 Implement distance}
 \begin{enumerate}
 \item For two points, the horizontal and vertical differences are \texttt{self.x - other.x} and \texttt{self.y - other.y}. Square both, add, and take the square root.
-\item \texttt{def distance(self, other): dx = self.x - other.x dy = self.y - other.y return (dx**2 + dy**2)**0.5}
+\item \begin{codeblock}
+\codeline{0.0em}{def distance(self, other):}
+\codeline{1.8em}{dx = self.x - other.x}
+\codeline{1.8em}{dy = self.y - other.y}
+\codeline{1.8em}{return (dx**2 + dy**2)**0.5}
+\end{codeblock}
 \item Add this method to \texttt{Vector2D}. For \texttt{a = Vector2D(1, 2)} and \texttt{b = Vector2D(4, 6)}, the differences are \ensuremath{-}3 and \ensuremath{-}4, giving \texttt{a.distance(b) == 5.0}. The distance is unchanged if the call is reversed.
 \end{enumerate}
 \end{workedbox}
@@ -645,7 +650,7 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{workedbox}{6.2.1 Explain three direct assignments}
 \Needspace{8\baselineskip}
 \begin{enumerate}
-\item After \texttt{a = Account(100)}, \texttt{a.balance = -500} permits a negative balance, bypassing any withdrawal rule. \texttt{a.balance = "a lot"} changes the value to text, so later arithmetic such as \texttt{deposit} may fail.
+\item \texttt{a = Account(100)} creates the account with balance 100. Assigning \texttt{a.balance = -500} then bypasses the withdrawal rule and permits a negative balance. \texttt{a.balance = "a lot"} changes the value to text, so later arithmetic such as \texttt{deposit} may fail.
 \item \texttt{a.currency = "EUR"} creates an extra attribute even though the class never established how it relates to the balance. These assignments succeed in ordinary Python; the problem is that they can violate the intended account model.
 \end{enumerate}
 \end{workedbox}
@@ -655,9 +660,16 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 
 \begin{workedbox}{6.2.2 Implement a guarded withdrawal}
 \begin{enumerate}
-\item A withdrawal is valid only when \texttt{0 \ensuremath{<} amount \ensuremath{<}= self.balance}. Reject every other numeric amount first, including a NaN value for which that comparison is false.
-\item \texttt{def withdraw(self, amount): if not (0 \ensuremath{<} amount \ensuremath{<}= self.balance): return False self.balance -= amount return True}
-\item From a balance of 100, \texttt{withdraw(0)}, \texttt{withdraw(-1)} and \texttt{withdraw(101)} return \texttt{False} and leave 100 unchanged; \texttt{withdraw(40)} returns \texttt{True} and leaves 60. This assumes numeric inputs, as in the supplied class.
+\item A withdrawal is valid only when \texttt{0 \ensuremath{<} amount \ensuremath{<}= self.balance}. The positive-and-bounded test also rejects \texttt{float("nan")}.
+\item \begin{codeblock}
+\codeline{0.0em}{def withdraw(self, amount):}
+\codeline{1.8em}{if not (0 \ensuremath{<} amount \ensuremath{<}= self.balance):}
+\codeline{3.6em}{return False}
+\codeline{1.8em}{self.balance -= amount}
+\codeline{1.8em}{return True}
+\end{codeblock}
+\item From a balance of 100, \texttt{withdraw(0)}, \texttt{withdraw(-1)} and \texttt{withdraw(101)} return \texttt{False} and leave 100 unchanged; \texttt{withdraw(40)} returns \texttt{True} and leaves 60. This example assumes numeric inputs, as in the supplied class.
+\item \textbf{Official solution.} Its separate rejection tests work for ordinary ordered amounts. Both comparisons are false for NaN, so that version accepts it and makes the balance NaN.
 \end{enumerate}
 \end{workedbox}
 
@@ -689,8 +701,16 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{workedbox}{6.3.1 Draw the class hierarchy}
 \begin{enumerate}
 \item \texttt{Rectangle(Shape)} makes \texttt{Shape} the direct parent of \texttt{Rectangle}. \texttt{Square(Rectangle)} makes \texttt{Rectangle} the direct parent of \texttt{Square}.
-\item \texttt{Shape ↑ Rectangle ↑ Square}
-\item The arrows point from subclass to its immediate parent, so method lookup from a square moves upward through rectangle, then shape.
+\item \begin{codeblock}
+\codeline{0.0em}{object}
+\codeline{0.9em}{↑}
+\codeline{0.0em}{Shape}
+\codeline{0.9em}{↑}
+\codeline{0.0em}{Rectangle}
+\codeline{0.9em}{↑}
+\codeline{0.0em}{Square}
+\end{codeblock}
+\item Read upward from \texttt{Square} through \texttt{Rectangle} and \texttt{Shape} to \texttt{object}, the base named in \texttt{Shape(object)}. The official solution leaves this diagram blank.
 \end{enumerate}
 \end{workedbox}
 
@@ -749,8 +769,11 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{workedbox}{6.3.6 Add a string form to Rectangle}
 \begin{enumerate}
 \item The object already stores \texttt{name}, \texttt{width} and \texttt{height}. Format them in the requested order.
-\item \texttt{def \_\_str\_\_(self): return f"Rectangle \{self.name\}: \{self.width\} x \{self.height\}"}
-\item Place this method inside \texttt{Rectangle}. Then \texttt{print(Rectangle('R1', 4, 7))} displays \texttt{Rectangle R1: 4 x 7}.
+\item \begin{codeblock}
+\codeline{0.0em}{def \_\_str\_\_(self):}
+\codeline{1.8em}{return f"Rectangle \{self.name\}: \{self.width\} x \{self.height\}"}
+\end{codeblock}
+\item Place this method inside \texttt{Rectangle}. Then \texttt{print(Rectangle('R1', 4, 7))} displays \texttt{Rectangle R1: 4 x 7}. The official solution builds the same text by concatenating strings.
 \end{enumerate}
 \end{workedbox}
 
@@ -769,11 +792,13 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{keepsection}\subsection{Exercise 6.4: Find the bugs}
 
 \begin{workedbox}{6.4.1 Locate every error}
-\Needspace{11\baselineskip}
+\Needspace{14\baselineskip}
 \begin{enumerate}
-\item \texttt{Person.\_\_init\_\_} lacks \texttt{self}; a normal call through an instance receives the instance plus the supplied name and age, causing an argument-count error. Its body also refers to undefined \texttt{self} and \texttt{age = age} does not create \texttt{self.age}.
-\item \texttt{get\_age} lacks \texttt{self} and then refers to undefined \texttt{self}. \texttt{Person.\_\_str\_\_} prints instead of returning a string. When \texttt{print(s)} requests that string, Python gets \texttt{None} from \texttt{\_\_str\_\_} and raises a TypeError.
-\item \texttt{Student.\_\_init\_\_} never calls the parent initializer, leaving \texttt{name} and \texttt{age} unset even after Person is repaired. \texttt{get\_semester} returns an unbound local name; it must read \texttt{self.semester}. Check all fixes against the three intended print calls.
+\item \texttt{Person.\_\_init\_\_} lacks \texttt{self}; constructing a \texttt{Person} with a name and age passes three arguments including the instance. The body also needs \texttt{self} to run \texttt{self.name = name}, and \texttt{age = age} leaves \texttt{self.age} unset.
+\item The first \texttt{print} fails at \texttt{s.get\_age()} with \texttt{TypeError} because \texttt{get\_age} lacks the parameter for the bound instance. Its body already reads \texttt{self.age}.
+\item \texttt{Student.\_\_init\_\_} skips the parent initializer, leaving \texttt{name} and \texttt{age} unset. \texttt{get\_semester} reads the undefined name \texttt{semester} and raises \texttt{NameError}. It needs \texttt{self.semester}.
+\item On the original \texttt{Student}, \texttt{\_\_str\_\_} first fails when it reads the missing \texttt{self.name}. Once the attributes exist, its inner \texttt{print} runs, but falling off the end returns \texttt{None} and causes \texttt{TypeError}.
+\item \textbf{Official solution.} Its bug list mentions \texttt{name = name}. The sheet has \texttt{self.name = name}, which works once the signature has \texttt{self}, and \texttt{get\_age} already reads \texttt{self.age}.
 \end{enumerate}
 \end{workedbox}
 
@@ -783,8 +808,27 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{workedbox}{6.4.2 Correct the implementation}
 \begin{enumerate}
 \item Give each instance method a \texttt{self} parameter, assign the age to the instance, and return a string from \texttt{\_\_str\_\_}.
-\item \texttt{class Person(object): def \_\_init\_\_(self, name, age): self.name = name self.age = age def get\_age(self): return self.age def \_\_str\_\_(self): return f"\{self.name\}: \{self.age\}" class Student(Person): def \_\_init\_\_(self, name, age, semester): super().\_\_init\_\_(name, age) self.semester = semester def get\_semester(self): return self.semester}
-\item With \texttt{s = Student("Anna", 22, 3)}, the three calls output \texttt{22}, \texttt{3} and \texttt{Anna: 22} on separate lines. Person’s attributes are set once by its own initializer.
+\item \begin{codeblock}
+\codeline{0.0em}{class Person(object):}
+\codeline{1.8em}{def \_\_init\_\_(self, name, age):}
+\codeline{3.6em}{self.name = name}
+\codeline{3.6em}{self.age = age}
+\codeline{0.0em}{}
+\codeline{1.8em}{def get\_age(self):}
+\codeline{3.6em}{return self.age}
+\codeline{0.0em}{}
+\codeline{1.8em}{def \_\_str\_\_(self):}
+\codeline{3.6em}{return f"\{self.name\}: \{self.age\}"}
+\codeline{0.0em}{}
+\codeline{0.0em}{class Student(Person):}
+\codeline{1.8em}{def \_\_init\_\_(self, name, age, semester):}
+\codeline{3.6em}{super().\_\_init\_\_(name, age)}
+\codeline{3.6em}{self.semester = semester}
+\codeline{0.0em}{}
+\codeline{1.8em}{def get\_semester(self):}
+\codeline{3.6em}{return self.semester}
+\end{codeblock}
+\item With \texttt{s = Student("Anna", 22, 3)}, the three calls output \texttt{22}, \texttt{3} and \texttt{Anna: 22} on separate lines. The official solution calls \texttt{Person.\_\_init\_\_(self, name, age)} directly and concatenates the string. The \texttt{super()} call and f-string above give the same result in this hierarchy.
 \end{enumerate}
 \end{workedbox}
 
@@ -817,7 +861,7 @@ For \texttt{v2}, the length is (6² + 8²)\textsuperscript{0.5} = 10.0. The thre
 \begin{enumerate}
 \item Each construction increments \texttt{Item.counter} once, then copies its current value into the new instance’s \texttt{id}. The IDs become 1, 2 and 3.
 \item \Needspace{3\baselineskip}
-After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")}, the four prints produce:
+The four print calls produce these lines.
 
 \begin{codeblock}
 \codeline{0.0em}{1}
@@ -857,7 +901,10 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{workedbox}{6.5.4 Format a three-digit ID}
 \begin{enumerate}
 \item The numeric \texttt{id} is already stored on each instance; formatting should not change it.
-\item \texttt{def get\_id(self): return str(self.id).zfill(3)}
+\item \begin{codeblock}
+\codeline{0.0em}{def get\_id(self):}
+\codeline{1.8em}{return str(self.id).zfill(3)}
+\end{codeblock}
 \item For IDs 1 and 10, the results are \texttt{"001"} and \texttt{"010"}. Check: the method returns text, while \texttt{self.id} stays an integer.
 \end{enumerate}
 \end{workedbox}
@@ -868,7 +915,12 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{workedbox}{6.6.1 Implement fraction addition}
 \begin{enumerate}
 \item If the first fraction is a over b and the second is c over d, the sum has numerator \texttt{a*d + b*c} and denominator \texttt{b*d}. The result should be a new Fraction rather than changing either operand.
-\item \texttt{def \_\_add\_\_(self, other): numerator = self.numerator * other.denominator + other.numerator * self.denominator denominator = self.denominator * other.denominator return Fraction(numerator, denominator)}
+\item \begin{codeblock}
+\codeline{0.0em}{def \_\_add\_\_(self, other):}
+\codeline{1.8em}{numerator = self.numerator * other.denominator + other.numerator * self.denominator}
+\codeline{1.8em}{denominator = self.denominator * other.denominator}
+\codeline{1.8em}{return Fraction(numerator, denominator)}
+\end{codeblock}
 \item \texttt{Fraction(1, 2) + Fraction(1, 3)} creates \texttt{Fraction(5, 6)}, which prints \texttt{5/6}. Check by hand: 1\ensuremath{\cdot}3 + 1\ensuremath{\cdot}2 = 5 and 2\ensuremath{\cdot}3 = 6.
 \end{enumerate}
 \end{workedbox}
@@ -879,8 +931,13 @@ After \texttt{a = Item("A")}, \texttt{b = Item("B")} and \texttt{c = Item("C")},
 \begin{workedbox}{6.6.2 Compare equivalent fractions}
 \begin{enumerate}
 \item With nonzero denominators, \texttt{a/b == c/d} exactly when \texttt{a*d == c*b}. This also works when the stored numerator and denominator are not simplified.
-\item \texttt{def \_\_eq\_\_(self, other): if not isinstance(other, Fraction): return NotImplemented return self.numerator * other.denominator == other.numerator * self.denominator}
-\item \texttt{Fraction(1, 2) == Fraction(2, 4)} is \texttt{True} because 1\ensuremath{\cdot}4 = 2\ensuremath{\cdot}2. Returning \texttt{NotImplemented} for an unrelated type lets Python’s equality protocol decide the fallback.
+\item \begin{codeblock}
+\codeline{0.0em}{def \_\_eq\_\_(self, other):}
+\codeline{1.8em}{if not isinstance(other, Fraction):}
+\codeline{3.6em}{return NotImplemented}
+\codeline{1.8em}{return self.numerator * other.denominator == other.numerator * self.denominator}
+\end{codeblock}
+\item \texttt{Fraction(1, 2) == Fraction(2, 4)} is \texttt{True} because 1\ensuremath{\cdot}4 = 2\ensuremath{\cdot}2. The official version uses the same cross-products and assumes both operands are fractions. For an unrelated type, returning \texttt{NotImplemented} lets Python try its equality fallback.
 \end{enumerate}
 \end{workedbox}
 
