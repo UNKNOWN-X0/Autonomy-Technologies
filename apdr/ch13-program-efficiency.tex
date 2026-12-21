@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 13}
+\fancyhead[R]{\small\sffamily Program efficiency 2}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Program efficiency 2}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 13\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{8\baselineskip}
+{\large Continue from Lecture 12 with logarithmic search, the cost of copying, linear and exponential recursion, power sets, Fibonacci, and common Python operation costs.}
+
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Start from memory}
+
+\Needspace{10\baselineskip}
+Answer before reading.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item What must be true of a list before bisection search can discard half?
+\item Why can list slicing change a logarithmic search’s total cost?
+\item How many recursive branches does Towers of Hanoi make?
+\item How many subsets can n distinct elements produce?
+\item Why does naive recursive Fibonacci repeat work?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{How to use this guide}
+
+\Needspace{15\baselineskip}
+Attempt each recall check before opening its answers. For a cost question, write down the input size and the operation you are counting before tracing the code.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0.} Read §§13.1–13.2 and solve practice 1, 2, 5 and 7.
+\item \textbf{Day 1.} Recall why a recursive call count does not equal total work. Read §§13.3–13.4 and try practice 4, 6, 8 and 12.
+\item \textbf{Day 3.} Read §13.5. Attempt the remaining mixed practice and mark the answers you guessed.
+\item \textbf{About day 7.} Rebuild the derivations on blank paper and redo the practice you missed.
+\item \textbf{About day 14.} Do both timed problems before opening the worked answers.
+\item \textbf{Before the exam.} Use the self-check and redo a cited problem for each skill you cannot yet demonstrate.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} Trace a tiny input. Mark every comparison or loop body you count, then explain which marks increase as the input grows.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{8\baselineskip}
+\textbf{Measure}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Growth classes} \hfill{\small\color{FAUblue}§13.1}
+
+\Needspace{4\baselineskip}
+O(1), O(log n), O(n), O(n log n), O(n\textsuperscript{p}), O(a\textsuperscript{n})
+
+Rests on: comparing a cost function as its input grows.
+\item \Needspace{4\baselineskip}
+\textbf{Built-in operation costs} \hfill{\small\color{FAUblue}§13.5}
+
+\Needspace{4\baselineskip}
+list index O(1); membership O(n)
+
+Rests on: selecting the operation and its average or worst case.
+\end{itemize}
+
+\Needspace{7\baselineskip}
+\textbf{Define}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Bisection depth} \hfill{\small\color{FAUblue}§13.2}
+
+\Needspace{4\baselineskip}
+{\small\ensuremath{\dfrac{\mathrm{n}}{2^{\mathrm{k}}}}} = 1
+
+Rests on: an ordered list and a range halved on every call.
+\item \Needspace{4\baselineskip}
+\textbf{Single recursive chain} \hfill{\small\color{FAUblue}§13.3}
+
+\Needspace{4\baselineskip}
+T(n) = T(n \ensuremath{-} 1) + O(1)
+
+Rests on: one constant-work call at each smaller input size.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Derive}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Two-branch recurrence} \hfill{\small\color{FAUblue}§13.4}
+
+\Needspace{4\baselineskip}
+T(n) = 2T(n \ensuremath{-} 1) + 1
+
+Rests on: two smaller Hanoi transfers and one largest-disk move.
+\item \Needspace{4\baselineskip}
+\textbf{Overlapping recursion} \hfill{\small\color{FAUblue}§13.5}
+
+\Needspace{4\baselineskip}
+fib(n \ensuremath{-} 1) + fib(n \ensuremath{-} 2)
+
+Rests on: recursive branches that solve some inputs more than once.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How do calls grow? & Count levels and work per call. \\
+Does code copy or emit data? & Add copying and output size. \\
+Which Python operation dominates? & Use the operation’s stated average or worst-case cost. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.1 Growth classes}
+
+\Needspace{7\baselineskip}
+Lecture 13 begins with the growth vocabulary needed to compare algorithms as inputs become large. (Printed slides 4–8.)
+
+\Needspace{16\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Growth describes how work changes with input size. \textbf{Logarithmic} work repeatedly shrinks a problem; \textbf{log-linear} combines a linear amount of work with a logarithmic factor; \textbf{polynomial} uses a fixed power; \textbf{exponential} raises a fixed base to the input size.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Class} & \textbf{Example} & \textbf{Typical structure} \\ \midrule
+O(1) & constant & fixed work \\
+O(log n) & binary search & halve the remaining range \\
+O(n) & one scan & one visit per item \\
+O(n log n) & merge sort (next lecture) & linear work over logarithmic levels \\
+O(n\textsuperscript{p}) & n\textsuperscript{2} & fixed power p \\
+O(a\textsuperscript{n}) & 2\textsuperscript{n} & multiple branches per level \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{11\baselineskip}
+For base-ten logs, the slide’s values are log n = 1, 2, 3, 6 for n = 10, 100, 1000, 1,000,000. Thus n log n is 10, 200, 3000, 6,000,000. Constants and lower terms do not change the eventual class.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} log-linear at 1000}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Using base ten, log\textsubscript{10}1000 = 3.
+\item Multiply by the input size: 1000 \ensuremath{\cdot} 3 = 3000.
+\item At one million, log\textsubscript{10} 1,000,000 = 6, so the same reference function is 1,000,000 \ensuremath{\cdot} 6 = 6,000,000. The input grew a thousandfold but the logarithm only doubled (3 to 6), so n log n grew 2000-fold.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} n\textsuperscript{2} is polynomial; 2\textsuperscript{n} is exponential. The base and exponent play different roles.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} A loop that runs log n times is logarithmic only when each round does constant work; expensive slicing can change the total.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} §13.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What operation pattern gives logarithmic depth?
+\item What distinguishes polynomial from exponential notation?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.1 Growth classes” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{13.2 Bisection search}
+
+\Needspace{6\baselineskip}
+An ordered list lets each comparison discard half the remaining values. (Printed slides 10–17.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Keep a low and high index around the only region where the target can still be. Compare at the middle, then discard one side.\end{plainbox}
+
+\begin{equationcard}{Number of halvings}
+\[ \begin{gathered} \dfrac{\mathrm{n}}{2^{\mathrm{k}}}\, =\, 1\, \Rightarrow \, \mathrm{k}\, =\, \log _{2}\, \mathrm{n} \end{gathered} \]
+{\small \emph{Read it as: “after log base two halvings, a range of n items has one item left”.}\par  The comparison count is O(log n).}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+Implementation 1 recursively passes copied slices. At successive recursion levels it copies about {\small\ensuremath{\dfrac{\mathrm{n}}{2}}}, {\small\ensuremath{\dfrac{\mathrm{n}}{4}}}, {\small\ensuremath{\dfrac{\mathrm{n}}{8}}}, and so on. The geometric sum is less than n, so total copying is O(n); the O(log n) calls do not make this O(n log n), because copy sizes shrink.
+
+\Needspace{12\baselineskip}
+Implementation 2 passes the original list plus low and high indices. Each call does O(1) work beyond the recursive call, so its total is O(log n). Both methods require sorted input and a correct range update.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} search 23}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Search [2, 5, 9, 14, 18, 23, 31, 40] with implementation 1. The split index is len(L)//2 = 4 and L[4] = 18 is not larger than 23, so keep the upper half.
+\item The remaining ranges are [18, 23, 31, 40], then [18, 23], then [23]. The target is found after three halvings.
+\item The range sizes are 8, 4, 2, 1: the count grows with the number of halvings (log\textsubscript{2} 8 = 3), not with all eight items.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Logarithmic recursive calls do not guarantee logarithmic total work; count copying and setup too.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Slicing a list in half still creates a new list in Python. Passing the same list with bounds avoids that copy.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} §13.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why does index passing avoid linear copying?
+\item How many levels does halving need?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.2 Bisection search” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{13.3 Linear work}
+
+\Needspace{6\baselineskip}
+A loop or recursive chain that reduces the input by one usually has a linear number of steps. (Printed slides 18–22.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} If each round removes one item or decreases a number by one, the number of rounds grows in proportion to the input.\end{plainbox}
+
+\begin{equationcard}{One recursive chain}
+\[ \begin{gathered} \mathrm{T}(\mathrm{n})\, =\, \mathrm{T}(\mathrm{n}\, -\, 1)\, +\, \mathrm{O}(1)\, =\, \mathrm{O}(\mathrm{n}) \end{gathered} \]
+{\small \emph{Read it as: “one constant-work call per level gives linear total work”.}\par }
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+Repeated division by ten takes logarithmically many iterations: after k rounds {\small\ensuremath{\dfrac{\mathrm{i}}{10^{\mathrm{k}}}}} \ensuremath{<} 1, so k is proportional to log\textsubscript{10} i.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} iterative and recursive factorial}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The loop multiplies n values, so it has n rounds and O(n) work.
+\item The recursive version calls itself on n\ensuremath{-}1 until the base case, making n calls with constant setup at each level.
+\item Both are O(n). Recursion may have extra constant overhead, but it does not change this order.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Trap:} A recursive function is not automatically exponential. Count calls and work per call.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} A loop that divides i by ten is not O(i); its input shrinks multiplicatively.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} §13.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why are both factorial implementations linear?
+\item What determines the rounds in integer-to-string conversion?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.3 Linear work” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.4 Exponential work}
+
+\Needspace{7\baselineskip}
+Multiple recursive calls at each level can create an exponentially growing call tree. (Printed slides 24–35.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Towers of Hanoi must move the smaller stack away, move the largest disk, then move the smaller stack back. Power-set generation doubles the collection whenever one new element is added.\end{plainbox}
+
+\begin{equationcard}{Towers of Hanoi}
+\[ \begin{gathered} \mathrm{T}(\mathrm{n})\, =\, 2\mathrm{T}(\mathrm{n}\, -\, 1)\, +\, 1\, =\, 2^{\mathrm{n}}\, -\, 1 \end{gathered} \]
+{\small Base case T(1) = 1. The minimum moves grow as Θ(2\textsuperscript{n}).}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} four disks}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item T(1) = 1 and T(n) = 2T(n\ensuremath{-}1)+1.
+\item So T(2)=3, T(3)=7, and T(4)=15.
+\item In general, expansion gives 2\textsuperscript{n}\ensuremath{-}1 moves, establishing exponential growth.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+A set with n elements has 2\textsuperscript{n} subsets: each element is either included or excluded. The recursive algorithm first generates the smaller power set, then creates copies with the new element added. The copied output is itself exponential in size, so output work is at least Ω(2\textsuperscript{n}). The lecture’s time recurrence is \textit{t}\textsubscript{\textit{n}} = \textit{t}\textsubscript{\textit{n}\ensuremath{-}1} + 2\textsuperscript{\textit{n}\ensuremath{-}1} + \textit{c}: solve the smaller problem, copy its 2\textsuperscript{\textit{n}\ensuremath{-}1} subsets, and do a constant \textit{c} of other work. It expands to \textit{t}\textsubscript{0} + (2\textsuperscript{0} + … + 2\textsuperscript{\textit{n}\ensuremath{-}1}) + \textit{n}\textit{c}, which is O(2\textsuperscript{\textit{n}}).
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} A recurrence with two recursive branches is not enough by itself to state an exact solution; account for base cases and nonrecursive work.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The power-set routine makes only n + 1 recursive calls, one per level, so its call count is linear. The exponential cost is the copying and output: each call copies a list that has doubled in size.\end{notebox}
+
+\Needspace{4\baselineskip}
+\Needspace{8\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} §13.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item How many moves does Hanoi need for n disks?
+\item Why does a power set have 2\textsuperscript{n} members?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.4 Exponential work” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{13.5 Comparing algorithms and Python costs}
+
+\Needspace{7\baselineskip}
+The final slides compare Fibonacci implementations and summarize common operations. (Printed slides 37–41.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Big O is an asymptotic upper bound on a chosen cost function. A worst-case function is common, but Big O can also describe best or average cost when that is the function under study.\end{plainbox}
+
+\begin{equationcard}{Fibonacci comparison}
+\[ \begin{gathered} \mathrm{T}_{\text{iter}}(\mathrm{n})\, =\, \mathrm{O}(\mathrm{n}),\, \mathrm{T}_{\text{naive}}(\mathrm{n})\, =\, \mathrm{O}(2^{\mathrm{n}}) \end{gathered} \]
+{\small The second expression is the lecture’s valid upper bound on recursive calls.}
+\end{equationcard}
+
+\Needspace{9\baselineskip}
+Iterative Fibonacci updates two stored values in a loop and takes O(n) time. Naive recursive Fibonacci branches into fib(n\ensuremath{-}1) and fib(n\ensuremath{-}2), recomputing overlapping cases. Its call tree is exponential; the slide’s O(2\textsuperscript{n}) is a valid upper bound, though not a tight base.
+
+\Needspace{7\baselineskip}
+Common list costs in the lecture: indexing, storing, length and append are O(1); equality, removal, copying, reversing, iteration and membership (\texttt{in} a list) are O(n). For dictionaries the slide separates two cases. Worst case: indexing, storing, length, deleting and iteration are all O(n). Average case: indexing, storing and deleting are O(1), and iteration is O(n).
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} O(2\textsuperscript{n}) does not mean “exactly 2\textsuperscript{n}”. It gives an upper bound.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Iterative Fibonacci stores only a fixed number of values; naive recursion repeatedly solves the same subproblems.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} §13.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why is iterative Fibonacci linear?
+\item Can Big O describe a best-case cost?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “13.5 Comparing algorithms and Python costs” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Formula map and units}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Algorithm or structure} & \textbf{Count or bound} & \textbf{Conditions} \\ \midrule
+Index-based bisection & O(log n) & Sorted list; constant work per call \\
+Slice-based bisection & O(n) total copied entries + O(log n) calls & Slice lengths halve each level \\
+Iterative or recursive factorial & O(n) & One constant-work step per factor \\
+Towers of Hanoi & T(n)=2T(n\ensuremath{-}1)+1=2\textsuperscript{n}\ensuremath{-}1 & T(1)=1 \\
+Power set & 2\textsuperscript{n} subsets; \textit{t}\textsubscript{\textit{n}} = \textit{t}\textsubscript{\textit{n}\ensuremath{-}1} + 2\textsuperscript{\textit{n}\ensuremath{-}1} + \textit{c} = O(2\textsuperscript{\textit{n}}) & n distinct elements; \textit{c} constant \\
+Naive Fibonacci & O(2\textsuperscript{n}) upper bound & Recursive branches recompute overlap \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} State the input size, count repeated work, include copying and output costs, and name whether the bound is upper or tight.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Derive it cold}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Show that halving n items takes log\textsubscript{2} n levels. \hfill{\small\color{FAUblue}§13.2}
+\item Sum the chosen slice sizes {\small\ensuremath{\dfrac{\mathrm{n}}{2}}}+{\small\ensuremath{\dfrac{\mathrm{n}}{4}}}+{\small\ensuremath{\dfrac{\mathrm{n}}{8}}}+… and bound the total by n. \hfill{\small\color{FAUblue}§13.2}
+\item Derive T(n)=2T(n\ensuremath{-}1)+1=2\textsuperscript{n}\ensuremath{-}1 for Hanoi. \hfill{\small\color{FAUblue}§13.4}
+\item Explain the 2\textsuperscript{n} power-set size by include/exclude choices, then expand \textit{t}\textsubscript{\textit{n}} = \textit{t}\textsubscript{\textit{n}\ensuremath{-}1} + 2\textsuperscript{\textit{n}\ensuremath{-}1} + \textit{c}. \hfill{\small\color{FAUblue}§13.4}
+\item Draw the first levels of naive Fibonacci’s call tree and mark repeated subproblems. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Explain it}
+
+\Needspace{12\baselineskip}
+Answer aloud before opening the model answers.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why can slice-based bisection be linear in total copying?
+\item When does an algorithm’s recursive structure stay linear?
+\item Why does Hanoi need two smaller-stack solutions at each level?
+\item Why is the power set exponential even before considering the algorithm?
+\item Why does naive Fibonacci repeat work?
+\item When can Big O describe best-case cost?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 20 problems in order. Use the printed lecture’s asymptotic model, and state your reasoning.
+
+\begin{enumerate}
+\item How many halvings take 128 items to one? What class is this?
+\item How many halvings take a 20-item range down to at most one item?
+\item At n=1000, what is n log\textsubscript{10} n?
+\item How many loop rounds does iterative factorial use at n=9?
+\item List growth classes from O(1), O(n), O(n log n), O(n\textsuperscript{2}), O(2\textsuperscript{n}) in increasing order.
+\item Compute Hanoi moves for n=5.
+\item For n=32, sum copied slice sizes 16+8+4+2+1.
+\item Adding an element to a 6-element set multiplies subset count by what factor?
+\item Why is the slice-copy total in problem 7 O(n), not O(n log n)?
+\item How many calls compute naive fib(2), including the root?
+\item How many recursive factorial calls including base case occur at n=9?
+\item Compute Hanoi moves for n=8.
+\item How many divide-by-ten rounds convert 10000 to digits?
+\item Why is O(2\textsuperscript{n}) valid for naive Fibonacci even if not tight?
+\item How many subsets have a 6-element set?
+\item How many iterative Fibonacci updates compute fib(12)?
+\item Expand T(3)=2T(2)+1 with T(1)=1.
+\item What are list indexing and list membership classes shown on the slide?
+\item What is the average-case dictionary lookup class shown on the slide?
+\item Does Big O by itself mean worst case?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each problem. Try both before reading the worked answers.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{A. Compare bisection implementations}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item For n=64, give the number of halvings.
+\item Sum slice copy sizes 32+16+8+4+2+1 for n=64.
+\item Give the total asymptotic class for slice copying and for index passing.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{B. Recurrences and outputs}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Compute Hanoi moves for n=6.
+\item How many outputs does a power set have for n=6?
+\item Compare iterative Fibonacci’s update count and the class of naive recursive Fibonacci.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{24\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{21\baselineskip}
+These points are checked against the rendered slide deck; references use printed slide numbers.
+
+\Needspace{18\baselineskip}
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slide 34.} The expansion gives \textit{t}\textsubscript{0} + (2\textsuperscript{0} + … + 2\textsuperscript{n\ensuremath{-}1}) + \textit{n}\textit{c}. The geometric sum is 2\textsuperscript{n} \ensuremath{-} 1, so if \textit{t}\textsubscript{0} = 1 the next line is 2\textsuperscript{n} + \textit{n}\textit{c}, not 1 + 2\textsuperscript{n} + \textit{n}\textit{c}. The O(2\textsuperscript{n}) conclusion is unchanged.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 38–39.} Slide 38 gives O(2\textsuperscript{n}) as the worst case of naive recursive Fibonacci. Slide 39 itself adds that the call tree thins out to the right, so the true base is smaller than 2 (it names the golden ratio) while the growth stays exponential. So O(2\textsuperscript{n}) is a valid upper bound, not a tight one.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 37 and 40.} Slide 37 gives a best case of O(1) for iterative Fibonacci, while slide 40 describes Big O as worst-case analysis. O describes an upper bound on a chosen cost function, so it can bound the best case too; the lecture usually analyses the worst case.
+\item \textbf{Notation clash \ensuremath{\cdot} Slides 5, 6, 34 and 35.} The deck writes O(\textit{n}\textsuperscript{\textit{c}}) and O(\textit{c}\textsuperscript{\textit{n}}) with the same letter \textit{c}, and uses \textit{c} again for the constant work on slide 34. The guide writes \textit{p} and \textit{a} for the exponent and the base and keeps \textit{c} for the constant.
+\item \textbf{Uncertain \ensuremath{\cdot} Slide 41.} The worst-case dictionary column lists length as O(n). In CPython a dictionary stores its size, so \texttt{len(d)} probably takes constant time; the guide reports the slide’s table and states no other dictionary length cost.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a skill in a later session, at least one day after studying, when you can demonstrate it from memory.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can order the standard growth classes (5).
+\item $\mdlgwhtsquare$\  I can interpret log-linear values (3).
+\item $\mdlgwhtsquare$\  I can derive halving depth (1, 2).
+\item $\mdlgwhtsquare$\  I can compare slice copying and index passing (7, 9).
+\item $\mdlgwhtsquare$\  I can count iterative and recursive factorial work (4, 11).
+\item $\mdlgwhtsquare$\  I can identify logarithmic digit conversion (13).
+\item $\mdlgwhtsquare$\  I can derive Hanoi moves and expand its recurrence (6, 12, 17).
+\item $\mdlgwhtsquare$\  I can count power-set outputs (8, 15).
+\item $\mdlgwhtsquare$\  I can count iterative Fibonacci updates (16).
+\item $\mdlgwhtsquare$\  I can trace naive Fibonacci calls and bound them (10, 14).
+\item $\mdlgwhtsquare$\  I can read Python list and dictionary costs (18, 19).
+\item $\mdlgwhtsquare$\  I can explain what Big O bounds (20).
+\item $\mdlgwhtsquare$\  I can rebuild all five derivations without notes.
+\item $\mdlgwhtsquare$\  I can solve both exam-style problems before checking the worked answers.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The list must be ordered, so the middle comparison tells which half can contain the target. \hfill{\small\color{FAUblue}§13.2}
+\item Each slice copies its elements, adding work beyond the recursive call count. \hfill{\small\color{FAUblue}§13.2}
+\item Two calls on n\ensuremath{-}1 disks, with one move of the largest disk. \hfill{\small\color{FAUblue}§13.4}
+\item 2\textsuperscript{n}, because each item is included or excluded. \hfill{\small\color{FAUblue}§13.4}
+\item The two recursive branches overlap on smaller inputs. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.1 Growth classes}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Each step reduces the remaining problem by a constant factor such as two. \hfill{\small\color{FAUblue}§13.1}
+\item In n\textsuperscript{p}, the exponent is fixed; in a\textsuperscript{n}, the input is the exponent. \hfill{\small\color{FAUblue}§13.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.2 Bisection search}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The same list object is reused; only integer bounds change. \hfill{\small\color{FAUblue}§13.2}
+\item About log\textsubscript{2} n. \hfill{\small\color{FAUblue}§13.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.3 Linear work}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item They perform n constant-work iterations or calls. \hfill{\small\color{FAUblue}§13.3}
+\item The number of times the integer can be divided by ten before reaching zero. \hfill{\small\color{FAUblue}§13.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.4 Exponential work}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item 2\textsuperscript{n}\ensuremath{-}1. \hfill{\small\color{FAUblue}§13.4}
+\item Each element independently has two choices: included or excluded. \hfill{\small\color{FAUblue}§13.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{13.5 Comparing algorithms and Python costs}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item It performs n\ensuremath{-}1 constant-work updates. \hfill{\small\color{FAUblue}§13.5}
+\item Yes. Big O bounds whichever cost function is specified. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Each level copies half as many entries, so the geometric sum is below n. \hfill{\small\color{FAUblue}§13.2}
+\item When there is one constant-work recursive call per level and the input decreases by one. \hfill{\small\color{FAUblue}§13.3}
+\item Move n\ensuremath{-}1 disks aside, move the largest, then move n\ensuremath{-}1 onto it. \hfill{\small\color{FAUblue}§13.4}
+\item Each of n distinct items has two independent choices. \hfill{\small\color{FAUblue}§13.4}
+\item Different branches request the same smaller Fibonacci values. \hfill{\small\color{FAUblue}§13.5}
+\item Whenever the selected cost function is the best-case function; O bounds the chosen function. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 7 halvings; O(log n). \hfill{\small\color{FAUblue}§13.1–13.2}
+\item 5 halvings: log\textsubscript{2} 20 \ensuremath{\approx} 4.32 rounds up to 5 (20 \ensuremath{\to} 10 \ensuremath{\to} 5 \ensuremath{\to} 3 \ensuremath{\to} 2 \ensuremath{\to} 1 when the larger half is kept). \hfill{\small\color{FAUblue}§13.2}
+\item 3000. \hfill{\small\color{FAUblue}§13.1}
+\item 9 rounds. \hfill{\small\color{FAUblue}§13.3}
+\item O(1), O(n), O(n log n), O(n\textsuperscript{2}), O(2\textsuperscript{n}). \hfill{\small\color{FAUblue}§13.1}
+\item 31 moves. \hfill{\small\color{FAUblue}§13.4}
+\item 31 entries. \hfill{\small\color{FAUblue}§13.2}
+\item It doubles, factor 2. \hfill{\small\color{FAUblue}§13.4}
+\item The chosen slice sizes form a geometric series less than n. \hfill{\small\color{FAUblue}§13.2}
+\item 3 calls: fib(2), fib(1), fib(0). \hfill{\small\color{FAUblue}§13.5}
+\item 9 calls for n\ensuremath{\geq}1, counting n down to 1. \hfill{\small\color{FAUblue}§13.3}
+\item 255 moves. \hfill{\small\color{FAUblue}§13.4}
+\item 5 rounds: 10000\ensuremath{\to}1000\ensuremath{\to}100\ensuremath{\to}10\ensuremath{\to}1\ensuremath{\to}0. \hfill{\small\color{FAUblue}§13.3}
+\item It is an upper bound; exponential branching is bounded by a binary tree of depth n. \hfill{\small\color{FAUblue}§13.1, §13.5}
+\item 64 subsets. \hfill{\small\color{FAUblue}§13.4}
+\item 11 updates. \hfill{\small\color{FAUblue}§13.5}
+\item T(2)=3 and T(3)=7. \hfill{\small\color{FAUblue}§13.4}
+\item Index O(1); membership O(n), two distinct growth classes. \hfill{\small\color{FAUblue}§13.1, §13.5}
+\item O(1) average case, in contrast with a possible O(n) worst case. \hfill{\small\color{FAUblue}§13.5}
+\item No. It bounds whichever cost function is named, with classes ordered by eventual growth. \hfill{\small\color{FAUblue}§13.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Six halvings reach one item; this is logarithmic growth in §13.1. \hfill{\small\color{FAUblue}§13.1, §13.2}
+\item 32+16+8+4+2+1=63, less than 64, so copying is linear while calls are logarithmic. \hfill{\small\color{FAUblue}§13.1, §13.2}
+\item Slice copies total O(n); index passing uses O(log n) calls with constant extra work each. \hfill{\small\color{FAUblue}§13.1, §13.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item 2\textsuperscript{6}\ensuremath{-}1=63 moves. \hfill{\small\color{FAUblue}§13.4}
+\item 2\textsuperscript{6}=64 subsets. \hfill{\small\color{FAUblue}§13.4}
+\item Iterative Fibonacci uses n\ensuremath{-}1 updates, O(n); naive recursion is exponential, with O(2\textsuperscript{n}) as the lecture’s upper bound. \hfill{\small\color{FAUblue}§13.5}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on the supplied APDR Lecture 13, “Understanding program efficiency”, in 13\_Program\_efficiency\_2.pdf. Written in my own words. No lecture pages or figures are reproduced. References use the slide numbers printed in the deck. This is a personal publication for study. Check course details against the current FAU notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
