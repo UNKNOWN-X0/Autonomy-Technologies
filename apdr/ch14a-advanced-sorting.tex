@@ -1,0 +1,704 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 14a}
+\fancyhead[R]{\small\sffamily Advanced sorting architectures and Powersort}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Advanced sorting architectures and Powersort}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 14a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large Lecture 14 traced elementary sorts and merge sort; this guide asks a different question: how can a stable merge sort exploit order already present in its input? Follow natural runs into Timsort’s stack rules and Powersort’s node-power policy. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Start from memory}
+
+\Needspace{9\baselineskip}
+Answer before reading.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What is an inversion?
+\item How can one contiguous sorted stretch help a merge sort?
+\item Why must a stable merge combine neighbouring runs?
+\item When two neighbouring runs meet, what do the lecture’s power numbers decide?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{How to use this guide}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§14.6–14.9 and trace the worked examples without the lab.
+\item \textbf{Day 1:} do practice 1–8 and the run-detection experiment.
+\item \textbf{Day 3:} do practice 9–16 and the merge-policy experiment.
+\item \textbf{About day 7:} redo misses, solve 17–24 and try the node-power experiment.
+\item \textbf{About day 14:} solve both exam-style problems closed-book.
+\end{enumerate}
+
+Stuck on a step? Reread its section, rebuild the trace on paper, and only then open the answer. Use Lecture 14 for the plain merge operation; this chapter is about how runs are found and when adjacent runs are merged.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{8\baselineskip}
+\textbf{Measure}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Disorder measures} \hfill{\small\color{FAUblue}§14.6}
+
+\Needspace{4\baselineskip}
+\textit{I}, \textit{r}, LIS
+
+Rests on: pairs out of order, drops between neighbours and the longest ordered subsequence.
+\item \Needspace{4\baselineskip}
+\textbf{Natural runs} \hfill{\small\color{FAUblue}§14.7}
+
+\Needspace{4\baselineskip}
+\textit{r} = 1 + number of drops
+
+Rests on: one left-to-right pass that stops at each drop.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Define}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Timsort stack rule} \hfill{\small\color{FAUblue}§14.7}
+
+\Needspace{4\baselineskip}
+|\textit{Z}| \ensuremath{>} |\textit{Y}| + |\textit{X}| and |\textit{Y}| \ensuremath{>} |\textit{X}|
+
+Rests on: the lengths of the top three runs.
+\item \Needspace{4\baselineskip}
+\textbf{Power rule} \hfill{\small\color{FAUblue}§14.8}
+
+\Needspace{4\baselineskip}
+merge while top power \ensuremath{\leq} new power
+
+Rests on: a size-based power for each boundary between runs.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\textbf{Derive}
+
+\Needspace{3\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Merge cost and entropy} \hfill{\small\color{FAUblue}§14.9}
+
+\Needspace{4\baselineskip}
+cost = sum of internal weights; \textit{H} = \ensuremath{-}\ensuremath{\textstyle\sum} \textit{p}\textsubscript{\textit{i}} log\textsubscript{2} \textit{p}\textsubscript{\textit{i}}
+
+Rests on: the merge tree the chosen rule builds and the run sizes.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How ordered is this input? & Count inversions, runs, or the longest increasing subsequence (§14.6). \\
+Where are the runs and what happens to short ones? & The slide 34 detector, then minrun extension (§14.7). \\
+Which two runs merge next? & The slide 52 stack rule or the slide 71 power rule (§14.7, §14.8). \\
+How costly is a merge order? & Sum the sizes at the internal merge nodes; compare with \textit{nH} (§14.9). \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{14.6 Measures of disorder and adaptivity}
+
+\Needspace{9\baselineskip}
+Lecture 14 priced sorting by input length alone. Lecture 14a (slides 2–29) prices it by the input’s shape, because arrays of equal length can need very different work.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Imagine books already grouped into several alphabetically ordered shelves. \textbf{Adaptive} sorting uses that existing order, so its time depends on how ordered the input is. There are several ways to measure that: how many pairs are misplaced, how many ordered stretches there are, and how long the longest ordered selection is. They describe different things, so no single number settles which algorithm to choose.\end{plainbox}
+
+\begin{equationcard}{Inversions}
+\[ \begin{gathered} {I}\, =\, |\{({i},\, {j})\, :\, {i}\, <\, {j}\, \text{and}\, {a}_{{i}}\, >\, {a}_{{j}}\}| \end{gathered} \]
+{\small \emph{Read it as: “I counts pairs that appear in the wrong order.”}\par  It ranges from 0 to {\small\ensuremath{\dfrac{{n}({n}\, -\, 1)}{2}}}; the maximum is a strictly decreasing array.}
+\end{equationcard}
+
+\begin{equationcard}{Natural runs}
+\[ \begin{gathered} {r}\, =\, 1\, +\, |\{{i}\, :\, 1\, \leq \, {i}\, <\, {n}\, \text{and}\, {a}_{{i}-1}\, >\, {a}_{{i}}\}| \end{gathered} \]
+{\small \emph{Read it as: “one plus every place where the next value drops.”}\par  A run is a maximal contiguous nondecreasing stretch (slide 31); \textit{r} ranges from 1 to \textit{n}.}
+\end{equationcard}
+
+\begin{equationcard}{Longest increasing subsequence}
+\[ \begin{gathered} \text{LIS}\, =\, \text{length}\, \text{of}\, \text{the}\, \text{longest}\, \text{subsequence}\, {a}_{{i}}\, <\, {a}_{{j}}\, <\, {a}_{{k}}\, <\, …\, \text{taken}\, \text{in}\, \text{index}\, \text{order} \end{gathered} \]
+{\small \emph{Read it as: “the longest ordered selection, with gaps allowed.”}\par  Slide 24 finds it in Θ(\textit{n} log \textit{n}) with a binary search on the chain’s tails, which makes the chain strictly increasing; its range is 1 to \textit{n}.}
+\end{equationcard}
+
+\Needspace{20\baselineskip}
+Insertion sort shifts one value for every inversion, so it costs Θ(\textit{n} + \textit{I}) (slide 7). Slides 10–12 count its work: on a sorted list of 100 values the code makes 99 comparisons and 99 placements, and on the reversed list 4950 comparisons and 5049 placements. The reversed list has 4950 inversions: each is one shift, and the 99 final placements are the linear overhead. Bubble sort with an early stop is barely adaptive (slides 13–14): 99 comparisons on sorted input against 4950 on random input, about 50\ensuremath{\times}. A natural merge sort is tied to \textit{r} instead, about \textit{n} log \textit{r} comparisons (slides 19–21). An algorithm is \textbf{optimal for a measure} \textit{m} if it needs only \textit{O}(\textit{n} log \textit{m}) comparisons whenever the input has that measure; the Ω(\textit{n} log \textit{n}) worst-case bound is unchanged (slide 21). The measures can be incomparable (slide 22), so no algorithm is best for all of them, and slide 28 names runs and inversions as the two that matter in practice. The same array can be easy for run-based merging yet costly for insertion (slide 31), which slide 40 states as \textit{O}(\textit{n} + \textit{I}) against \textit{O}(\textit{n} log \textit{r}). Slide 8 lists the structure real data shows: mostly sorted, runs, a reversed patch and clusters. Slides 3, 6, 15 and 16 classify algorithms as adaptive or not, stable or not, in-place or external, comparison-based or not, set them on a timeline from insertion sort (1956) through quicksort (1961) and merge and heap sort (1964) to Timsort (2002) and Powersort (2018), and advise insertion sort or Timsort for nearly sorted data and the Θ(\textit{n} log \textit{n}) sorts for random data.
+
+\Needspace{9\baselineskip}
+\textbf{Worked example.} For [1, 3, 2, 5, 4]:
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Inversions: (3, 2) and (5, 4), so \textit{I} = 2.
+\item Drops: 3 \ensuremath{>} 2 and 5 \ensuremath{>} 4, so \textit{r} = 1 + 2 = 3, with runs [1, 3], [2, 5], [4].
+\item LIS: 1, 3, 5 has length 3, and no chain of 4 exists.
+\item Check: \textit{I} \ensuremath{\geq} \textit{r} \ensuremath{-} 1, because every drop is an inversion; 2 \ensuremath{\geq} 2.
+\end{enumerate}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} “Almost sorted” is ambiguous. Say whether you mean few inversions, few runs, or a long increasing subsequence; slide 17 pairs sensor timestamps with run count, cached queries with inversions and seasonal series with LIS.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} [1, 5, 2, 3, 4] has LIS 4 (1, 2, 3, 4) yet two runs and three inversions; LIS, \textit{r} and \textit{I} are three different quantities. A constant list [2, 2, 2] has \textit{I} = 0 and \textit{r} = 1, but strict LIS 1.\end{notebox}
+
+\begin{recallbox}{Recall 14.6}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What does insertion sort’s running time depend on, and how?
+\item Between which values does the number of natural runs range, and what gives each end?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.6 Measures of disorder and adaptivity” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{14.7 Natural runs, minrun and Timsort}
+
+\Needspace{10\baselineskip}
+Once the input is cut into sorted stretches, a merge sort can merge those stretches directly. Timsort (slides 30–60) adds extension of short runs and a stack rule for choosing which neighbours to merge.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Read left to right and keep going while the values do not fall. A strictly falling stretch can be flipped; equal values are never flipped past one another, or stability would break. A stretch that is too short gets padded out to a minimum length with insertion sort, and then neighbouring stretches are merged under a rule that stops one huge run waiting behind many tiny ones.\end{plainbox}
+
+\begin{equationcard}{Run detection (slide 34)}
+\[ \begin{gathered} \text{ascending}:\, \text{continue}\, \text{while}\, {a}_{{i}}\, \leq \, {a}_{{i}+1} \\ \text{descending}:\, \text{start}\, \text{and}\, \text{continue}\, \text{only}\, \text{while}\, {a}_{{i}}\, >\, {a}_{{i}+1} \end{gathered} \]
+{\small \emph{Read it as: “equal neighbours stay in a rising run; only a strict fall starts a falling run, which is reversed.”}\par  One pass, Θ(\textit{n}) time.}
+\end{equationcard}
+
+\begin{equationcard}{minrun (slides 33 and 49)}
+\[ \begin{gathered} \text{for}\, {n}\, <\, 64:\, \text{minrun}\, =\, {n} \\ \text{otherwise}:\, \text{top}\, \text{six}\, \text{bits}\, \text{of}\, {n},\, \text{plus}\, 1\, \text{if}\, \text{any}\, \text{lower}\, \text{bit}\, \text{is}\, \text{set} \end{gathered} \]
+{\small \emph{Read it as: “shift \textit{n} right until it is below 64, remembering whether a 1 bit fell off.”}\par  The result lies between 32 and 64, so \textit{n} divided by minrun is close to a power of 2 and the merge tree has height about log\textsubscript{2}(\textit{n} / minrun).}
+\end{equationcard}
+
+\Needspace{21\baselineskip}
+The pipeline is detect, extend, merge (slides 32–33). To extend, the code of slides 36 and 53 insertion-sorts the following values into a run shorter than minrun until it has exactly minrun items (or the input ends). Binary insertion (slide 38) finds each position by binary search, which saves comparisons when comparisons are costly, but the shifts remain. Because minrun equals \textit{n} for every \textit{n} below 64, the slide 53 loop insertion-sorts a list of fewer than 64 items as a single run; the lab’s merge-policy experiment therefore compares the natural runs only and leaves the extension to the first experiment.
+
+\Needspace{16\baselineskip}
+Timsort keeps a stack of pending runs and checks it after each push (slides 44–47, 52). With \textit{X}, \textit{Y}, \textit{Z} the top three runs from bottom to top, the lecture requires |\textit{Z}| \ensuremath{>} |\textit{Y}| + |\textit{X}| and |\textit{Y}| \ensuremath{>} |\textit{X}|. If the first fails, the code merges \textit{X} with \textit{Y} when \textit{X} is the shorter of \textit{X} and \textit{Z}, and otherwise \textit{Y} with \textit{Z}; if the second fails it merges \textit{X} with \textit{Y}; with two runs it merges when |\textit{Z}| \ensuremath{\leq} |\textit{Y}|. It repeats until nothing is violated, then continues scanning. When the input ends, the remaining runs are merged from the top. Only consecutive runs are merged, so the sort is stable (slide 54). The rules are a heuristic; the lecture says plainly that they are not proven near-optimal for every distribution of run lengths (slides 47 and 58). \textbf{Galloping} (slides 48 and 55–57) switches a merge to exponential then binary search after \texttt{min\_gallop} = 7 wins in a row from one run. Merging [0, …, 99] with [100, …, 199] needs 100 comparisons linearly but only 18 when galloping (counted by running the slide 55–56 code with its first line repaired), while strictly interleaved runs gain nothing.
+
+\Needspace{13\baselineskip}
+\textbf{Worked example.} Runs of lengths 3, 5, 8 arrive, for instance [11, 12, 13], [6, 7, 8, 9, 10], [1, 2, …, 8]:
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Push 3, then 5. With two runs the check is |\textit{Z}| \ensuremath{\leq} |\textit{Y}|, that is 5 \ensuremath{\leq} 3, which is false: no merge.
+\item Push 8. Now |\textit{Z}| \ensuremath{\leq} |\textit{Y}| + |\textit{X}| is 8 \ensuremath{\leq} 8, true, so the invariant fails.
+\item |\textit{X}| = 3 is shorter than |\textit{Z}| = 8, so merge \textit{X} and \textit{Y} into one run of 8, which costs 5 comparisons (the lab counts them).
+\item The stack is now 8, 8; the two-run check 8 \ensuremath{\leq} 8 is true, so they merge into 16. Two merges in total.
+\item Check: the output has 3 + 5 + 8 = 16 items and every merge joined neighbours.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} “Reverse descending runs” means strictly descending runs. A flat pair of equal keys is not reversed.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A merge that takes the right item on equality (a strict \texttt{\ensuremath{<}} test) swaps equal records from different runs. The merge of slides 55 and 97 compares with \ensuremath{\leq}, taking the left item on ties, which keeps the order stable.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall 14.7}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why reverse only strictly descending stretches?
+\item What is minrun for a list of 40 items, and what does the extension step then do?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.7 Natural runs, minrun and Timsort” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{14.8 Powersort: node powers and the merge rule}
+
+\Needspace{9\baselineskip}
+Timsort’s stack rule is a heuristic with no near-optimality proof (slides 47 and 58). Powersort (slides 61–73) replaces it by a number for each boundary between runs and one comparison of two such numbers, tying merge order to optimal binary search trees.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Picture the finished merge tree: large runs high up, small runs merged early near the bottom. Each boundary between two neighbouring runs gets a number, its \textbf{power}, computed from the sizes of the two runs. When a new run arrives, one number says whether the run on top of the stack should be merged now or left pending (slides 62 and 64).\end{plainbox}
+
+\begin{equationcard}{Power by the slide 66 routine}
+\[ \begin{gathered} \text{power}\, =\, \text{floor}(\log _{2}({s}_{1}\, +\, {s}_{2})) \\ \text{add}\, 1\, \text{if}\, \dfrac{\text{min}({s}_{1},\, {s}_{2})}{{s}_{1}\, +\, {s}_{2}}\, >\, 0.4 \end{gathered} \]
+{\small \emph{Read it as: “the floor of the log of the combined size, plus one when the two runs are nearly equal.”}\par  \textit{s}\textsubscript{1} and \textit{s}\textsubscript{2} are the run sizes. The code shifts the combined size right until it is 1 and counts the shifts.}
+\end{equationcard}
+
+\begin{equationcard}{Power by the slide 94 routine}
+\[ \begin{gathered} \text{power}\, =\, \text{bit}\, \text{length}\, \text{of}\, ({s}_{1}\, +\, {s}_{2}),\, \text{or}\, 0\, \text{if}\, \text{that}\, \text{sum}\, \text{is}\, \text{at}\, \text{most}\, 1 \\ \text{add}\, 1\, \text{if}\, 2\cdot \text{min}({s}_{1},\, {s}_{2})\, >\, \text{max}({s}_{1},\, {s}_{2}) \end{gathered} \]
+{\small \emph{Read it as: “the same idea with integer bit operations and a looser balance test.”}\par  The bit length of \textit{c} is floor(log\textsubscript{2} \textit{c}) + 1, so for the same pair this routine is at least one more than slide 66’s.}
+\end{equationcard}
+
+\begin{equationcard}{The merge rule (slides 69 and 71)}
+\[ \begin{gathered} \text{new}\, \text{power}\, =\, \text{power}(\text{size}\, \text{of}\, \text{top}\, \text{run},\, \text{size}\, \text{of}\, \text{new}\, \text{run});\, 0\, \text{for}\, \text{the}\, \text{first}\, \text{run} \\ \text{while}\, \text{top}\, \text{power}\, \leq \, \text{new}\, \text{power}:\, \text{merge}\, \text{the}\, \text{top}\, \text{run}\, \text{into}\, \text{the}\, \text{one}\, \text{below} \end{gathered} \]
+{\small \emph{Read it as: “a boundary with a smaller power than the next one is merged first.”}\par  Higher power means merge later; the lecture says equal powers merge first (slide 64).}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+The lecture shows only the three calls \texttt{should\_merge}, \texttt{pop\_and\_merge\_info} and \texttt{push\_run}, not their bodies, so the lab reads them as follows. Each stack entry keeps the power computed when it was pushed. A merge joins the top two entries into one that keeps the lower entry’s power; a stack with one run never merges; leftover runs are merged from the top at the end. Slide 98’s final loop merges from the bottom instead, and its \texttt{\_enforce\_powersort\_invariants} is never shown, so counts can differ between readings: on [31, 34, 1, 21, 20] the two final-merge orders take 5 and 4 comparisons. The lecture’s claim is O(\textit{n} log \textit{m}) comparisons for \textit{m} runs (slides 62 and 72).
+
+\Needspace{14\baselineskip}
+\textbf{Worked example (slide 70’s sizes).} Runs of sizes 20, 12, 8 arrive:
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item First run: power 0, pushed.
+\item Second run: power(20, 12): combined 32, floor(log\textsubscript{2} 32) = 5; the balance {\small\ensuremath{\dfrac{12}{32}}} = 0.375 is not above 0.4, so the power is 5. The stack has one run, so nothing merges.
+\item Third run: power(12, 8): combined 20, floor(log\textsubscript{2} 20) = 4; the balance {\small\ensuremath{\dfrac{8}{20}}} = 0.4 is not above 0.4, so the power is 4. The top power 5 \ensuremath{\leq} 4 is false, so no merge; push.
+\item At the end the top two merge (12 + 8 = 20), then 20 + 20 = 40. The total merged size is 20 + 40 = 60.
+\item Check: the pair 10 and 12 of slide 67 gives floor(log\textsubscript{2} 22) = 4, balance 0.45 above 0.4, so power 5, as printed.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+(Outside the notes: in the published Powersort the node power of a boundary is computed from the positions of its two runs inside the whole array, and the stack merges while the top power is larger than the new one, the reverse of the lecture’s direction. The lecture’s size-based numbers are a different quantity, so do not carry its examples over to that paper.)
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Bigger pieces give a bigger power and merge later; the loop pops while top \ensuremath{\leq} new.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} Always merging the adjacent pair with the smallest combined length is a different greedy policy. The power rule compares a stored boundary power with the next one. The powers drawn on slides 62, 64, 70, 71 and 73 are not what the slide 66 routine gives, so do not use them as test values.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall 14.8}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item In words, how does the slide 66 routine compute the power of two adjacent runs?
+\item On the slide 71 rule, when is the run on top of the stack merged into the one below?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.8 Powersort: node powers and the merge rule” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{14.9 Entropy, merge cost and engineering limits}
+
+\Needspace{8\baselineskip}
+How good is a merge order? Slides 74–88 measure it against optimal binary search trees and an entropy bound; slides 89–116 turn to implementation, measured performance and open directions.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} If nearly all items sit in one run, little merging is needed. If many runs have similar sizes, the merge tree must combine balanced pieces. \textbf{Run-length entropy} summarises that distribution in one number. The cost of a merge order is the total number of items passing through its merges.\end{plainbox}
+
+\begin{equationcard}{Run-length entropy (slide 78)}
+\[ \begin{gathered} {H}\, =\, -∑_{{i}=1}^{{m}}\, \dfrac{{n}_{{i}}}{{n}}\, \log _{2}\left(\dfrac{{n}_{{i}}}{{n}}\right) \end{gathered} \]
+{\small \emph{Read it as: “sum each run’s share times the log of its reciprocal.”}\par  \textit{n}\textsubscript{\textit{i}} is a run length, \textit{m} the number of runs and \textit{n} the total. \textit{H} = 0 for one run; \textit{m} equal runs give log\textsubscript{2} \textit{m}.}
+\end{equationcard}
+
+\begin{equationcard}{Merge-tree cost (slides 63 and 76)}
+\[ \begin{gathered} \text{cost}\, =\, \text{sum}\, \text{of}\, \text{the}\, \text{sizes}\, \text{at}\, \text{the}\, \text{internal}\, \text{merge}\, \text{nodes} \end{gathered} \]
+{\small \emph{Read it as: “every merge costs the number of items it handles.”}\par  This is the weighted external path length of a search tree whose leaf weights are the run sizes.}
+\end{equationcard}
+
+\begin{equationcard}{Bounds (slides 75, 78, 79 and 84)}
+\[ \begin{gathered} Ω({nH})\, \text{comparisons}\, \text{are}\, \text{needed} \\ \text{Powersort}\, \text{uses}\, {O}({n}({H}\, +\, 1)) \\ \text{without}\, \text{structure}:\, \log _{2}({n}!)\, \approx \, {n}\, \log _{2}\, {n}\, -\, 1.44{n} \end{gathered} \]
+{\small These are the lecture’s asymptotic statements about comparison counts. They say nothing about wall-clock time.}
+\end{equationcard}
+
+\Needspace{24\baselineskip}
+The best adjacent merge order for given run sizes can be found by dynamic programming over intervals, Θ(\textit{m}\textsuperscript{3}) work as coded on slides 80–81. Mehlhorn’s bisection rule (slide 77) builds a nearly optimal tree greedily: split the runs where the cumulative weight is closest to half, then recurse; the slide states a cost at most twice the optimum plus \textit{O}(\textit{n}) terms. For sizes 1, 2, 3, 4, 5 two different trees both cost 33 (slide 65). Slide 85’s scenarios give \textit{H} = 0 for [1000], 1 for [500, 500], 4.32 for twenty runs of 50 and 1.64 for [500, 250, 125, 63]; the last two use \textit{n} log\textsubscript{2} \textit{n} \ensuremath{\approx} 9966 and 9261 against \textit{nH} \ensuremath{\approx} 4322 and 1540. The slide 83 demo for [64, 64, 64, 64] prints 576 for its bisection tree against the optimum 512, because the code splits one position early (see Slips).
+
+\Needspace{17\baselineskip}
+Slides 90–103 move to the machine. A sequential merge streams through memory and prefetches well, while random probes miss the cache; the slide quotes about 1 ns for L1, 4 ns for L2, 12 ns for L3 and 80–100 ns for DRAM (slide 91). One buffer reused for every merge avoids repeated allocation and equal keys take the left run first (slide 93). The slide 94 bit-length routine replaces the logarithm. The condensed Powersort of slides 95–98 detects and extends runs, merges by copying the left run into the buffer and counting comparisons, and leaves galloping as a comment; slides 99–100 measure comparisons, merges and timings on sorted, nearly sorted, multi-run, random and reversed inputs. Slides 101–102 report percentages and deployment in CPython 3.11 (October 2022) and NumPy (June 2025). Slides 105–116 list directions: multiway Powersort for parallel merging, parallel and GPU merging of independent runs, ShiversSort with tighter worst-case bounds, entropy-aware string sorting, distributed adaptive sorting from partial summaries, cache-conscious merge costs, and a machine-learning policy whose proposed merges are accepted only if they cost at most 1.1 times the power baseline (slides 112–114).
+
+\Needspace{5\baselineskip}
+Slides 86–88 sum this up: the run entropy governs the best tree shape, the merge order and the comparison count together, and Powersort tracks the lower bound within an additive \textit{O}(\textit{n}).
+
+\Needspace{9\baselineskip}
+\textbf{Worked example.} For [1, 4, 7, 2, 3, 8, 5, 6] the runs are 3, 3, 2:
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Shares {\small\ensuremath{\dfrac{3}{8}}}, {\small\ensuremath{\dfrac{3}{8}}}, {\small\ensuremath{\dfrac{2}{8}}}.
+\item \textit{H} = 2 \ensuremath{\cdot} ({\small\ensuremath{\dfrac{3}{8}}}) log\textsubscript{2}({\small\ensuremath{\dfrac{8}{3}}}) + ({\small\ensuremath{\dfrac{2}{8}}}) log\textsubscript{2} 4 = 2 \ensuremath{\cdot} 0.375 \ensuremath{\cdot} 1.415 + 0.5 \ensuremath{\approx} 1.56 bits.
+\item \textit{nH} \ensuremath{\approx} 8 \ensuremath{\cdot} 1.56 \ensuremath{\approx} 12.5, against \textit{n} log\textsubscript{2} \textit{n} = 24.
+\item Check: for three runs, \textit{H} must lie between 0 and log\textsubscript{2} 3 \ensuremath{\approx} 1.585; 1.56 does.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Entropy is not the number of runs. Four equal runs have \textit{H} = 2 bits, while sizes 1, 1, 1, 1000 have four runs but \textit{H} \ensuremath{\approx} 0.03.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A smaller weighted merge cost does not imply a faster program when comparisons, memory movement or cache behaviour cost differently, and a percentage from a slide without its benchmark set-up is not a promise.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall 14.9}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What does a run’s contribution to \textit{H} depend on?
+\item Name two effects that can change measured running time without changing the merge-tree cost.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “14.9 Entropy, merge cost and engineering limits” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Summary}
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item Insertion sort costs Θ(\textit{n} + \textit{I}), one shift per inversion (slide 7).
+\item The number of natural runs \textit{r} = 1 + the number of drops, between 1 and \textit{n}; detection is one Θ(\textit{n}) pass (slides 31 and 34).
+\item minrun = \textit{n} for \textit{n} below 64, otherwise between 32 and 64 (slide 49).
+\item Timsort rule: |\textit{Z}| \ensuremath{>} |\textit{Y}| + |\textit{X}| and |\textit{Y}| \ensuremath{>} |\textit{X}|, else merge (slide 52).
+\item Power (slide 66): floor(log\textsubscript{2}(\textit{s}\textsubscript{1} + \textit{s}\textsubscript{2})), plus 1 when the smaller run is over 40\% of the pair; the rule merges while top power \ensuremath{\leq} new power (slide 71).
+\item Merge cost = sum of the sizes at the internal nodes; \textit{H} = \ensuremath{-}\ensuremath{\textstyle\sum} \textit{p}\textsubscript{\textit{i}} log\textsubscript{2} \textit{p}\textsubscript{\textit{i}} and the lecture’s bound is Ω(\textit{nH}).
+\end{itemize}
+
+\textbf{Check every answer:} sorted output has the same items; a run count is between 1 and \textit{n}; every merge joins neighbours; entropy lies between 0 and log\textsubscript{2} \textit{m}.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Derive it cold}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why insertion sort makes one shift per inversion, plus a linear scan. \hfill{\small\color{FAUblue}§14.6}
+\item Why \textit{r} = 1 + the number of drops, and why detection is one pass. \hfill{\small\color{FAUblue}§14.7}
+\item How runs of 3, 5, 8 collapse to one run under the slide 52 rule, with two merges. \hfill{\small\color{FAUblue}§14.7}
+\item How the slide 66 powers of runs 20, 12, 8 come out as 5 and 4, and why nothing merges before the third push. \hfill{\small\color{FAUblue}§14.8}
+\item Why the merge cost is the sum of the internal-node sizes, and why four equal runs have \textit{H} = 2 bits. \hfill{\small\color{FAUblue}§14.9}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Explain it}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Why} can inversions and run count recommend different adaptive strategies?
+\item \textbf{When} can galloping help a merge, and why does it give little on interleaved runs?
+\item \textbf{Why} should claims about cache-aware speed be kept apart from comparison-count bounds?
+\item \textbf{When} is a long increasing subsequence a useful description of an input?
+\item \textbf{Why} are equal keys relevant when reversing descending runs?
+\item \textbf{When} can fewer comparisons still fail to produce a faster sort?
+\item \textbf{Why} does Timsort’s rule look at three run lengths while the power rule compares two stored numbers?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Complete all 24 mixed problems. Use base-2 logarithms for entropy, count strict inversions, and use the slide 66 power routine unless a problem names slide 94.
+
+\begin{enumerate}
+\item Count the inversions in [1, 3, 2, 5, 4].
+\item Find the runs the slide 34 detector reports for [2, 5, 8, 4, 3, 6].
+\item Four runs have equal length. Calculate the run-length entropy \textit{H}.
+\item For \textit{n} = 8, state the maximum inversion count.
+\item Using slide 66’s routine, find the power of adjacent runs of sizes 6 and 4.
+\item What is minrun for \textit{n} = 40 and for \textit{n} = 100?
+\item Why does the detector reverse only strictly descending stretches?
+\item Runs of sizes 2, 2, 4 are merged adjacent-first. Compare the cost of merging the two 2s first with merging the second 2 and the 4 first.
+\item Using the slide 10–11 code, how many comparisons does insertion sort make on the sorted list of 100 values and on the reversed list?
+\item Find the power of adjacent runs of sizes 4 and 4, and of 10 and 12, by slide 94’s routine, and compare with slide 66’s.
+\item The Timsort stack holds runs of length 6 and 7 (bottom to top) and a run of length 5 is pushed. Which merge does slide 52 make first?
+\item For run sizes [8, 2], calculate \textit{H} to 3 s.f.
+\item Runs of sizes 20, 12, 8 arrive (slide 70). Is anything merged before the third run is pushed?
+\item How many runs does the slide 34 detector report for [8, 7, 6, 5, 4, 3, 2, 1], and how many does the formula \textit{r} = 1 + (number of drops) give?
+\item How many merge nodes does a binary merge tree with 7 runs have?
+\item Find the optimal adjacent merge cost for run sizes 1, 2, 3, 4, 5.
+\item Runs of sizes 2, 5, 5 arrive. Give the two slide 66 powers and say what happens when the third run arrives.
+\item For [1, 5, 2, 3, 4] give \textit{I}, \textit{r} and the LIS length.
+\item Why does Θ(\textit{n} log \textit{m}) comparisons not guarantee a fixed wall-clock speedup?
+\item How many comparisons does a stable merge of [1, 4, 7] and [2, 3, 8] make?
+\item Calculate \textit{H} for run sizes [4, 2, 2].
+\item State in one sentence each what slide 71’s Timsort rule checks and what its Powersort rule checks.
+\item Merging [0, …, 99] with [100, …, 199] by the slide 55 linear merge takes how many comparisons, and what does galloping change?
+\item Slide 17 pairs sensor timestamps, cached queries and seasonal series with measures. State the three pairings.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each. Work from the input structure before revealing.
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{A \ensuremath{\cdot} Runs, Timsort rule and entropy}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For [1, 4, 7, 2, 3, 8, 5, 6], find the natural runs and count the inversions.
+\item Trace the slide 52 stack rule on those runs; give each merge and its comparison count.
+\item Trace the slide 71 power rule with slide 66 powers; give each merge, its comparison count and the total merged size, and compare with part 2.
+\item Compute \textit{H} and compare \textit{nH} with \textit{n} log\textsubscript{2} \textit{n}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{B \ensuremath{\cdot} Power rule and merge cost for equal runs}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item For four runs of length 4, give the three adjacent powers by slide 66’s routine and by slide 94’s.
+\item Trace the slide 71 rule with slide 66 powers: each merge and the total merged size.
+\item Find the cost of a balanced merge tree, compare it with \textit{nH}, and say what this shows about the traced order.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{8\baselineskip}
+Slide references use the printed number; each was checked against its rendered PDF page. The PDF page number is the same as the printed slide number in this deck (slide 1 is an unnumbered cover). Code claims were checked by running the slide code.
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slide 17.} The estimate “longest run length \textit{k} \ensuremath{\Rightarrow} \textit{I} \ensuremath{\in} [Θ(\textit{k}(\textit{n} \ensuremath{-} \textit{k})), Θ(\textit{n}\textsuperscript{2})]” does not hold as a lower bound. Swap the neighbours at every tenth position of 1, 2, …, 100: the longest run is 10 and \textit{k}(\textit{n} \ensuremath{-} \textit{k}) = 900, but there are only 9 inversions. What is true is \textit{I} \ensuremath{\geq} \textit{r} \ensuremath{-} 1 \ensuremath{\geq} ceil({\small\ensuremath{\dfrac{{n}}{{k}}}}) \ensuremath{-} 1.
+\item \textbf{Probable error \ensuremath{\cdot} Slide 28.} “Doubling \textit{n} hurts non-adaptive about 1.9\ensuremath{\times}.” For an \textit{n} log \textit{n} cost the factor is 2(1 + {\small\ensuremath{\dfrac{1}{\log _{2}\, {n}}}}), always above 2 (about 2.2 at \textit{n} = 1000). The slide does not say which quantity it means.
+\item \textbf{Error \ensuremath{\cdot} Slide 41, example (3).} The row 1 2 8 9 10 is labelled \textit{r} = 2 and drawn in two colours, but the values never fall, so it is one nondecreasing run, \textit{r} = 1.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 47 and 52.} The example X = 5, Y = 5, Z = 8 is said to violate only |\textit{Y}| \ensuremath{>} |\textit{X}|; it also violates |\textit{Z}| \ensuremath{>} |\textit{Y}| + |\textit{X}| (8 \ensuremath{\leq} 10), and the code reaches the same merge. The rule also puts the longest run on top (|\textit{Z}| largest); slide 108’s |\textit{X}| \ensuremath{\leq} |\textit{Y}| + |\textit{Z}|, drawn with runs 8, 5, 3, probably has the opposite orientation. The lab follows slide 52 as written.
+\item \textbf{Error \ensuremath{\cdot} Slides 50 and 51, Timsort code.} Three lines. Line 21, \texttt{((a[j] \ensuremath{<}= a[j+1]) \textasciicircum{} descending) == 0}, is inverted, so an ascending run continues while the values fall: the code returns [2, 1, 3] for [3, 1, 2]. Line 34, \texttt{def \_merge(self, (l1, r1), (l2, r2))}, uses tuple parameters that Python 3 rejects as a syntax error. Line 42, \texttt{tmp[i:j] + tmp[j:]}, should be \texttt{tmp[i:r1-l1+1] + tmp[j:]}: merging [1, 5] and [2, 3] leaves [5, 2, 3] to place in one slot. With the parameters unpacked by hand, line 42 alone made every one of 200 random lists of 65–400 items come out wrong; with all three lines repaired all 200 were sorted.
+\item \textbf{Error \ensuremath{\cdot} Slides 55 and 56, galloping code.} Line 13, \texttt{res ; i = j = cmp = 0}, names \texttt{res} without creating it (a NameError), and the branch for run b winning is \texttt{pass} (“omitted for brevity”) without advancing, so after 7 wins in a row by b the loop never ends (checked with \texttt{res = []} added: merging [100, …, 109] with [0, …, 9] loops forever).
+\item \textbf{Error \ensuremath{\cdot} Slides 62, 64, 71 and 73, drawn powers.} The powers on these diagrams do not follow slide 66’s routine. Slide 64 draws the pair 10 and 12 with power 3, but slide 67 computes 5 for the same pair; slide 73’s sizes 30, 5, 40 give 5 and 5 by the routine, not the 2 and 4 drawn. Treat the diagram numbers as illustration only.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 64, 66 and 72, “O(1) power”.} The slide 66 routine shifts the combined size right until it is 1, so it loops floor(log\textsubscript{2}(\textit{s}\textsubscript{1} + \textit{s}\textsubscript{2})) times. Slide 94 replaces the loop with a bit-length call.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 62, 66 and 94, what “power” means.} Slide 62 describes a power that says where a run sits in an ideal binary tree whose leaf weights are the run sizes. Slides 66 and 94 compute only from the two run sizes, by two different formulas: (4, 4) gives 4 on slide 66 and 5 on slide 94, and the comment “~ceil(log2)” on slide 94 is really floor(log\textsubscript{2}) + 1 (the bit length of 8 is 4, the ceiling of log\textsubscript{2} 8 is 3). The guide and the lab teach both routines as the lecture defines them and do not present either as the production Powersort node power.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 69–71 and 98, the stack.} The methods \texttt{should\_merge}, \texttt{pop\_and\_merge\_info} and \texttt{push\_run} are not shown, and slide 98 calls \texttt{\_enforce\_powersort\_invariants}, which is also not shown; its final loop merges from the bottom of the stack, not the top. The guide states how it reads the rule (§14.8), and the readings give different comparison counts on some inputs.
+\item \textbf{Error \ensuremath{\cdot} Slide 83, Mehlhorn demo.} The split index is \texttt{max(1, i)} where \textit{i} is the position at which the running total reaches half, so the left part stops one run too early: [64, 64, 64, 64] is split 1 + 3, the printed bisection cost is 576, and the DP optimum is 512 (ratio 1.12). A split after position \textit{i} would give the balanced 2 + 2.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 2, 62, 72 and 101, “up to 30\%”.} Slides 2, 62 and 72 say up to 30\% faster on partially ordered or run-rich data (CPython 3.11), while slide 101 puts 30\% on crafted pathological cases and charts 10–25\% for real-world mixes and 20–40\ensuremath{\times} for sorted or run-rich inputs without saying what is being compared. The figures cannot be reconciled from the slides, so the guide quotes none of them as a result.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick in a later session when you can demonstrate the skill without notes.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can distinguish inversions, runs and LIS and choose by pattern (1, 4, 9, 18, 24).
+\item $\mdlgwhtsquare$\  I can detect runs and explain strict descending reversal (2, 7, 14).
+\item $\mdlgwhtsquare$\  I can compute minrun and explain run extension (6).
+\item $\mdlgwhtsquare$\  I can apply the Timsort stack rule and count merges (11, 15).
+\item $\mdlgwhtsquare$\  I can count the comparisons of a stable merge and explain galloping (20, 23).
+\item $\mdlgwhtsquare$\  I can compute node powers by both routines and apply the merge rule (5, 10, 13, 17).
+\item $\mdlgwhtsquare$\  I can contrast the Timsort and power rules (22).
+\item $\mdlgwhtsquare$\  I can calculate run entropy (3, 12, 21).
+\item $\mdlgwhtsquare$\  I can interpret merge cost and its limits (8, 16, 19).
+\item $\mdlgwhtsquare$\  I can rebuild all five derivations in Derive it cold.
+\item $\mdlgwhtsquare$\  I can solve both multi-part problems closed-book.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item A pair of positions \textit{i} \ensuremath{<} \textit{j} whose values are out of order: \textit{a}\textsubscript{\textit{i}} \ensuremath{>} \textit{a}\textsubscript{\textit{j}}. \hfill{\small\color{FAUblue}§14.6}
+\item Detect it as a natural run and leave its already ordered interior alone; only the runs are merged. \hfill{\small\color{FAUblue}§14.7}
+\item Non-adjacent merging could move records across an intervening record with an equal key, changing their original order. \hfill{\small\color{FAUblue}§14.7}
+\item Whether the run on top of the stack is merged now or left pending until the next run is known. \hfill{\small\color{FAUblue}§14.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.6 Measures of disorder and adaptivity}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item On the length and the inversion count: Θ(\textit{n} + \textit{I}), one shift per inversion. \hfill{\small\color{FAUblue}§14.6}
+\item From 1 (already nondecreasing) to \textit{n} (strictly decreasing, counted without reversal). \hfill{\small\color{FAUblue}§14.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.7 Natural runs, minrun and Timsort}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Reversing a stretch that contains equal keys would reverse their input order and break stability. \hfill{\small\color{FAUblue}§14.7}
+\item For \textit{n} below 64, minrun = \textit{n} = 40, so any run shorter than 40 is extended to 40 items: a 40-item list is insertion-sorted as one run. \hfill{\small\color{FAUblue}§14.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.8 Powersort: node powers and the merge rule}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Take the floor of log\textsubscript{2} of the combined size and add 1 when the smaller run is more than 40\% of the combined size. \hfill{\small\color{FAUblue}§14.8}
+\item When its stored power is at most the power of the boundary to the new run. \hfill{\small\color{FAUblue}§14.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{14.9 Entropy, merge cost and engineering limits}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Its share of all items and the base-2 logarithm of the reciprocal of that share. \hfill{\small\color{FAUblue}§14.9}
+\item For example cache locality, branch prediction, comparison cost and temporary-buffer traffic. \hfill{\small\color{FAUblue}§14.9}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{19\baselineskip}
+\begin{enumerate}
+\item Inversions count out-of-order pairs and predict insertion shifts; the run count measures contiguous sorted stretches and predicts merge work. One array can be favourable under one measure and not the other. \hfill{\small\color{FAUblue}§14.6} \hfill{\small\color{FAUblue}§14.7}
+\item When one run wins many comparisons in a row, galloping skips a block with exponential then binary search. If values alternate between the runs there is no block to skip. \hfill{\small\color{FAUblue}§14.7}
+\item Comparison counts ignore the memory hierarchy, branches and data movement, whose costs depend on the machine and the data. \hfill{\small\color{FAUblue}§14.9}
+\item When the data keeps a long trend with gaps, such as seasonal series: the chain need not be contiguous. \hfill{\small\color{FAUblue}§14.6}
+\item Reversing a stretch of equal keys would change their original order, so descending detection must be strict. \hfill{\small\color{FAUblue}§14.7}
+\item When the saved comparisons are cheap compared with extra data movement or cache misses. \hfill{\small\color{FAUblue}§14.9}
+\item Timsort’s invariants compare run lengths directly, so they need the neighbours’ sizes; the power folds the size and balance of one boundary into one number, so one stored value is compared with the next. \hfill{\small\color{FAUblue}§14.7} \hfill{\small\color{FAUblue}§14.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item Two: (3, 2) and (5, 4). \hfill{\small\color{FAUblue}§14.6}
+\item [2, 5, 8], then 4 \ensuremath{>} 3 starts a strictly descending run [4, 3] that is reversed to [3, 4], then [6]: lengths 3, 2, 1. \hfill{\small\color{FAUblue}§14.7}
+\item Each share is {\small\ensuremath{\dfrac{1}{4}}}, so \textit{H} = 4 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{4}}} \ensuremath{\cdot} 2 = 2 bits. \hfill{\small\color{FAUblue}§14.9}
+\item 8 \ensuremath{\cdot} {\small\ensuremath{\dfrac{7}{2}}} = 28, for a strictly decreasing array. \hfill{\small\color{FAUblue}§14.6}
+\item Combined size 10, so floor(log\textsubscript{2} 10) = 3; the balance {\small\ensuremath{\dfrac{4}{10}}} = 0.4 is not above 0.4, so the power is 3. \hfill{\small\color{FAUblue}§14.8}
+\item For \textit{n} below 64 minrun = \textit{n} = 40. For 100: 100 \ensuremath{\geq} 64, shift once to 50 with no 1 bit lost (100 is even), so minrun = 50. \hfill{\small\color{FAUblue}§14.7}
+\item Reversing a stretch with equal keys would reverse their input order and break stability, so only a strict fall starts a descending run. \hfill{\small\color{FAUblue}§14.7}
+\item Merging the 2s first costs 4 + 8 = 12; merging 2 and 4 first costs 6 + 8 = 14, so the first order is cheaper. \hfill{\small\color{FAUblue}§14.9}
+\item Sorted: 99 comparisons (one failed comparison per value after the first), no inversions. Reversed: 4950 comparisons, one per inversion, with 5049 placements. \hfill{\small\color{FAUblue}§14.6}
+\item (4, 4): the bit length of 8 is 4 and 2 \ensuremath{\cdot} 4 \ensuremath{>} 4 adds 1, giving 5 (slide 66 gives 4). (10, 12): the bit length of 22 is 5 and 20 \ensuremath{>} 12 adds 1, giving 6 (slide 66 gives 5). The two routines disagree by one here. \hfill{\small\color{FAUblue}§14.8}
+\item Now \textit{X} = 6, \textit{Y} = 7, \textit{Z} = 5, and |\textit{Z}| \ensuremath{\leq} |\textit{Y}| + |\textit{X}| holds (5 \ensuremath{\leq} 13). Since |\textit{X}| \ensuremath{<} |\textit{Z}| is false (6 \ensuremath{<} 5), the code merges \textit{Y} and \textit{Z} into 12. The stack is then 6, 12, and 12 \ensuremath{\leq} 6 is false, so nothing more merges. \hfill{\small\color{FAUblue}§14.7}
+\item \textit{H} = \ensuremath{-}0.8 log\textsubscript{2} 0.8 \ensuremath{-} 0.2 log\textsubscript{2} 0.2 \ensuremath{\approx} 0.722 bits. \hfill{\small\color{FAUblue}§14.9}
+\item No. The first power is 0; power(20, 12) = 5; power(12, 8) = 4. Since 5 \ensuremath{\leq} 4 is false, nothing merges before the push. \hfill{\small\color{FAUblue}§14.8}
+\item One run (a single strictly descending run, reversed); the formula counts 7 drops, so 8 runs without reversal. \hfill{\small\color{FAUblue}§14.6} \hfill{\small\color{FAUblue}§14.7}
+\item Six: every merge removes one run, and 7 runs need 6 merges. \hfill{\small\color{FAUblue}§14.7}
+\item 33: for example (1 + 2) = 3, then + 3 = 6, then (4 + 5) = 9, then 15; 3 + 6 + 9 + 15 = 33, and slide 65’s second tree also costs 33. \hfill{\small\color{FAUblue}§14.9}
+\item power(2, 5): combined 7, floor(log\textsubscript{2} 7) = 2, balance {\small\ensuremath{\dfrac{2}{7}}} \ensuremath{\approx} 0.29, so 2. power(5, 5): combined 10, 3, balance 0.5, so 4. The top power 2 \ensuremath{\leq} 4, so the first two runs merge (7 items) before the third is pushed. \hfill{\small\color{FAUblue}§14.8}
+\item \textit{I} = 3 (5 \ensuremath{>} 2, 3, 4), \textit{r} = 2, LIS = 4 (1, 2, 3, 4). \hfill{\small\color{FAUblue}§14.6}
+\item Comparison counts ignore data movement, cache misses and branch behaviour, which differ between machines and inputs. \hfill{\small\color{FAUblue}§14.9}
+\item Five: 1 v 2, 4 v 2, 4 v 3, 4 v 8, 7 v 8; the 8 is then copied without a comparison. \hfill{\small\color{FAUblue}§14.7}
+\item Shares 0.5, 0.25, 0.25: \textit{H} = 0.5 \ensuremath{\cdot} 1 + 2 \ensuremath{\cdot} 0.25 \ensuremath{\cdot} 2 = 1.5 bits. \hfill{\small\color{FAUblue}§14.9}
+\item Timsort: the top three run lengths must satisfy |\textit{Z}| \ensuremath{>} |\textit{Y}| + |\textit{X}| and |\textit{Y}| \ensuremath{>} |\textit{X}|. Powersort: the stored top power must exceed the new power, otherwise the top run is merged. \hfill{\small\color{FAUblue}§14.7} \hfill{\small\color{FAUblue}§14.8}
+\item 100 comparisons, one per output item taken from the first run. Galloping, after 7 wins, switches to exponential and binary search and needs 18 (the slide code, with \texttt{res = []} added). \hfill{\small\color{FAUblue}§14.7}
+\item Timestamps: run count (long monotone prefix); cached queries: inversions (few updates); seasonal series: longest increasing subsequence. \hfill{\small\color{FAUblue}§14.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Runs [1, 4, 7], [2, 3, 8], [5, 6]. Inversions: 4 \ensuremath{>} 2, 3 (2); 7 \ensuremath{>} 2, 3, 5, 6 (4); 8 \ensuremath{>} 5, 6 (2): total 8. \hfill{\small\color{FAUblue}§14.6} \hfill{\small\color{FAUblue}§14.7}
+\item Push 3, push 3: the two-run check 3 \ensuremath{\leq} 3 is true, so merge them (5 comparisons) into 6. Push 2: 2 \ensuremath{\leq} 6, so merge 6 and 2 (6 comparisons: 1, 2, 3, 4 and 7 against 5, then 7 against 6). Two merges, 11 comparisons, merged sizes 6 + 8 = 14. \hfill{\small\color{FAUblue}§14.7}
+\item Powers: power(3, 3) = 3 (combined 6, floor-log 2, balance 0.5) and power(3, 2) = 2 (combined 5, floor-log 2, balance 0.4 is not above 0.4). The first run has power 0. At the third run the top power 3 \ensuremath{\leq} 2 is false, so nothing merges. Final merges from the top: 3 + 2 (4 comparisons), then 3 + 5 (7 comparisons): 11 comparisons, merged sizes 5 + 8 = 13. The comparison totals agree; the merge order differs and the power rule’s total merged size is smaller. \hfill{\small\color{FAUblue}§14.8}
+\item \ensuremath{-}2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{3}{8}}} log\textsubscript{2} {\small\ensuremath{\dfrac{3}{8}}} \ensuremath{-} {\small\ensuremath{\dfrac{2}{8}}} log\textsubscript{2} {\small\ensuremath{\dfrac{2}{8}}} \ensuremath{\approx} 1.56 bits, so \textit{nH} \ensuremath{\approx} 12.5 against 8 log\textsubscript{2} 8 = 24. \hfill{\small\color{FAUblue}§14.9}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Each pair has combined size 8. Slide 66: floor(log\textsubscript{2} 8) = 3, balance 0.5 adds 1: powers 4, 4, 4. Slide 94: the bit length of 8 is 4, and 2 \ensuremath{\cdot} 4 \ensuremath{>} 4 adds 1: powers 5, 5, 5. \hfill{\small\color{FAUblue}§14.8}
+\item Push run 1 (power 0). Run 2 has power 4; one run is on the stack, so no merge. Run 3 has power 4 and the top power 4 \ensuremath{\leq} 4, so run 2 merges into run 1 (8 items) before run 3 is pushed. Run 4 has power 4 and the top (run 3) has power 4 \ensuremath{\leq} 4, so 8 and 4 merge (12 items). At the end 12 and 4 merge (16). Merged sizes 8 + 12 + 16 = 36. \hfill{\small\color{FAUblue}§14.8} \hfill{\small\color{FAUblue}§14.9}
+\item A balanced tree merges 4 + 4, 4 + 4 and then 8 + 8: 8 + 8 + 16 = 32, which is also \textit{nH} = 16 \ensuremath{\cdot} 2. The traced order costs 36, so the rule as the lecture states it is not optimal for equal runs; whether the published Powersort is, is a separate question. \hfill{\small\color{FAUblue}§14.9}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “Lecture 14a.pdf” (116 slides, 6 December 2025). Written in my own words; no lecture pages or figures are reproduced. References use printed slide numbers, which match PDF pages. Not an official FAU publication; check course details against current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
