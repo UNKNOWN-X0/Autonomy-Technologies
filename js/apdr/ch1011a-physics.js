@@ -12,7 +12,7 @@
         property: ["The class supplies a property data descriptor", "The instance dictionary has the same name", "The property getter takes precedence"],
         function: ["The class stores a normal function", "The instance dictionary has the same name", "The instance value can shadow this non-data descriptor"],
         slots: ["The class declares __slots__ = ('x',)", "No base class supplies __dict__", "Assigning an undeclared y raises AttributeError"],
-        precedence: ["Search the class for a data descriptor", "Then consult the instance dictionary", "Then use a non-data descriptor or class value"],
+        precedence: ["Find the first class attribute in MRO order", "A data descriptor with __get__ takes precedence over the instance value", "Otherwise consult the instance dictionary before the class value"],
       },
       contracts: {
         protocol: ["A function needs write(text)", "A logger provides a compatible write method", "A static checker can accept it without named inheritance"],
@@ -22,7 +22,7 @@
       },
       mro: {
         diamond: ["B and C inherit from A", "D declares bases B, C", "C3 order: D, B, C, A, object"],
-        super: ["Mixin is next after Leaf in the MRO", "Mixin calls super().save()", "The next class after Mixin handles save"],
+        super: ["Mixin is next after Leaf in the MRO", "Mixin calls super().save()", "Search after Mixin for the first class that defines save"],
         local: ["D declares bases B, C", "C3 preserves the local base order", "B is searched before C"],
         conflict: ["One branch requires X before Y", "Another branch requires Y before X", "No consistent C3 order exists; class creation fails"],
       },
@@ -33,13 +33,14 @@
         hook: ["A base only needs to register subclasses", "Class creation calls __init_subclass__", "A custom metaclass is not needed for this rule"],
       },
       design: {
+        dispatch: ["collide(a, b) depends on the types of both arguments", "singledispatch selects an implementation from the first argument only", "Use explicit branching, a visitor, or a multiple-dispatch library for the pair"],
         strategy: ["A client needs one sorting operation", "Two algorithms share the same operation contract", "Inject or swap a strategy without rewriting the client"],
         family: ["A UI needs matching buttons and checkboxes", "The platform choice selects both products", "An abstract factory keeps the product family compatible"],
         default: ["A list default is created at function definition", "Calls append through the same default object", "Use None and create a fresh list per call"],
         closure: ["Loop variable i reaches its final value", "Each lambda reads the captured name when called", "Capture each value with lambda i=i: i"],
       },
     };
-    if (!data[topic] || !data[topic][choice]) throw new RangeError("unknown OOP trace");
+    if (!Object.hasOwn(data, topic) || !Object.hasOwn(data[topic], choice)) throw new RangeError("unknown OOP trace");
     return data[topic][choice];
   }
   const api = { trace };

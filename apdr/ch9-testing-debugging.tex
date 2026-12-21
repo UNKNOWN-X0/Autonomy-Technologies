@@ -185,14 +185,17 @@ Rests on: an internal assumption.
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{9\baselineskip}
+\Needspace{10\baselineskip}
 \section{9.1 Defensive programming}
 
-\Needspace{6\baselineskip}
+\Needspace{7\baselineskip}
 \begin{plainbox}\textbf{In plain words:} make assumptions visible and each program part small enough to test.\end{plainbox}
 
-\Needspace{10\baselineskip}
-A function contract states acceptable inputs and promised output. Modularity makes parts testable in isolation. Remove syntax and static errors first, then compare chosen input/output pairs with the specification.
+\Needspace{11\baselineskip}
+A function contract states acceptable inputs and promised output. Modularity makes parts testable in isolation. Document the constraints on each module (what input and output you expect) and the assumptions behind the design. Remove syntax and static semantic errors first, then compare chosen input/output pairs with the specification.
+
+\Needspace{12\baselineskip}
+The lecture's soup analogy sorts the three activities. Checking the soup for bugs is \textbf{testing}: compare input/output pairs with the specification (“it’s not working”). Keeping the lid closed is \textbf{defensive programming}: write specifications, modularize, check conditions with assertions. Eliminating the source of the bugs is \textbf{debugging}: study the events that led to the error (“why is it not working?”).
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} absolute value contract}
 \Needspace{5\baselineskip}
@@ -235,8 +238,8 @@ A function contract states acceptable inputs and promised output. Modularity mak
 \item \textbf{Integration:} check the combined program.
 \end{itemize}
 
-\Needspace{5\baselineskip}
-For each input, record an expected result before execution. Integration-only testing makes failures harder to localize.
+\Needspace{7\baselineskip}
+For each input, record an expected result before execution, so you need an input set and, for each input, its expected output. Integration-only testing makes failures harder to localize. The lecture warns that people tend to rush into integration testing; write, test and debug each function first, then integrate.
 
 \Needspace{4\baselineskip}
 \Needspace{4\baselineskip}
@@ -257,14 +260,14 @@ For each input, record an expected result before execution. Integration-only tes
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{8\baselineskip}
+\Needspace{11\baselineskip}
 \section{9.3 Black-box testing}
 
-\Needspace{5\baselineskip}
+\Needspace{8\baselineskip}
 \begin{plainbox}\textbf{In plain words:} choose cases from the specification without looking at implementation.\end{plainbox}
 
-\Needspace{10\baselineskip}
-Partition inputs into natural classes and test boundaries: empty/singleton, small/large, and either side of a decision. A square-root function might promise x\ensuremath{\geq}0, ε\ensuremath{>}0 and x\ensuremath{-}ε\ensuremath{\leq}r²\ensuremath{\leq}x+ε.
+\Needspace{13\baselineskip}
+Partition inputs into natural classes and test boundaries: empty/singleton, small/large, and either side of a decision. A square-root function might promise x\ensuremath{\geq}0, ε\ensuremath{>}0 and x\ensuremath{-}ε\ensuremath{\leq}r²\ensuremath{\leq}x+ε. Black-box tests are designed without reading the code, so they survive a change of implementation. If a problem has no natural partitions, random testing is possible: the more tests pass, the likelier the code is right, but black-box and glass-box testing are better options.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} square-root cases}
 \Needspace{8\baselineskip}
@@ -273,7 +276,7 @@ Partition inputs into natural classes and test boundaries: empty/singleton, smal
 \item (25, 0.0001) checks a perfect square.
 \item (0.05, 0.0001) checks values below one.
 \item (2, 0.0001) checks an irrational root against tolerance.
-\item Very small and large values probe extremes.
+\item Extremes pair x = 2, 2\textsuperscript{\ensuremath{-}64} or 2\textsuperscript{64} with ε = 2\textsuperscript{\ensuremath{-}64} or 2\textsuperscript{64}, for example (2, 2\textsuperscript{\ensuremath{-}64}) and (2\textsuperscript{64}, 2\textsuperscript{64}).
 \end{enumerate}
 \end{workedbox}
 
@@ -307,8 +310,8 @@ Partition inputs into natural classes and test boundaries: empty/singleton, smal
 {\small Pair path checks with boundary cases from the specification.}
 \end{equationcard}
 
-\Needspace{10\baselineskip}
-Path-complete testing attempts every path, but loops have many lengths and coverage does not prove correctness. For faulty code \texttt{if x \ensuremath{<} -1: return -x}, tests 2 and \ensuremath{-}2 cover both branches, yet \ensuremath{-}1 returns \ensuremath{-}1, contrary to the absolute-value contract.
+\Needspace{12\baselineskip}
+Path-complete testing attempts every path, but loops can run arbitrarily many times, paths can be missed, and coverage does not prove correctness. The lecture lists branches, \texttt{for} loops and \texttt{while} loops as the places to design cases (it gives no further detail; zero, one and several iterations are the usual loop cases). For faulty code \texttt{if x \ensuremath{<} -1: return -x}, tests 2 and \ensuremath{-}2 cover both branches, yet \ensuremath{-}1 returns \ensuremath{-}1, contrary to the absolute-value contract.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} coverage blind spot}
 \Needspace{7\baselineskip}
@@ -350,8 +353,11 @@ Path-complete testing attempts every path, but loops have many lengths and cover
 {\small Change one cause at a time.}
 \end{equationcard}
 
-\Needspace{11\baselineskip}
-Observe evidence, form a hypothesis, and repeat a small experiment. Use a simple failing input. Print function entry, parameters and results. With bisection, inspect midway through a long calculation, then focus on the half containing the first divergence.
+\Needspace{13\baselineskip}
+Debugging has a steep learning curve and the goal is a bug-free program; the tools are the IDE, the print statement and a systematic mind. Study the program code, and do not ask what is wrong: ask how you got the unexpected result, and whether it is part of a family of failures. Treat it as the scientific method: study the available data, form a hypothesis, run repeatable experiments. Use a simple failing input. Print function entry, parameters and results. With bisection, inspect midway through a long calculation, then focus on the half containing the first divergence.
+
+\Needspace{12\baselineskip}
+Do: write a function, test it and debug it, then run integration tests. When you change code, remember where the bug was, back up the code, write the potential bug down in a comment, test, and compare the new version with the old. Do not write, test and debug the entire program at once, do not forget which change you made, and do not panic.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} find a wrong total}
 \Needspace{8\baselineskip}
@@ -394,17 +400,22 @@ Observe evidence, form a hypothesis, and repeat a small experiment. Use a simple
 {\small Otherwise the exception propagates.}
 \end{equationcard}
 
-\Needspace{8\baselineskip}
+\Needspace{12\baselineskip}
 \begin{itemize}
-\item \texttt{IndexError}: index outside a sequence.
-\item \texttt{NameError}: a name is not defined.
-\item \texttt{TypeError}: an operation received an inappropriate type.
+\item \texttt{IndexError}: index outside a sequence, such as \texttt{[1,2,3][4]}.
+\item \texttt{NameError}: a name is not defined, such as a bare \texttt{a}.
+\item \texttt{TypeError}: an operation received an inappropriate type, such as \texttt{int([1,2,3])} or \texttt{'3'/4}.
 \item \texttt{ValueError}: a suitable type carries an invalid value.
 \item \texttt{AttributeError}: an attribute lookup failed.
+\item \texttt{SyntaxError}: Python cannot parse the program, for example an unclosed parenthesis in \texttt{len([1,2,3]}.
+\item \texttt{IOError}: the input/output system reports a malfunction, such as a missing file.
 \end{itemize}
 
-\Needspace{9\baselineskip}
-A \texttt{try} body runs until an exception; a matching specific \texttt{except} handles it. Unmatched exceptions propagate.
+\Needspace{10\baselineskip}
+These messages are the easy bugs, because Python names the line. Logic errors are hard: think before writing new code, draw pictures, take a break, and explain the code to someone else or to a rubber duck.
+
+\Needspace{12\baselineskip}
+A \texttt{try} body runs until an exception; a matching specific \texttt{except} handles it. Unmatched exceptions propagate. A bare \texttt{except:} catches everything (the lecture’s first example prints one message for any bad input); several \texttt{except} clauses, one per exception type with a bare one last, give a separate response to each. After the handlers, \texttt{else} runs when the \texttt{try} body finished without an exception.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} safe conversion}
 \texttt{try: int(text)} may raise \texttt{ValueError}; \texttt{except ValueError} can report a correction, and \texttt{else} runs only after success. Keep try narrow so unrelated errors remain visible.
@@ -440,14 +451,18 @@ A \texttt{try} body runs until an exception; a matching specific \texttt{except}
 {\small Otherwise raise or re-raise a descriptive exception.}
 \end{equationcard}
 
-\Needspace{12\baselineskip}
-Raise a descriptive exception if a function cannot meet its contract. Avoid magic error values that resemble valid results. A handler may notify, stop, apply a documented default, or re-raise. For empty grades, choose whether to reject or define a default average. Finally runs after success or failure, making it suitable for cleanup.
+\Needspace{14\baselineskip}
+Raise a descriptive exception if a function cannot meet its contract. Avoid magic error values that resemble valid results. A handler may notify, stop, apply a documented default, or re-raise. For empty grades, choose whether to reject or define a default average. \texttt{finally} always runs after the \texttt{try}, \texttt{else} and \texttt{except} bodies, even if they raised another error or executed \texttt{break}, \texttt{continue} or \texttt{return}, which makes it suitable for cleanup such as closing a file.
+
+\Needspace{16\baselineskip}
+When an error occurs there are three choices. Failing silently (substituting a default or carrying on) is a bad idea because the user gets no warning. Returning an error value forces every caller to check a special value and raises the question of which value to choose. Stopping and signalling is the third: \texttt{raise ValueError("something is wrong")}, so a function that cannot produce a result consistent with its specification raises instead of returning a special value. In the lecture’s \texttt{get\_ratios(L1, L2)}, a zero divisor appends \texttt{float('nan')}, any other failure re-raises a \texttt{ValueError}, and \texttt{[12,32,3,4]} with \texttt{[2,3,0,5]} gives \texttt{[6.0, 10.67, nan, 0.8]}.
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} empty grades}
-\Needspace{5\baselineskip}
+\Needspace{8\baselineskip}
 \begin{enumerate}
 \item sum(grades)/len(grades) raises ZeroDivisionError for an empty list.
-\item One policy rejects the list; another defines an average of 0.0.
+\item Policy 1, flag it: catch ZeroDivisionError and print a warning. The function then returns \texttt{None} for the empty list, because the \texttt{except} body returns nothing.
+\item Policy 2, change the policy: print the warning and \texttt{return 0.0}, so the empty list averages 0.0.
 \item Document the choice so callers do not treat a default as measured data.
 \end{enumerate}
 \end{workedbox}
@@ -482,8 +497,11 @@ Raise a descriptive exception if a function cannot meet its contract. Avoid magi
 {\small Checks an internal assumption during development.}
 \end{equationcard}
 
-\Needspace{6\baselineskip}
+\Needspace{10\baselineskip}
 \texttt{assert len(grades) \ensuremath{>} 0} raises AssertionError when false in a normal run. Assertions can check invariants and expected internal results during development. They supplement testing.
+
+\Needspace{10\baselineskip}
+Assertions do not let the programmer control the response; they halt execution whenever an expected condition is not met. That makes them a good fit for defensive programming: spot a bug as soon as it is introduced and make clear where it happened. Use them to check argument types or values, invariants of data structures, constraints on return values, and violations of a procedure’s constraints (for example no duplicates in a list). For bad input from users, the lecture says to raise exceptions instead.
 
 \Needspace{10\baselineskip}
 Python may omit assertions under optimization (\texttt{-O}). Do not use them for required behavior or user-input validation; validate external data explicitly.
@@ -635,9 +653,8 @@ A class report computes each student's average. Choose behavior for empty grade 
 
 \Needspace{7\baselineskip}
 \begin{itemize}
-\item Slides 21–22 use bare except before recommending specific handlers. This guide uses the specific form to keep unrelated failures visible.
-\item Slide 33 shows assert as input validation. Python may remove assert with \texttt{-O}; explicitly validate user input.
-\item Slide 24 lists silent failure but warns against it; an unexplained default can hide an error.
+\item \textbf{Error:} Slides 30 and 31 print the averages 15.41666666, 13.83333334 and 17.5 for the grades [10.0, 5.0, 85.0], [10.0, 8.0, 74.0] and [8.0, 10.0, 96.0]. The \texttt{sum(grades)/len(grades)} shown there gives 33.33, 30.67 and 38.0 when run, so the printed averages do not come from that code.
+\item \textbf{Error:} Slide 29 quotes \texttt{ZeroDivisionError: float division by zero} for \texttt{sum([])/len([])}. Here \texttt{sum([])} is the integer 0, so Python 3 reports \texttt{division by zero}; the exception type is unchanged.
 \end{itemize}
 \end{keepsection}
 

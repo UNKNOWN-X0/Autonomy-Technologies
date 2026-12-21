@@ -55,20 +55,25 @@
     if (phase > 0.82) text(svg, "supremum = √2 (not a rational member)", 240, 235, 19, tok("--act"), "middle", 800);
     if (said) text(svg, said, 240, 280, 14, tok("--muted"), "middle");
   }
-  function distanceDraw(svg, center, radius, phase, said) {
-    reset(svg, "Number line showing the interval of points within a chosen distance from the center");
-    var x = function (v) { return 44 + (v + 5) * 39; }, y = 164, lo = center - radius, hi = center + radius;
+  // kind: "closed" for |x−a|≤r (filled ends), "open" for |x−a|<r (hollow ends), "outside" for |x−a|≥r (the two outer rays).
+  function distanceDraw(svg, center, radius, phase, said, kind) {
+    reset(svg, "Number line showing the points within, or beyond, a chosen distance from the center");
+    var x = function (v) { return 44 + (v + 5) * 39; }, y = 164, lo = center - radius, hi = center + radius, k = kind || "closed";
+    function n(v) { return String(Number(v.toFixed(12))).replace("-", "−"); }
     line(svg, 44, y, 434, y, tok("--line"), 3);
-    for (var v = -5; v <= 5; v++) { line(svg, x(v), y - 6, x(v), y + 6, tok("--line"), 1); text(svg, String(v), x(v), y + 26, 13, tok("--muted"), "middle"); }
-    if (phase > 0.05) line(svg, x(Math.max(-5, lo)), y, x(Math.min(5, hi)), y, tok("--course"), 14);
-    if (phase > 0.32) {
-      [lo, hi].forEach(function (v) { node("circle", { cx: x(v), cy: y, r: 8, fill: tok("--paper"), stroke: tok("--course"), "stroke-width": 4 }, svg); });
-      node("circle", { cx: x(center), cy: y, r: 7, fill: tok("--fau-mark") }, svg);
-      text(svg, "a = " + center, x(center), 111, 15, tok("--ink"), "middle", 700);
-      text(svg, "a−r = " + lo, x(lo), 202, 14, tok("--ink"), "middle");
-      text(svg, "a+r = " + hi, x(hi), 202, 14, tok("--ink"), "middle");
+    for (var v = -5; v <= 5; v++) { line(svg, x(v), y - 6, x(v), y + 6, tok("--line"), 1); text(svg, v < 0 ? "−" + -v : String(v), x(v), y + 26, 13, tok("--muted"), "middle"); }
+    if (phase > 0.05) {
+      if (k === "outside") { line(svg, x(-5), y, x(Math.max(-5, lo)), y, tok("--course"), 14); line(svg, x(Math.min(5, hi)), y, x(5), y, tok("--course"), 14); }
+      else line(svg, x(Math.max(-5, lo)), y, x(Math.min(5, hi)), y, tok("--course"), 14);
     }
-    if (phase > 0.75) text(svg, "|x−a| ≤ r  ⇔  " + lo + " ≤ x ≤ " + hi, 240, 244, 18, tok("--act"), "middle", 800);
+    if (phase > 0.32) {
+      [lo, hi].forEach(function (v) { node("circle", { cx: x(v), cy: y, r: 8, fill: k === "open" ? tok("--paper") : tok("--course"), stroke: tok("--course"), "stroke-width": 4 }, svg); });
+      node("circle", { cx: x(center), cy: y, r: 7, fill: tok("--fau-mark") }, svg);
+      text(svg, "a = " + n(center), x(center), 111, 15, tok("--ink"), "middle", 700);
+      text(svg, "a−r = " + n(lo), x(lo), 202, 14, tok("--ink"), "middle");
+      text(svg, "a+r = " + n(hi), x(hi), 202, 14, tok("--ink"), "middle");
+    }
+    if (phase > 0.75) text(svg, k === "outside" ? "|x−a| ≥ r  ⇔  x ≤ " + n(lo) + " or x ≥ " + n(hi) : k === "open" ? "|x−a| < r  ⇔  " + n(lo) + " < x < " + n(hi) : "|x−a| ≤ r  ⇔  " + n(lo) + " ≤ x ≤ " + n(hi), 240, 244, 18, tok("--act"), "middle", 800);
     if (said) text(svg, said, 240, 281, 14, tok("--muted"), "middle");
   }
   function squareRootDraw(svg, phase, said) {
@@ -102,7 +107,8 @@
     if (phase > 0.82) text(svg, "Row " + n + ":  " + P.pascalRow(n).join("   "), 240, 266, 19, tok("--act"), "middle", 800);
     if (said) text(svg, said, 240, 294, 14, tok("--muted"), "middle");
   }
-  function inductionDraw(svg, n, phase, said) {
+  // check: also test the formula at n (the sandbox does; the challenges do not)
+  function inductionDraw(svg, n, phase, said, check) {
     reset(svg, "Induction proof illustrated as a starting case followed by a chain of dominoes");
     var y = 108, count = 6, start = 45, gap = 69;
     text(svg, "Start", 45, 44, 14, tok("--muted"));
@@ -115,6 +121,7 @@
     text(svg, "Base case", 45, 206, 14, tok("--ink"));
     text(svg, "Induction step", 246, 206, 14, tok("--ink"));
     if (phase > 0.78) text(svg, "P(n): 1 + ··· + n = n(n+1)/2", 240, 246, 18, tok("--act"), "middle", 800);
+    if (check) { var terms = Array.from({ length: n }, function (_, q) { return q + 1; }); text(svg, "n = " + n + ":  " + terms.join(" + ") + " = " + terms.reduce(function (a, b) { return a + b; }, 0) + "  and  " + n + "·" + (n + 1) + "/2 = " + P.sumFormula(n), 240, 276, 15, tok("--ink"), "middle", 700); }
     if (said) text(svg, said, 240, 282, 14, tok("--muted"), "middle");
   }
   function point(svg, ev) {
@@ -209,8 +216,8 @@
     distance: [
       challenge("distance-interval", "Solve |x−2|≤3 as an interval.", [["-1to5", "−1≤x≤5"], ["2to5", "2≤x≤5"], ["-3to3", "−3≤x≤3"]], "-1to5", "2.3", "Distance interval", "A point within 3 units of 2 lies from 2−3 to 2+3, including both endpoints: [−1,5]. Absolute value is distance, so the center shifts both endpoints.", function (s, p) { distanceDraw(s, 2, 3, p); }),
       challenge("absolute-square-root", "For x=−4, what is √(x²)?", [["minus4", "−4"], ["4", "4"], ["16", "16"]], "4", "2.3", "Square root of a square", "The principal square root is non-negative, so √(x²)=|x|=4. The identity √(x²)=x fails for negative x.", squareRootDraw),
-      challenge("absolute-strict", "What does |x−1|<2 give?", [["open", "−1<x<3"], ["closed", "−1≤x≤3"], ["outside", "x<−1 or x>3"]], "open", "2.3", "Strict distance bound", "A strict distance less than 2 excludes the endpoints 1−2 and 1+2. Replacing < with ≤ would include both boundary points.", function (s, p) { distanceDraw(s, 1, 2, p); }),
-      challenge("absolute-outside", "Which condition describes points at least 2 units from 0?", [["middle", "−2≤x≤2"], ["outside", "x≤−2 or x≥2"], ["positive", "x≥2 only"]], "outside", "2.3", "Absolute value outside", "|x|≥2 means x is at least 2 units away from zero in either direction. It is the union of two rays, not the interval between −2 and 2.", function (s, p) { distanceDraw(s, 0, 2, p); }),
+      challenge("absolute-strict", "What does |x−1|<2 give?", [["open", "−1<x<3"], ["closed", "−1≤x≤3"], ["outside", "x<−1 or x>3"]], "open", "2.3", "Strict distance bound", "A strict distance less than 2 excludes the endpoints 1−2 and 1+2. Replacing < with ≤ would include both boundary points.", function (s, p) { distanceDraw(s, 1, 2, p, null, "open"); }),
+      challenge("absolute-outside", "Which condition describes points at least 2 units from 0?", [["middle", "−2≤x≤2"], ["outside", "x≤−2 or x≥2"], ["positive", "x≥2 only"]], "outside", "2.3", "Absolute value outside", "|x|≥2 means x is at least 2 units away from zero in either direction. It is the union of two rays, not the interval between −2 and 2.", function (s, p) { distanceDraw(s, 0, 2, p, null, "outside"); }),
     ],
     binomial: [
       challenge("choose-five-two", "How many 2-element subsets can be chosen from 5 distinct elements?", [["20", "20"], ["10", "10"], ["25", "25"]], "10", "2.4", "Choose 2 from 5", "Order does not matter, so C(5,2)=5!/(2!3!)=10. The 20 counts the two orders of each selection.", function (s, p) { pascalDraw(s, 5, p); }),
@@ -294,7 +301,7 @@
         else if (id === "bounds") boundsDraw(visual, +control.value, 1);
         else if (id === "distance") distanceDraw(visual, +root.querySelector("[data-control='center']").value, +root.querySelector("[data-control='radius']").value, 1);
         else if (id === "binomial") pascalDraw(visual, +control.value, 1);
-        else inductionDraw(visual, +control.value, 1);
+        else inductionDraw(visual, +control.value, 1, null, true);
       }
       // The sandbox is driven by the labelled controls under the stage; the unlabelled slider strip that used to sit
       // on top of the drawing duplicated them and covered the Pascal caption, so it is no longer drawn.
@@ -307,7 +314,7 @@
     }
     function wrap(ch) {
       var said = null;
-      function draw(phase) { ch.draw(visual, phase, said); }
+      function draw(phase) { ch.draw(visual, phase, said); guess(visual, said); }
       return Object.assign({}, ch, {
         stage: function () { said = null; draw(0); },
         preview: function (choice) { said = ch.options.filter(function (o) { return o[0] === choice; })[0][1]; draw(0); },

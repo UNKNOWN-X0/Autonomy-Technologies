@@ -8,7 +8,7 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-Nothing in progress: both open directions wait for course material.
+**APDR: Lectures 12–18** (stated 2026-12-15, [#81](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/81)). The Lecture 12 guide is written and fact-checked on its branch and waits for its lab. *Done when* each new lecture has a guide and a lab checked against its deck, with a hub row.
 
 ## Next
 

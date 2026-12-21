@@ -32,14 +32,14 @@
     if (a === 0) return (b < 0 ? "−" : "") + bi;
     return num(a) + (b < 0 ? " − " : " + ") + bi;
   }
-  // an angle as a multiple of π with denominator 12 or smaller (“5π/4”, “π”, “0”); falls back to radians
-  function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+  // an angle as a multiple of π with the smallest denominator up to 16 (2π/5, 3π/4, …); a decimal in radians otherwise
   function ang(phi) {
-    var n = Math.round(phi / PI * 12);
-    if (Math.abs(n * PI / 12 - phi) > 1e-9) return num(phi) + " rad";
-    if (n === 0) return "0";
-    var g = gcd(Math.abs(n), 12), p = n / g, q = 12 / g, sign = p < 0 ? "−" : "", top = Math.abs(p) === 1 ? "π" : Math.abs(p) + "π";
-    return sign + top + (q === 1 ? "" : "/" + q);
+    if (Math.abs(phi) < 1e-9) return "0";
+    for (var q = 1; q <= 16; q++) {
+      var p = Math.round(phi / PI * q);
+      if (p !== 0 && Math.abs(p * PI / q - phi) < 1e-9) return (p < 0 ? "−" : "") + (Math.abs(p) === 1 ? "π" : Math.abs(p) + "π") + (q === 1 ? "" : "/" + q);
+    }
+    return num(phi) + " rad";
   }
 
   // ---- the shared stage: a Gaussian plane with given points, animated results, an optional circle and polygon
@@ -302,7 +302,9 @@
       if (!(isFinite(x) && isFinite(y))) return say("Type a number for x and for y, for example 0.5 and 2.");
       var zz = [x, y], f = val("fn");
       if (f === "ln" && x === 0 && y === 0) return say("ln 0 is not defined: z must not be 0.");
-      var outz = f === "exp" ? P.exp(zz) : P.log(zz), far2 = Math.max(P.abs(zz), P.abs(outz), 1);
+      var outz = f === "exp" ? P.exp(zz) : P.log(zz);
+      if (!(isFinite(outz[0]) && isFinite(outz[1]))) return say("e^z is too large to draw: choose a smaller x.");
+      var far2 = Math.max(P.abs(zz), P.abs(outz), 1);
       plane(visual, { given: pts([[zz, "z = " + cfmt(zz)]]), result: pts([[outz, (f === "exp" ? "e^z = " : "ln z = ") + cfmt(outz)]]), circle: f === "exp" ? P.abs(outz) : null,
         note: f === "exp" ? "|e^z| = e^x = " + num(Math.exp(x)) + ", angle y" : "ln|z| = " + num(outz[0]) + ", angle " + num(outz[1]) + " rad", scale: Math.max(8, Math.min(56, 120 / far2)) }, 1);
     }

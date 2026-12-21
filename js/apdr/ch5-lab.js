@@ -64,7 +64,7 @@
     ["Big endian","Store 0x54BCFE30 at increasing addresses in big-endian order.",[["54","54 BC FE 30"],["30","30 FE BC 54"]],"54","Big-endian order stores the most significant byte at the lowest address.","MSB first",["54","BC","FE","30"]],
     ["Little endian","Store 0x54BCFE30 at increasing addresses in little-endian order.",[["54","54 BC FE 30"],["30","30 FE BC 54"]],"30","Little-endian order stores the least significant byte first.","LSB first",["30","FE","BC","54"]],
     ["Single byte","Does endianness reverse the characters in a single-byte ASCII string?",[["yes","Yes"],["no","No"]],"no","Endianness changes byte order inside multi-byte values, not the order of single-byte characters.","Byte sequence",["C","A","T"]],
-    ["Aligned access","A four-byte value begins at address 8. Which address is aligned to four bytes?",[["8","8"],["10","10"],["11","11"]],"8","An address divisible by the access size (4) is aligned; 8 mod 4 is zero.","Alignment",["8","9","10","11"]]
+    ["Aligned access","Which start address is aligned for a four-byte value?",[["8","8"],["10","10"],["11","11"]],"8","An address divisible by the access size (4) is aligned; 8 mod 4 is zero.","Alignment",["8","9","10","11"]]
   ]),function(f){return {hex:f.querySelector("[data-hex]").value,order:f.querySelector("[data-order]").value};},function(s){return P.endianBytes(s.hex,s.order).join(" ");});
   mount("modules","5.4 Build a memory module",{nodes:["Chips","Module width","Module rows","Capacity"]},specs("5.4",[
     ["Chip width","How many 8-bit chips in parallel make a 32-bit row?",[["2","2 chips"],["4","4 chips"],["8","8 chips"]],"4","Four 8-bit chips supply 32 bits per row.","Width in parallel",["8 bits","8 bits","8 bits","8 bits"]],

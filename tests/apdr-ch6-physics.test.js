@@ -89,3 +89,29 @@ test("every trace step points at a real line of its code", () => {
     for (const s of r.steps) assert.ok(s.line >= 0 && s.line < r.code.length, r.code[0]);
   }
 });
+
+test("Python indexes Unicode code points and slices empty strings", () => {
+  assert.equal(P.pyIndex("a😀b", -2), "😀");
+  assert.equal(P.pySlice("a😀b", null, null, -1), "b😀a");
+  assert.equal(P.pySlice("", null, null, -1), "");
+  assert.throws(() => P.pyIndex("", 0), /IndexError/);
+});
+
+test("division and modulo match Python for zero divisors and already-overflowed floats", () => {
+  assert.throws(() => P.floorDiv(3, 0), /ZeroDivisionError/);
+  assert.throws(() => P.pyMod(3, 0), /ZeroDivisionError/);
+  assert.equal(ev("(10.0 ** 308 * 10.0) % 2"), "nan");
+  assert.equal(ev("(10.0 ** 308 * 10.0) // 2"), "nan");
+  assert.equal(ev("10 ** -5"), "1e-05");
+  assert.equal(ev("(-1.0) ** (10.0 ** 308 * 10)"), "1.0");
+  assert.equal(ev("0.0 ** (-(10.0 ** 308 * 10))"), "inf");
+  assert.equal(ev("(-(10.0 ** 308 * 10)) ** 0.5"), "inf");
+});
+
+test("an empty range leaves an outside loop-variable read undefined", () => {
+  assert.deepEqual(P.range(0), []);
+  assert.deepEqual(P.traceSumLoop(3, 1, 1, "none").output, ["0"]);
+  const r = P.traceFirstSquare(0, 20);
+  assert.deepEqual(r.output, []);
+  assert.equal(r.error, "NameError: name 'i' is not defined");
+});

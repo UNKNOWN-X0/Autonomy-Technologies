@@ -107,6 +107,36 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.02em"
     fontFeature: "tnum"
+  subject:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  chapter-name:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.1rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  code-sign-header:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.15rem"
+    fontWeight: 800
+    lineHeight: 1
+  label-strong:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1
+  caption:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "0.85rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  diagram-label:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1
   code:
     fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace"
     fontSize: "0.9rem"
@@ -316,6 +346,8 @@ Dark mode follows `prefers-color-scheme` and can be forced with `data-theme`. Th
 - **Label** (700, 0.95rem, line-height 1): buttons, home links, the answer-key summary, the sign header course line. Semester jump labels use 700 at 1rem. Contents rail links use 500 at 0.95rem.
 - **Chip** (600, 0.9rem, line-height 1): course-part chips.
 - **Code sign** (800, 0.95rem, tracking 0.01em): the short subject codes inside code squares ("APDR", "MEI", "EEI", "MATLAB"); 1.1rem in hub subject rows, 1.15rem inside sign headers.
+- **Caption** (400 to 700, 0.85rem): small helper text under controls, fold names, compact buttons, the footer credit and figure captions on the hub, and table header labels.
+- **Diagram label** (500, 12px in SVG units; 600 14px for the larger labels): text inside study-guide and lab diagrams, which scale with their picture.
 - **Numeral** (800, 1.85rem, tabular): the gap value on review rows ("due", "in 30 d", "3 d"). Semester and loop numbers are 800 at 1.2 to 1.3rem. Tabular figures are used wherever numbers stack: gap values, tick counts, module numbers, chapter numbers and table cells.
 
 ### Named Rules

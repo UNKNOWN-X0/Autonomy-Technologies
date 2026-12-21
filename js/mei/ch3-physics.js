@@ -47,6 +47,8 @@
   function cartesianToPolar(x, y) {
     var r = Math.hypot(x, y), phi = Math.atan2(y, x);
     if (phi < 0) phi += 2 * Math.PI;
+    if (phi >= 2 * Math.PI) phi = 0; // a tiny negative y rounds up to 2π; the notes' interval is [0, 2π)
+    phi += 0; // turns −0 into 0
     return { r: r, phi: r === 0 ? null : phi };
   }
   var api = { mapping: mapping, discriminant: discriminant, roots: roots, inverseAffine: inverseAffine, inverseSquare: inverseSquare,
