@@ -49,17 +49,18 @@
       var shown=Math.max(1,Math.ceil(state.rows.length*state.progress));
       ctx.font="600 14px ui-monospace, monospace";ctx.fillStyle=css.getPropertyValue("--ink").trim()||"#10243d";
       state.rows.slice(0,shown).forEach(function(x,i){ctx.fillText(x,18,32+i*30,w-36);});
-      if(state.result){ctx.font="700 15px sans-serif";ctx.fillStyle=css.getPropertyValue("--act").trim()||"#04316a";ctx.fillText(state.result,18,h-24,w-36);}
+      if(state.result){ctx.font="700 15px sans-serif";ctx.fillStyle=css.getPropertyValue("--act").trim()||"#04316a";ctx.fillText(state.result,18,h-48,w-36);}
     }
     function make(row,i) {
       var answer=row[2], wrong1=row[3], wrong2=row[4], why=row[5].replace(/&/g,"&amp;").replace(/</g,"&lt;");
       var refs={contract:"9.2",blackbox:"9.3",glassbox:"9.4",debug:"9.5",exceptions:"9.6",assertions:"9.8"};
       var choices=[[answer,answer],[wrong1,wrong1],[wrong2,wrong2]]; choices=choices.slice(i%3).concat(choices.slice(0,i%3));
-      return {id:id+"-"+(i+1),short:row[0],ref:row[6]||refs[id],prompt:row[1],answer:answer,options:choices,why:"<p>"+why+"</p>",stage:function(){state.rows=["Question: "+row[1],"Reason: "+row[5]];state.progress=0;state.result="Answer: "+answer;paint();},preview:function(){},reveal:function(){return Lab.tween(700,function(t){state.progress=t;paint();});}};
+      return {id:id+"-"+(i+1),short:row[0],ref:row[6]||refs[id],prompt:row[1],answer:answer,options:choices,why:"<p>"+why+"</p>",stage:function(){state.rows=["Question: "+row[1]];state.progress=1;state.result="";paint();},preview:function(){},reveal:function(){state.rows=["Question: "+row[1],"Reason: "+row[5]];state.progress=0;state.result="Answer: "+answer;return Lab.tween(700,function(t){state.progress=t;paint();});}};
     }
     var challenges=content[id].map(make);
-    Lab.experiment({id:id,title:section.querySelector("h2").textContent,card:section.querySelector(".challenge"),challenges:challenges,setup:function(c){c.stage();},sandbox:function(){var v=form.querySelector("[data-f]").value.trim();state.rows=["Explore: "+(v||"enter a value"),"Choose a contract, then check its expected behavior."];state.progress=1;state.result="Explore freely";if(msg)msg.textContent=v?"":"Enter a short case to explore.";paint();},lock:function(on){form.querySelectorAll("input,select,button").forEach(function(el){el.disabled=on;});}});
-    form.addEventListener("input",function(){if(!section.querySelector(".challenge .ch-go")){var v=form.querySelector("[data-f]").value.trim();state.rows=["Explore: "+(v||"enter a value"),"Choose a contract, then check its expected behavior."];state.progress=1;state.result="Explore freely";if(msg)msg.textContent=v?"":"Enter a short case to explore.";paint();}});
+    function calculate(){var r=APDR9.analyze(id,form.querySelector("[data-f]").value);state.rows=r.error?[r.error]:r.lines;state.progress=1;state.result=r.error?"Fix the input to see the result":"Computed from the typed case";if(msg)msg.textContent=r.error||"Live result computed from your case.";paint();}
+    Lab.experiment({id:id,title:section.querySelector("h2").textContent,card:section.querySelector(".challenge"),challenges:challenges,setup:function(c){c.stage();},sandbox:calculate,lock:function(on){form.querySelectorAll("input,select,button").forEach(function(el){el.disabled=on;});}});
+    ["input","change"].forEach(function(ev){form.addEventListener(ev,function(){if(!section.querySelector(".challenge .ch-go"))calculate();});});form.addEventListener("submit",function(e){e.preventDefault();});
     state.rows=["Choose an answer, then reveal the reasoning."];paint();
   }
   experimentIds.forEach(mount);
