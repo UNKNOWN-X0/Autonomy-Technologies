@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#04316A"><meta name="description" content="APDR Chapter 12 guide to timing, counting operations, Big O, and the growth of linear and quadratic algorithms."><title>Program efficiency 1 · APDR Chapter 12</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="From Fundamentals to AI Apocalypse" />
+    <meta property="og:title" content="Program efficiency 1 · APDR Chapter 12" />
+    <meta property="og:description" content="APDR Chapter 12 guide to timing, counting operations, Big O, and the growth of linear and quadratic algorithms." />
+    <meta property="og:url" content="https://unknown-x0.github.io/Autonomy-Technologies/apdr/ch12-program-efficiency.html" />
+    <meta property="og:image" content="https://unknown-x0.github.io/Autonomy-Technologies/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="From Fundamentals to AI Apocalypse: study guides, labs and worked solutions for Autonomy Technologies at FAU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="../manifest.webmanifest" /><link rel="stylesheet" href="../css/system.css"><script src="../js/settings.js"></script><script src="../js/progress.js"></script><link rel="stylesheet" href="../css/guide.css"></head>
+<body class="s-apdr-1" data-key="apdr1-ch12e">
+<div class="wrap">
+  <nav class="toc" aria-label="Guide contents">
+    <a class="brand" href="../index.html"><span>From Fundamentals to AI Apocalypse</span></a>
+    <a class="home" href="../index.html">All semesters</a>
+    <nav class="chapter-switch" aria-label="Chapter 12"><a aria-current="page" href="ch12-program-efficiency.html">Guide</a><a href="ch12-program-efficiency-lab.html">Lab</a></nav>
+    <details class="mobile-toc">
+      <summary>Jump to a section</summary>
+      <ol>
+      <li><a href="#plan">Study plan</a></li>
+      <li><a href="#sec-121">12.1 Measuring efficiency</a></li>
+      <li><a href="#sec-122">12.2 Input size and cases</a></li>
+      <li><a href="#sec-123">12.3 Orders of growth and Big O</a></li>
+      <li><a href="#sec-124">12.4 Combining costs</a></li>
+      <li><a href="#sec-125">12.5 Complexity classes</a></li>
+      <li><a href="#sec-126">12.6 Linear algorithms</a></li>
+      <li><a href="#sec-127">12.7 Nested loops and subsets</a></li>
+      <li><a href="#sec-128">12.8 Upper, lower and tight bounds</a></li>
+      <li><a href="#formula-map">Decision map</a></li>
+      <li><a href="#derivations">Derive cold</a></li>
+      <li><a href="#explain">Explain</a></li>
+      <li><a href="#practice">Practice</a></li>
+      <li><a href="#exam">Exam</a></li>
+      <li><a href="#slips">Slips</a></li>
+      <li><a href="#checklist">Self-check</a></li>
+      </ol>
+    </details>
+    <ol>
+      <li><a href="#plan">Study plan</a></li>
+      <li class="toc-group" aria-hidden="true">Topics</li>
+      <li><a href="#sec-121">12.1 Measuring efficiency</a></li>
+      <li><a href="#sec-122">12.2 Input size and cases</a></li>
+      <li><a href="#sec-123">12.3 Orders of growth and Big O</a></li>
+      <li><a href="#sec-124">12.4 Combining costs</a></li>
+      <li><a href="#sec-125">12.5 Complexity classes</a></li>
+      <li><a href="#sec-126">12.6 Linear algorithms</a></li>
+      <li><a href="#sec-127">12.7 Nested loops and subsets</a></li>
+      <li><a href="#sec-128">12.8 Upper, lower and tight bounds</a></li>
+      <li class="toc-group" aria-hidden="true">Practise</li>
+      <li><a href="#formula-map">Decision map</a></li>
+      <li><a href="#derivations">Derive cold</a></li>
+      <li><a href="#explain">Explain</a></li>
+      <li><a href="#practice">Practice</a></li>
+      <li><a href="#exam">Exam</a></li>
+      <li><a href="#slips">Slips</a></li>
+      <li><a href="#checklist">Self-check</a></li>
+    </ol>
+  </nav>
+  <main>
+<header class="sign">
+  <span class="code">APDR</span>
+  <h1>Program efficiency 1</h1>
+  <p class="course">Algorithms, Programming, and Data Representation · Module 92313 · Chapter 12</p>
+  <p class="meta" id="review-meta"></p>
+</header>
+<p class="standfirst">Choose what to count, trace how an input changes that count, and use Big O to compare how algorithms scale. Work through linear searches, factorial and a nested subset test.</p>
+<div class="downloads"><p>Take the guide offline</p><a class="btn primary" href="ch12-program-efficiency.pdf" download>Download clean PDF</a><a class="btn" href="ch12-program-efficiency.tex" download>Download LaTeX source (.tex)</a></div>
+
+<section class="cold-start" id="cold-start">
+  <h2>Start from memory</h2>
+  <p>Answer before reading.</p>
+  <ol>
+    <li>What can make the same Python code take different amounts of time?</li>
+    <li>When does an early-return linear search make the fewest comparisons?</li>
+    <li>What part of a step count matters for large inputs?</li>
+    <li>How do you combine the costs of two consecutive loops? What changes if one is inside the other?</li>
+    <li>What does a tight bound say about a cost function?</li>
+  </ol>
+  <details class="answers"><summary>Check your answers</summary><ol>
+    <li>The computer and the input can change the elapsed time. <span class="sec-ref">§12.1</span></li>
+    <li>For a nonempty list, when the first item matches. <span class="sec-ref">§12.2</span></li>
+    <li>The fastest-growing term determines the growth class. <span class="sec-ref">§12.3</span></li>
+    <li>Add consecutive costs. Multiply the outer iteration count by the cost per inner run when that cost is the same each time. <span class="sec-ref">§12.4</span></li>
+    <li>For sufficiently large inputs, positive constant multiples of the same growth function bound the cost above and below. <span class="sec-ref">§12.8</span></li>
+  </ol></details>
+</section>
+<section id="plan">
+  <h2>How to use this guide</h2>
+  <p>Attempt each recall check before opening its answers. For a cost question, write down the input size and the operation you are counting before tracing the code.</p>
+  <ol class="study-plan">
+    <li><strong>Day 0.</strong> Read §§12.1–12.3 and solve practice 1, 2, 4, 9 and 13.</li>
+    <li><strong>Day 1.</strong> Recall the difference between a case and a bound. Read §§12.4–12.5 and try practice 6, 7, 14 and 15.</li>
+    <li><strong>Day 3.</strong> Read §§12.6–12.8. Attempt the remaining mixed practice in order, and mark the answers you guessed.</li>
+    <li><strong>About day 7.</strong> Rebuild the derivations on blank paper and redo the practice you missed.</li>
+    <li><strong>About day 14.</strong> Do both timed problems before opening the worked answers.</li>
+    <li><strong>Before the exam.</strong> Use the self-check and redo a cited problem for each skill you cannot yet demonstrate.</li>
+  </ol>
+  <p class="method"><strong>When stuck:</strong> Trace a tiny input. Mark every comparison or loop body you count, then explain which marks increase as the input grows.</p>
+</section>
+<section id="route">
+  <h2>How the chapter fits together</h2>
+  <div class="cmap" data-cmap>
+    <div class="cm-col"><p class="cm-head"><strong>Measure</strong></p><ul>
+      <li class="cm-node" data-id="count" data-deps="" data-sec="12.1"><p class="cm-title"><strong>Operation count</strong> <span class="sec-ref">§12.1</span></p><p class="cm-formula">fixed steps + repeated steps</p><p class="cm-why">Rests on: a stated convention for which steps count.</p></li>
+    </ul></div>
+    <div class="cm-col"><p class="cm-head"><strong>Define</strong></p><ul>
+      <li class="cm-node" data-id="case" data-deps="count" data-sec="12.2"><p class="cm-title"><strong>Input size and case</strong> <span class="sec-ref">§12.2</span></p><p class="cm-formula">best, average, worst</p><p class="cm-why">Rests on: comparable runs at a fixed size, with a distribution for an average.</p></li>
+      <li class="cm-node" data-id="bound" data-deps="count case" data-sec="12.3"><p class="cm-title"><strong>Asymptotic upper bound</strong> <span class="sec-ref">§12.3</span></p><p class="cm-formula"><var>f</var>(<var>n</var>) ≤ <var>c</var> · <var>g</var>(<var>n</var>)</p><p class="cm-why">Rests on: one cost function and a threshold beyond which the inequality always holds.</p></li>
+    </ul></div>
+    <div class="cm-col"><p class="cm-head"><strong>Derive</strong></p><ul>
+      <li class="cm-node" data-id="combine" data-deps="count bound" data-sec="12.4"><p class="cm-title"><strong>Combined cost</strong> <span class="sec-ref">§12.4</span></p><p class="cm-formula">add sequential costs or count repeated inner work</p><p class="cm-why">Rests on: which blocks execute and how often each is reached.</p></li>
+      <li class="cm-node" data-id="tight" data-deps="case bound" data-sec="12.8"><p class="cm-title"><strong>Tight growth class</strong> <span class="sec-ref">§12.8</span></p><p class="cm-formula">Θ(<var>g</var>(<var>n</var>))</p><p class="cm-why">Rests on: an upper and a lower bound of the same order on the same cost function.</p></li>
+    </ul></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Question</th><th scope="col">Tool</th></tr></thead>
+    <tbody>
+      <tr><td>How many seconds did this run take?</td><td>Subtract two timer readings.</td></tr>
+      <tr><td>How much work can this input trigger?</td><td>Trace the loop and the stopping condition.</td></tr>
+      <tr><td>How does the work scale?</td><td>Choose a case, combine costs and find the dominant term.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sec-121">
+  <h2>12.1 Measuring efficiency</h2>
+  <p class="why">As data sets grow, the algorithm can matter more than the speed of one computer. This lecture focuses on time. Saving precomputed results for later lookup, as with Fibonacci, illustrates the trade-off between time and storage. (Slides 4–12.)</p>
+  <p class="plain"><strong>In plain words:</strong> A stopwatch measures how long one trip through a program takes. An <strong>operation count</strong> tallies selected steps. The <strong>order of growth</strong> describes how that tally changes as the problem gets bigger.</p>
+  <h3>Time one conversion</h3>
+  <div class="eq"><strong>Elapsed time</strong><span class="formula">Δ<var>t</var> = <var>t</var><sub>end</sub> − <var>t</var><sub>start</sub></span><span class="eq-note"><span class="say">Read it as: “elapsed time is the end reading minus the start reading”.</span> Both readings and the difference are in seconds (s).</span></div>
+  <pre class="code-sample"><code>import time
+
+def c_to_f(c):
+    return c * 9 / 5 + 32
+
+t0 = time.time()
+fahrenheit = c_to_f(100000)
+elapsed = time.time() - t0
+print(fahrenheit)
+print(elapsed, "s")</code></pre>
+  <div class="worked"><p class="worked-title">Worked example · separate the result from the timing</p><ol>
+    <li>The call converts 100,000 °C to 180,032 °F. The result is a temperature.</li>
+    <li>Subtract the start reading from the end reading. The second printed value is the elapsed time in seconds and can vary each run.</li>
+    <li>As a check, changing the temperature leaves the three arithmetic operations in the conversion expression the same under the lecture’s counting model.</li>
+  </ol></div>
+  <p>One algorithm can have several implementations. Timing depends on the machine, implementation and input, and one small run cannot tell you how the cost scales. Operation counts still depend on the implementation and on which steps you count, but not on the machine. In the lecture’s model, arithmetic, comparisons, assignment and memory access each take constant work. This is why the factorial examples count each multiplication as one step even as the integers grow.</p>
+
+  <h3>Count the steps of a sum</h3>
+  <pre class="code-sample"><code>def mysum(x):
+    total = 0
+    for i in range(x + 1):
+        total += i
+    return total</code></pre>
+  <div class="eq"><strong>Selected steps in <code>mysum</code></strong><span class="formula">1 + 3 · (<var>x</var> + 1)</span><span class="eq-note"><span class="say">Read it as: “one initialisation plus three steps for each of the x plus one iterations”.</span> For a nonnegative integer <var>x</var>, count loop binding, addition and assignment each iteration. This count excludes range setup and return.</span></div>
+  <div class="worked"><p class="worked-title">Worked example · <code>mysum(3)</code></p><ol>
+    <li><code>range(4)</code> produces 0, 1, 2 and 3. The sum returned is 6.</li>
+    <li>Count one initialisation and four rounds of three steps. That makes 13 selected operations. As a check, the round for zero still adds and assigns.</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> The largest value from <code>range(x + 1)</code> is <var>x</var>. Counting from zero gives one extra iteration.</p>
+  <p class="method"><strong>Near miss:</strong> One timing at one input size answers how long that run took. To study scaling, model how the number of repeated steps changes with the size.</p>
+  <p class="lab-link"><a href="ch12-program-efficiency-lab.html#exp-counting">Try the 12.1 counting work lab</a></p>
+  <div class="recall"><p class="recall-title">Recall · §12.1</p><ol>
+    <li>What do you subtract to get the elapsed time?</li>
+    <li>How many rounds does <code>mysum(0)</code> execute, and how many selected steps does that give?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>Subtract the start reading from the end reading. <span class="sec-ref">§12.1</span></li>
+    <li>One round for zero, so 1 + 3 = 4 selected steps. <span class="sec-ref">§12.1</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-122">
+  <h2>12.2 Input size and cases</h2>
+  <p class="why">The same number of items can give very different costs when a function can return early. (Slides 13–15.)</p>
+  <p class="plain"><strong>In plain words:</strong> When you look for a name on a list, the <strong>input size</strong> is the length of the list. The <strong>best case</strong> finds it immediately and the <strong>worst case</strong> reads the whole list. The <strong>average case</strong> depends on how often you find a name and where it tends to be.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Case</th><th scope="col">Definition at fixed size</th><th scope="col">Equality checks for this search</th></tr></thead>
+    <tbody>
+      <tr><td>Best</td><td>Minimum cost.</td><td>1 for a match at the front.</td></tr>
+      <tr><td>Average</td><td>Expected cost under a stated input distribution.</td><td><span class="frac"><span><var>n</var> + 1</span><span>2</span></span> if every search hits and the first match is equally likely at every position.</td></tr>
+      <tr><td>Worst</td><td>Maximum cost.</td><td><var>n</var> for a miss or a first match at the end.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Here <var>n</var> is <code>len(L)</code> and the table assumes a nonempty list. An empty list needs zero equality checks. For <code>mysum(x)</code> the lecture measures size by the value <var>x</var>. When there are two lists, you may need both lengths.</p>
+  <pre class="code-sample"><code>def search_for_elmt(L, e):
+    for item in L:
+        if item == e:
+            return True
+    return False</code></pre>
+  <div class="worked"><p class="worked-title">Worked example · same length, different visits</p><ol>
+    <li>In <code>[7, 2, 9, 4]</code>, looking for 7 costs one equality check. Looking for 4 or 0 costs four.</li>
+    <li>If a hit is guaranteed and each position is equally likely, add the four costs and divide by four. The mean is 2.5 checks.</li>
+    <li>To derive the general mean from the search trace, pair the first and last costs, the second and second-last, and so on. Each pair averages <span class="frac"><span><var>n</var> + 1</span><span>2</span></span>, and an unpaired middle cost equals that mean. The mean lies between the best and worst counts.</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> Fix the size before comparing the cases. A short list and a long list answer a different question about scaling.</p>
+  <p class="method"><strong>Near miss:</strong> “Half the list on average” needs an assumption. With a target that always misses, the average is the full list length.</p>
+  <p class="lab-link"><a href="ch12-program-efficiency-lab.html#exp-search">Try the 12.2 search cases lab</a></p>
+  <div class="recall"><p class="recall-title">Recall · §12.2</p><ol>
+    <li>Which successful search ties the cost of a miss?</li>
+    <li>What must you specify to compute an average?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>A search whose first match is the last item. <span class="sec-ref">§12.2</span></li>
+    <li>Specify how likely each input or search outcome is at the chosen size. <span class="sec-ref">§12.2</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-123">
+  <h2>12.3 Orders of growth and Big O</h2>
+  <p class="why">Once you have a cost function, use an asymptotic bound to describe how it grows for large inputs. The lecture usually selects the worst-case cost function. (Slides 16–21.)</p>
+  <p class="plain"><strong>In plain words:</strong> <strong>Big O</strong> puts a ceiling on growth. You may scale the ceiling by a fixed factor and start checking beyond a fixed threshold. From then on the ceiling has to stay above the cost or meet it.</p>
+  <div class="eq"><strong>Big O condition</strong><span class="formula"><var>f</var>(<var>n</var>) ≤ <var>c</var> · <var>g</var>(<var>n</var>) for all <var>n</var> ≥ <var>n</var><sub>0</sub></span><span class="eq-note"><span class="say">Read it as: “from n zero onwards, f of n is at most c times g of n”.</span> At input size <var>n</var>, <var>f</var> gives the cost and <var>g</var> is the comparison function. Write <var>f</var>(<var>n</var>) ∈ O(<var>g</var>(<var>n</var>)) when some positive constants <var>c</var> and <var>n</var><sub>0</sub> make the condition true.</span></div>
+  <div class="figs"><figure class="viz" data-kind="plot" data-xr="0 8" data-yr="0 34" data-lines="0,2 8,26;0,0 8,32" data-marks="4.3,17.2:4n:nw;5.5,18.5:3n + 2:se" data-xticks="2" data-xlabel="n" data-ylabel="steps"><figcaption><strong>An eventual upper bound.</strong> Here the line for 4<var>n</var> meets the cost 3<var>n</var> + 2 at <var>n</var> = 2 and stays above it after that point.</figcaption></figure></div>
+  <p>Since 2 ≤ <var>n</var> for <var>n</var> ≥ 2, the cost 3<var>n</var> + 2 is at most 4<var>n</var>. With <var>g</var>(<var>n</var>) = <var>n</var>, this gives <var>c</var> = 4 and <var>n</var><sub>0</sub> = 2. For sums of nonnegative terms like those below, keep the fastest-growing term and omit its fixed multiplier.</p>
+
+  <h3>Exact counts for <code>while</code> factorial</h3>
+  <pre class="code-sample"><code>def fact_iter(n):
+    answer = 1
+    while n &gt; 1:
+        answer *= n
+        n -= 1
+    return answer</code></pre>
+  <div class="worked"><p class="worked-title">Worked example · from trace to O(<var>n</var>)</p><ol>
+    <li><code>fact_iter(5)</code> multiplies 5, 4, 3 and 2 to get 120. It takes four body rounds and five guard checks.</li>
+    <li>Count five steps per successful round (guard, two arithmetic operations and two assignments). Initialisation, the failed guard and return add three steps. The total is 23.</li>
+    <li>For integer <var>n</var> ≥ 0, there are <var>b</var> = max(<var>n</var> − 1, 0) body rounds. The cost 5<var>b</var> + 3 is O(<var>n</var>). At zero, the result is 1.</li>
+  </ol></div>
+
+  <h3>Simplify a growth expression</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Step-count expression</th><th scope="col">Big O bound</th><th scope="col">Dominant term</th></tr></thead>
+    <tbody>
+      <tr><td><var>n</var><sup>2</sup> + 2<var>n</var> + 2</td><td>O(<var>n</var><sup>2</sup>)</td><td>The squared term outgrows the linear term.</td></tr>
+      <tr><td><var>n</var><sup>2</sup> + 100,000<var>n</var> + 3<sup>1000</sup></td><td>O(<var>n</var><sup>2</sup>)</td><td>The squared term still dominates. The last term is constant.</td></tr>
+      <tr><td>log <var>n</var> + <var>n</var> + 4</td><td>O(<var>n</var>)</td><td>The linear term outgrows the logarithm.</td></tr>
+      <tr><td>0.0001 · <var>n</var> log <var>n</var> + 300<var>n</var></td><td>O(<var>n</var> log <var>n</var>)</td><td>The log factor grows without bound, even with its small multiplier.</td></tr>
+      <tr><td>2<var>n</var><sup>30</sup> + 3<sup><var>n</var></sup></td><td>O(3<sup><var>n</var></sup>)</td><td>The exponential term outgrows the fixed power.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="method"><strong>Trap:</strong> A larger coefficient can matter in a measurement. It does not determine which term eventually grows faster.</p>
+  <p class="method"><strong>Near miss:</strong> 3<var>n</var> + 2 is O(<var>n</var><sup>2</sup>) by the upper-bound definition, but O(<var>n</var>) gives a tighter description of its growth.</p>
+  <p class="lab-link"><a href="ch12-program-efficiency-lab.html#exp-growth">Try the 12.3 growth bounds lab</a></p>
+  <div class="recall"><p class="recall-title">Recall · §12.3</p><ol>
+    <li>Does the upper-bound inequality need to hold below the threshold?</li>
+    <li>Which part of 3<sup>1000</sup> + 100,000<var>n</var> + <var>n</var><sup>2</sup> determines the growth class?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>No. It must hold for every <var>n</var> at or above the threshold. <span class="sec-ref">§12.3</span></li>
+    <li>The squared term. The other terms are fixed and linear respectively. <span class="sec-ref">§12.3</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-124">
+  <h2>12.4 Combining costs</h2>
+  <p class="why">Use the control flow to build the full count before selecting a dominant term. (Slides 23–24.)</p>
+  <p class="plain"><strong>In plain words:</strong> If you finish one stack of jobs and then start a second, their costs add. If you have to do the same set of jobs for every item in the first stack, their counts multiply. These are <strong>sequential</strong> and <strong>nested</strong> work.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Structure</th><th scope="col">Cost bound</th><th scope="col">How to read it</th></tr></thead>
+    <tbody>
+      <tr><td>One block followed by another</td><td>O(<var>f</var>(<var>n</var>) + <var>g</var>(<var>n</var>))</td><td>Add the bounds on the two block costs.</td></tr>
+      <tr><td>Repeated inner block</td><td>O(<var>f</var>(<var>n</var>) · <var>g</var>(<var>n</var>))</td><td>Multiply the bound on outer iterations by a bound that holds for every inner run.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Let <var>n</var> be a nonnegative integer. Count calls to <code>print</code> and treat printing a fixed character as constant work in the model.</p>
+
+  <h3>Count calls in two loop layouts</h3>
+  <pre class="code-sample"><code>def sequential(n):
+    for i in range(n):
+        print("a")
+    for j in range(n * n):
+        print("b")</code></pre>
+  <div class="worked"><p class="worked-title">Worked example · add two counts</p><ol>
+    <li>With <var>n</var> = 4, the first loop prints 4 lines and the second prints 16.</li>
+    <li>The total is 20 calls. In general it is <var>n</var> + <var>n</var><sup>2</sup>, so the combined cost is O(<var>n</var><sup>2</sup>). The second loop starts once.</li>
+  </ol></div>
+  <pre class="code-sample"><code>def nested(n):
+    for i in range(n):
+        for j in range(n):
+            print("a")</code></pre>
+  <div class="worked"><p class="worked-title">Worked example · count each restart</p><ol>
+    <li>With <var>n</var> = 4, there are four outer rounds, each with four print calls.</li>
+    <li>That makes 16 calls. In general there are <var>n</var><sup>2</sup> calls and the cost is O(<var>n</var><sup>2</sup>). At <var>n</var> = 0 neither version prints anything.</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> Read the inner range and its stop conditions. Indentation alone gives no count of how many times the body runs.</p>
+  <p class="method"><strong>Near miss:</strong> Adding <var>n</var> + <var>n</var> fits two consecutive loops of length <var>n</var>. With both loops fully nested, count <var>n</var> inner rounds for each of the <var>n</var> outer rounds.</p>
+  <p class="lab-link"><a href="ch12-program-efficiency-lab.html#exp-combine">Try the 12.4 combining costs lab</a></p>
+  <div class="recall"><p class="recall-title">Recall · §12.4</p><ol>
+    <li>Where do the two terms in the sequential example’s count come from?</li>
+    <li>What lets you multiply the two ranges to get an exact count in the nested example?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>Each loop contributes its own count because the second starts after the first finishes. <span class="sec-ref">§12.4</span></li>
+    <li>The inner loop completes all <var>n</var> rounds for every outer round. <span class="sec-ref">§12.4</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-125">
+  <h2>12.5 Complexity classes</h2>
+  <p class="why">Use the growth class to compare how much extra work a larger input can require. (Slides 22 and 25–27.)</p>
+  <p class="plain"><strong>In plain words:</strong> <strong>Constant</strong> work stays the same as the input grows. <strong>Logarithmic</strong> work climbs slowly, while <strong>linear</strong> work grows in proportion to the input. <strong>Log-linear</strong> growth adds a logarithmic factor, <strong>quadratic</strong> growth squares the size, and <strong>exponential</strong> growth puts the size in the exponent.</p>
+  <h3>Read the classes in growth order</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Class, in eventual growth order</th><th scope="col">Representative function</th><th scope="col">What changes with size <var>n</var></th></tr></thead>
+    <tbody>
+      <tr><td>O(1), constant</td><td>1</td><td>Stays fixed.</td></tr>
+      <tr><td>O(log <var>n</var>), logarithmic</td><td>log <var>n</var></td><td>Multiplying the input by the base adds one.</td></tr>
+      <tr><td>O(<var>n</var>), linear</td><td><var>n</var></td><td>Doubling the input doubles the function.</td></tr>
+      <tr><td>O(<var>n</var> log <var>n</var>), log-linear</td><td><var>n</var> log <var>n</var></td><td>Grows faster than linear by a logarithmic factor.</td></tr>
+      <tr><td>O(<var>n</var><sup><var>p</var></sup>), polynomial</td><td><var>n</var><sup><var>p</var></sup>, fixed <var>p</var> &gt; 1</td><td>Uses a fixed power. An exponent of two gives quadratic growth.</td></tr>
+      <tr><td>O(<var>a</var><sup><var>n</var></sup>), exponential</td><td><var>a</var><sup><var>n</var></sup>, fixed <var>a</var> &gt; 1</td><td>Increasing the input by one multiplies the function by <var>a</var>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="figs"><figure class="viz" data-kind="plot" data-xr="0 8" data-yr="0 68" data-lines="1,1 8,8;1,0 2,2 3,4.755 4,8 5,11.610 6,15.510 7,19.651 8,24;1,1 2,4 3,9 4,16 5,25 6,36 7,49 8,64" data-marks="6,6:linear:se;6,15.510:log-linear:ne;5,25:quadratic:nw" data-xticks="2 4 6 8" data-xlabel="n"><figcaption><strong>Three growth curves.</strong> As the input grows, the quadratic curve pulls away from the log-linear curve (shown here with base two), which in turn pulls away from the linear curve.</figcaption></figure></div>
+  <p>The logarithm can use any fixed base greater than one for its Big O class. Changing between such bases rescales the logarithm by a constant. For the numerical comparison below, use base ten, which gives the values on slide 27.</p>
+
+  <h3>Compare the size of the representative functions</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Function</th><th scope="col"><var>n</var> = 10</th><th scope="col"><var>n</var> = 100</th><th scope="col"><var>n</var> = 1000</th><th scope="col"><var>n</var> = 1,000,000</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>log<sub>10</sub> <var>n</var></td><td>1</td><td>2</td><td>3</td><td>6</td></tr>
+      <tr><td><var>n</var></td><td>10</td><td>100</td><td>1000</td><td>1,000,000</td></tr>
+      <tr><td><var>n</var> log<sub>10</sub> <var>n</var></td><td>10</td><td>200</td><td>3000</td><td>6,000,000</td></tr>
+      <tr><td><var>n</var><sup>2</sup></td><td>100</td><td>10,000</td><td>1,000,000</td><td>10<sup>12</sup></td></tr>
+      <tr><td>2<sup><var>n</var></sup></td><td>1024</td><td>≈ 1.27 × 10<sup>30</sup></td><td>≈ 1.07 × 10<sup>301</sup></td><td>301,030 decimal digits</td></tr>
+    </tbody>
+  </table></div>
+  <div class="worked"><p class="worked-title">Worked example · ten times as much input</p><ol>
+    <li>From 10 to 100, the linear reference grows by a factor of 10.</li>
+    <li>The base-ten logarithm rises from 1 to 2, so the log-linear reference grows by a factor of 20.</li>
+    <li>The quadratic reference grows by a factor of 100. As a check, squaring a tenfold increase gives a hundredfold increase.</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> The table gives values of reference functions. An actual operation count can also have coefficients and lower-order terms.</p>
+  <p class="method"><strong>Near miss:</strong> <var>n</var><sup>2</sup> is polynomial. Switching the base and exponent gives 2<sup><var>n</var></sup>, which is exponential.</p>
+  <div class="recall"><p class="recall-title">Recall · §12.5</p><ol>
+    <li>Where does log-linear growth fit relative to linear and quadratic growth?</li>
+    <li>What happens to 2<sup><var>n</var></sup> when <var>n</var> increases by one?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>It eventually grows faster than linear and slower than quadratic. <span class="sec-ref">§12.5</span></li>
+    <li>It doubles because the base is two. <span class="sec-ref">§12.5</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-126">
+  <h2>12.6 Linear algorithms</h2>
+  <p class="why">A loop that processes each item once with constant work per visit scales linearly. Early exits can reduce the visits on particular inputs. (Slides 28–29 and 31–33.)</p>
+  <p class="plain"><strong>In plain words:</strong> A <strong>linear scan</strong> walks through items in order. With sorted items you can stop when you pass the target’s possible position. Some targets still take you all the way to the end.</p>
+  <div class="eq"><strong>Single pass</strong><span class="formula">O(<var>n</var>) · O(1) = O(<var>n</var>)</span><span class="eq-note"><span class="say">Read it as: “at most linear visits, each with fixed cost, give a linear bound”.</span> Use the length of the list or string, or the number of rounds specified by the integer input.</span></div>
+
+  <h3>Scan an unsorted list</h3>
+  <pre class="code-sample"><code>def linear_search(L, e):
+    found = False
+    for i in range(len(L)):
+        if e == L[i]:
+            found = True
+    return found</code></pre>
+  <p>The flag version always visits all <var>n</var> entries. You can return early on a hit as in §12.2, and a miss still takes <var>n</var> equality checks.</p>
+  <p>To reproduce the bound on slide 29, count index binding, list access and equality each visit, plus a flag assignment for each of the <var>h</var> hits. This gives 3<var>n</var> + <var>h</var> + 2 with initialisation and return, leaving out range setup. Since <var>h</var> ≤ <var>n</var>, the count is at most 4<var>n</var> + 2 and is O(<var>n</var>).</p>
+
+  <h3>Stop early on a sorted list</h3>
+  <pre class="code-sample"><code>def search(L, e):
+    for i in range(len(L)):
+        if L[i] == e:
+            return True
+        if L[i] &gt; e:
+            return False
+    return False</code></pre>
+  <p>The sorted version needs ascending order and permits ties. It can still visit all <var>n</var> entries, and at most two comparisons per visit give an O(<var>n</var>) worst-case bound.</p>
+  <div class="worked"><p class="worked-title">Worked example · trace both searches</p><ol>
+    <li>Seek 5 in <code>[2, 4, 6, 8, 10]</code>. The flag version makes five equality checks and returns <code>False</code>.</li>
+    <li>The sorted version visits 2, 4 and 6, using three equality and three order checks. The check 6 &gt; 5 stops the search.</li>
+    <li>Seek 10 instead. The sorted version reaches the last entry with five equality and four order checks, confirming a full traversal is possible.</li>
+  </ol></div>
+
+  <h3>Digits and <code>for</code> factorial</h3>
+  <pre class="code-sample"><code>def addDigits(s):
+    val = 0
+    for c in s:
+        val += int(c)
+    return val
+
+def fact_for(n):
+    prod = 1
+    for i in range(1, n + 1):
+        prod *= i
+    return prod</code></pre>
+  <p><code>addDigits</code> makes one pass over a string of decimal digits, taking O(<code>len(s)</code>) steps. For integer <var>n</var> ≥ 0, <code>fact_for</code> binds, multiplies and assigns each round. Counting initialisation and return as well, and omitting range setup, gives 3<var>n</var> + 2 steps and O(<var>n</var>) growth.</p>
+  <div class="worked"><p class="worked-title">Worked example · one step count per input size</p><ol>
+    <li><code>addDigits("309")</code> adds 3, 0 and 9 in three rounds, giving 12.</li>
+    <li><code>fact_for(4)</code> multiplies 1 through 4 to get 24. The 14 selected steps include the round for 1, which leaves the product unchanged.</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> The sorted version still advances one item at a time. Sorting enables its stopping rule, while the worst case can still visit the entire list.</p>
+  <p class="method"><strong>Near miss:</strong> Calling <code>search([7, 2, 9, 4], 2)</code> stops at 7 and returns <code>False</code>. Use the unsorted version when the order is unknown.</p>
+  <div class="recall"><p class="recall-title">Recall · §12.6</p><ol>
+    <li>Does the flag version stop on the first hit?</li>
+    <li>Why does the <code>for</code> factorial have one more round than the <code>while</code> factorial when <var>n</var> is positive?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>It sets the flag and keeps scanning until the loop ends. <span class="sec-ref">§12.6</span></li>
+    <li>The <code>for</code> version includes the multiplication by 1. <span class="sec-ref">§12.6</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-127">
+  <h2>12.7 Nested loops and subsets</h2>
+  <p class="why">For two input lists, track both lengths before deciding whether the cost is quadratic. (Slides 34–37.)</p>
+  <p class="plain"><strong>In plain words:</strong> To check whether one list is a <strong>subset</strong> of another, search the second list for each item in the first. A match ends that inner search. A missing item proves the answer is false and ends the whole function.</p>
+  <div class="eq"><strong>Subset comparison cap</strong><span class="formula">comparisons ≤ <var>m</var> · <var>k</var></span><span class="eq-note"><span class="say">Read it as: “at most m searches, each making at most k equality checks”.</span> Here <var>m</var> is the length of <code>L1</code> and <var>k</var> the length of <code>L2</code>. Assume the lists have no duplicates, as in the slides.</span></div>
+  <pre class="code-sample"><code>def isSubset(L1, L2):
+    for e1 in L1:
+        matched = False
+        for e2 in L2:
+            if e1 == e2:
+                matched = True
+                break
+        if not matched:
+            return False
+    return True</code></pre>
+
+  <h3>Early exits in a two-list scan</h3>
+  <p>The test <code>if not matched</code> runs once per outer round reached, after the inner loop. Including outer overhead and fixed setup, the total is bounded by O(1 + <var>m</var> + <var>m</var> · <var>k</var>). For both lengths positive this simplifies to O(<var>m</var> · <var>k</var>), and for comparable lengths to O(<var>m</var><sup>2</sup>).</p>
+  <div class="worked"><p class="worked-title">Worked example · count each completed search</p><ol>
+    <li>Scan <code>[7, 4, 9]</code> against <code>[4, 2, 7, 1]</code>. The search for 7 uses three checks and the search for 4 uses one.</li>
+    <li>All four checks for 9 fail, so the function returns <code>False</code>. The total is 8 equality checks, below the cap of 12.</li>
+    <li>For two identical duplicate-free lists of length <var>n</var>, the hit moves one position deeper each time. The checks are 1 + 2 + … + <var>n</var>. Pairing the sequence with its reverse gives <span class="frac"><span><var>n</var>(<var>n</var> + 1)</span><span>2</span></span>, which grows quadratically. For four entries this gives 10 checks.</li>
+  </ol></div>
+
+  <h3>Full ranges give an exact product</h3>
+  <pre class="code-sample"><code>def g(n):
+    x = 0
+    for i in range(n):
+        for j in range(n):
+            x += 1
+    return x</code></pre>
+  <p>For a nonnegative integer <var>n</var>, each of the <var>n</var> outer rounds executes all <var>n</var> increments. At <var>n</var> = 3 there are 9 increments and the result is 9. In general the result and the exact increment count are both <var>n</var><sup>2</sup>. The order of growth is quadratic.</p>
+  <p class="method"><strong>Trap:</strong> <code>break</code> stops the inner loop. <code>return False</code> exits the function.</p>
+  <p class="method"><strong>Near miss:</strong> The subset test has two loops. If the first list has just one item, a miss scans the second list once and the worst case is linear in its length. A quadratic bound in one length follows when both lengths grow at comparable rates.</p>
+  <p class="lab-link"><a href="ch12-program-efficiency-lab.html#exp-nested">Try the 12.7–12.8 nested work lab</a></p>
+  <div class="recall"><p class="recall-title">Recall · §12.7</p><ol>
+    <li>What is the maximum number of equality checks in one inner search?</li>
+    <li>What happens if <code>L1</code> is empty?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>At most the length of <code>L2</code>. <span class="sec-ref">§12.7</span></li>
+    <li>The outer loop is skipped and the function returns <code>True</code> after zero equality checks. <span class="sec-ref">§12.7</span></li>
+  </ol></details></div>
+</section>
+
+<section id="sec-128">
+  <h2>12.8 Upper, lower and tight bounds</h2>
+  <p class="why">The final slide shows three ways to bound a running-time curve. Decide which case supplies the curve before choosing the kind of bound. (Slide 38.)</p>
+  <p class="plain"><strong>In plain words:</strong> An <strong>upper bound</strong> gives a ceiling and a <strong>lower bound</strong> gives a floor. A <strong>tight bound</strong> has both, using scaled copies of the same growth function. You can apply either kind of bound to the cost for any case you have defined.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Notation</th><th scope="col">Condition from a fixed threshold onwards</th></tr></thead>
+    <tbody>
+      <tr><td>O(<var>g</var>(<var>n</var>))</td><td><var>f</var>(<var>n</var>) ≤ <var>c</var><sub>2</sub> · <var>g</var>(<var>n</var>)</td></tr>
+      <tr><td>Ω(<var>g</var>(<var>n</var>))</td><td><var>c</var><sub>1</sub> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>)</td></tr>
+      <tr><td>Θ(<var>g</var>(<var>n</var>))</td><td><var>c</var><sub>1</sub> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var><sub>2</sub> · <var>g</var>(<var>n</var>)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Here <var>f</var> is a chosen cost function, <var>g</var> the comparison function, and <var>c</var><sub>1</sub> and <var>c</var><sub>2</sub> positive constants.</p>
+  <div class="figs"><figure class="viz" data-kind="plot" data-xr="0 8" data-yr="0 35" data-lines="0,3 8,19;0,0 8,32;0,0 8,8" data-marks="4.3,17.2:4n:nw;5.7,14.4:2n + 3:se;6,6:n:se" data-xticks="2" data-xlabel="n" data-ylabel="steps"><figcaption><strong>One cost between two multiples of <var>n</var>.</strong> From <var>n</var> = 2 onwards, <var>n</var> is below 2<var>n</var> + 3 and 4<var>n</var> is above it. Both bounds are linear.</figcaption></figure></div>
+  <div class="worked"><p class="worked-title">Worked example · tight worst-case search cost</p><ol>
+    <li>Choose <var>f</var>(<var>n</var>) as the worst-case equality count of early-return linear search. A miss takes exactly <var>n</var> checks, and no search uses more.</li>
+    <li>Use <var>g</var>(<var>n</var>) = <var>n</var>. Both inequalities hold with multipliers of 1 for <var>n</var> ≥ 1, giving Θ(<var>n</var>).</li>
+    <li>As a check, the best-case equality count for a nonempty list is 1. This is a separate function and has tight bound Θ(1).</li>
+  </ol></div>
+  <p class="method"><strong>Trap:</strong> Best, average and worst say which inputs define the cost. O, Ω and Θ describe a bound on the resulting function.</p>
+  <p class="method"><strong>Near miss:</strong> A lower bound on the best case and an upper bound on the worst case are bounds on different functions. For Θ, use both bounds on the same function.</p>
+  <div class="recall"><p class="recall-title">Recall · §12.8</p><ol>
+    <li>Can a worst-case cost have a lower bound?</li>
+    <li>What must match for an upper and a lower bound to give Θ?</li>
+  </ol><details class="answers"><summary>Answers</summary><ol>
+    <li>Yes. The worst-case search count is at least <var>n</var> because a miss takes <var>n</var> checks. <span class="sec-ref">§12.8</span></li>
+    <li>Both must apply to the same cost function and use positive multiples of the same reference function. <span class="sec-ref">§12.8</span></li>
+  </ol></details></div>
+</section>
+
+<section id="formula-map">
+  <h2>Decision map</h2>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">What you need</th><th scope="col">Relation or rule</th><th scope="col">What it measures</th></tr></thead>
+    <tbody>
+      <tr><td>Time one run</td><td>End reading − start reading</td><td>Elapsed seconds</td></tr>
+      <tr><td>Cost at a fixed size</td><td>Minimum, weighted mean or maximum over inputs</td><td>Selected steps in the best, average or worst case</td></tr>
+      <tr><td>Cost of blocks in sequence</td><td>Add the block costs.</td><td>Selected steps</td></tr>
+      <tr><td>Cost of a nested block</td><td>Count inner work over the outer rounds. Multiply by a per-round cap for an upper bound.</td><td>Selected steps</td></tr>
+      <tr><td>Growth of the chosen cost</td><td>Find an eventual upper bound (O), lower bound (Ω) or both with the same reference function (Θ).</td><td>Growth class</td></tr>
+    </tbody>
+  </table></div>
+  <p class="method"><strong>Check every answer.</strong> Name the input size and case. State whether you count visits, comparisons or primitive steps. Trace an empty or smallest valid input, then try one that reaches the last iteration.</p>
+</section>
+<section id="derivations">
+  <h2>Derive it cold</h2>
+  <ol>
+    <li>Start from the values produced by <code>range(x + 1)</code> and rebuild the selected step count for <code>mysum</code>. <span class="sec-ref">§12.1</span></li>
+    <li>Pair the hit-position costs and derive the uniform successful-search mean. <span class="sec-ref">§12.2</span></li>
+    <li>Count successful and failed guards in the <code>while</code> factorial, then give a linear bound. <span class="sec-ref">§12.3</span></li>
+    <li>Write the print counts for the consecutive and nested loops, and reduce each to a growth class. <span class="sec-ref">§12.4</span></li>
+    <li>Derive a two-length upper bound for <code>isSubset</code>, then produce equal-length inputs that require quadratic work. <span class="sec-ref">§12.7</span></li>
+    <li>Give upper and lower bounds on the worst-case equality count of early-return linear search. <span class="sec-ref">§12.8</span></li>
+  </ol>
+</section>
+<section id="explain">
+  <h2>Explain it</h2>
+  <p>Answer aloud in two or three sentences before checking.</p>
+  <ol>
+    <li>Why can two computers give different timings while agreeing on an operation count?</li>
+    <li>When would a successful linear search use the full worst-case number of comparisons?</li>
+    <li>Why can an enormous fixed term be dropped from a growth class?</li>
+    <li>When does multiplying loop lengths give an exact count?</li>
+    <li>Why can the sorted list search stop early and still have a linear worst case?</li>
+    <li>Why can you use a lower bound when discussing worst-case running time?</li>
+  </ol>
+  <details class="answers"><summary>Show model answers</summary><ol>
+    <li>Each machine can take a different amount of time per operation. The selected steps of the same implementation on the same input are fixed under the counting convention. <span class="sec-ref">§12.1</span></li>
+    <li>If the first match is at the last entry, the scan must check every earlier entry too. A miss does the same number of equality checks. <span class="sec-ref">§12.2</span></li>
+    <li>A fixed term stays the same while a growing term keeps increasing. The fixed term can dominate at small inputs without changing the eventual order of growth. <span class="sec-ref">§12.3</span></li>
+    <li>Use the product when every outer round runs all the same inner rounds. With an early exit, the product of the full ranges is an upper bound. <span class="sec-ref">§12.4, §12.7</span></li>
+    <li>Ascending order lets it stop after an entry exceeds the target. For a target larger than the last item, no such stop is available and the scan visits every entry. <span class="sec-ref">§12.6</span></li>
+    <li>The worst case defines a maximum cost at each fixed size. A lower bound describes how much work that maximum must grow to, as proved by inputs that force that much work. <span class="sec-ref">§12.8</span></li>
+  </ol></details>
+</section>
+<section id="practice">
+  <h2>Mixed practice</h2>
+  <p>Try these 20 problems in order. Write the count and your confidence before opening the answer key. Treat each selected operation as constant work.</p>
+  <ol class="problems">
+    <li>For early-return search on eight entries, name the input size and count the equality checks for a first-position hit and for a miss.</li>
+    <li>Find the dominant growth class of 4<var>n</var><sup>2</sup> + 900<var>n</var> + 15. Give a multiplier and a threshold for your upper bound.</li>
+    <li>Trace <code>isSubset([2, 8], [5, 8, 2, 9])</code>. What does it return and how many equality checks does it make?</li>
+    <li>A timer reads 2.125 s before the call and 2.375 s after it. Find the elapsed time.</li>
+    <li>What does <code>addDigits("8074")</code> return, and how many rounds does its loop run?</li>
+    <li>One loop prints once per round for seven rounds. Another loop runs all seven squared rounds afterwards, also printing once per round. How many calls are there?</li>
+    <li>Find <var>n</var> log<sub>10</sub> <var>n</var> at <var>n</var> = 10,000.</li>
+    <li>Give an upper and a lower constant multiple of <var>n</var> that bound 2<var>n</var> + 7 from <var>n</var> = 1 onwards. State the tight class.</li>
+    <li>A list has nine entries and the target’s first match is equally likely at every position. Find the mean equality count. What would the mean be if every search missed instead?</li>
+    <li>Trace <code>isSubset([9, 1, 7], [1, 2, 3])</code>. Does it search for 1, and how many equality checks does it make?</li>
+    <li>For the <code>while</code> factorial at <var>n</var> = 6, count body rounds, guard checks and selected operations. What is the result?</li>
+    <li>Seek 8 in <code>[3, 6, 9, 12, 15]</code>. How many equality checks do <code>linear_search</code> and <code>search</code> use? Give the sorted version’s stop condition on this input.</li>
+    <li>For <code>mysum(5)</code>, give the returned sum and the selected operation count.</li>
+    <li>Compare the print count of two successive nine-round loops with that of two fully nested nine-round loops, each with a single print in its body (the inner body for the nested case).</li>
+    <li>Increase the size from 12 to 24. By what factor does <var>n</var><sup>2</sup> grow? By what factor does 2<sup><var>n</var></sup> grow?</li>
+    <li>Someone labels early-return linear search “Ω(1), so that’s its best case”. Give a worst-case input. Can Ω(1) also bound the worst-case equality cost? What is the tight worst-case class?</li>
+    <li>Two runs of the same version on the same input have different elapsed times. Which of the two measurement methods gives the same answer across those runs, and why?</li>
+    <li>Which two input sizes matter to the subset test? Give an equality-check cap for lists of lengths 4 and 9. If both lists grow to the same length, what is the worst-case growth class?</li>
+    <li>Find the dominant class of 10<sup>40</sup> + 7<var>n</var>. Which term explains why a small input can be misleading?</li>
+    <li>For the <code>for</code> factorial with <var>n</var> = 7, give the returned product and the selected operation count.</li>
+  </ol>
+  <details class="answers"><summary>Show answer key</summary><ol>
+    <li>The input size is the list length, eight. A hit at the front takes one check. A miss visits all eight entries and takes eight checks. <span class="sec-ref">§12.2</span></li>
+    <li>For <var>n</var> ≥ 1, both <var>n</var> and 1 are at most <var>n</var><sup>2</sup>. Thus the expression is at most 919<var>n</var><sup>2</sup>, so O(<var>n</var><sup>2</sup>) with multiplier 919 and threshold 1. <span class="sec-ref">§12.3</span></li>
+    <li><code>True</code>. Finding 2 takes three checks and finding 8 takes two, for five in total. <span class="sec-ref">§12.7</span></li>
+    <li>2.375 s − 2.125 s = 0.250 s. <span class="sec-ref">§12.1</span></li>
+    <li>Four rounds. Adding 8, 0, 7 and 4 gives 19. <span class="sec-ref">§12.6</span></li>
+    <li>Add 7 and 49 because each loop starts once. The result is 56 calls. <span class="sec-ref">§12.4</span></li>
+    <li>10,000 is 10<sup>4</sup>, so the logarithm is 4 and the product is 40,000. <span class="sec-ref">§12.5</span></li>
+    <li>2<var>n</var> is a lower bound. Since 7 ≤ 7<var>n</var> for <var>n</var> ≥ 1, 9<var>n</var> is an upper bound. This gives Θ(<var>n</var>). <span class="sec-ref">§12.8</span></li>
+    <li>The equally weighted costs 1 through 9 average 5 checks. A guaranteed miss needs all 9 checks every time. <span class="sec-ref">§12.2</span></li>
+    <li>It makes all three checks for 9 and returns <code>False</code> immediately, so it never starts looking for 1. <span class="sec-ref">§12.7</span></li>
+    <li>Five body rounds use 6 down to 2. There are six guard checks and 5 · 5 + 3 = 28 selected steps. The product is 720. <span class="sec-ref">§12.3</span></li>
+    <li>The flag version scans all five entries. The sorted version makes three equality checks and stops when the third entry, 9, exceeds 8. <span class="sec-ref">§12.6</span></li>
+    <li>The six values from 0 to 5 sum to 15. The count is 1 + 3 · 6 = 19 selected steps. <span class="sec-ref">§12.1</span></li>
+    <li>Add the successive loop counts to get 18. Multiply the nested loop counts to get 81. <span class="sec-ref">§12.4</span></li>
+    <li>The square grows by a factor of 4 (144 to 576). The exponential picks up 12 factors of 2, giving a factor of 4096. <span class="sec-ref">§12.5</span></li>
+    <li>A target absent from the list forces all <var>n</var> checks. The worst-case count is <var>n</var>, which is at least 1 for every positive length, so Ω(1) is a valid lower bound. Its tight class is Θ(<var>n</var>). <span class="sec-ref">§12.2, §12.8</span></li>
+    <li>The operation count uses the same convention and follows the same steps on this input. Elapsed time can vary between runs. <span class="sec-ref">§12.1</span></li>
+    <li>Use both list lengths. Four inner searches of at most nine checks each give a cap of 36. At equal lengths <var>n</var>, the cap is <var>n</var><sup>2</sup> and identical duplicate-free lists attain a quadratic count, giving Θ(<var>n</var><sup>2</sup>). <span class="sec-ref">§12.7, §12.8</span></li>
+    <li>For <var>n</var> ≥ 1 the whole expression is at most (10<sup>40</sup> + 7) · <var>n</var>, so it is O(<var>n</var>). The huge fixed term can dominate at small sizes. <span class="sec-ref">§12.3</span></li>
+    <li>Multiplying 1 through 7 gives 5040. Seven rounds of three steps plus two fixed steps give 23. <span class="sec-ref">§12.6</span></li>
+  </ol></details>
+</section>
+<section id="exam">
+  <h2>Exam-style problems</h2>
+  <p>Allow about 20 minutes for each problem. Write your reasoning before opening its worked answer.</p>
+  <h3>A. Search at fixed size</h3>
+  <ol>
+    <li>Consider early-return linear search on a list of 12 distinct entries. Count the equality checks for a first-position hit, a last-position hit and a miss.</li>
+    <li>Assume a hit with each position equally likely. Compute the mean equality count.</li>
+    <li>Now use the sorted version to seek 5 in <code>[2, 4, 6, 8]</code>. Trace the visited entries and count the equality and order checks separately.</li>
+    <li>If the length grows from 12 to 48, by what factor does the worst-case equality count grow? Give the tight worst-case class for the original search.</li>
+  </ol>
+  <details class="answers"><summary>Show worked answer</summary><ol>
+    <li>The first position takes one check. The last position and a miss both take 12 because the search must reach the last entry. <span class="sec-ref">§12.2</span></li>
+    <li>The costs 1 through 12 have mean <span class="frac"><span>1 + 12</span><span>2</span></span> = 6.5 checks. Each position contributes equally. <span class="sec-ref">§12.2</span></li>
+    <li>It visits 2, 4 and 6. Equality fails at each, then the third order check finds 6 &gt; 5 and returns <code>False</code>. That makes three equality checks and three order checks. <span class="sec-ref">§12.6</span></li>
+    <li>The count rises from 12 to 48, so the factor is 4. A miss achieves <var>n</var> checks and <var>n</var> is also the cap, giving Θ(<var>n</var>). <span class="sec-ref">§12.2, §12.8</span></li>
+  </ol></details>
+  <h3>B. Build a bound for nested work</h3>
+  <ol>
+    <li>Use the subset test on <code>[2, 4, 12, 6, 8]</code> and the ascending list of integers 1 through 8. Give the return value and the equality-check count.</li>
+    <li>Give the general comparison cap with both list lengths as parameters. Apply it here, then triple both lengths. How does the cap change?</li>
+    <li>Suppose instead the input lists are identical, duplicate-free and of length <var>n</var>. Derive the exact comparison count and use it to classify the worst case over pairs of length <var>n</var>.</li>
+    <li>At equal lengths, an extra sequential pass always visits the first list once before calling the subset test. Count its per-item steps as one each. Does the pass change the tight worst-case growth class?</li>
+  </ol>
+  <details class="answers"><summary>Show worked answer</summary><ol>
+    <li>Finding 2 takes two checks and finding 4 takes four. All eight checks for 12 fail. The function returns <code>False</code> after 14 checks. <span class="sec-ref">§12.7</span></li>
+    <li>Multiply the number of possible searches by the cap for each search. The cap rises from 5 · 8 = 40 to 15 · 24 = 360, a factor of 9. <span class="sec-ref">§12.4, §12.7</span></li>
+    <li>Each successive match is one position deeper. The sum of 1 through <var>n</var> is <span class="frac"><span><var>n</var>(<var>n</var> + 1)</span><span>2</span></span>, at least half of <var>n</var><sup>2</sup>. The cap of <var>n</var><sup>2</sup> holds for every pair, so the worst-case count is Θ(<var>n</var><sup>2</sup>). <span class="sec-ref">§12.7, §12.8</span></li>
+    <li>The pass adds <var>n</var> steps. The upper bound remains quadratic and the subset calls that already require quadratic work still supply a quadratic lower bound. The tight worst-case class stays Θ(<var>n</var><sup>2</sup>). <span class="sec-ref">§12.4, §12.7, §12.8</span></li>
+  </ol></details>
+</section>
+<section id="slips">
+  <h2>Slips in the notes</h2>
+  <p>The references use the numbers printed on the slides.</p>
+  <ul>
+    <li><strong>Error · Slide 7.</strong> The side note says importing brings in a class, but <code>import time</code> imports a module. The closing quotation mark in the final <code>print</code> is curly. Use matching straight quotes around the unit string in Python.</li>
+    <li><strong>Error · Slide 9.</strong> <code>range(x + 1)</code> executes <var>x</var> + 1 rounds for nonnegative <var>x</var>, so the indicated counting scheme gives 1 + 3 · (<var>x</var> + 1) selected steps. The slide gives 1 + 3<var>x</var>.</li>
+    <li><strong>Uncertain · Slides 14–15.</strong> Slide 14 calls looking through about half the list the average case, which holds only for a stated input distribution, such as guaranteed hits with equally likely positions. Slide 15 says the worst case must search the whole list and not find the item, but a first match at the last entry costs the same number of checks. The guide states both conditions.</li>
+    <li><strong>Error · Slides 17 and 38.</strong> Slide 17 says O() describes the worst case, and slide 38 equates O with the worst case and Ω with the best case. The definition on slide 18 bounds whichever cost function you choose, so each bound can describe the best, average or worst case. The lecture uses O for the worst case because it usually analyses that function.</li>
+    <li><strong>Error · Slide 19.</strong> The annotation 1 + 5<var>n</var> + 1 counts as if the <code>while</code> body ran <var>n</var> times. It runs max(<var>n</var> − 1, 0) times and the guard is checked once more at the end.</li>
+    <li><strong>Error · Slide 23.</strong> The first <code>print</code> uses typographic single quotes around <code>a</code>. Use straight quotes in Python.</li>
+    <li><strong>Notation clash · Slides 25–27.</strong> The letter <var>c</var> stands for a polynomial exponent in O(<var>n</var><sup><var>c</var></sup>) and an exponential base in O(<var>c</var><sup><var>n</var></sup>), so the guide writes <var>p</var> and <var>a</var>. The ordering shown needs <var>p</var> &gt; 1 and <var>a</var> &gt; 1. The logarithm values on slide 27 imply base ten, which the slide does not state.</li>
+    <li><strong>Uncertain · Slide 29.</strong> The slide gives 1 + 4<var>n</var> + 1 without saying which operations make the 4. The guide counts three steps per visit plus one per hit, which stays within 4<var>n</var> + 2.</li>
+    <li><strong>Error · Slide 33.</strong> The factorial code multiplies by uppercase <code>I</code>, which the loop has not defined. The intended factor is lowercase <code>i</code>. The slide also reuses the name <code>fact_iter</code>, which the guide calls <code>fact_for</code>.</li>
+    <li><strong>Error · Slides 35–36.</strong> The code places <code>if not matched</code> inside the inner loop and <code>return True</code> inside the outer loop. Test <code>matched</code> after finishing each inner search and return <code>True</code> after finishing the outer loop.</li>
+    <li><strong>Error · Slide 36.</strong> The third bullet says finding one element might take len(L1) steps, but one inner search scans <code>L2</code>, so it can take len(L2) equality checks. The product of the lengths is a cap, not an exact count, because a match or a failed element stops the scan early. The slide’s “second loop” is the <code>if not matched</code> check, run once per outer round reached.</li>
+  </ul>
+</section>
+<section id="checklist">
+  <h2>Self-check</h2>
+  <p>Tick a skill in a later session, at least one day after studying, once you can demonstrate it from memory.</p>
+  <ul>
+    <li class="check"><label><input type="checkbox" data-k="timer"> I calculate elapsed time and interpret timing variation (4, 17).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="ops"> I state my counting convention and account for each round (11, 13, 20).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="size"> I choose the input size for one or two inputs (1, 18).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="cases"> I identify best and worst inputs at a fixed size (1, 16).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="average"> I compute an average under a stated input distribution (9).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="witness"> I give a multiplier and threshold for a bound (2, 8).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="dominant"> I identify the dominant term in a cost expression (2, 19).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="combine"> I add consecutive costs and count repeated inner work (6, 14).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="classes"> I compare reference growth functions as size increases (7, 15).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="linear"> I trace single passes and their stopping conditions (5, 12, 20).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="subset"> I trace subset exits and bound the scans by both lengths (3, 10, 18).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="tight"> I justify a tight bound for one specified cost function (8, 16, 18).</label></li>
+    <li class="check"><label><input type="checkbox" data-k="derive"> I rebuild all six derivations without notes.</label></li>
+    <li class="check"><label><input type="checkbox" data-k="exam"> I solve both exam-style problems before checking the worked answers.</label></li>
+  </ul>
+</section>
+<p class="source-note">Personal study guide based on the supplied APDR Lecture 12, “Understanding program efficiency”, in <cite>12_Program_efficiency_1.pdf</cite>. Written in my own words. No lecture pages or figures are reproduced. References use the printed numbers, which jump from 29 to 31. This is a personal publication for study. Check course details against the current FAU notes. Made by <strong>Thanate Amornjiraporn (Focus)</strong>.</p>
+  </main>
+</div>
+<script src="../js/concept-map.js"></script>
+<script src="../js/guide.js"></script>
+<script src="../js/tooltip.js"></script>
+<script src="../js/nav.js"></script>
+</body>
+</html>
