@@ -1,0 +1,952 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 15a}
+\fancyhead[R]{\small\sffamily Augmented data structures and trees}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Augmented data structures and trees}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 15a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large Lecture 15a extends familiar structures with stored information and specialised update rules. It ranges from rank queries on augmented AVL trees to spatial search, persistent versions and dynamic forests. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Start from memory}
+
+\Needspace{9\baselineskip}
+Answer before reading.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What information does a subtree-size augmentation store?
+\item How do a splay tree and a treap differ in how they control shape?
+\item When would you choose a Fenwick tree over a segment tree?
+\item What stays unchanged when a persistent update copies a path?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How to use this guide}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read all eight sections and draw the range-query, \textit{k}-d and persistence examples.
+\item \textbf{Day 1:} solve practice 1–8 and use the order-statistics and range lab experiments.
+\item \textbf{Day 3:} solve practice 9–16 and compare the tree guarantees from memory.
+\item \textbf{About day 7:} solve practice 17–24 and revisit missed sections.
+\item \textbf{About day 14:} solve practice 25–32, then redo both exam problems closed-book.
+\item \textbf{Before the exam:} rebuild the guarantee map and explain when each bound is expected, amortized or worst-case.
+\end{enumerate}
+
+Keep guarantees distinct: worst-case, expected and amortized describe different things.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{7\baselineskip}
+\textbf{Store}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Augmentation} \hfill{\small\color{FAUblue}§1.1}
+
+\Needspace{4\baselineskip}
+subtree size = left + right + 1
+
+Maintains query-ready information at nodes.
+\item \Needspace{4\baselineskip}
+\textbf{Range structures} \hfill{\small\color{FAUblue}§1.4}
+
+\Needspace{4\baselineskip}
+segment aggregate / Fenwick prefix sums
+
+Combines stored pieces to answer intervals.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Reshape}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Balanced, adaptive and randomized trees} \hfill{\small\color{FAUblue}§1.2} \hfill{\small\color{FAUblue}§1.3}
+
+\Needspace{4\baselineskip}
+AVL / red-black / splay / treap
+
+Different mechanisms give different guarantees.
+\item \Needspace{4\baselineskip}
+\textbf{Spatial pruning} \hfill{\small\color{FAUblue}§1.5}
+
+\Needspace{4\baselineskip}
+partition space; skip regions that cannot match
+
+Query geometry determines useful structure.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Extend}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Persistence and dynamic trees} \hfill{\small\color{FAUblue}§1.6} \hfill{\small\color{FAUblue}§1.7}
+
+\Needspace{4\baselineskip}
+copy paths / decompose paths
+
+Keep old states or answer path queries as structure changes.
+\item \Needspace{4\baselineskip}
+\textbf{Specialized structures} \hfill{\small\color{FAUblue}§1.8}
+
+\Needspace{4\baselineskip}
+match structure to problem and workload
+
+Each trades assumptions, space and constants.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Structure the lecture uses} \\ \midrule
+The \textit{k}-th smallest key, or how many keys are \ensuremath{\leq} \textit{x} & Balanced BST augmented with subtree size (§1.1) \\
+A range minimum or sum with updates & Segment tree, with lazy propagation for range updates (§1.4) \\
+Prefix sums with point updates, in the least code & Fenwick tree (§1.4) \\
+Nearest point in low dimension & \textit{k}-d tree (§1.5) \\
+Points in an axis-aligned box with a worst-case guarantee & Range tree (§1.5) \\
+Which intervals contain a point or overlap a query interval & Interval tree with maximum endpoints (§1.5) \\
+Keep every earlier version & Path copying (§1.6) \\
+Path queries or links and cuts in a tree & Heavy-light decomposition, or link-cut trees when edges change (§1.7) \\
+Merging sets and asking whether two items share a set & Union-find (§1.8) \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{1.1 Foundations of Data Structure Augmentation}
+
+\Needspace{5\baselineskip}
+Add small stored fields to a base structure to answer richer queries. (Printed slides 3–18.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Keep useful summaries beside nodes, then repair those summaries whenever the structure changes.\end{plainbox}
+
+\begin{equationcard}{Subtree size invariant}
+\[ \begin{gathered} \text{size}[{u}]\, =\, \text{size}[\text{left}]\, +\, \text{size}[\text{right}]\, +\, 1 \end{gathered} \]
+{\small The slide’s code uses size 0 for an empty child. The node counts itself.}
+\end{equationcard}
+
+\Needspace{12\baselineskip}
+Start from the query: identify the needed information, choose a base structure, decide which fields each node needs, and define how every operation preserves the invariant. The lecture’s example augments an AVL tree with subtree size. If the left subtree has 4 nodes, the right has 2, the node’s size is 7. After a rotation, recompute the lower node first and then the new subtree root.
+
+\Needspace{15\baselineskip}
+With a balanced tree, a query that follows one search path can read these fields without changing the base lookup order. Updates must refresh the affected path, giving the lecture’s O(log \textit{n}) update work. Reporting \textit{k} matching items still costs O(\textit{k}) just to output them. The slides also show a segment tree storing a range minimum and contrast rebuilding an auxiliary structure in O(\textit{n}) with an augmented update in O(log \textit{n}).
+
+\Needspace{14\baselineskip}
+The slides give an iterative design flow: define the problem and its queries, choose a base structure (BST, heap or segment tree), decide what each node stores (subtree size, minimum, maximum, sum, level or parent), design update procedures that preserve the invariants, verify them formally and with tests, check that the cost stays O(log \textit{n}), then implement and test edge cases, returning to an earlier step if an invariant breaks. A subtree aggregate (size, minimum, sum) costs O(log \textit{n}) per update on a balanced tree; a global property such as a total count costs O(1) per operation. Forgetting to refresh a stored field causes silent bugs: the structure still runs but answers wrongly.
+
+\Needspace{9\baselineskip}
+The slides’ practice tips are to write invariants in comments and assert them in debug builds, to update the augmentation immediately after each structural change (rotations, merges, splits), and to test an empty tree, a single node, duplicates and boundary ranges. The slide code skips duplicate inserts.
+
+\Needspace{18\baselineskip}
+For one-indexed \texttt{select(k)}, compare \textit{k} with left-subtree size plus one. Equality selects this node; a smaller rank goes left; a larger rank goes right with the left size and current node subtracted. \texttt{rank(x)} in the slide counts elements \ensuremath{\leq} \textit{x}.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} select, rank and a rotation on stored sizes}
+Keys 2, 4, 7, 10, 15 form a BST with root 10, left child 4 (children 2 and 7) and right child 15.
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Sizes: node 2 and node 7 have size 0 + 0 + 1 = 1; node 4 has 1 + 1 + 1 = 3; node 15 has 0 + 0 + 1 = 1; the root has 3 + 1 + 1 = 5.
+\item select(4) at the root: the left size is 3 and \textit{k} = 3 + 1, so the root, 10, is returned. select(2): 2 \ensuremath{\leq} 3, so go left; at node 4 the left size is 1 and 2 = 1 + 1, so 4. select(5): 5 \ensuremath{>} 4, so go right with \textit{k} = 5 \ensuremath{-} 3 \ensuremath{-} 1 = 1, which is node 15.
+\item rank(7): 7 \ensuremath{<} 10, so go left; at node 4, 7 \ensuremath{>} 4, so count the left subtree and the node, 1 + 1 = 2, plus rank(7) in the right subtree; node 7 equals 7 and adds its left size 0 + 1 = 1. Total 3.
+\item A left rotation at node 4 lifts node 7 and makes 4 its left child. Recompute the lower node first: size[4] = 1 + 0 + 1 = 2, then size[7] = 2 + 0 + 1 = 3, the same three keys as before.
+\item Sanity check: the sorted keys are 2, 4, 7, 10, 15; the 4th, 2nd and 5th are 10, 4 and 15, and three keys (2, 4, 7) are \ensuremath{\leq} 7.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} A rotation changes both affected subtree summaries. Updating only pointers leaves stale rank and select results.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What three counts determine a node’s subtree size?
+\item Why is bottom-up recomputation needed after a rotation?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.1 Foundations of Data Structure Augmentation” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{1.2 Balanced Binary Search Trees}
+
+\Needspace{6\baselineskip}
+Balance prevents an insertion order from turning a BST into a long chain. (Printed slides 20–30.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} AVL and red-black trees keep different local rules so search paths stay logarithmic.\end{plainbox}
+
+\begin{equationcard}{AVL balance factor}
+\[ \begin{gathered} \text{balance}\, =\, \text{height}(\text{left})\, -\, \text{height}(\text{right}) \end{gathered} \]
+{\small Allowed values are \ensuremath{-}1, 0 and 1.}
+\end{equationcard}
+
+\Needspace{12\baselineskip}
+An AVL node has balance factor left height minus right height; the allowed values are \ensuremath{-}1, 0 and 1. A magnitude 2 signals imbalance. LL uses a right rotation, RR a left rotation, LR rotates the child left then the node right, and RL rotates the child right then the node left. Height is strict and updates can require more rebalancing work.
+
+\Needspace{16\baselineskip}
+Red-black trees use colors instead: root and null leaves are black; red nodes cannot be consecutive on a root-to-null path; and every such path has the same number of black nodes. The lecture gives height at most 2 log\textsubscript{2} \textit{n}. Insertion starts red and restores the rules by recoloring and rotations; deletion is more involved. The slides describe fewer rotations for red-black updates and the practical choice of AVL for search-heavy use, red-black for mixed workloads. Their listed height bounds are AVL at most 1.44 log\textsubscript{2} \textit{n} and red-black at most 2 log\textsubscript{2} \textit{n}.
+
+\Needspace{21\baselineskip}
+The slides compare the two designs. An AVL tree is shorter (1.44 against 2, so about 0.72 times the red-black bound) and so can search slightly faster; a red-black tree does fewer rotations per update. They cite one empirical study (Pfaff) reporting red-black trees typically 5–30\% faster on mixed operations, and name \texttt{std::map} as a red-black user; the study’s “median AVL/RB ratio” is not defined on the slide (see the slips). Deletion is harder than insertion in both, because fixes can cascade. Both structures preserve the inorder key sequence through rotations. Their invariants are the correctness check: compare AVL height differences or red-black colors and black counts after updates.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} two AVL insertions that need a rotation}
+Insert 10, 20, 30 into an empty AVL tree, then insert 10, 30, 20 into another.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item First tree, after 10 and 20: node 10 has balance factor 0 \ensuremath{-} 1 = \ensuremath{-}1, which is allowed.
+\item Insert 30: node 10 now has left height 0 and right height 2, so balance \ensuremath{-}2. Its right child 20 is right-heavy (\ensuremath{-}1), so this is Right-Right: rotate left at 10.
+\item Result: 20 is the root with children 10 and 30, all balance factors 0, and inorder 10, 20, 30 unchanged.
+\item Second tree: after 10 and 30, insert 20; it goes left of 30. Node 10 has balance \ensuremath{-}2 and its right child 30 has balance +1 (left-heavy), so this is Right-Left: rotate right at 30, then left at 10.
+\item Sanity check: both trees end as the same three-node tree with root 20, height 1 and every balance factor 0.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+\begin{notebox}\textbf{Trap:} “Balanced” names a guarantee only after the relevant invariant is maintained; ordinary BST ordering alone does not bound height.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which single rotation repairs an LL insertion case?
+\item What equal-count property must red-black root-to-null paths satisfy?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.2 Balanced Binary Search Trees” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{1.3 Self-Adjusting and Randomized Structures}
+
+\Needspace{6\baselineskip}
+Splay trees adapt to recent accesses; treaps use priorities to randomize shape. (Printed slides 32–55.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} One tree learns from what was just used; the other combines key order with a random heap order.\end{plainbox}
+
+\begin{equationcard}{Treap orders}
+\[ \begin{gathered} \text{BST}\, \text{order}\, \text{by}\, \text{key}\, +\, \text{max}-\text{heap}\, \text{order}\, \text{by}\, \text{priority} \end{gathered} \]
+{\small The lecture uses random priorities for expected height.}
+\end{equationcard}
+
+\Needspace{13\baselineskip}
+A splay tree brings the accessed node—or last visited node after an unsuccessful search—to the root. A zig is one rotation; zig-zig rotates twice in the same direction; zig-zag rotates in opposite directions. The lecture states O(\textit{m} log \textit{n}) total time for \textit{m} operations, hence O(log \textit{n}) amortized per operation, while one operation can still cost O(\textit{n}). It can benefit from locality and supports split and join; it has no per-operation worst-case logarithmic guarantee.
+
+\Needspace{12\baselineskip}
+A treap stores a BST key and a random priority, maintaining BST key order and max-heap priority order. Insert by key, then rotate upward while the priority violates heap order. Delete by rotating the target downward using the higher-priority child until it is a leaf. With independent uniform priorities, expected height is O(log \textit{n}) with high probability. Its expected operation time is O(log \textit{n}), subject to the quality and reproducibility of the random priorities (the slides say a fixed seed is needed to reproduce a run).
+
+\Needspace{18\baselineskip}
+The slides’ trade-offs: a splay tree is simpler than AVL or red-black trees but has no per-operation worst-case bound, is harder to use concurrently, and does worse under uniformly random access, where its locality advantage shrinks. A treap needs only simple rotations but depends on the quality of its random numbers. Both support efficient split and join.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a treap insertion and a splay access}
+Insert the (key, priority) pairs (5, 50), (2, 70) and (8, 60) into an empty treap in that order.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Insert 5: it becomes the root.
+\item Insert 2 with priority 70: by key it goes left of 5, but 70 \ensuremath{>} 50 breaks the max-heap order, so rotate right at 5. Now 2 is the root with 5 as its right child.
+\item Insert 8 with priority 60: it goes right of 2, then right of 5; 60 \ensuremath{>} 50, so rotate left at 5. Node 8 becomes the right child of 2 with 5 as its left child; 60 \ensuremath{<} 70, so no further rotation.
+\item Check: inorder keys 2, 5, 8; priorities fall along every downward path (70, then 60, then 50).
+\item Splay contrast: inserting 1, 2, 3 into an empty splay tree makes each new key the root, leaving 3 on top with 2 below it and 1 below that. Searching for 1 is a zig-zig (rotate at the grandparent, then at the parent): 1 becomes the root with 2 and then 3 as a right chain, so a repeat search for 1 finds it at once.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+\begin{notebox}\textbf{Near miss:} Splay’s logarithmic bound is amortized across a sequence; treap’s is expected over random priorities. Neither is the AVL worst-case statement.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which node does an unsuccessful splay search move to the root?
+\item What two orders does a treap maintain?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.3 Self-Adjusting and Randomized Structures” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{1.4 Range Query Structures}
+
+\Needspace{6\baselineskip}
+Hierarchical aggregates avoid rescanning an entire array for each interval query. (Printed slides 57–67.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A segment tree stores aggregates for intervals; a Fenwick tree stores partial prefixes in a compact array.\end{plainbox}
+
+\begin{equationcard}{Fenwick low bit}
+\[ \begin{gathered} \text{lowbit}({i})\, =\, {i}\, \&\, (-{i}) \end{gathered} \]
+{\small Internal indexing is one-based.}
+\end{equationcard}
+
+\Needspace{19\baselineskip}
+A segment-tree node stores an aggregate such as minimum, maximum or sum for its subrange. A query decomposes the requested interval into fully covered nodes, then combines their aggregates. The slides give O(log \textit{n}) query and update and O(\textit{n}) space. Lazy propagation stores a pending range update at a node and pushes it down only when needed; the slide lists range minimum, range add and point set at O(log \textit{n}) per operation and O(\textit{n}) space, but its code implements only range minimum and range add (see the slips).
+
+\Needspace{16\baselineskip}
+A Fenwick tree is one-indexed internally. Entry \textit{i} stores a partial sum from \textit{i} \ensuremath{-} lowbit(\textit{i}) + 1 through \textit{i}, where lowbit(\textit{i}) = \textit{i} \& (\ensuremath{-}\textit{i}). Repeated lowbit jumps compute prefix sums and point updates in O(log \textit{n}); an interval sum is prefix(\textit{R}) \ensuremath{-} prefix(\textit{L} \ensuremath{-} 1). The lecture recommends it for prefix-sum workloads and a segment tree for broader aggregates or range updates. Both answer queries and updates in O(log \textit{n}) with O(\textit{n}) space, against O(\textit{n}) per query or update for a plain scan. A segment tree builds in O(\textit{n}) and a Fenwick tree in O(\textit{n} log \textit{n}) (or O(\textit{n}) with linear-build variants). The segment tree has higher constants, more memory (the slide code allocates 4\textit{n} cells) and more code, but handles minimum, maximum, sum and xor, lazy range updates and extra per-node information. The Fenwick tree needs very little code and one cache-friendly array, but is limited to prefix-based operations and needs tricks for general range updates. Laziness delays work but spreads it out, and lowbit arithmetic encodes the tree jumps without pointers.
+
+\Needspace{19\baselineskip}
+For the slide’s array [1, 3, 5, 7, 9, 11], the inclusive range [1, 4] has minimum 3. Adding 10 to [1, 3] gives [1, 13, 15, 17, 9, 11], whose minimum over [1, 4] is 9 (the slide’s comment says 13; see the slips).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a range minimum on the slide’s tree, and Fenwick jumps}
+The slide’s tree has root [0, 7] with minimum 1; [0, 3] has 2 and [4, 7] has 1; the leaves-level nodes are [0, 1] with 2, [2, 3] with 3, [4, 5] with 1 and [6, 7] with 5. Query [2, 5].
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item The root covers indices 0 to 7, which is more than the query, so split it.
+\item Left side [0, 3]: it is only partly inside, so look at its children. [0, 1] lies outside the query and is skipped; [2, 3] is fully inside, so it contributes its stored minimum 3.
+\item Right side [4, 7]: partly inside again. [4, 5] is fully inside and contributes 1; [6, 7] lies outside and is skipped.
+\item The answer is min(3, 1) = 1, using exactly the two nodes the slide names. Only O(log \textit{n}) nodes are ever combined.
+\item Fenwick, array [1, 2, 3, 4, 5]: the one-based table holds 1, 3, 3, 10, 5 for \textit{i} = 1 to 5, covering [1, 1], [1, 2], [3, 3], [1, 4] and [5, 5]. For the prefix through index 2, start at \textit{i} = 3: add 3, drop lowbit(3) = 1 to reach 2, add 3, drop 2 to reach 0. Total 6.
+\item For the interval [1, 3] take prefix(3) \ensuremath{-} prefix(0): \textit{i} = 4 adds 10 and stops; \textit{i} = 1 adds 1. So 10 \ensuremath{-} 1 = 9, which equals 2 + 3 + 4.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What does a fully covered segment-tree node contribute to a query?
+\item How does a Fenwick interval sum use prefix sums?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.4 Range Query Structures” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{1.5 Spatial Data Structures and Multidimensional Trees}
+
+\Needspace{5\baselineskip}
+Spatial queries use geometry to decide which regions can be skipped. (Printed slides 69–78.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Each structure organizes points or intervals around the kind of query it must answer.\end{plainbox}
+
+\begin{equationcard}{Far-side test}
+\[ \begin{gathered} \text{inspect}\, \text{far}\, \text{side}\, \text{if}\, \text{plane}\, \text{distance}\, <\, \text{best}-\text{point}\, \text{distance} \end{gathered} \]
+{\small The lecture computes squared distances in its code.}
+\end{equationcard}
+
+\Needspace{17\baselineskip}
+A \textit{k}-d tree cycles its split axis through the dimensions. Its left and right subtrees hold points with smaller and larger coordinates on that axis. For nearest neighbor, visit the near side first; visit the far side only if the splitting plane is closer than the best point so far. The lecture gives expected O(log \textit{n}) search for low dimension and O(\textit{n}) worst case. Range search prunes subtrees whose coordinate bounds cannot intersect the query box. The slides warn that pruning weakens as dimension \textit{k} grows: the structure works well for \textit{k} \ensuremath{\leq} 3 and degrades toward a linear scan as \textit{k} increases.
+
+\Needspace{15\baselineskip}
+A 2D range tree is a BST on \textit{x}, with a secondary BST on \textit{y} at each node. It answers orthogonal rectangle queries in O(log\textsuperscript{2} \textit{n} + \textit{k}) with O(\textit{n} log \textit{n}) space; the slide generalizes this to \textit{d} dimensions. In general \textit{d} dimensions the range tree uses O(\textit{n} log\textsuperscript{\textit{d}\ensuremath{-}1} \textit{n}) space and answers queries in O(log\textsuperscript{\textit{d}} \textit{n} + \textit{k}): strong worst-case bounds, paid for with more space and higher constants than a \textit{k}-d tree. An interval tree is a BST on interval midpoints in which each node stores the maximum endpoint in its subtree; that maximum prunes the two query types, a stabbing query (all intervals containing a point) and an overlap query (any interval intersecting a query interval), with O(log \textit{n} + \textit{k}) reported cost.
+
+\Needspace{20\baselineskip}
+The curse of dimensionality: as \textit{k} grows the partitions lose pruning power. A \textit{k}-d nearest-neighbor search tends to inspect many points (worst case O(\textit{n})), range queries hit exponentially many cells and approach a linear scan, which is why approximate methods such as LSH are used in high dimension. The slides’ guide to choosing: a \textit{k}-d tree for nearest neighbor in low \textit{k}, a range tree for worst-case orthogonal queries, an interval tree for overlaps.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} nearest neighbor and a box query on the slides’ six points}
+Points (2, 3), (5, 4), (9, 6), (4, 7), (8, 1), (7, 2) are built with median splits, cycling \textit{x} then \textit{y}. Query (9, 2).
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Build: sorted by \textit{x} the median (index 3) is (7, 2), the root, splitting on \textit{x}. Left of it, sorted by \textit{y}, the median is (5, 4) with children (2, 3) and (4, 7); right of it, the median is (9, 6) with left child (8, 1).
+\item Squared distances to (9, 2): (7, 2) is 4; (9, 6) is 16; (8, 1) is 2; (5, 4) is 20; (2, 3) and (4, 7) are 50.
+\item Search: the root (7, 2) gives best 4. Since 9 \ensuremath{\geq} 7 the near side is the right subtree: (9, 6) gives 16, no improvement, and its near side is (8, 1), which gives best 2.
+\item Back at the root the plane distance is |9 \ensuremath{-} 7| = 2 and 2\textsuperscript{2} = 4 is not less than best 2, so the whole left subtree (three points) is pruned. The nearest point is (8, 1) with squared distance 2, after visiting only 3 of 6 points.
+\item Box query [3, 1] to [8, 5] (lower and upper corner): the points inside are (5, 4), (7, 2) and (8, 1); (2, 3) has \textit{x} \ensuremath{<} 3, (4, 7) has \textit{y} \ensuremath{>} 5 and (9, 6) lies outside on both axes.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What condition permits searching the far branch of a \textit{k}-d tree in nearest-neighbor search?
+\item What summary lets an interval tree prune a subtree?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Spatial Data Structures and Multidimensional Trees” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{1.6 Persistent and Functional Data Structures}
+
+\Needspace{4\baselineskip}
+Persistence keeps earlier versions available after updates. (Printed slides 80–90.)
+
+\Needspace{7\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Never overwrite an old path: copy the nodes that change and share the rest.\end{plainbox}
+
+\begin{equationcard}{Path-copy cost}
+\[ \begin{gathered} \text{new}\, \text{nodes}\, \text{per}\, \text{update}\, =\, \text{path}\, \text{height}\, {h} \end{gathered} \]
+{\small For a balanced base tree, \textit{h} = O(log \textit{n}).}
+\end{equationcard}
+
+\Needspace{12\baselineskip}
+Partial persistence allows queries on any version but updates only the latest. Full persistence allows updates from any version, creating a branching version tree. Confluent persistence additionally merges versions. These distinctions fit linear undo histories, branching what-if scenarios and merged snapshots respectively.
+
+\Needspace{14\baselineskip}
+Path copying follows the root-to-update path, creates fresh copies with changed child pointers, and returns a new root. Old nodes remain untouched and unchanged subtrees are shared. If path height is \textit{h}, each update takes O(\textit{h}) time and new space; for a balanced tree that is O(log \textit{n}). Queries on retained balanced versions remain O(log \textit{n}). The lecture’s immutable list prepend is O(1): a new cell points at the old list. Its persistent BST illustrates version roots and queries by version index.
+
+\Needspace{17\baselineskip}
+Why keep versions: temporal queries, undo and redo, branching exploration of states, and parallel reads of several versions without synchronization. Structural sharing is automatic persistence and a natural fit for functional languages, and garbage collection reclaims unreachable versions; the cost is that rebalancing may copy more nodes and that nodes must never be mutated. The slides’ design pattern is to implement the ordinary (ephemeral) structure first, then add persistence by path copying.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} path copying with the slide’s insert}
+Versions 0, 1 and 2 hold the inserts 10, 5 and 15, so version 2 has root 10 with children 5 and 15. Insert 3 as version 3.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item 3 \ensuremath{<} 10, so copy the root as 10\ensuremath{{}^{\prime}}: its new left child comes from the recursion and its right child is the old node 15, shared.
+\item 3 \ensuremath{<} 5, so copy 5 as 5\ensuremath{{}^{\prime}} whose left child is the new node 3.
+\item New nodes: 10\ensuremath{{}^{\prime}}, 5\ensuremath{{}^{\prime}} and 3, that is 3 nodes (the copied path plus the new leaf). Shared node: 15.
+\item Version 3 lists 3, 5, 10, 15 in order, while version 2 still lists 5, 10, 15 through its untouched root, so 3 is found in version 3 and not in version 2.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Path copying does not itself balance a tree. The logarithmic cost depends on a balanced base tree.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 6}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What update restriction defines partial persistence?
+\item Which nodes are copied during a path-copying update?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.6 Persistent and Functional Data Structures” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{1.7 Dynamic Tree Operations and Decomposition Techniques}
+
+\Needspace{6\baselineskip}
+Dynamic forests and path queries can be transformed into operations on preferred paths or smaller ranges. (Printed slides 92–104.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Link-cut trees rearrange paths as needed; heavy-light and centroid decomposition organise paths or components ahead of queries.\end{plainbox}
+
+\begin{equationcard}{Heavy-light path count}
+\[ \begin{gathered} \text{number}\, \text{of}\, \text{light}-\text{edge}\, \text{jumps}\, =\, \mathrm{O}(\log \, {n}) \end{gathered} \]
+{\small The largest child subtree is chosen as heavy.}
+\end{equationcard}
+
+\Needspace{18\baselineskip}
+Link-cut trees expose root-to-node paths using splay trees and support link, cut and find-root. The operations are link(\textit{u}, \textit{v}) (attach root \textit{u} under \textit{v}), cut(\textit{u}) (detach \textit{u} from its parent) and find-root(\textit{u}). Preferred paths are stored as splay trees (auxiliary trees) joined by parent pointers, and an expose operation rearranges them to reach a root-to-node path. The analysis uses the heavy-light idea: any root-to-node path crosses O(log \textit{n}) light edges, and each expose performs O(log \textit{n}) splay operations, which the lecture summarises as amortized O(log \textit{n}) per operation. The pros are amortized guarantees and path aggregates with lazy tags; the cons are complex implementation and amortized rather than worst-case bounds.
+
+\Needspace{18\baselineskip}
+Heavy-light decomposition chooses the largest child subtree as heavy. Heavy edges form paths; each light edge leads into a subtree at most half the size, so a root-to-node route crosses O(log \textit{n}) light edges. A path query between two nodes climbs the deeper path head, aggregates each segment, and finishes with one segment. Each light jump at least halves the remaining subtree size, so at most log\textsubscript{2} \textit{n} light jumps occur (rounded down to a whole number). With a segment tree, the slide gives O(log\textsuperscript{2} \textit{n}) query cost (it can be O(log \textit{n}) with link-cut or Euler-tour-tree variants); preprocessing is O(\textit{n}). Edge cases the slides list are a single node, a star and a deep chain.
+
+\Needspace{21\baselineskip}
+A centroid is a node whose removal leaves components of size at most {\small\ensuremath{\dfrac{{n}}{2}}}. Recursively decomposing around centroids gives O(log \textit{n}) levels and supports path-counting tasks. The method: find the centroid \textit{c} of the current tree, remove it, decompose each remaining component recursively, and attach each component’s centroid as a child of \textit{c}, which builds a centroid tree of height O(log \textit{n}). The lecture gives O(\textit{n} log \textit{n}) preprocessing and says this is better suited to static or batched work than frequent edge updates. Choosing between the three: amortized (link-cut), worst-case (heavy-light with a segment tree) or divide and conquer (centroid) depending on the update and query pattern.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} heavy paths and a path query on the slide’s tree}
+Node 0 has children 1 and 2, node 1 has children 3 and 4, node 2 has child 5 (slide 96).
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Subtree sizes: node 0 has 6; node 1 has 3; node 2 has 2; nodes 3, 4 and 5 have 1 each.
+\item Heavy children: node 1 for node 0 (3 \ensuremath{>} 2); node 3 for node 1 (nodes 3 and 4 tie at size 1, and the slide’s code keeps the first child that is strictly larger, so 3); node 5 for node 2. The other edges, 0–2 and 1–4, are light.
+\item Heavy paths and heads: 0–1–3 with head 0; node 4 alone with head 4; 2–5 with head 2.
+\item Path query 3 to 5: the heads differ and head 2 is deeper, so take the segment 2–5, then jump above the head to node 0; now both ends are on the path with head 0 and the last segment runs 0 to 3. Two segments, one light edge (0–2) crossed.
+\item Sanity check: the path 3, 1, 0, 2, 5 has 5 nodes, and the two segments hold 2 + 3 = 5 nodes.
+\end{enumerate}
+\end{workedbox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 7}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item How is the heavy child selected?
+\item What size guarantee defines a centroid?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.7 Dynamic Tree Operations and Decomposition Techniques” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{1.8 Specialized Structures and Integrated Applications}
+
+\Needspace{6\baselineskip}
+Some problems benefit from structures with a narrower, tailored invariant. (Printed slides 106–116.)
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Match a structure to its key domain and query instead of forcing every task into one tree.\end{plainbox}
+
+\begin{equationcard}{Union-find amortized cost}
+\[ \begin{gathered} \mathrm{O}(α({n}))\, \text{per}\, \text{operation} \end{gathered} \]
+{\small This is amortized, not a worst-case bound for each operation.}
+\end{equationcard}
+
+\Needspace{13\baselineskip}
+Disjoint-set union maintains disjoint sets with \texttt{find} and \texttt{union}. Union by rank limits tree growth; path compression makes nodes on a find path point to the root. The slides give amortized O(α(\textit{n})) per operation, where inverse Ackermann α grows extremely slowly, and use it in Kruskal’s minimum spanning tree algorithm (sorting the edges makes the whole algorithm O(\textit{m} log \textit{m})), dynamic connectivity and equivalence classes.
+
+\Needspace{16\baselineskip}
+A suffix tree is a compressed trie of all suffixes; a suffix array stores sorted suffix starting positions. The lecture gives O(\textit{m} + \textit{n}) pattern matching for suffix trees and O(\textit{m} log \textit{n}) for binary search in a suffix array, noting the array’s lower space and cache-friendly simplicity. Construction takes O(\textit{n}) for trees (Ukkonen, McCreight, Weiner) and O(\textit{n} log \textit{n}), or O(\textit{n}) with induced sorting, for arrays. The slides list substring search, longest common prefix, genome indexing and plagiarism detection as uses.
+
+\Needspace{21\baselineskip}
+A van Emde Boas tree supports predecessor, successor, insert and delete in O(log log \textit{U}) over an integer universe of size \textit{U}, with larger space and constants. A Cartesian tree has array order as inorder traversal and a min-heap property; distinct keys determine a unique tree. The slides connect range minimum queries to LCA, and their stack construction takes O(\textit{n}); a range minimum can then be O(1) via an Euler tour and LCA, or O(log \textit{n}) by walking the tree. A van Emde Boas tree works by recursive clustering plus a summary of the non-empty clusters, and suits a moderate universe with many queries. The slides’ caution: sophisticated asymptotics can hide large constants, so choose by workload and universe size.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} union by rank, path compression and Kruskal}
+Start with four singleton sets 0 to 3, using the slide’s tie rule: on equal ranks the second root goes under the first and the first root’s rank rises by 1.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item union(0, 1): the roots 0 and 1 both have rank 0, so 1 goes under 0 and rank[0] = 1.
+\item union(2, 3): likewise 3 goes under 2 and rank[2] = 1.
+\item union(1, 3): find(1) = 0 and find(3) = 2, both of rank 1, so 2 goes under 0 and rank[0] = 2.
+\item find(3) climbs 3, then 2, then 0 and, by path compression, points 3 directly at 0. Every parent is now 0, so all four items share one set.
+\item Kruskal on edges (weight, \textit{u}, \textit{v}) = (1, 0, 1), (2, 1, 2), (3, 0, 2), (4, 2, 3), already sorted: accept (0, 1) and (1, 2); reject (0, 2) because 0 and 2 already share a set; accept (2, 3). That is \textit{n} \ensuremath{-} 1 = 3 edges with total weight 1 + 2 + 4 = 7, so the loop stops.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Check:} State the workload and assumptions with an asymptotic claim: universe size, number of reported matches, and whether a bound is expected or amortized.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 8}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What two heuristics does the lecture combine in union-find?
+\item Which Cartesian-tree properties connect it to RMQ?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.8 Specialized Structures and Integrated Applications” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{31\baselineskip}
+\section{Summary and guarantee map}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Structure} & \textbf{Stored rule or method} & \textbf{Lecture guarantee / use} \\ \midrule
+Augmented AVL & Subtree size = left + right + 1 & rank/select O(log \textit{n}) \\
+AVL and red-black trees & Balance factors; colours with equal black counts & Height at most 1.44 log\textsubscript{2} \textit{n} (AVL) and 2 log\textsubscript{2} \textit{n} (red-black) \\
+Splay tree & Splay accessed or last visited node & O(log \textit{n}) amortized; O(\textit{n}) one-operation worst case \\
+Treap & BST keys, random max-heap priorities & Expected O(log \textit{n}) \\
+Segment / Fenwick & Hierarchical aggregates / partial prefixes & O(log \textit{n}) query and update \\
+\textit{k}-d tree & Median split, axes in turn, far-side test & Nearest neighbor O(log \textit{n}) expected, O(\textit{n}) worst case \\
+Range tree & Secondary ordered structures & O(log\textsuperscript{2} \textit{n} + \textit{k}) in 2D \\
+Persistent balanced tree & Path copying and sharing & O(log \textit{n}) update and query \\
+Interval tree & Maximum endpoint per subtree & Stabbing and overlap O(log \textit{n} + \textit{k}) \\
+Link-cut tree & Preferred paths as splay trees & Amortized O(log \textit{n}) per operation \\
+HLD & Heavy paths and light-edge jumps & O(log\textsuperscript{2} \textit{n}) path query with segment tree \\
+Centroid decomposition & Remove a centroid, recurse & O(log \textit{n}) levels, O(\textit{n} log \textit{n}) preprocessing \\
+Union-find & Rank and compression & Amortized O(α(\textit{n})) \\
+Suffix array & Sorted suffix start positions & Search O(\textit{m} log \textit{n}) \\
+van Emde Boas tree & Clusters plus a summary & O(log log \textit{U}) predecessor \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{7\baselineskip}
+Read each bound with its condition. A balancing or pruning guarantee can depend on stored invariants, dimension, random priorities, or amortized sequences.
+
+\begin{notebox}\textbf{Check every answer:} name the size (\textit{n} elements, \textit{k} reported matches, universe size \textit{U}), say whether the bound is worst-case, expected or amortized, and state the assumption it needs (a balanced base tree, random priorities, low dimension).\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Derive it cold}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item From left and right subtree sizes, derive the one-indexed select branch and the rank count. \hfill{\small\color{FAUblue}§1.1}
+\item Use the larger-child choice in heavy-light decomposition to show every light jump halves the remaining subtree size. \hfill{\small\color{FAUblue}§1.7}
+\item Explain why path copying uses O(\textit{h}) new nodes and why a balanced path makes this O(log \textit{n}). \hfill{\small\color{FAUblue}§1.6}
+\item Derive the Fenwick interval formula from two prefix sums. \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Explain it}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why does an augmented field need an invariant?
+\item Why can AVL searches be shorter than red-black searches while updates can do more rebalancing?
+\item Why can a splay operation cost O(\textit{n}) even though a sequence has O(log \textit{n}) amortized cost per operation?
+\item Why does a \textit{k}-d tree’s pruning become less effective as dimension grows?
+\item Why do unchanged subtrees remain safe to share between persistent versions?
+\item When is a Fenwick tree a better fit than a segment tree?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+32 problems. Use the lecture’s own definitions and assumptions.
+
+\begin{enumerate}
+\item A node has left size 4 and right size 2. What subtree size does the augmentation store?
+\item For sorted keys [1, 3, 5, 7, 9], what does select(4) return?
+\item Which AVL rotation repairs a right-left insertion kink?
+\item Which three color rules define the red-black invariant in the lecture?
+\item What does an unsuccessful splay search move to the root?
+\item What two orderings define a treap?
+\item For [1, 3, 5, 7, 9, 11], what is the minimum over inclusive [1, 4]?
+\item What does lowbit(\textit{i}) equal in the Fenwick slide?
+\item When may nearest-neighbor search inspect the far side of a \textit{k}-d split?
+\item What is stored secondarily at each node of a 2D range tree?
+\item How many nodes are copied by path copying in terms of path height \textit{h}?
+\item What distinguishes full from partial persistence?
+\item How many light edges can a heavy-light root-to-node route cross asymptotically?
+\item What size bound does a centroid guarantee for each remaining component?
+\item What amortized operation bound does the lecture give for union-find?
+\item What two properties define the lecture’s Cartesian tree?
+\item A node stores 3 nodes on the left and 6 on the right. What is its subtree size?
+\item A treap node has a larger priority than its parent. Which direction does insertion move it?
+\item What is the prefix sum through index 2 for [1, 2, 3, 4, 5]?
+\item What is the nearest point to (9, 2) in the lecture’s six-point example?
+\item In which persistence type can a past version be queried but only the latest updated?
+\item What query cost does HLD with a segment tree give in the lecture?
+\item What is the suffix-array search bound for pattern length \textit{m} and \textit{n} suffixes?
+\item What is the vEB predecessor bound in universe size \textit{U}?
+\item On the slide’s range-minimum tree (root [0, 7] min 1; [0, 3] min 2 and [4, 7] min 1; [0, 1] min 2, [2, 3] min 3, [4, 5] min 1, [6, 7] min 5), which stored nodes answer the query [2, 5], and what is the minimum?
+\item Which points of the six-point \textit{k}-d example lie in the box with lower corner (3, 1) and upper corner (8, 5)?
+\item In the slide’s six-node tree (0 has children 1 and 2, 1 has 3 and 4, 2 has 5), which child of node 0 is heavy, and how many light edges does the path from 3 to 5 cross?
+\item Four singleton sets use union by rank with the slide’s tie rule (the second root goes under the first). After union(0, 1), union(2, 3) and union(1, 3), which root holds all four items and what is its rank?
+\item Insert 10, 30, 20 into an empty AVL tree. Which double rotation occurs and which key is the root?
+\item Insert the (key, priority) pairs (5, 50), (2, 70), (8, 60) into an empty treap. Which key is the root and what is its right child?
+\item A persistent BST holds versions made by inserting 10, 5, 15. Inserting 3 creates how many new nodes, and which old node is shared?
+\item Build the min-heap Cartesian tree of [3, 1, 2]. Give the root and its two children.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes per problem. Attempt all parts before revealing the worked answer.
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A \ensuremath{\cdot} Augmentation and range queries}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item A node has left subtree size 3 and right subtree size 5. Find its stored size, then use it to identify which side select(3) takes if the node is the current root.
+\item For [1, 3, 5, 7, 9, 11], find the minimum on inclusive [1, 4].
+\item Add 10 to inclusive [1, 3]. Give the resulting array and new minimum on [1, 4].
+\item State the update-path work expected for a balanced augmented tree and the segment-tree range operation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{B \ensuremath{\cdot} Spatial search and persistent versions}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For query (9, 2), the current best point is (8, 1). Compute its squared distance.
+\item What test decides whether to inspect the opposite \textit{k}-d subtree?
+\item A persistent sequence inserts 10, 5 and then 15 as versions 0, 1 and 2. Is 15 in version 1?
+\item What structural sharing makes the answer possible, and what condition supports a logarithmic path-copy cost?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{8\baselineskip}
+Slide numbers are the printed footer numbers, which equal the PDF page numbers (the cover and the eight agenda pages carry no footer). Each item was checked on the rendered slide, and every code claim was checked by running the slide’s code as printed.
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slide 62.} The demo comment says the second \texttt{range\_min(1, 4)} prints 13. After adding 10 to indices 1 to 3 the array is [1, 13, 15, 17, 9, 11], and the code prints 9, the minimum of 13, 15, 17 and 9. The guide uses 9.
+\item \textbf{Error \ensuremath{\cdot} Slide 60.} The list of what the lazy segment tree supports includes “point set”, but the class has only a range add (\texttt{range\_update}) and \texttt{range\_min}. The guide lists only what the code implements.
+\item \textbf{Error \ensuremath{\cdot} Slides 41–44.} The splay \texttt{delete} loses keys when the root has two children: it cuts the maximum of the left subtree loose (\texttt{max\_left.parent = None}) and calls splay on it, which does nothing, so the rest of the left subtree is dropped. Running the demo on slides 43–44 prints [5, 10, 12, 15, 20] after deleting 7 instead of [2, 5, 10, 12, 15, 20]; 79 of 500 random single deletions run on the slide code were wrong. The guide describes splay deletion only in words and does not reuse the code.
+\item \textbf{Error \ensuremath{\cdot} Slides 114–115.} In the Cartesian tree \texttt{\_rmq}, the first test returns infinity whenever the node’s index lies outside [\textit{L}, \textit{R}] and never looks at the children, so the two lines meant for that case (descend to one side) can never run. For [3, 1, 2] the query [2, 2] returns infinity instead of 2, and 1,024 of 2,000 random queries were wrong. The slide calls the query illustrative; the guide uses only the tree’s properties and the LCA connection.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 85–90.} The persistent BST is titled “Persistent Balanced BST”, its docstring says “balanced” and slide 85 states O(log \textit{n}) time and space “(balanced)”, but the insert code only compares keys and never rebalances; inserting 1 to 8 in order gives a chain of 8 nodes. The logarithmic path-copying bound therefore needs a balanced base tree that this code does not provide, and the guide states it only under that condition.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 26.} Red-black insertion is described as “at most 3 rotations”, but the fix-up code on slides 27–28 rotates at most twice (cases 2 and 3 rotate once each, then the loop ends because the parent has turned black). The guide gives no rotation count.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 75–76.} The slide states that building the \textit{k}-d tree takes O(\textit{n} log \textit{n}), but the code sorts the points again at every level of the recursion, which costs O(\textit{n} log\textsuperscript{2} \textit{n}) as written; the figure holds only if the median is found without a full sort. The guide gives no build bound.
+\item \textbf{Uncertain \ensuremath{\cdot} Slide 30.} The empirical line says red-black trees are typically 5–30\% faster on mixed operations and, in the same breath, gives a median “AVL/RB ratio \ensuremath{\approx} 0.947”. If the ratio is AVL time divided by red-black time, 0.947 would mean AVL is faster; it fits the first claim only if it is red-black over AVL. The slide does not define it, so the guide reports the 5–30\% figure as the slide’s citation and leaves the ratio out.
+\item \textbf{Label \ensuremath{\cdot} Slide 97.} It is headed “Heavy-Light Decomposition: Structure and Intuition III” but covers centroid decomposition, which the guide treats under its own name.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick in a later session when you can demonstrate each skill without notes.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can maintain subtree summaries and explain rank/select (1, 2, 17).
+\item $\mdlgwhtsquare$\  I can compare AVL and red-black invariants (3, 4, 29).
+\item $\mdlgwhtsquare$\  I can distinguish splay and treap guarantees (5, 6, 18, 30).
+\item $\mdlgwhtsquare$\  I can calculate segment and Fenwick interval results (7, 8, 19, 25).
+\item $\mdlgwhtsquare$\  I can explain spatial pruning and range-tree summaries (9, 10, 20, 26).
+\item $\mdlgwhtsquare$\  I can distinguish persistence levels and path copying (11, 12, 21, 31).
+\item $\mdlgwhtsquare$\  I can state HLD and centroid size arguments (13, 14, 22, 27).
+\item $\mdlgwhtsquare$\  I can state union-find, Cartesian-tree, suffix-array and vEB facts (15, 16, 23, 24, 28, 32).
+\item $\mdlgwhtsquare$\  I can rebuild the four derivations in the derivation list on blank paper.
+\item $\mdlgwhtsquare$\  I can solve both exam-style problems in about 20 minutes each.
+\item $\mdlgwhtsquare$\  I can use all four lab sandboxes with new inputs.
+\item $\mdlgwhtsquare$\  I can explain which bounds are worst-case, expected or amortized.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Each node stores the number of nodes in its subtree, including itself. \hfill{\small\color{FAUblue}§1.1}
+\item Splaying moves accessed nodes toward the root and gives amortized bounds; a treap adds random priorities and maintains heap order for expected bounds. \hfill{\small\color{FAUblue}§1.2} \hfill{\small\color{FAUblue}§1.3}
+\item For prefix-sum based tasks where the compact array representation is enough. \hfill{\small\color{FAUblue}§1.4}
+\item Unchanged subtrees are shared by the new version; the old root and its structure remain intact. \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.1 Foundations of Data Structure Augmentation}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Left-subtree size, right-subtree size and the node itself: left + right + 1. \hfill{\small\color{FAUblue}§1.1}
+\item The new root depends on the updated size of its child, so recompute the lower node before the new root. \hfill{\small\color{FAUblue}§1.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.2 Balanced Binary Search Trees}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item A right rotation. \hfill{\small\color{FAUblue}§1.2}
+\item Each path must contain the same number of black nodes. \hfill{\small\color{FAUblue}§1.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.3 Self-Adjusting and Randomized Structures}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The last node visited by the search. \hfill{\small\color{FAUblue}§1.3}
+\item BST order by key and max-heap order by random priority. \hfill{\small\color{FAUblue}§1.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.4 Range Query Structures}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Its stored aggregate for the whole covered subrange. \hfill{\small\color{FAUblue}§1.4}
+\item Subtract prefix(\textit{L} \ensuremath{-} 1) from prefix(\textit{R}), with zero before index 0. \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Spatial Data Structures and Multidimensional Trees}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The distance to the splitting plane is smaller than the current best distance. \hfill{\small\color{FAUblue}§1.5}
+\item The maximum endpoint stored for that subtree. \hfill{\small\color{FAUblue}§1.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.6 Persistent and Functional Data Structures}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Any version can be queried, but only the latest version can be updated. \hfill{\small\color{FAUblue}§1.6}
+\item The modified node and its ancestors on the search path; untouched subtrees are shared. \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.7 Dynamic Tree Operations and Decomposition Techniques}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item It is the child with the largest subtree. \hfill{\small\color{FAUblue}§1.7}
+\item Removing it splits the tree into subtrees of size at most {\small\ensuremath{\dfrac{{n}}{2}}}. \hfill{\small\color{FAUblue}§1.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.8 Specialized Structures and Integrated Applications}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Union by rank and path compression. \hfill{\small\color{FAUblue}§1.8}
+\item Inorder gives array order and the parent-minimum heap property supports the RMQ connection. \hfill{\small\color{FAUblue}§1.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item The invariant says what each stored summary means, so query logic can trust it after each update. \hfill{\small\color{FAUblue}§1.1}
+\item AVL enforces a tighter height condition. Restoring it can require more work on updates, while shorter paths can help searches. \hfill{\small\color{FAUblue}§1.2}
+\item The amortized guarantee is across the sequence: expensive restructuring is paid for by cheaper operations elsewhere. \hfill{\small\color{FAUblue}§1.3}
+\item More dimensions make split regions less selective, so more far subtrees can remain possible matches. \hfill{\small\color{FAUblue}§1.5}
+\item Immutability means no operation edits those nodes; the new root points to the same unchanged subtrees. \hfill{\small\color{FAUblue}§1.6}
+\item For prefix-sum based operations when its compact representation provides the needed query and update. \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 4 + 2 + 1 = 7 nodes. \hfill{\small\color{FAUblue}§1.1}
+\item 7, the fourth-smallest key. \hfill{\small\color{FAUblue}§1.1}
+\item Rotate the right child right, then rotate the node left. \hfill{\small\color{FAUblue}§1.2}
+\item Black root and null leaves; no consecutive red nodes; equal black-node count on each node-to-null path. \hfill{\small\color{FAUblue}§1.2}
+\item The last visited node. \hfill{\small\color{FAUblue}§1.3}
+\item BST order by key and max-heap order by random priority. \hfill{\small\color{FAUblue}§1.3}
+\item 3. \hfill{\small\color{FAUblue}§1.4}
+\item \textit{i} \& (\ensuremath{-}\textit{i}). \hfill{\small\color{FAUblue}§1.4}
+\item When its splitting-plane distance is less than the best point distance so far. \hfill{\small\color{FAUblue}§1.5}
+\item A secondary BST on \textit{y} for points in that node’s subtree. \hfill{\small\color{FAUblue}§1.5}
+\item The nodes on the modified path: O(\textit{h}) new nodes. \hfill{\small\color{FAUblue}§1.6}
+\item Full persistence allows updates from any version; partial permits updating only the latest. \hfill{\small\color{FAUblue}§1.6}
+\item O(log \textit{n}) light edges. \hfill{\small\color{FAUblue}§1.7}
+\item At most {\small\ensuremath{\dfrac{{n}}{2}}} nodes per component. \hfill{\small\color{FAUblue}§1.7}
+\item Amortized O(α(\textit{n})) per operation. \hfill{\small\color{FAUblue}§1.8}
+\item Inorder traversal is the original array order, and parents have values no greater than their children. \hfill{\small\color{FAUblue}§1.8}
+\item 3 + 6 + 1 = 10. \hfill{\small\color{FAUblue}§1.1}
+\item It rotates upward to restore max-heap priority order. \hfill{\small\color{FAUblue}§1.3}
+\item 1 + 2 + 3 = 6. \hfill{\small\color{FAUblue}§1.4}
+\item (8, 1), with squared distance 2. \hfill{\small\color{FAUblue}§1.5}
+\item Partial persistence. \hfill{\small\color{FAUblue}§1.6}
+\item O(log\textsuperscript{2} \textit{n}). \hfill{\small\color{FAUblue}§1.7}
+\item O(\textit{m} log \textit{n}). \hfill{\small\color{FAUblue}§1.8}
+\item O(log log \textit{U}). \hfill{\small\color{FAUblue}§1.8}
+\item The fully covered nodes [2, 3] (minimum 3) and [4, 5] (minimum 1); the minimum is 1. \hfill{\small\color{FAUblue}§1.4}
+\item (5, 4), (7, 2) and (8, 1): they are the only points with 3 \ensuremath{\leq} \textit{x} \ensuremath{\leq} 8 and 1 \ensuremath{\leq} \textit{y} \ensuremath{\leq} 5. \hfill{\small\color{FAUblue}§1.5}
+\item Node 1 is heavy (subtree size 3 against 2). The path 3, 1, 0, 2, 5 uses heavy edges 3–1, 1–0 and 2–5, so it crosses one light edge, 0–2. \hfill{\small\color{FAUblue}§1.7}
+\item Root 0 with rank 2: union(0, 1) gives rank[0] = 1, union(2, 3) gives rank[2] = 1, and union(1, 3) joins roots 0 and 2 of equal rank, so 2 goes under 0 and rank[0] = 2. \hfill{\small\color{FAUblue}§1.8}
+\item Right-Left: rotate 30 right, then 10 left; the root is 20. \hfill{\small\color{FAUblue}§1.2}
+\item The root is 2 (priority 70) and its right child is 8, which has 5 as its left child. \hfill{\small\color{FAUblue}§1.3}
+\item 3 new nodes (copies of 10 and 5, plus the node 3); the node 15 is shared. \hfill{\small\color{FAUblue}§1.6}
+\item Root 1 with left child 3 and right child 2, so the inorder sequence is 3, 1, 2, the original array. \hfill{\small\color{FAUblue}§1.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Size is 3 + 5 + 1 = 9. Since select(3) equals the left size, it selects the third item in the left subtree. \hfill{\small\color{FAUblue}§1.1}
+\item The covered values are 3, 5, 7 and 9; the minimum is 3. \hfill{\small\color{FAUblue}§1.4}
+\item The array becomes [1, 13, 15, 17, 9, 11]; the minimum on [1, 4] is 9. \hfill{\small\color{FAUblue}§1.4}
+\item Each is O(log \textit{n}) under the lecture’s balanced-tree/segment-tree assumptions. \hfill{\small\color{FAUblue}§1.1} \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item (9 \ensuremath{-} 8)² + (2 \ensuremath{-} 1)² = 2. \hfill{\small\color{FAUblue}§1.5}
+\item Inspect the far side if distance to its splitting plane is less than the best point distance; otherwise prune it. \hfill{\small\color{FAUblue}§1.5}
+\item No. Version 1 contains the state after 10 and 5; the later insert belongs to version 2. \hfill{\small\color{FAUblue}§1.6}
+\item Unchanged subtrees are shared because old nodes are immutable. O(log \textit{n}) path cost assumes the base tree is balanced. \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “Lecture 15a.pdf” (116 pages, 6 December 2025). Written in my own words; no lecture pages or figures are reproduced. Printed slide references are used; numbered printed slides match their PDF page numbers. Not an official FAU publication; check course details against current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
