@@ -1,0 +1,605 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 15}
+\fancyhead[R]{\small\sffamily Trees}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Trees}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 15\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{4\baselineskip}
+{\large Lecture 15 moves from binary-tree structure to BST search, then uses a local height invariant to keep search paths short. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Start from memory}
+
+\Needspace{9\baselineskip}
+Answer before reading.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What distinguishes a root from a leaf?
+\item How is the height of a tree defined in this lecture?
+\item What ordering must hold around every BST key?
+\item What local condition defines the AVL invariant?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{How to use this guide}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§15.1–15.4 and draw each tree example from memory.
+\item \textbf{Day 1:} do practice 1–8 and the structure and height lab.
+\item \textbf{Day 3:} do practice 9–15 and trace BST searches and insertions.
+\item \textbf{About day 7:} redo misses and solve 16–20.
+\item \textbf{About day 14:} complete both exam problems closed-book.
+\item \textbf{Before the exam:} rebuild the four rotation cases and the BST/AVL comparison.
+\end{enumerate}
+
+\textbf{When stuck:} draw the parent-child links, annotate subtree heights, and trace the exact comparisons before deciding a runtime.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{7\baselineskip}
+\textbf{Measure}
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Tree shape} \hfill{\small\color{FAUblue}§15.1}
+
+\Needspace{4\baselineskip}
+height = longest root-to-leaf edge count
+
+Rests on: parent, child, root and leaf definitions.
+\item \Needspace{4\baselineskip}
+\textbf{BST path cost} \hfill{\small\color{FAUblue}§15.3}
+
+\Needspace{4\baselineskip}
+Θ(height + 1)
+
+Rests on: each comparison selects at most one child subtree.
+\end{itemize}
+
+\Needspace{4\baselineskip}
+\textbf{Define}
+
+\Needspace{2\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{BST invariant} \hfill{\small\color{FAUblue}§15.2}
+
+\Needspace{4\baselineskip}
+left \ensuremath{<} key \ensuremath{<} right
+
+Rests on: recursive ordering of every subtree.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+\textbf{Derive}
+
+\Needspace{3\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{AVL balance and rotations} \hfill{\small\color{FAUblue}§15.4}
+
+\Needspace{4\baselineskip}
+|height(left) \ensuremath{-} height(right)| \ensuremath{\leq} 1
+
+Rests on: controlling height locally to bound paths globally.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How tall or large is this tree? & Count the longest root-to-leaf edge path and nodes. \\
+Can a key be ruled out quickly? & Check the BST ordering and follow one child path. \\
+How can insertion restore AVL balance? & Find the lowest unbalanced ancestor and select the line or kink rotation. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{15.1 Binary trees}
+
+\Needspace{6\baselineskip}
+Tree vocabulary lets us describe structure and count the path an algorithm may follow. (Slides 3–5.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{binary tree} is a collection of nodes. Each node has at most one parent and zero, one or two children. The \textbf{root} starts the structure; a \textbf{leaf} ends a branch.\end{plainbox}
+
+\begin{equationcard}{Height and size bounds}
+\[ \begin{gathered} \text{height}\, =\, \text{edges}\, \text{in}\, \text{the}\, \text{longest}\, \text{root}-\text{to}-\text{leaf}\, \text{path} \\ \text{maximum}\, \text{leaves}\, \text{at}\, \text{height}\, {h}:\, 2^{{h}} \\ \text{maximum}\, \text{nodes}\, \text{at}\, \text{height}\, {h}:\, 2^{{h}\, +\, 1}\, -\, 1 \\ \text{minimum}\, \text{leaves}:\, 1;\, \text{minimum}\, \text{nodes}:\, {h}\, +\, 1 \end{gathered} \]
+{\small For the empty tree the slide assigns height \ensuremath{-}1 (or N/A); a one-node tree has height 0. For non-empty trees \textit{h} is a non-negative integer.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+In code a node stores its data plus two child references, \texttt{left} and \texttt{right}, each \texttt{None} when the child is missing; it is a linked-list node with one extra child field (slide 3). A subtree consists of a node and all its descendants. Height counts edges, not nodes: the path from a one-node root to its leaf has zero edges. A chain of \textit{m} nodes has height \textit{m} \ensuremath{-} 1. A full-width binary tree can double its node count at each level, giving the maximum formulas on slide 5.
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Counting nodes on the longest path gives a value one greater than this lecture’s height.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A node with one missing child is not a leaf if its other child exists; a leaf has no children.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 15.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What does a subtree contain?
+\item What are the height and node count of a one-node tree?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “15.1 Binary trees” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{15.2 Binary search trees}
+
+\Needspace{5\baselineskip}
+The BST invariant turns a tree comparison into a choice of one subtree. (Slides 6–9.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{binary search tree} (BST) is a binary tree whose keys are ordered around every node. The same rule applies again inside each subtree.\end{plainbox}
+
+\begin{equationcard}{BST invariant}
+\[ \begin{gathered} \text{for}\, \text{every}\, \text{node}\, \text{with}\, \text{key}\, {k}:\, \text{left}-\text{subtree}\, \text{keys}\, <\, {k}\, \text{and}\, \text{right}-\text{subtree}\, \text{keys}\, >\, {k} \end{gathered} \]
+{\small The lecture states strict smaller and greater ordering. It does not specify a duplicate-key policy.}
+\end{equationcard}
+
+\Needspace{11\baselineskip}
+To search, compare the target with the current key. Equality succeeds; a smaller target continues left; a larger target continues right. Reaching an empty child means the key is absent. Because the rule holds recursively, values deeper in a subtree must also respect every ancestor bound: the right subtree of 3 inside the left subtree of 9 contains values greater than 3 and still less than 9 (slide 7).
+
+\Needspace{8\baselineskip}
+An ordinary binary tree has no ordering promise, so a search may need to inspect both child branches, which costs Θ(\textit{n}) in the worst case (slide 9). The BST search code follows only one branch. An invariant is a condition assumed true at the start of an operation and required to remain true at the end; violating it can make later operations incorrect.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Checking only each parent and its immediate children is insufficient; every descendant must respect ancestor bounds.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} On slide 22, 4 is the left child of 7, which is right for 7 alone. But 7 sits in the right subtree of 5, where every key must exceed 5, so the tree breaks the BST invariant at node 5.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 15.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which branch does a BST search take when the target is smaller than the current key?
+\item Why must a descendant satisfy more than its parent’s comparison?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “15.2 Binary search trees” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{15.3 Height and search cost}
+
+\Needspace{6\baselineskip}
+The tree’s arrangement, as well as its node count, determines how many recursive calls a BST operation makes. (Slides 10–14.)
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A search follows one root-to-node path. A short tree gives a short path; a chain can make the path nearly as long as the whole tree.\end{plainbox}
+
+\begin{equationcard}{Search cost from height}
+\[ \begin{gathered} \text{one}\, \text{comparison}\, \text{per}\, \text{visited}\, \text{node};\, \text{path}\, \text{length}\, \leq \, {h}\, +\, 1 \\ \text{balanced}\, \text{shape}:\, Θ(\log \, {n})\, \text{search};\, \text{degenerate}\, \text{shape}:\, Θ({n})\, \text{worst}\, \text{case} \end{gathered} \]
+{\small The slide’s logarithmic recurrence assumes the tree’s shape is suitably balanced; an ordinary BST does not guarantee that shape.}
+\end{equationcard}
+
+\Needspace{13\baselineskip}
+For a target equal to the root, search can finish in Θ(1). On the slide’s balanced example, a missing large key follows a path down the tree, costing Θ(log \textit{n}). A degenerate tree places descendants repeatedly to one side; then each step removes only one node and the recurrence is \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + 1, giving Θ(\textit{n}) (slides 11–13). A perfectly balanced BST splits descendants evenly, with height Θ(log \textit{n}).
+
+\Needspace{10\baselineskip}
+Lecture 15’s key observation is that height controls the worst-case path. It first asks for a height limit of O(log \textit{n}) directly and rejects it as too broad to implement, since insertion cannot rebuild the whole tree each time (slide 15). It then tests three balance conditions: equal node counts at the root (too weak), equal subtree heights at the root (too weak) and equal node counts at every node (too strong) (slides 16–20). Finally it introduces a local height condition for AVL trees.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A BST’s ordering makes search directional; it does not by itself guarantee logarithmic height.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} A root with equal-sized subtrees does not guarantee a short whole tree if one subtree is itself a long chain.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 15.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What recurrence describes a repeatedly one-sided search path?
+\item What property of a tree explains BST worst-case search cost?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “15.3 Height and search cost” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{15.4 AVL trees and rotations}
+
+\Needspace{6\baselineskip}
+AVL trees choose a maintainable local rule whose global effect is logarithmic height. (Slides 20–40.)
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An \textbf{AVL tree} is a BST that keeps the left and right subtree heights close at every node. If insertion breaks the rule, rotations rearrange nodes while preserving BST order.\end{plainbox}
+
+\begin{equationcard}{AVL invariant}
+\[ \begin{gathered} \text{for}\, \text{every}\, \text{node},\, |\text{height}(\text{left}\, \text{subtree})\, -\, \text{height}(\text{right}\, \text{subtree})|\, \leq \, 1 \end{gathered} \]
+{\small The lecture says subtree heights may differ by at most 1. An AVL tree is a BST that also maintains this invariant.}
+\end{equationcard}
+
+\Needspace{13\baselineskip}
+The invariant is named after Adelson-Velsky and Landis (slide 21). To check it, compute both subtree heights at every node, with an empty subtree counting \ensuremath{-}1. On slide 23, node 3 has a left subtree of height 1 (1 \ensuremath{\to} 2) and no right subtree (\ensuremath{-}1): the difference is 2, so the tree is a BST but not AVL. The tree on slide 24 passes at every node. Slide 22’s tree fails earlier, because it is not a BST (see 15.2).
+
+\Needspace{12\baselineskip}
+To insert, first insert a new leaf as in a BST. Walk back along the path from that leaf toward the root, checking heights. Any new imbalance lies on this path. Repair the lowest unbalanced node; the rotation restores that subtree to its pre-insertion height, so higher ancestors need no further repair (slide 36). On slide 27, inserting 11 raises the heights of 10, 9, 7 and 4 by one; node 4 (left height 1, right height 3) is the lowest unbalanced node, and a left rotation there lifts 7 and hands 7’s old left subtree (6 and 5) to 4 as its right subtree.
+
+\Needspace{13\baselineskip}
+A straight-line insertion below the right child of the right child calls for a left rotation; the mirror case calls for a right rotation. A kink needs two rotations: right then left for a right-left kink, and left then right for a left-right kink. The slide diagrams show that the moved subtrees retain their ordering relationships (slides 26–35).
+
+\Needspace{11\baselineskip}
+Maintaining the AVL invariant gives height O(log \textit{n}), so the lecture lists logarithmic worst cases for containsKey, insert and delete. Deletion uses related rotations but is explicitly beyond the course’s required scope (slide 37). AVL trees add height storage and rebalancing work, and are more complicated to program and debug (slide 38). The lecture’s summary is that a rule cheap to repair locally gives a global height guarantee (slide 39); it names splay, 2-3, AA, red-black, scapegoat and treap trees only as further reading, noting that Java’s TreeMap uses a red-black tree (slide 40).
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} A rotation changes links, not the BST ordering: every key moved to a new position must still fit its ancestor bounds.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} For 1, 5, 3, a single left rotation at 1 makes 5 the root and gives 5’s old left child 3 to node 1 as its right child. The order stays valid, but 5 still has left height 1 and right height \ensuremath{-}1, so the tree is as lopsided as before (slide 31 draws 3 on the wrong side of 5; see the slips list). Rotate the bottom right first, then the whole subtree left.\end{notebox}
+
+\Needspace{9\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 15.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item At which unbalanced node does insertion rebalance first?
+\item What two-step rotation fixes a right-left kink?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “15.4 AVL trees and rotations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Formula map and checks}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Quantity} & \textbf{Relation} & \textbf{Use} \\ \midrule
+Height & Longest root-to-leaf path, counted in edges & Empty: \ensuremath{-}1; singleton: 0 \\
+Maximum nodes & 2\textsuperscript{\textit{h} + 1} \ensuremath{-} 1 & Binary tree of height \textit{h} \\
+BST search & Θ(height + 1) & One branch per comparison \\
+AVL balance & Absolute subtree-height difference \ensuremath{\leq} 1 & At every node \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} distinguish edge height from node count; confirm BST bounds at all ancestors; and check both subtree heights after a proposed rotation.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Derive it cold}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Sum the maximum nodes across levels 0 through \textit{h} to obtain 2\textsuperscript{\textit{h} + 1} \ensuremath{-} 1. \hfill{\small\color{FAUblue}§15.1}
+\item From a BST comparison, show that only one subtree can contain a non-equal target. \hfill{\small\color{FAUblue}§15.2}
+\item Expand the one-sided recurrence to show Θ(\textit{n}) search. \hfill{\small\color{FAUblue}§15.3}
+\item State the lecture’s claim that the AVL invariant gives height O(log \textit{n}) (it gives no proof) and why that rules out the O(\textit{n}) chain. \hfill{\small\color{FAUblue}§15.4}
+\item Use BST key bounds to show a rotation preserves ordering. \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Explain it}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why does height count edges rather than nodes in the lecture’s examples?
+\item When can BST search visit every node?
+\item Why is a root-only balance condition insufficient?
+\item Why is exact equality of subtree sizes described as difficult to maintain?
+\item Why does a rotation need the BST invariant as well as the AVL invariant?
+\item When does insertion require two rotations?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+24 problems. Use the lecture’s empty-tree height of \ensuremath{-}1 and distinct keys in BST questions.
+
+\begin{enumerate}
+\item A tree has 6 nodes on its longest root-to-leaf path. What is its height?
+\item Where does a BST search for 4 go at a node containing 9?
+\item What is the best case for containsKey on a BST?
+\item What is the maximum allowed subtree-height difference at every AVL node?
+\item What are the maximum node and leaf counts at height 3?
+\item Insert 8, 3, 10, 1, 5, 9, 14 into an empty BST in that order. Trace the search for 14.
+\item Give the worst-case recurrence for a degenerate BST.
+\item Insert 3 into the chain 1 \ensuremath{\to} 5, where 5 is the right child of 1. Which rotation case applies?
+\item What are the minimum node and leaf counts at height 5?
+\item Does a tree with root 9 and left child 12 satisfy BST ordering?
+\item Classify the recurrence from problem 7.
+\item Insert 3 into 1 with right child 5. What two rotations repair the resulting kink?
+\item State the number of parents and children allowed for one binary-tree node.
+\item Why may ordinary binary-tree search need both child branches?
+\item A BST has 63 nodes and is perfectly balanced. What is its height?
+\item After inserting a leaf, where can new AVL imbalances occur?
+\item In a binary tree, what is the name for the single node with no parent?
+\item Which unbalanced ancestor is repaired first?
+\item At a BST node with key 11, which subtree can contain a target key of 7?
+\item Why can one insertion rebalance the whole AVL tree with at most one rebalance operation?
+\item A balanced BST and a degenerate BST have the same number of nodes. Which property predicts the longer worst-case search path?
+\item Are AVL deletion rotations required in this course?
+\item At height 2, what is the maximum number of nodes in a binary tree?
+\item Name one AVL cost and one benefit listed in the lecture.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each problem. Draw the tree and annotate every comparison before revealing.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{A \ensuremath{\cdot} BST path and shape}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Insert 9, 3, 10, 1, 5, 14 into an empty BST in that order. Draw it and give its height.
+\item Trace search for 6 and list visited keys.
+\item Give the worst-case cost class if values had instead been inserted in increasing order.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{B \ensuremath{\cdot} AVL insertion reasoning}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item For keys 1, 5, 3, identify the first unbalanced node and case.
+\item State the two rotations in order.
+\item Explain why the final structure remains a BST and why insertion needs no second rebalance above it.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{24\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{21\baselineskip}
+Only items checked on the rendered slides are listed. Slide numbers are PDF page numbers; wherever a slide prints a number, it is the same (slide 1 is an unnumbered cover).
+
+\Needspace{18\baselineskip}
+\begin{itemize}
+\item \textbf{Notation clash \ensuremath{\cdot} Slides 3, 6 and 9.} The \texttt{Node} class on slide 3 stores its value in \texttt{data}, but the BST code on slides 6 and 9 reads \texttt{node.key}. They are the same idea; the guide says “key” for BST nodes.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 3.} \texttt{PrintTree} prints only \texttt{self.data}; it never visits the children, so it does not print the tree. The lecture teaches no traversal orders, and neither does the guide.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 9 and 11.} The Θ(log \textit{n}) cost for BST search, and the recurrence \textit{T}(\textit{n}) = \textit{T}({\small\ensuremath{\dfrac{{n}}{2}}}) + 1 behind it, fit only a balanced tree like the drawn one. Slide 12 then shows the same code on a chain with \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + 1, which is O(\textit{n}). The guide states logarithmic cost only for a balanced shape.
+\item \textbf{Error \ensuremath{\cdot} Slide 31.} The slide asks whether a left rotation at 1 works on the kink 1 \ensuremath{\to} 5 \ensuremath{\to} 3, and draws the result as 5 with 1 on the left and 3 on the right, “violating the BST invariant”. A left rotation does not put 3 there: by the rule on slide 29, 5’s old left subtree (3) becomes the right child of 1. That result is a valid BST but still unbalanced (5 has left height 1, right height \ensuremath{-}1). A single left rotation is rejected because it does not repair the kink, not because it breaks the order; the guide’s near miss says so.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Self-check}
+
+\Needspace{13\baselineskip}
+Tick only in a later session when you can demonstrate the skill without notes.
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can define binary-tree terms and compute height/count bounds (1, 5, 9, 13, 17, 23).
+\item $\mdlgwhtsquare$\  I can apply the recursive BST invariant and trace search (2, 6, 10, 14, 19).
+\item $\mdlgwhtsquare$\  I can connect tree shape and height to search cost (3, 7, 11, 15, 21).
+\item $\mdlgwhtsquare$\  I can apply the AVL invariant and choose insertion rotations (4, 8, 12, 16, 18, 20, 22, 24).
+\item $\mdlgwhtsquare$\  I can state the deletion scope and weigh AVL costs (22, 24).
+\item $\mdlgwhtsquare$\  I can rebuild all five derivations in Derive it cold.
+\item $\mdlgwhtsquare$\  I can solve both multi-part problems closed-book.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The root is the single node with no parent; a leaf has no children. \hfill{\small\color{FAUblue}§15.1}
+\item The number of edges in the longest path from the root to any leaf; an empty tree is assigned height \ensuremath{-}1 on slide 4. \hfill{\small\color{FAUblue}§15.1}
+\item All keys in the left subtree are smaller and all keys in the right subtree are greater. \hfill{\small\color{FAUblue}§15.2}
+\item At every node, the heights of the left and right subtrees differ by at most 1. \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{15.1 Binary trees}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item A node and all of its descendants. \hfill{\small\color{FAUblue}§15.1}
+\item Height 0 and one node. \hfill{\small\color{FAUblue}§15.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{15.2 Binary search trees}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The left subtree, because its keys are smaller than the current key. \hfill{\small\color{FAUblue}§15.2}
+\item Recursive ordering means it also has to stay within the bounds set by every ancestor. \hfill{\small\color{FAUblue}§15.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{15.3 Height and search cost}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + 1 for \textit{n} \ensuremath{>} 1, with constant cost at the base case. \hfill{\small\color{FAUblue}§15.3}
+\item Its height: one search visits at most one node per level along a root-to-leaf path. \hfill{\small\color{FAUblue}§15.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{15.4 AVL trees and rotations}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The lowest unbalanced node on the path from the inserted leaf toward the root. \hfill{\small\color{FAUblue}§15.4}
+\item First rotate the bottom subtree right, then rotate the whole unbalanced subtree left. \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item A one-node tree has no edges on its longest root-to-leaf path, so its height is 0. \hfill{\small\color{FAUblue}§15.1}
+\item When the BST is degenerate and each comparison continues into a subtree with one fewer node. \hfill{\small\color{FAUblue}§15.3}
+\item It restricts only a constant number of nodes, while a deep chain can remain below it. \hfill{\small\color{FAUblue}§15.3}
+\item Every insertion could disturb exact equality and the condition offers no simple local repair in the lecture’s discussion. \hfill{\small\color{FAUblue}§15.3}
+\item The AVL condition concerns heights, while BST ordering must still hold for every key after links move. \hfill{\small\color{FAUblue}§15.4}
+\item When insertion forms a kink: it lies in the inner grandchild subtree, so the bottom is rotated before the whole subtree. \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 5 edges: the path has one fewer edge than nodes. \hfill{\small\color{FAUblue}§15.1}
+\item Left, because 4 is smaller than 9. \hfill{\small\color{FAUblue}§15.2}
+\item The target is the root, so one comparison: Θ(1). \hfill{\small\color{FAUblue}§15.3}
+\item At most 1. \hfill{\small\color{FAUblue}§15.4}
+\item 15 nodes and 8 leaves. \hfill{\small\color{FAUblue}§15.1}
+\item 8 \ensuremath{\to} 10 \ensuremath{\to} 14, then found. \hfill{\small\color{FAUblue}§15.2}
+\item \textit{T}(\textit{n}) = \textit{T}(\textit{n} \ensuremath{-} 1) + 1 for \textit{n} \ensuremath{>} 1. \hfill{\small\color{FAUblue}§15.3}
+\item Right-left rotation (a kink): 3 goes to the left of 5, and 5 is the right child of 1, so 3 is not under the right child of the right child. \hfill{\small\color{FAUblue}§15.4}
+\item 6 nodes and 1 leaf. \hfill{\small\color{FAUblue}§15.1}
+\item No. A left-subtree key must be smaller than its node’s key. \hfill{\small\color{FAUblue}§15.2}
+\item Θ(\textit{n}), since the recursion removes one node per level. \hfill{\small\color{FAUblue}§15.3}
+\item Right rotation at the bottom, then left rotation at the whole subtree. \hfill{\small\color{FAUblue}§15.4}
+\item At most one parent and anywhere from zero to two children. \hfill{\small\color{FAUblue}§15.1}
+\item Without an ordering invariant, neither child can be ruled out by a comparison. \hfill{\small\color{FAUblue}§15.2}
+\item Height 5: levels 0 through 5 can contain 1 + 2 + 4 + 8 + 16 + 32 = 63 nodes. \hfill{\small\color{FAUblue}§15.3}
+\item Only along the path from the new leaf to the root. \hfill{\small\color{FAUblue}§15.4}
+\item The root node. \hfill{\small\color{FAUblue}§15.1}
+\item The lowest unbalanced node on that path. \hfill{\small\color{FAUblue}§15.4}
+\item The left subtree, because its keys must be smaller than 11. \hfill{\small\color{FAUblue}§15.2}
+\item The rotation restores that subtree’s height to what it was before insertion, so ancestors above it remain balanced. \hfill{\small\color{FAUblue}§15.4}
+\item Height: the degenerate shape has a longer root-to-leaf path, so search can visit more nodes. \hfill{\small\color{FAUblue}§15.3}
+\item No. The lecture says deletion rebalancing is beyond the course scope. \hfill{\small\color{FAUblue}§15.4}
+\item 2\textsuperscript{3} \ensuremath{-} 1 = 7 nodes across levels 0, 1 and 2. \hfill{\small\color{FAUblue}§15.1}
+\item Cost: extra height storage or rebalancing complexity; benefit: logarithmic worst-case operations. \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Root 9; children 3 and 10; 1 and 5 under 3; 14 right of 10. Longest path has 2 edges. \hfill{\small\color{FAUblue}§15.1} \hfill{\small\color{FAUblue}§15.2}
+\item 9 \ensuremath{\to} 3 \ensuremath{\to} 5, then the chosen child is empty; not found. \hfill{\small\color{FAUblue}§15.2}
+\item Increasing insertions form a right chain, so the path can visit Θ(\textit{n}) nodes. \hfill{\small\color{FAUblue}§15.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Node 1 is the lowest unbalanced node: its left subtree is empty (\ensuremath{-}1) and its right subtree has height 1. Key 3 becomes the left child of 5, which is the right child of 1, so this is a right-left kink. \hfill{\small\color{FAUblue}§15.4}
+\item Rotate the bottom right, then rotate the whole subtree left. \hfill{\small\color{FAUblue}§15.4}
+\item The rotations preserve the relative key bounds of the subtrees. The repaired subtree returns to its former height, so its ancestors remain balanced; height controls the path cost. \hfill{\small\color{FAUblue}§15.3} \hfill{\small\color{FAUblue}§15.4}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “15\_trees.pdf” (40 slides, 4 June 2024). Written in my own words; no lecture pages or figures are reproduced. References use printed slide numbers; slides 2–40 match PDF pages 2–40. Not an official FAU publication; check course details against current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
