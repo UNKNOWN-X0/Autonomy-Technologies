@@ -1,0 +1,540 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#04316A"><meta name="description" content="APDR Lecture 18 study guide: dictionaries, hash functions, collisions, chaining, load factor and resizing."><title>Hash Maps · APDR Chapter 18</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="From Fundamentals to AI Apocalypse"><meta property="og:title" content="Hash Maps · APDR Chapter 18"><meta property="og:description" content="APDR Lecture 18 study guide: dictionaries, hash functions, collisions, chaining, load factor and resizing."><meta property="og:url" content="https://unknown-x0.github.io/Autonomy-Technologies/apdr/ch18-hash-maps.html"><meta property="og:image" content="https://unknown-x0.github.io/Autonomy-Technologies/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="From Fundamentals to AI Apocalypse study materials"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="../css/system.css"><script src="../js/settings.js"></script><script src="../js/progress.js"></script><link rel="stylesheet" href="../css/guide.css"><script src="../js/concept-map.js"></script></head><body class="s-apdr-1" data-key="apdr1-ch18"><div class="wrap"><nav class="toc" aria-label="Guide contents"><a class="brand" href="../index.html"><span>From Fundamentals to AI Apocalypse</span></a><a class="home" href="../index.html">All semesters</a><nav class="chapter-switch" aria-label="Chapter 18"><a aria-current="page" href="ch18-hash-maps.html">Guide</a><a href="ch18-hash-maps-lab.html">Lab</a></nav><details class="mobile-toc"><summary>Jump to a section</summary><ol><li><a href="#plan">Study plan</a></li><li><a href="#sec-181">18.1 Dictionaries and baseline maps</a></li><li><a href="#sec-182">18.2 Direct access and modulo</a></li><li><a href="#sec-183">18.3 Simple hashing and collisions</a></li><li><a href="#sec-184">18.4 Separate chaining</a></li><li><a href="#sec-185">18.5 Cost, load factor and resizing</a></li><li><a href="#sec-186">18.6 Hash functions and uses</a></li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></details><ol><li><a href="#plan">Study plan</a></li><li class="toc-group" aria-hidden="true">Topics</li><li><a href="#sec-181">18.1 Dictionaries and baseline maps</a></li><li><a href="#sec-182">18.2 Direct access and modulo</a></li><li><a href="#sec-183">18.3 Simple hashing and collisions</a></li><li><a href="#sec-184">18.4 Separate chaining</a></li><li><a href="#sec-185">18.5 Cost, load factor and resizing</a></li><li><a href="#sec-186">18.6 Hash functions and uses</a></li><li class="toc-group" aria-hidden="true">Practise</li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></nav><main>
+
+<header class="sign"><span class="code">APDR</span><h1>Hash Maps</h1><p class="course">Algorithms, Programming, and Data Representation · Module 92313 · Chapter 18</p><p class="meta" id="guide-meta"></p></header>
+<p class="standfirst">Lecture 18 builds a dictionary three ways, from an array of pairs, from a linked list and from direct array indexing, then fixes the weaknesses of each with a hash function, buckets, chains and resizing. <a href="ch18-hash-maps-lab.html">Open the companion lab</a>; get the <a href="ch18-hash-maps.pdf">PDF</a> or <a href="ch18-hash-maps.tex">LaTeX source</a>.</p>
+
+<section class="cold-start" id="cold-start">
+<h2>Start from memory</h2>
+<p>Answer these before reading; a wrong guess gives you something useful to check.</p>
+<ol>
+<li>Which five operations does the dictionary ADT promise?</li>
+<li>Why can <code>get</code> in an ArrayMap take as many comparisons as there are pairs, and when does it take only one?</li>
+<li>Why is a DirectAccessMap O(1), and which two things limit it?</li>
+<li>What does a hash function return, and how does mod turn that into a bucket index?</li>
+<li>What is a collision, and what must a chain store so that colliding keys can be told apart?</li>
+<li>What is the load factor, and what must happen to every key when the table grows?</li>
+<li>Which three properties does the lecture want from a hash function?</li></ol>
+<details class="answers">
+<summary>Check your answers</summary>
+<ol>
+<li>put, get, containsKey, remove and size. <span class="sec-ref">§18.1</span></li>
+<li>It scans the pairs in order and stops at a match, so a key in the last position or missing costs all <var>n</var> comparisons, while a key in the first position costs 1. <span class="sec-ref">§18.1</span></li>
+<li>Every operation is one array access at the key’s own index. It needs an array as long as the largest key, which wastes space, and it only accepts integer keys. <span class="sec-ref">§18.2</span></li>
+<li>It maps data of any size to a fixed-size value; for an integer key, key mod capacity is a remainder between 0 and capacity − 1, which is a valid index. <span class="sec-ref">§18.2</span></li>
+<li>Two different keys get the same bucket. Each chain entry stores the key as well as the value, so a lookup can compare keys inside the bucket. <span class="sec-ref">§18.4</span></li>
+<li>λ is the number of pairs divided by the number of buckets. When the array grows, every pair is taken from the old table and placed again with the new length. <span class="sec-ref">§18.5</span></li>
+<li>Deterministic, efficient and uniform. <span class="sec-ref">§18.6</span></li></ol></details></section>
+
+<section id="plan">
+<h2>How to use this guide</h2>
+<ol>
+<li><strong>Day 0:</strong> read §§18.1–18.6 once, then redo the slide-22 chains and the slide-28 resize on paper.</li>
+<li><strong>Day 1:</strong> cover the answers and do practice 1–8; run the list-scan and modulo experiments in the lab.</li>
+<li><strong>Day 3:</strong> do practice 9–16; trace a resize and recompute every bucket index.</li>
+<li><strong>About day 7:</strong> do practice 17–24; type your own keys into the chaining and resize experiments.</li>
+<li><strong>About day 14:</strong> attempt the three exam-style problems against the clock.</li>
+<li><strong>Before the exam:</strong> redo missed problems and recite the ADT, the collision strategies, the load factor and the two resizing steps.</li></ol>
+<p><strong>When stuck:</strong> separate the hash value from the bucket index, then ask whether the question is about a key, a bucket, a chain or the whole table.</p>
+<p>Slide numbers in this guide are the PDF page numbers of the lecture; the footer number, where one is printed (17, 34, 35), is the same. The guide covers slides 3–35.</p></section>
+
+<section id="route">
+<h2>How the chapter fits together</h2>
+<div class="cmap" data-cmap>
+<div class="cm-col">
+<p class="cm-head"><strong>Measured</strong></p>
+<ul>
+<li class="cm-node" data-id="dict" data-deps="" data-sec="18.1">
+<p class="cm-title"><strong>Dictionary operations</strong> <span class="sec-ref">§18.1</span></p>
+<p class="cm-formula">put · get · containsKey · remove · size</p>
+<p class="cm-why">Rests on: keys associated with values; the ADT says what a user can ask, not how it is stored.</p></li>
+<li class="cm-node" data-id="scan" data-deps="dict" data-sec="18.1">
+<p class="cm-title"><strong>Scan cost</strong> <span class="sec-ref">§18.1</span></p>
+<p class="cm-formula">comparisons = position of the key, or <var>n</var> if absent</p>
+<p class="cm-why">Rests on: the operations; an array or list of pairs has to be searched pair by pair.</p></li>
+<li class="cm-node" data-id="direct" data-deps="scan" data-sec="18.2">
+<p class="cm-title"><strong>Direct access</strong> <span class="sec-ref">§18.2</span></p>
+<p class="cm-formula">pair for key <var>k</var> lives at <var>data</var>[<var>k</var>]</p>
+<p class="cm-why">Rests on: array indexing being constant time, which removes the scan but needs integer keys.</p></li>
+</ul></div>
+<div class="cm-col">
+<p class="cm-head"><strong>Defined</strong></p>
+<ul>
+<li class="cm-node" data-id="hash" data-deps="direct" data-sec="18.2">
+<p class="cm-title"><strong>Hash function and mod</strong> <span class="sec-ref">§18.2</span></p>
+<p class="cm-formula"><var>index</var> = <var>key</var> mod <var>capacity</var></p>
+<p class="cm-why">Rests on: direct access; a translation from keys to a small range of valid indexes.</p></li>
+<li class="cm-node" data-id="collide" data-deps="hash" data-sec="18.3">
+<p class="cm-title"><strong>Collision</strong> <span class="sec-ref">§18.3</span></p>
+<p class="cm-formula">two keys, one bucket</p>
+<p class="cm-why">Rests on: the hash function; many keys, few indexes, so some must share.</p></li>
+<li class="cm-node" data-id="chain" data-deps="collide" data-sec="18.4">
+<p class="cm-title"><strong>Separate chaining</strong> <span class="sec-ref">§18.4</span></p>
+<p class="cm-formula">bucket = list of (key, value) pairs</p>
+<p class="cm-why">Rests on: collisions; a list per bucket keeps every colliding key and its value.</p></li>
+</ul></div>
+<div class="cm-col">
+<p class="cm-head"><strong>Derived</strong></p>
+<ul>
+<li class="cm-node" data-id="load" data-deps="chain" data-sec="18.5">
+<p class="cm-title"><strong>Load factor</strong> <span class="sec-ref">§18.5</span></p>
+<p class="cm-formula"><var>λ</var> = <span class="frac"><span><var>n</var></span><span><var>c</var></span></span></p>
+<p class="cm-why">Rests on: chains; pairs per bucket is the average chain length.</p></li>
+<li class="cm-node" data-id="resize" data-deps="load hash" data-sec="18.5">
+<p class="cm-title"><strong>Resize and rehash</strong> <span class="sec-ref">§18.5</span></p>
+<p class="cm-formula">new index = <var>key</var> mod new capacity</p>
+<p class="cm-why">Rests on: the load factor to say when, and the hash function to say where every pair goes next.</p></li>
+<li class="cm-node" data-id="quality" data-deps="hash collide" data-sec="18.6">
+<p class="cm-title"><strong>Hash quality</strong> <span class="sec-ref">§18.6</span></p>
+<p class="cm-formula">deterministic · efficient · uniform</p>
+<p class="cm-why">Rests on: the hash function and collisions; a poor spread brings the long chains back.</p></li>
+</ul></div></div>
+<div class="tw">
+<table><thead>
+<tr><th>Question</th><th>Tool</th></tr></thead><tbody>
+<tr><td>How many pairs does a lookup compare in an ArrayMap or LinkedMap?</td><td>The key’s position, or <var>n</var> if it is absent</td></tr>
+<tr><td>Which bucket does an integer key use?</td><td>key mod capacity</td></tr>
+<tr><td>What if several keys share a bucket?</td><td>Separate chaining, comparing stored keys</td></tr>
+<tr><td>When is the table too full, and what then?</td><td>λ against the threshold; expand and rehash every pair</td></tr>
+<tr><td>How do strings or other objects become integers?</td><td>A deterministic, efficient, uniform hash function, then mod</td></tr></tbody></table></div></section>
+
+<section id="sec-181">
+<h2>18.1 Dictionaries and baseline maps</h2>
+<p class="why">A hash map implements a dictionary, so first fix what the abstract data type promises and what the two simplest implementations cost (slides 3–8).</p>
+<p class="plain"><strong>In plain words:</strong> A <strong>dictionary</strong> (or map) keeps pairs of a <strong>key</strong> and a <strong>value</strong> and remembers how many pairs it holds. The interface lists what you may ask it to do; an <strong>implementation</strong> decides how it does it, and that choice sets the speed. The lecture walks four implementations in turn: ArrayMap (a review), DirectAccessMap, SimpleHashMap and SeparateChainingHashMap (slides 4, 8, 15 and 19).</p>
+<div class="eq"><strong>Dictionary operations</strong><span class="formula"><code>put(key, value)</code> · add a pair, or replace the value of an existing key</span><span class="formula"><code>get(key)</code> · return the value associated with the key</span><span class="formula"><code>containsKey(key)</code> · report whether the key is present</span><span class="formula"><code>remove(key)</code> · delete the key and its value</span><span class="formula"><code>size()</code> · return the number of keys</span><span class="eq-note">The state is a set of keys, a collection of values and a count of keys (slide 3).</span></div>
+<h3>ArrayMap and LinkedMap</h3>
+<p>An <code>ArrayMap</code> keeps a <code>Pair&lt;K, V&gt;[]</code> array. <code>put</code> scans for the key and overwrites the value if it finds it; otherwise it adds a new pair at the next free place and grows the array if necessary. <code>get</code> and <code>containsKey</code> scan all pairs. <code>remove</code> scans, then replaces the removed pair with the last pair of the collection, so nothing after it has to shift (slide 5). A <code>LinkedMap</code> keeps a <code>front</code> node and a <code>size</code>: <code>put</code> adds a new pair at the front of the list when the key is unused and otherwise replaces the value; <code>get</code> and <code>containsKey</code> scan; <code>remove</code> scans and then skips the pair in the list (slide 6).</p>
+<div class="eq"><strong>Cost of a scan</strong><span class="formula">key at position <var>i</var>: <var>i</var> comparisons</span><span class="formula">key absent: <var>n</var> comparisons</span><span class="eq-note"><span class="say">Read it as: “a scan looks at the pairs in order and stops at a match, so it costs the key’s position, and a missing key costs every pair”.</span> Positions count from 1 here. Both maps give O(<var>n</var>) when the key is last or missing and O(1) when it is first; <code>size</code> is O(1) because the count is stored (slides 5 and 6).</span></div>
+<div class="tw">
+<table><thead>
+<tr><th>Operation</th><th>Key is the first one looked at</th><th>Key is last or not in the map</th></tr></thead><tbody>
+<tr><td><code>put</code></td><td>O(1)</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>get</code></td><td>O(1)</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>containsKey</code></td><td>O(1)</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>remove</code></td><td>O(1)</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>size</code></td><td>O(1)</td><td>O(1)</td></tr></tbody></table></div>
+<div class="worked">
+<p class="worked-title">Worked example · ArrayMap on the slide 5 pairs</p>
+<ol>
+<li>Start with the four pairs (a, 1), (b, 2), (c, 3), (d, 4) in positions 0 to 3, so <var>n</var> = 4.</li>
+<li><code>put(‘b’, 97)</code>: compare a (no), then b (yes). That is 2 comparisons; the value 2 becomes 97 and <var>n</var> stays 4.</li>
+<li><code>put(‘e’, 20)</code>: compare a, b, c, d, none matches. That is 4 comparisons; the new pair goes into position 4 and <var>n</var> becomes 5. This is the array drawn on the slide.</li>
+<li><code>remove(‘b’)</code>: compare a, then b (2 comparisons); the last pair (e, 20) moves into b’s place. The keys are now a, e, c, d and <var>n</var> = 4.</li>
+<li>Check: a key that is missing from the five-pair array would have cost 5 comparisons, and a key in position 1 costs 1; the loop never runs longer than <var>n</var>.</li></ol></div>
+<div class="worked">
+<p class="worked-title">Worked example · LinkedMap on the slide 6 list</p>
+<ol>
+<li>The list reads front → (a, 1) → (b, 7) → (c, 9) → (d, 4), so <var>n</var> = 4.</li>
+<li><code>get(‘d’)</code>: compare a, b, c, d: 4 comparisons, and the result is 4.</li>
+<li><code>put(‘b’, 20)</code>: compare a, then b: 2 comparisons, and the value 7 becomes 20.</li>
+<li><code>put(‘z’, 5)</code>: compare all four pairs (4 comparisons) to learn that z is new, then add it at the front: z, a, b, c, d and <var>n</var> = 5.</li>
+<li><code>remove(‘c’)</code>: compare z, a, b, c (4 comparisons) and skip c: z, a, b, d.</li>
+<li>Check: adding at the front costs O(1) by itself, but the scan before it makes this <code>put</code> cost 4 of the possible 4 comparisons.</li></ol></div>
+<p class="method"><strong>Trap:</strong> <code>put</code> is not O(1) just because adding a pair at the front or the end is. It must first look for the key, so a new key costs a full scan.</p>
+<p class="method"><strong>Near miss:</strong> The pairs (‘b’, 2) and (‘b’, 97) cannot both be stored. A dictionary holds each key once, so <code>put(‘b’, 97)</code> replaces the value 2 and the count does not change.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-scan">Count the pairs a scan compares in an ArrayMap or LinkedMap</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.1</p>
+<ol>
+<li>Which five operations are in the lecture’s dictionary interface?</li>
+<li>How does an ArrayMap remove a pair, and why does a missing key cost <var>n</var> comparisons?</li>
+<li>Why is <code>size</code> O(1) in both maps?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>put, get, containsKey, remove and size. <span class="sec-ref">§18.1</span></li>
+<li>It replaces the removed pair with the last pair. A missing key is only ruled out after every one of the <var>n</var> pairs has been compared. <span class="sec-ref">§18.1</span></li>
+<li>Both maps keep a count of the pairs and return it without looking at any pair. <span class="sec-ref">§18.1</span></li></ol></details></div></section>
+
+<section id="sec-182">
+<h2>18.2 Direct access and modulo</h2>
+<p class="why">Array indexing is constant time, so the scan disappears if the key can be turned into an index; the rest of the chapter is about doing that for any key (slides 7–14).</p>
+<p class="plain"><strong>In plain words:</strong> A <strong>DirectAccessMap</strong> is a row of numbered shelves where the shelf number is the key, so you walk straight to it. A <strong>hash function</strong> squeezes keys of any size into a small, fixed range of shelf numbers, and the <strong>remainder</strong> of a division is the simplest way to do it.</p>
+<div class="eq"><strong>Direct access</strong><span class="formula"><var>data</var>[<var>key</var>] = <var>value</var></span><span class="formula">get: return <var>data</var>[<var>key</var>]</span><span class="eq-note"><span class="say">Read it as: “the pair for key k sits at array position k, so put and get are one array access each”.</span> This is the DirectAccessMap of slides 9 and 10; <code>containsKey</code> asks whether <var>data</var>[<var>key</var>] is not empty and <code>remove</code> sets it back to empty. Every operation is O(1), best and worst case (slide 10).</span></div>
+<div class="eq"><strong>Bucket index by remainder</strong><span class="formula"><var>index</var> = <var>key</var> mod <var>capacity</var></span><span class="eq-note"><span class="say">Read it as: “the index is the remainder when the key is divided by the array capacity”.</span> For keys and capacities above zero the result lies between 0 and capacity − 1, so it is always a valid index. The lecture writes <code>%</code> (slides 13 and 14).</span></div>
+<h3>Direct access and its limits</h3>
+<p><code>DirectAccessMap</code> stores the value for key 3 at <code>data[3]</code>; the slide’s example is <code>put(3, “Alex”)</code> followed by <code>get(3)</code> in a ten-slot array (slide 9). It is fast, but the lecture names two costs (slide 11). It wastes space: keys 0 and 999999999 would need every position in between. It accepts only integer keys, although the useful part, going quickly from key to array index, is worth keeping. Slide 12 offers two ideas: a giant array with a position for every possible integer, which is too big and wasteful, or a smaller array with a translation from integer keys to its indexes. The translation is a hash function.</p>
+<h3>Hash functions and mod</h3>
+<p>A hash function is any function that maps data of an arbitrary size to fixed-size values (slide 13). For integer keys the lecture takes the key mod the array size. The remainder of 14 ÷ 4 is 2 and of 218 ÷ 5 is 3; it can be found by subtracting <var>b</var> from <var>a</var> while <var>a</var> is at least <var>b</var> (slide 14). Everyday uses are the last digit (230857 mod 10 = 7), parity (7 mod 2 = 1 and 42 mod 2 = 0) and wrapping into a range (8 mod 12 = 8 and 18 mod 12 = 6).</p>
+<div class="tw">
+<table><thead>
+<tr><th>Key</th><th>Capacity</th><th>Quotient</th><th>Remainder = index</th></tr></thead><tbody>
+<tr><td>9002</td><td>10</td><td>900</td><td>2</td></tr>
+<tr><td>218</td><td>5</td><td>43</td><td>3</td></tr>
+<tr><td>14</td><td>4</td><td>3</td><td>2</td></tr>
+<tr><td>18</td><td>12</td><td>1</td><td>6</td></tr>
+<tr><td>8</td><td>12</td><td>0</td><td>8</td></tr></tbody></table></div>
+<div class="worked">
+<p class="worked-title">Worked example · space wasted by direct access</p>
+<ol>
+<li>Keys 0 and 999999999 need positions 0 to 999999999, which is 1 000 000 000 positions.</li>
+<li>Only 2 of them are used: <span class="frac"><span>2</span><span>1 000 000 000</span></span> = 2 × 10<sup>−9</sup> of the array.</li>
+<li>Check: any table that must reach key <var>k</var> has <var>k</var> + 1 positions, however few keys it stores.</li></ol></div>
+<div class="worked">
+<p class="worked-title">Worked example · the slide 12 translation, and the mod loop</p>
+<ol>
+<li>The keys 504, 1 and 9002 go into an array of 5 positions. The slide does not name the translation; mod 5 reproduces it: 504 mod 5 = 4, 1 mod 5 = 1, 9002 mod 5 = 2.</li>
+<li>The lecture’s example is 9002 mod 10: 9002 = 900 × 10 + 2, so the index is 2 (slide 13).</li>
+<li>The loop on slide 14 finds 14 mod 4 by subtracting: 14 → 10 → 6 → 2, which is 3 subtractions and a remainder of 2.</li>
+<li>The same loop for 218 mod 5 subtracts 43 times and ends at 3; the long division 218 = 43 × 5 + 3 gives it at once.</li>
+<li>Check: each remainder is at least 0 and below the divisor, so every index is valid.</li></ol></div>
+<p class="method"><strong>Trap:</strong> The quotient is not the index. 9002 ÷ 10 gives 900, but the bucket is the remainder 2, and the largest index is capacity − 1.</p>
+<p class="method"><strong>Near miss:</strong> Mod shrinks the range but does not make keys distinct: 0 mod 10 and 20 mod 10 are both 0, and so are 5, 13 and 21 mod 8.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-mod">Compute bucket indexes for typed keys</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.2</p>
+<ol>
+<li>Which index does key 9002 get with capacity 10, and what is the quotient?</li>
+<li>Why does a DirectAccessMap waste space for the keys 0 and 999999999?</li>
+<li>What are the two limits of direct access that a hash function removes?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>Index 2, the remainder; the quotient 900 is not used. <span class="sec-ref">§18.2</span></li>
+<li>The array must reach position 999999999, so it has a billion positions for two pairs. <span class="sec-ref">§18.2</span></li>
+<li>The array size would have to follow the largest key, and the keys must be integers; a hash function maps any key into a small range. <span class="sec-ref">§18.2</span></li></ol></details></div></section>
+
+<section id="sec-183">
+<h2>18.3 Simple hashing and collisions</h2>
+<p class="why">Mod gives every integer key a valid index, but two keys can ask for the same index, and a map that keeps one value per index then loses one of them (slides 15–20).</p>
+<p class="plain"><strong>In plain words:</strong> A <strong>collision</strong> is two different keys being sent to the same bucket. In a row of shelves with room for one item each, the second arrival pushes the first one off.</p>
+<div class="eq"><strong>SimpleHashMap</strong><span class="formula"><var>data</var>[<var>key</var> mod len(<var>data</var>)] = <var>value</var></span><span class="formula">get: return <var>data</var>[<var>key</var> mod len(<var>data</var>)]</span><span class="eq-note"><span class="say">Read it as: “put the value in the shelf numbered by the key’s remainder, and read it back from the same shelf”.</span> The slide calls the index step <code>hashToValidIndex</code>. Each shelf holds one value and no key (slide 16).</span></div>
+<h3>The SimpleHashMap and its collision</h3>
+<p>With ten slots the lecture puts key 0 with “I”, 8 with “Maps”, 11 with “&lt;3” and 23 with “Hash” at indexes 0, 8, 1 and 3 (slide 16). Slide 17 asks which input breaks this, and slide 18 answers: <code>put(20, “We”)</code> gives 20 mod 10 = 0, the slot that already holds “I”, so “We” overwrites it. The same happens for any two keys that differ by a multiple of the capacity.</p>
+<h3>Two ways to handle collisions</h3>
+<p>The lecture names two common strategies (slide 20). <strong>Separate chaining</strong> “chains” several values together in one bucket. <strong>Open addressing</strong> looks for another free bucket by a rule: linear probing, quadratic probing or double hashing; the slide marks it as advanced material. The course follows separate chaining, which the slide calls much more common in practice, and the next section builds it.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the slide 16 to 18 table</p>
+<ol>
+<li>Capacity 10. Insert (0, “I”): 0 mod 10 = 0, so slot 0 holds “I”.</li>
+<li>Insert (8, “Maps”), (11, “&lt;3”) and (23, “Hash”): the indexes are 8, 1 and 3, so slots 8, 1 and 3 hold them and slots 2, 4, 5, 6, 7 and 9 are empty.</li>
+<li>Insert (20, “We”): 20 mod 10 = 0, so slot 0 now holds “We” and “I” is gone. Reading <code>get(0)</code> returns “We”.</li>
+<li>The table keeps no keys, so it cannot even tell the two keys apart: <code>get(10)</code> also lands in slot 0, and it returns the value stored there although 10 was never put. This follows from the code on slide 16, which never compares keys.</li>
+<li>Check: five puts, four occupied slots; a map with five different keys now holds four values.</li></ol></div>
+<p class="method"><strong>Trap:</strong> A key being absent does not mean its slot is empty. In a map that keeps one value per slot, <code>get</code> returns whatever another key left in the slot.</p>
+<p class="method"><strong>Near miss:</strong> Keys 0 and 20 do not become the same key just because both use slot 0. They stay different keys that collide; a collision strategy has to keep them both.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-mod">See which typed keys share a bucket</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.3</p>
+<ol>
+<li>What happens to key 0’s value when key 20 is put into the ten-slot SimpleHashMap?</li>
+<li>Name the two collision strategies, and the three open-addressing methods the slide lists.</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>Both keys use slot 0, and the one-value slot is overwritten: “I” is replaced by “We”. <span class="sec-ref">§18.3</span></li>
+<li>Separate chaining and open addressing; linear probing, quadratic probing and double hashing. <span class="sec-ref">§18.3</span></li></ol></details></div></section>
+
+<section id="sec-184">
+<h2>18.4 Separate chaining</h2>
+<p class="why">Chaining resolves a collision by letting a bucket hold a small list of pairs, so no key is lost and the cost depends on the length of one chain (slides 19–25).</p>
+<p class="plain"><strong>In plain words:</strong> Treat a bucket as a room shared by roommates. Everyone who hashes to that room joins its list, and each person keeps a name tag, the key, so that a visitor can ask for the right one.</p>
+<div class="eq"><strong>Lookup in a chain</strong><span class="formula"><var>bucket</var> = <var>key</var> mod <var>capacity</var></span><span class="formula">scan that bucket’s list, comparing stored keys</span><span class="formula">comparisons = position of the key; chain length if absent</span><span class="eq-note"><span class="say">Read it as: “find the bucket by remainder, then walk its list until a stored key equals the one asked for”.</span> If the bucket is empty, put creates a new list; otherwise it adds the pair to the list. A chain entry must store the key as well as the value (slides 21 and 22).</span></div>
+<p><code>get(key)</code> computes the bucket index, loops through the pairs in that bucket, returns the value of the pair whose key matches and returns null if the loop ends (slide 23). <code>put</code> and <code>containsKey</code> use the same bucket and the same comparison; <code>remove</code> also searches the chain. Whether a new pair goes at the front or the end of its chain is not fixed on the slides, and the number of comparisons for one lookup depends on it; this guide and its lab add new pairs at the end.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the slide 22 map, capacity 10</p>
+<ol>
+<li>Put the keys 1, 21, 22, 4, 7, 77 in that order. Their remainders are 1, 1, 2, 4, 7 and 7.</li>
+<li>The buckets are 1: (1, red), (21, pink); 2: (22, tan); 4: (4, orange); 7: (7, blue), (77, aqua). Buckets 0, 3, 5, 6, 8 and 9 are empty and <var>n</var> = 6.</li>
+<li><code>get(77)</code>: 77 mod 10 = 7; compare 7 (no), then 77 (yes): 2 comparisons, result “aqua”.</li>
+<li><code>get(31)</code>: 31 mod 10 = 1; compare 1 and 21, neither matches: 2 comparisons, result null.</li>
+<li><code>get(5)</code>: bucket 5 is empty, so 0 comparisons and null.</li>
+<li>Check: the load factor is <span class="frac"><span>6</span><span>10</span></span> = 0.6, yet one lookup compared 2 pairs and another none; the average chain length is not the length of each chain.</li></ol></div>
+<div class="worked">
+<p class="worked-title">Worked example · slide 24 worst case against slide 25 best case</p>
+<ol>
+<li>Worst case: the keys 1, 21, 11, 91, 41 and 51 all end in 1, so all six sit in bucket 1 as one chain of length 6.</li>
+<li><code>get(51)</code> searches bucket 51 mod 10 = 1 and compares all six pairs: 6 comparisons, O(<var>n</var>). The slide writes the index as (5); the remainder is 1, and the chain drawn is in bucket 1 (see the slips list).</li>
+<li>Best case: the keys 60, 1, 22, 4, 85 and 7 land in buckets 0, 1, 2, 4, 5 and 7, one pair each. <code>get(22)</code> uses bucket 2 and compares 1 pair, O(1).</li>
+<li>Check: both maps have <var>n</var> = 6 and capacity 10, so λ = 0.6 in each, but the longest chains are 6 and 1. The load factor is an average and cannot say how bad the worst chain is.</li></ol></div>
+<p class="method"><strong>Trap:</strong> Finding the bucket is not finding the pair. Compare the stored key with the requested key, or the lookup returns a neighbour’s value.</p>
+<p class="method"><strong>Near miss:</strong> Key 22 is not in the chain of key 21 at capacity 10, because their remainders are 2 and 1. Keys 1 and 21 differ by the capacity, which is why they collide.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-chain">Build chains from typed keys and count the comparisons</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.4</p>
+<ol>
+<li>What does <code>get</code> compare inside the selected bucket, and what does it return if nothing matches?</li>
+<li>Which of the slide 22 keys share bucket 1 and which share bucket 7?</li>
+<li>Why can two maps with the same λ have very different lookup costs?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>It compares each stored pair’s key with the requested key and returns the value on a match; otherwise it returns null. <span class="sec-ref">§18.4</span></li>
+<li>Keys 1 and 21 share bucket 1; keys 7 and 77 share bucket 7. <span class="sec-ref">§18.4</span></li>
+<li>λ is the average number of pairs per bucket; the same average can be one chain of 6 or six chains of 1. <span class="sec-ref">§18.4</span></li></ol></details></div></section>
+
+<section id="sec-185">
+<h2>18.5 Cost, load factor and resizing</h2>
+<p class="why">Chain length sets the cost, so the map needs a measure of how full it is and a way to bring the chains back down (slides 24–30).</p>
+<p class="plain"><strong>In plain words:</strong> If the pairs are spread evenly, every lookup scans a short chain. If the table never grows, the chains lengthen with every new pair until a lookup is a long scan again. The <strong>load factor</strong> measures the crowding, and <strong>resizing</strong> builds a bigger table and deals every pair out again.</p>
+<div class="eq"><strong>Load factor</strong><span class="formula"><var>λ</var> = <span class="frac"><span><var>n</var></span><span><var>c</var></span></span></span><span class="eq-note"><span class="say">Read it as: “lambda is the number of key/value pairs divided by the number of buckets”.</span> <var>n</var> is the total number of pairs and <var>c</var> the capacity of the array, the number of buckets (slide 29). It is the average bucket size and has no unit.</span></div>
+<div class="eq"><strong>Resize rule</strong><span class="formula">resize when <var>λ</var> reaches the threshold</span><span class="formula">new capacity = growth × old capacity</span><span class="formula">new index = <var>key</var> mod new capacity</span><span class="eq-note"><span class="say">Read it as: “when the table is too full, make the array bigger and place every pair again by the new length”.</span> The lecture’s example threshold is 1 and it doubles the capacity (slide 30). “Hits” is read here as reaching or passing the threshold; the slide does not say when the check happens.</span></div>
+<h3>Cost in practice</h3>
+<p>A well-implemented chained map stays very close to its best case: most operations are fast, and now and then one expensive operation restores the near-best state. The lecture calls the usual situation “in practice”: items are fairly evenly distributed and no resize happens during the operation; this is similar to, but not the same as, amortised cost (slide 26). The table keeps the slide’s own labels.</p>
+<div class="tw">
+<table><thead>
+<tr><th>Operation</th><th>Case</th><th>Runtime</th></tr></thead><tbody>
+<tr><td><code>put</code></td><td>best, in practice</td><td>O(1)</td></tr>
+<tr><td><code>put</code></td><td>worst</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>get</code></td><td>in practice, average</td><td>O(1)</td></tr>
+<tr><td><code>get</code></td><td>worst</td><td>O(<var>n</var>)</td></tr>
+<tr><td><code>remove</code></td><td>best, in practice</td><td>O(1)</td></tr>
+<tr><td><code>remove</code></td><td>worst</td><td>O(<var>n</var>)</td></tr></tbody></table></div>
+<p>With the number of buckets fixed, <span class="frac"><span><var>n</var></span><span>number of buckets</span></span> still grows in proportion to <var>n</var>, so the in-practice cost creeps up to O(<var>n</var>) (slide 27). Resizing is the fix.</p>
+<h3>Resizing and rehashing</h3>
+<p>To resize, first expand the buckets array, then take every pair from the old table and recompute its position with the new length (slide 28). Expanding alone is wrong: several pairs would sit in buckets that their new index never searches. If the table resizes when λ hits a constant such as 1, there is about one pair per bucket and lookups are constant; doubling the capacity each time makes the expensive resize less and less frequent (slide 30).</p>
+<div class="worked">
+<p class="worked-title">Worked example · the slide 27 to 29 table doubles from 5 to 10 buckets</p>
+<ol>
+<li>The 8 pairs in capacity 5 are in buckets 1: 1, 6; 2: 22, 7, 77; 3: 8, 53; 4: 4. So <var>λ</var> = <span class="frac"><span>8</span><span>5</span></span> = 1.6, and the longest chain has 3 pairs.</li>
+<li>The load is above 1, so the capacity doubles to 10 and every key is placed again by key mod 10.</li>
+<li>Remainders by 5 and by 10: 1 stays at 1; 6 goes from 1 to 6; 22 stays at 2; 7 goes from 2 to 7; 77 goes from 2 to 7; 8 goes from 3 to 8; 53 stays at 3; 4 stays at 4.</li>
+<li>New buckets: 1: 1; 2: 22; 3: 53; 4: 4; 6: 6; 7: 7, 77; 8: 8. The keys 6, 7, 77 and 8 moved, and the longest chain is now 2.</li>
+<li>The new load is <span class="frac"><span>8</span><span>10</span></span> = 0.8, below 1, so the resizing stops.</li>
+<li>Check: leaving key 6 in bucket 1 would hide it, because <code>get(6)</code> now searches bucket 6 mod 10 = 6, which holds a different pair.</li></ol></div>
+<div class="worked">
+<p class="worked-title">Worked example · how many resizes do 20 inserts cause</p>
+<ol>
+<li>Start with 5 buckets, threshold 1, doubling, and check λ after every insertion (a choice of this guide).</li>
+<li>With 5 pairs, λ = <span class="frac"><span>5</span><span>5</span></span> = 1, so the capacity doubles to 10. With 10 pairs, λ = <span class="frac"><span>10</span><span>10</span></span> = 1 and it doubles to 20. With 20 pairs, λ = <span class="frac"><span>20</span><span>20</span></span> = 1 and it doubles to 40.</li>
+<li>That is 3 resizes in 20 inserts, and they move 5 + 10 + 20 = 35 pairs, fewer than 2 × 20.</li>
+<li>Check: this follows from the doubling idea and the lecture’s remark that resizes become less frequent; each resize moves about as many pairs as all the earlier ones together, so the work per insert stays small.</li></ol></div>
+<h3>Comparing the four designs</h3>
+<div class="tw">
+<table><thead>
+<tr><th>Map</th><th>Keys</th><th>Lookup cost</th><th>Weak point</th></tr></thead><tbody>
+<tr><td>ArrayMap, LinkedMap</td><td>any</td><td>O(1) if first, O(<var>n</var>) if last or absent</td><td>searching every pair (slides 5 and 6)</td></tr>
+<tr><td>DirectAccessMap</td><td>integers only</td><td>O(1) always</td><td>wasted space (slide 11)</td></tr>
+<tr><td>SimpleHashMap</td><td>integers, via mod</td><td>one array access</td><td>a collision overwrites a value (slide 18)</td></tr>
+<tr><td>Separate chaining</td><td>any key with a hash</td><td>O(1) in practice, O(<var>n</var>) worst</td><td>needs a good spread and resizing (slides 26 to 30)</td></tr></tbody></table></div>
+<p class="method"><strong>Trap:</strong> After the capacity changes, recompute every bucket index. A key’s old index uses the old divisor and is usually wrong for the new table.</p>
+<p class="method"><strong>Near miss:</strong> A table with a chain of 3 does not have λ = 3. λ is the pairs divided by all buckets: the slide table has chains up to 3 but λ = 1.6. Likewise, λ exactly equal to the threshold counts as “hits” here, so 5 pairs in 5 buckets resize at threshold 1.</p>
+<p class="method"><strong>Memory hook:</strong> λ tells you whether the table is crowded, never which lookup will be slow; one long chain can hide behind a small λ.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-load">Change the capacity and threshold and watch the keys move</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.5</p>
+<ol>
+<li>What are <var>n</var> and <var>c</var> in λ = n/c, and what does λ equal for 8 pairs in 5 buckets?</li>
+<li>What two steps make up the lecture’s resizing procedure?</li>
+<li>Why does a table with a fixed number of buckets drift towards O(<var>n</var>) lookups?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li><var>n</var> is the number of pairs and <var>c</var> the number of buckets; λ = <span class="frac"><span>8</span><span>5</span></span> = 1.6. <span class="sec-ref">§18.5</span></li>
+<li>Expand the bucket array, then recompute every old pair’s position with the new length. <span class="sec-ref">§18.5</span></li>
+<li>The average chain length <span class="frac"><span><var>n</var></span><span><var>c</var></span></span> grows with <var>n</var> when <var>c</var> stays constant. <span class="sec-ref">§18.5</span></li></ol></details></div></section>
+
+<section id="sec-186">
+<h2>18.6 Hash functions and uses</h2>
+<p class="why">A map accepts non-integer keys by turning them into integers first, and the quality of that step decides how many collisions the chains have to absorb (slides 31–35).</p>
+<p class="plain"><strong>In plain words:</strong> A hash function is a fingerprint-maker: it takes any key and returns a fixed-size number. A useful one gives the same number every time for the same key, runs quickly and scatters different keys across the whole range instead of piling them on a few numbers.</p>
+<div class="eq"><strong>What a hash function should be</strong><span class="formula">deterministic · efficient · uniform</span><span class="eq-note"><span class="say">Read it as: “the same input always gives the same output, the work is reasonable, and inputs spread evenly over the output range”.</span> These are the three considerations of slide 31.</span></div>
+<div class="eq"><strong>From key to bucket</strong><span class="formula"><var>index</var> = <var>hash</var>(<var>key</var>) mod <var>c</var></span><span class="eq-note"><span class="say">Read it as: “first turn the key into an integer, then take the remainder by the number of buckets”.</span> Step 1 is the key’s hash value, an integer; step 2 reduces it to a valid index (slide 33).</span></div>
+<h3>Three string hashes</h3>
+<p>Slide 32 gives three ways to hash a string. <strong>Length</strong> is super fast but has lots of collisions. <strong>The sum of the character values</strong> uses more of the string and is still really fast, but collides for strings that share the same letters. <strong>A prime-power product</strong> multiplies a different prime raised to each character’s value; it has few collisions but is slower and makes gigantic integers. Fortunately, experts built a good hash into the language, and the lecture then uses its integer and takes it mod the number of buckets (slide 33).</p>
+<div class="worked">
+<p class="worked-title">Worked example · the lecture’s names and words through the three hashes</p>
+<ol>
+<li>Length hash for Santino, Joyce and Amanda: 7, 5 and 6, which land in buckets 7, 5 and 6 of ten. No collision here, although the same hash puts “cat”, “dog” and “CAT” all in bucket 3.</li>
+<li>Code sums use each letter’s character code: cat = 99 + 97 + 116 = 312, dog = 100 + 111 + 103 = 314, CAT = 67 + 65 + 84 = 216 and act = 97 + 99 + 116 = 312. Mod 10 these are 2, 4, 6 and 2.</li>
+<li>So cat and act collide under the sum: the same letters in another order add to the same total.</li>
+<li>The prime-power product takes a new prime for each position (the slide does not define <code>getNextPrime</code>; here 2, 3, 5 and so on in turn), so a three-letter word gives 2<sup>first</sup> · 3<sup>second</sup> · 5<sup>third</sup>, each exponent being the character code. For cat that is 2<sup>99</sup> · 3<sup>97</sup> · 5<sup>116</sup>, a 158-digit number beginning 1.456 × 10<sup>157</sup>; for act it is 2<sup>97</sup> · 3<sup>99</sup> · 5<sup>116</sup>, beginning 3.276 × 10<sup>157</sup>.</li>
+<li>The two products differ: a number has only one prime factorisation, so different letter sequences give different exponents and different products. Seven letters such as Santino already give a 615-digit number.</li>
+<li>Check: the product separates cat and act at the cost of size; the sum is cheap but collides; the length is cheapest and collides most.</li></ol></div>
+<h3>What hashes are used for</h3>
+<p>Content hashing compares data cheaply. <strong>Caching:</strong> to learn whether a new version of a large video exists, compare your file’s hash with the server’s hash instead of downloading it again. <strong>File verification and error checking:</strong> the same idea checks files on your machine or across servers. <strong>Fingerprinting</strong> uses hashes to identify or detect duplicates: Git hashes, ad tracking and YouTube ContentID (slide 34). Slide 35 reminds you that the implementor chooses what is salient: whether “cat” and “CAT” hash alike, whether a flipped image counts as the same, and what makes a user unique.</p>
+<p class="method"><strong>Trap:</strong> A good hash spreads inputs but cannot rule out collisions: there are more possible keys than buckets, so the chains still have to compare keys.</p>
+<p class="method"><strong>Near miss:</strong> A hash that adds the character codes looks as if it uses the whole string, but “cat” and “act” are different strings with the same sum, 312. Using every character is not the same as using their order.</p>
+<p class="lab-link"><a href="ch18-hash-maps-lab.html#exp-quality">Compare the three string hashes on your own words</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.6</p>
+<ol>
+<li>What are the three considerations for a hash function on slide 31?</li>
+<li>Name one caching or file-verification use and one fingerprinting use from slide 34.</li>
+<li>In what order are the two steps that turn an object into a bucket index?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>Deterministic, efficient and uniform. <span class="sec-ref">§18.6</span></li>
+<li>Comparing a file’s hash with the server’s hash to check for a new version, or Git hashes, ad tracking or ContentID for identification and duplicates. <span class="sec-ref">§18.6</span></li>
+<li>First the object’s hash gives an integer, then that integer mod the number of buckets gives the index. <span class="sec-ref">§18.6</span></li></ol></details></div></section>
+
+<section id="formula-map">
+<h2>Formula map and checks</h2>
+<div class="eq"><strong>Bucket index</strong><span class="formula"><var>index</var> = <var>key</var> mod <var>capacity</var></span><span class="eq-note">For keys and capacities above zero; the index runs from 0 to capacity − 1. §18.2</span></div>
+<div class="eq"><strong>Scan and chain cost</strong><span class="formula">comparisons = position of the key, or length if absent</span><span class="eq-note">The list is the whole map for ArrayMap and LinkedMap and one bucket’s chain for a chained map. §18.1, §18.4</span></div>
+<div class="eq"><strong>Load factor</strong><span class="formula"><var>λ</var> = <span class="frac"><span><var>n</var></span><span><var>c</var></span></span></span><span class="eq-note">Pairs divided by buckets; no unit; the average chain length. §18.5</span></div>
+<div class="eq"><strong>Resize</strong><span class="formula">new index = <var>key</var> mod new capacity</span><span class="eq-note">Redo it for every pair whenever the capacity changes; the lecture doubles the capacity at λ = 1. §18.5</span></div>
+<div class="eq"><strong>Index from a hash value</strong><span class="formula"><var>index</var> = <var>hash</var>(<var>key</var>) mod <var>c</var></span><span class="eq-note">Deterministic, efficient and uniform. §18.6</span></div>
+<p class="method"><strong>Check every answer:</strong> the index is between 0 and capacity − 1; colliding keys both survive; a lookup compares keys, not only bucket numbers; after a resize every index uses the new capacity; λ divides all pairs by all buckets.</p></section>
+
+<section id="derivations">
+<h2>Derive it cold</h2>
+<ol>
+<li>Show that key mod capacity lies between 0 and capacity − 1 for any key and any positive capacity. <span class="sec-ref">§18.2</span></li>
+<li>Derive the number of comparisons of <code>get</code> in a chain from the key’s position, and for a key that is absent. <span class="sec-ref">§18.4</span></li>
+<li>Derive λ as the average chain length: <var>n</var> pairs shared among <var>c</var> chains. <span class="sec-ref">§18.5</span></li>
+<li>Derive the new index of a key when the capacity doubles from <var>c</var> to 2<var>c</var>: it is the old index or the old index plus <var>c</var>. This follows from the definition of the remainder; the lecture only says to recompute the mod. <span class="sec-ref">§18.5</span></li>
+<li>Derive the total number of pairs moved when a table starts with <var>c</var> buckets, resizes at λ = 1 by doubling and reaches <var>n</var> = 4<var>c</var> pairs: <var>c</var> + 2<var>c</var> + 4<var>c</var> = 7<var>c</var>, less than 2<var>n</var>. This is an extension; the lecture only says resizes get less frequent. <span class="sec-ref">§18.5</span></li></ol></section>
+
+<section id="explain">
+<h2>Explain it</h2>
+<ol>
+<li>Why is a DirectAccessMap not a practical general dictionary?</li>
+<li>When does a hash map lose its short lookups?</li>
+<li>Why must a chain keep the key as well as the value?</li>
+<li>When must the bucket indexes be recomputed?</li>
+<li>Why is a length-only string hash collision-prone?</li>
+<li>When is content hashing useful?</li>
+<li>Why does resizing at a constant load factor keep lookups fast as the map grows?</li>
+<li>Why does doubling the capacity make resizes rare, where adding one bucket would not?</li></ol>
+<details class="answers">
+<summary>Model answers</summary>
+<ol>
+<li>The array has to reach the largest key, so sparse large keys such as 0 and 999999999 waste almost every position, and it only accepts integer keys. <span class="sec-ref">§18.2</span></li>
+<li>When many keys land in a few buckets, so some chains are long; a lookup then scans up to <var>n</var> pairs, as in the all-in-bucket-1 table. <span class="sec-ref">§18.4</span></li>
+<li>Several keys share a bucket, so the stored key is the only way to tell which pair belongs to the requested key. Without it, <code>get(21)</code> could return the value of key 1. <span class="sec-ref">§18.4</span></li>
+<li>Whenever the capacity changes, because the divisor is part of the index. The same key can move to another bucket. <span class="sec-ref">§18.5</span></li>
+<li>Every string of the same length gets the same value, whatever its letters, so “cat” and “dog” always collide. <span class="sec-ref">§18.6</span></li>
+<li>When two large things must be compared or located cheaply: the same input gives the same short fingerprint, so equal hashes suggest equal content, as in caching and file verification. <span class="sec-ref">§18.6</span></li>
+<li>Keeping λ below a constant keeps the average chain length below a constant, so an evenly spread lookup compares a constant number of pairs however large <var>n</var> becomes. <span class="sec-ref">§18.5</span></li>
+<li>Adding one bucket would trigger a resize on almost every insert, each moving every pair. Doubling moves 5, 10, 20, … pairs at resizes that are 5, 10, 20, … inserts apart, so the cost per insert stays small. <span class="sec-ref">§18.5</span></li></ol></details></section>
+
+<section id="practice">
+<h2>Mixed practice</h2>
+<p>Try all 24 before opening the answers. The answers follow the question order exactly. Unless a problem says otherwise, a chained map adds a new pair at the end of its chain, and a table resizes when λ reaches the threshold. There are no course-sheet worked solutions for this chapter yet.</p>
+<ol class="problems">
+<li>With capacity 12, which bucket receives key 4097?</li>
+<li>A chained map has 15 pairs in 6 buckets and doubles whenever λ reaches 1. How many doublings happen, and what are the final capacity and λ?</li>
+<li>An ArrayMap holds the keys p, q, r, s. <code>remove(‘p’)</code> is called. Which keys are stored afterwards, in order, and how many pairs were compared?</li>
+<li>A ten-slot SimpleHashMap receives <code>put(14, “x”)</code>, <code>put(37, “y”)</code>, <code>put(54, “z”)</code> and <code>put(7, “w”)</code> in that order. Which keys collide, and what do <code>get(14)</code> and <code>get(37)</code> return?</li>
+<li>A hash function returns the length of a string and the table has 4 buckets. Which buckets do “map”, “set”, “list” and “dict” receive?</li>
+<li>A chained map with 10 buckets receives the keys 3, 13, 23, 5, 33 in that order. How many pairs does <code>get(33)</code> compare, and what is λ?</li>
+<li>A DirectAccessMap must hold the keys 0 and 999999999. How many array positions does it need, and what fraction is in use?</li>
+<li>A chained map has 4 buckets and holds 1, 5, 9, 13, 6 (in that order) and doubles when λ reaches 1. Give the new capacity, the keys that change bucket and the chains afterwards.</li>
+<li>A LinkedMap adds a new key at the front in O(1). Why is <code>put</code> still O(<var>n</var>) in the worst case?</li>
+<li>A string hash adds the character codes (cat is 99 + 97 + 116). Do “cat” and “act” collide? Would the prime-power product with the primes 2, 3, 5 in turn tell them apart?</li>
+<li>A ten-slot SimpleHashMap stores the keys 0, 8, 11 and 23. What does <code>get(10)</code> return, and why is that a problem?</li>
+<li>Use the lecture’s subtraction loop to find 47 mod 6. How many subtractions are made, and what is the result?</li>
+<li>With capacity 10 the keys 4, 14, 24, 34 are put in that order. How many pairs does <code>get(24)</code> compare, and how many does <code>get(44)</code> compare?</li>
+<li>12 pairs are stored in 8 buckets. What is λ? What happens to λ if the capacity doubles and no pair is added?</li>
+<li>A student’s string hash returns a different number every time it is called on the same string. Which of the three properties does it break, and why does lookup then fail?</li>
+<li>An ArrayMap holds 1000 pairs. What is the most pairs <code>get</code> can compare, and how many does it compare when the key is first?</li>
+<li>Why must each pair in a chain store its key as well as its value?</li>
+<li>With capacity 8, which of the keys 5, 13, 21, 30 share bucket 5?</li>
+<li>A table keeps 10 buckets while its pair count grows from 20 to 40. What happens to λ, and what does that do to the cost of <code>get</code>?</li>
+<li>A server publishes a hash of a 700 MB video file. What do you compare to learn whether your copy is current, and what do you save?</li>
+<li>A SimpleHashMap has 7 buckets. <code>put(3, “a”)</code>, <code>put(10, “b”)</code> and <code>put(17, “c”)</code> are called. Give the three indexes and the values that remain.</li>
+<li>A map starts with 5 buckets and doubles when λ reaches 1, checking after every insertion. After 12 pairs have been inserted one at a time, how many resizes have happened, at which pair counts, and what are the capacity and λ?</li>
+<li>With capacity 10, the keys 5, 15, 25 are put in that order. How many pairs does <code>get(25)</code> compare? How many if the order was 25, 15, 5?</li>
+<li>One colleague says hash(“cat”) must equal hash(“CAT”) and another says they must differ. Who is right?</li></ol>
+<details class="answers">
+<summary>Answers</summary>
+<ol>
+<li>4097 = 12 × 341 + 5, so the bucket is 5. <span class="sec-ref">§18.2</span></li>
+<li>λ = <span class="frac"><span>15</span><span>6</span></span> = 2.5, so double to 12; λ = <span class="frac"><span>15</span><span>12</span></span> = 1.25, so double to 24; λ = <span class="frac"><span>15</span><span>24</span></span> = 0.625 is below 1. That is 2 doublings, final capacity 24 and λ = 0.625. <span class="sec-ref">§18.5</span></li>
+<li>The scan finds p first (1 comparison). The last pair s replaces it, so the keys are s, q, r. <span class="sec-ref">§18.1</span></li>
+<li>The indexes are 4, 7, 4 and 7, so 14 and 54 collide and 37 and 7 collide. The later put overwrites: <code>get(14)</code> returns “z” and <code>get(37)</code> returns “w”; “x” and “y” are lost. <span class="sec-ref">§18.3</span></li>
+<li>3 mod 4 = 3 for “map” and “set”, and 4 mod 4 = 0 for “list” and “dict”: buckets 3, 3, 0, 0, so two pairs collide. <span class="sec-ref">§18.6</span></li>
+<li>All five keys except 5 end in 3, so the chain of bucket 3 is 3, 13, 23, 33 and <code>get(33)</code> compares 4 pairs. λ = <span class="frac"><span>5</span><span>10</span></span> = 0.5. <span class="sec-ref">§18.4</span></li>
+<li>It needs positions 0 to 999999999, which is 1 000 000 000 positions, and 2 are in use: <span class="frac"><span>2</span><span>1 000 000 000</span></span> = 2 × 10<sup>−9</sup>. <span class="sec-ref">§18.2</span></li>
+<li>λ = <span class="frac"><span>5</span><span>4</span></span> = 1.25 ≥ 1, so the capacity becomes 8. The old chains are bucket 1: 1, 5, 9, 13 and bucket 2: 6. New indexes mod 8: 1 → 1, 5 → 5, 9 → 1, 13 → 5, 6 → 6. The keys 5 and 13 move from bucket 1 to 5, and 6 moves from 2 to 6. Chains: bucket 1: 1, 9; bucket 5: 5, 13; bucket 6: 6. λ is now <span class="frac"><span>5</span><span>8</span></span> = 0.625. <span class="sec-ref">§18.5</span></li>
+<li>It must first scan for the key to know whether to replace or add. A new key therefore costs all <var>n</var> comparisons before the O(1) add at the front. <span class="sec-ref">§18.1</span></li>
+<li>Both sums are 312, so they collide. The product is 2<sup>99</sup> · 3<sup>97</sup> · 5<sup>116</sup> for cat and 2<sup>97</sup> · 3<sup>99</sup> · 5<sup>116</sup> for act; the exponents differ, so by unique prime factorisation the products differ. <span class="sec-ref">§18.6</span></li>
+<li>10 mod 10 = 0, so it returns the value in slot 0, “I”, although 10 was never put. The slots keep no keys, so the map cannot tell that 10 is missing. <span class="sec-ref">§18.3</span></li>
+<li>47 → 41 → 35 → 29 → 23 → 17 → 11 → 5 takes 7 subtractions and leaves 5; check 47 = 6 × 7 + 5. <span class="sec-ref">§18.2</span></li>
+<li>All four keys use bucket 4 in the order 4, 14, 24, 34. <code>get(24)</code> compares 4, 14, 24: 3 pairs. <code>get(44)</code> is absent and compares all 4 pairs before returning null. <span class="sec-ref">§18.4</span></li>
+<li>λ = <span class="frac"><span>12</span><span>8</span></span> = 1.5. With 16 buckets λ = <span class="frac"><span>12</span><span>16</span></span> = 0.75, half as much. <span class="sec-ref">§18.5</span></li>
+<li>It breaks “deterministic”. <code>get</code> would compute a different bucket than <code>put</code> used, so it would look in the wrong place and miss a stored pair. <span class="sec-ref">§18.6</span></li>
+<li>At most 1000 comparisons, for a last or missing key; 1 when the key is the first pair. That is O(<var>n</var>) against O(1). <span class="sec-ref">§18.1</span></li>
+<li>Several keys share a bucket. In the slide 22 map bucket 1 holds (1, red) and (21, pink); only the stored keys tell <code>get(21)</code> to return pink. <span class="sec-ref">§18.4</span></li>
+<li>5 mod 8 = 5, 13 mod 8 = 5 and 21 mod 8 = 5, while 30 mod 8 = 6. The keys 5, 13 and 21 share bucket 5; they differ by multiples of 8. <span class="sec-ref">§18.2</span></li>
+<li>λ goes from <span class="frac"><span>20</span><span>10</span></span> = 2 to <span class="frac"><span>40</span><span>10</span></span> = 4, so it doubles. With the buckets fixed the chains grow with <var>n</var> and <code>get</code> drifts towards O(<var>n</var>). <span class="sec-ref">§18.5</span></li>
+<li>Compare your file’s hash with the server’s. If they are equal, your copy is current and you avoid downloading 700 MB again. <span class="sec-ref">§18.6</span></li>
+<li>3 mod 7 = 3, 10 mod 7 = 3, 17 mod 7 = 3: all three use slot 3, and only “c” remains; “a” and “b” are lost. <span class="sec-ref">§18.3</span></li>
+<li>λ reaches 1 at the 5th pair (<span class="frac"><span>5</span><span>5</span></span>), so the capacity doubles to 10; at the 10th pair (<span class="frac"><span>10</span><span>10</span></span>) it doubles to 20. After 12 pairs there have been 2 resizes, at 5 and 10 pairs, the capacity is 20 and λ = <span class="frac"><span>12</span><span>20</span></span> = 0.6. <span class="sec-ref">§18.5</span></li>
+<li>All three share bucket 5. In the order 5, 15, 25 the chain is 5, 15, 25 and <code>get(25)</code> compares 3; in the order 25, 15, 5 it compares 1. The position in the chain sets the cost. <span class="sec-ref">§18.4</span></li>
+<li>Neither in general. Slide 35 says the implementor chooses what is salient: a search that ignores case wants them equal, one that keeps case wants them different. <span class="sec-ref">§18.6</span></li></ol></details></section>
+
+<section id="exam">
+<h2>Exam-style problems</h2>
+<p>Allow about 20 minutes for each. Work every part before opening the solution.</p>
+<h3>Problem 1 · eight buckets, five keys</h3>
+<ol>
+<li>A table has capacity 8 and receives the keys 19, 5, 27, 13, 40 in that order, with the values A, B, C, D, E. Give each key’s bucket index.</li>
+<li>The table keeps one value per bucket (SimpleHashMap). Which values are stored, and which are lost?</li>
+<li>Now use separate chaining and give the contents of every occupied bucket.</li>
+<li>How many pairs do <code>get(13)</code> and <code>get(35)</code> compare, and what does each return?</li>
+<li>Find λ and say whether the table resizes at threshold 1.</li></ol>
+<details class="answers">
+<summary>Worked answer</summary>
+<ol>
+<li>19 = 2 × 8 + 3, 5 = 0 × 8 + 5, 27 = 3 × 8 + 3, 13 = 1 × 8 + 5, 40 = 5 × 8 + 0, so the indexes are 3, 5, 3, 5, 0. <span class="sec-ref">§18.2</span></li>
+<li>Slot 3 receives A and then C, slot 5 receives B and then D, slot 0 receives E. The stored values are C, D and E; A and B are lost. <span class="sec-ref">§18.3</span></li>
+<li>Bucket 0: (40, E); bucket 3: (19, A), (27, C); bucket 5: (5, B), (13, D). Buckets 1, 2, 4, 6 and 7 are empty. <span class="sec-ref">§18.4</span></li>
+<li><code>get(13)</code>: bucket 5, compare 5 and then 13: 2 comparisons, returns D. <code>get(35)</code>: 35 mod 8 = 3, compare 19 and 27: 2 comparisons, returns null. <span class="sec-ref">§18.4</span></li>
+<li>λ = <span class="frac"><span>5</span><span>8</span></span> = 0.625, below 1, so no resize. <span class="sec-ref">§18.5</span></li></ol></details>
+<h3>Problem 2 · a crowded table</h3>
+<ol>
+<li>A chained map has 4 buckets and holds the keys 2, 6, 10, 14, 3, 7, inserted in that order. Give the chains and λ.</li>
+<li>The map doubles when λ reaches 1. Does it resize, and to what capacity?</li>
+<li>Give the new index of each key and say which keys move.</li>
+<li>Give the chains after the resize, the new λ and the longest chain before and after.</li>
+<li>How many pairs does <code>get(14)</code> compare before and after the resize, and why would it fail if the pairs were not redistributed?</li></ol>
+<details class="answers">
+<summary>Worked answer</summary>
+<ol>
+<li>Mod 4 the keys 2, 6, 10 and 14 give 2, and 3 and 7 give 3. Bucket 2: 2, 6, 10, 14; bucket 3: 3, 7. λ = <span class="frac"><span>6</span><span>4</span></span> = 1.5. <span class="sec-ref">§18.4</span></li>
+<li>1.5 ≥ 1, so it resizes: the capacity becomes 8. <span class="sec-ref">§18.5</span></li>
+<li>Mod 8: 2 → 2, 6 → 6, 10 → 2, 14 → 6, 3 → 3, 7 → 7. The keys 6 and 14 move from bucket 2 to 6, and 7 moves from 3 to 7. <span class="sec-ref">§18.2, §18.5</span></li>
+<li>Bucket 2: 2, 10; bucket 3: 3; bucket 6: 6, 14; bucket 7: 7. λ = <span class="frac"><span>6</span><span>8</span></span> = 0.75. The longest chain goes from 4 to 2. <span class="sec-ref">§18.5</span></li>
+<li>Before: bucket 2, compare 2, 6, 10, 14: 4 comparisons. After: bucket 14 mod 8 = 6, compare 6 and 14: 2 comparisons. Without redistribution 14 would still sit in bucket 2 while the lookup searched bucket 6, which would not hold it, so the lookup would miss. <span class="sec-ref">§18.4, §18.5</span></li></ol></details>
+<h3>Problem 3 · hashing three strings</h3>
+<ol>
+<li>Hash “dog”, “god” and “dig” by their length into 10 buckets. Give the buckets.</li>
+<li>Hash them by the sum of their character codes (d = 100, i = 105, o = 111, g = 103) into 10 buckets. Give the sums and buckets.</li>
+<li>Which pairs collide under each hash? Does the prime-power product with the primes 2, 3, 5 in turn separate “dog” from “god”?</li>
+<li>With the sum hash in a chained map of 10 buckets, how many pairs does a lookup of “god” compare when “dog” was stored first, and what is λ?</li>
+<li>For each of the three string hashes name which of deterministic, efficient and uniform it gives up, if any.</li></ol>
+<details class="answers">
+<summary>Worked answer</summary>
+<ol>
+<li>All three have length 3, and 3 mod 10 = 3, so all go to bucket 3. <span class="sec-ref">§18.6</span></li>
+<li>dog = 100 + 111 + 103 = 314, god = 103 + 111 + 100 = 314, dig = 100 + 105 + 103 = 308. Mod 10 the buckets are 4, 4 and 8. <span class="sec-ref">§18.6, §18.2</span></li>
+<li>By length all three collide; by sum only dog and god collide. The product is 2<sup>100</sup> · 3<sup>111</sup> · 5<sup>103</sup> for dog and 2<sup>103</sup> · 3<sup>111</sup> · 5<sup>100</sup> for god; the exponents differ, so the numbers differ. <span class="sec-ref">§18.6</span></li>
+<li>Bucket 4 holds dog and then god, so the lookup compares dog and then god: 2 comparisons. λ = <span class="frac"><span>3</span><span>10</span></span> = 0.3. <span class="sec-ref">§18.4</span></li>
+<li>Length: fast but not uniform (everything of one length collides). Sum: fast but only roughly uniform (permutations collide). Prime-power product: deterministic and well spread, but not efficient (slower, gigantic integers, 156 digits for “dog”). All three are deterministic. <span class="sec-ref">§18.6, §18.5</span></li></ol></details></section>
+
+<section id="slips">
+<h2>Slips in the notes</h2>
+<ul>
+<li><strong>Error · slide 24:</strong> “Consider get(51)” says to use the hash function (% 10) to get index (5). 51 mod 10 is 1, and the chain drawn on the slide is in bucket 1, so the index should read (1). Every key in that chain ends in 1.</li>
+<li><strong>Error · slide 32, implementations 2 and 3:</strong> both initialise <code>output</code> but update <code>out</code> (<code>out += int(c)</code> and <code>out *= …</code>). Run as printed, Python raises an <code>UnboundLocalError</code> on the first update; the variable should be <code>output</code> in both.</li>
+<li><strong>Uncertain · slide 32, implementation 3:</strong> even with the variable fixed, the function ends with <code>return math.pow(nextPrime, len(input))</code>, which ignores the product built in the loop. The Pro/Con box (few collisions, gigantic integers) describes the product, so it reads as <code>return output</code>.</li>
+<li><strong>Notation clash · slide 32:</strong> <code>int(c)</code> is applied to a character. For a letter Python’s <code>int(‘c’)</code> raises a <code>ValueError</code> (only digit characters convert); the slide means the character’s numeric code, which Python writes <code>ord(c)</code>. This guide uses the character codes (cat = 99 + 97 + 116).</li>
+<li><strong>Notation clash · slide 33:</strong> the text says every Python object has a <code>.hash()</code> method and shows the built-in <code>hash()</code>, while the diagram calls <code>key.hashCode()</code>. Both mean “obtain an integer for the key”; <code>hashCode()</code> is the Java spelling and Python’s method is <code>__hash__</code>.</li>
+<li><strong>Notation clash · slides 10, 14, 16 to 18, 24 and 32:</strong> the code mixes Python with Java habits. Slide 10 writes <code>this.array[key] = None;</code>, where Python needs <code>self</code>, and ends lines with semicolons, as do slides 14 and 24; slide 24 also closes with a stray <code>}</code>. The headers <code>def get(key: int)</code> (slide 10) and <code>def hashCode(input: String)</code> (slide 32, implementation 2) lack their colons. The <code>get</code> on slides 16 to 18 returns <code>data[…]</code> without <code>self.</code>, which raises a <code>NameError</code> as printed.</li>
+<li><strong>Notation clash · slide 26:</strong> the three rows for <code>get</code> are labelled in-practice, average and worst, while <code>put</code> and <code>remove</code> use best, in-practice and worst. The first <code>get</code> row probably means “best”; all rows give O(1) except worst, O(<var>n</var>).</li>
+<li><strong>Qualification · slide 30:</strong> resizing at λ = 1 gives “constant runtime”. It gives one pair per bucket <em>on average</em>, so the constant is an average-case claim that rests on the even spread assumed on slide 26; the worst case stays O(<var>n</var>).</li></ul></section>
+
+<section id="checklist">
+<h2>Self-check</h2>
+<ul class="checklist">
+<li class="check"><label><input type="checkbox" data-k="adt"> I can name the dictionary operations and say what ArrayMap and LinkedMap cost (3, 9, 16).</label></li>
+<li class="check"><label><input type="checkbox" data-k="direct"> I can explain the limits of direct access (7, 18).</label></li>
+<li class="check"><label><input type="checkbox" data-k="mod"> I can calculate bucket indexes with mod (1, 12, 18).</label></li>
+<li class="check"><label><input type="checkbox" data-k="simple"> I can show how a simple map loses a value to a collision (4, 11, 21).</label></li>
+<li class="check"><label><input type="checkbox" data-k="chain"> I can trace a chained lookup and count its comparisons (6, 13, 17, 23).</label></li>
+<li class="check"><label><input type="checkbox" data-k="cost"> I can compare best, worst and in-practice costs (9, 16, 19).</label></li>
+<li class="check"><label><input type="checkbox" data-k="load"> I can compute and interpret a load factor (2, 14, 19).</label></li>
+<li class="check"><label><input type="checkbox" data-k="resize"> I can decide on a resize and list the keys that move (2, 8, 22).</label></li>
+<li class="check"><label><input type="checkbox" data-k="hash"> I can state and apply the three hash-function properties (15, 24).</label></li>
+<li class="check"><label><input type="checkbox" data-k="strings"> I can evaluate the three string hashes (5, 10).</label></li>
+<li class="check"><label><input type="checkbox" data-k="uses"> I can describe the uses of content hashing (20).</label></li>
+<li class="check"><label><input type="checkbox" data-k="derive"> I can rebuild the derivations in the list.</label></li>
+<li class="check"><label><input type="checkbox" data-k="exam"> I can solve the three exam problems with working.</label></li></ul></section>
+
+<p class="source-note">Personal study guide based on APDR Lecture 18, written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by <strong>Thanate Amornjiraporn (Focus)</strong>.</p></main></div>
+<script src="../js/guide.js"></script>
+<script src="../js/tooltip.js"></script>
+<script src="../js/nav.js"></script></body></html>
