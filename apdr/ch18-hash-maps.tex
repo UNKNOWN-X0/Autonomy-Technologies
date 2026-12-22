@@ -1,0 +1,1030 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 18}
+\fancyhead[R]{\small\sffamily Hash Maps}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Hash Maps}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 18\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large Lecture 18 builds a dictionary three ways, from an array of pairs, from a linked list and from direct array indexing, then fixes the weaknesses of each with a hash function, buckets, chains and resizing. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{Start from memory}
+
+\Needspace{14\baselineskip}
+Answer these before reading; a wrong guess gives you something useful to check.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Which five operations does the dictionary ADT promise?
+\item Why can \texttt{get} in an ArrayMap take as many comparisons as there are pairs, and when does it take only one?
+\item Why is a DirectAccessMap O(1), and which two things limit it?
+\item What does a hash function return, and how does mod turn that into a bucket index?
+\item What is a collision, and what must a chain store so that colliding keys can be told apart?
+\item What is the load factor, and what must happen to every key when the table grows?
+\item Which three properties does the lecture want from a hash function?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How to use this guide}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§18.1–18.6 once, then redo the slide-22 chains and the slide-28 resize on paper.
+\item \textbf{Day 1:} cover the answers and do practice 1–8; run the list-scan and modulo experiments in the lab.
+\item \textbf{Day 3:} do practice 9–16; trace a resize and recompute every bucket index.
+\item \textbf{About day 7:} do practice 17–24; type your own keys into the chaining and resize experiments.
+\item \textbf{About day 14:} attempt the three exam-style problems against the clock.
+\item \textbf{Before the exam:} redo missed problems and recite the ADT, the collision strategies, the load factor and the two resizing steps.
+\end{enumerate}
+
+\Needspace{6\baselineskip}
+\textbf{When stuck:} separate the hash value from the bucket index, then ask whether the question is about a key, a bucket, a chain or the whole table.
+
+Slide numbers in this guide are the PDF page numbers of the lecture; the footer number, where one is printed (17, 34, 35), is the same. The guide covers slides 3–35.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{10\baselineskip}
+\textbf{Measured}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Dictionary operations} \hfill{\small\color{FAUblue}§18.1}
+
+\Needspace{4\baselineskip}
+put \ensuremath{\cdot} get \ensuremath{\cdot} containsKey \ensuremath{\cdot} remove \ensuremath{\cdot} size
+
+Rests on: keys associated with values; the ADT says what a user can ask, not how it is stored.
+\item \Needspace{4\baselineskip}
+\textbf{Scan cost} \hfill{\small\color{FAUblue}§18.1}
+
+\Needspace{4\baselineskip}
+comparisons = position of the key, or \textit{n} if absent
+
+Rests on: the operations; an array or list of pairs has to be searched pair by pair.
+\item \Needspace{4\baselineskip}
+\textbf{Direct access} \hfill{\small\color{FAUblue}§18.2}
+
+\Needspace{4\baselineskip}
+pair for key \textit{k} lives at \textit{data}[\textit{k}]
+
+Rests on: array indexing being constant time, which removes the scan but needs integer keys.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Defined}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Hash function and mod} \hfill{\small\color{FAUblue}§18.2}
+
+\Needspace{4\baselineskip}
+\textit{index} = \textit{key} mod \textit{capacity}
+
+Rests on: direct access; a translation from keys to a small range of valid indexes.
+\item \Needspace{4\baselineskip}
+\textbf{Collision} \hfill{\small\color{FAUblue}§18.3}
+
+\Needspace{4\baselineskip}
+two keys, one bucket
+
+Rests on: the hash function; many keys, few indexes, so some must share.
+\item \Needspace{4\baselineskip}
+\textbf{Separate chaining} \hfill{\small\color{FAUblue}§18.4}
+
+\Needspace{4\baselineskip}
+bucket = list of (key, value) pairs
+
+Rests on: collisions; a list per bucket keeps every colliding key and its value.
+\end{itemize}
+
+\Needspace{9\baselineskip}
+\textbf{Derived}
+
+\Needspace{7\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Load factor} \hfill{\small\color{FAUblue}§18.5}
+
+\Needspace{4\baselineskip}
+\textit{λ} = {\small\ensuremath{\dfrac{{n}}{{c}}}}
+
+Rests on: chains; pairs per bucket is the average chain length.
+\item \Needspace{4\baselineskip}
+\textbf{Resize and rehash} \hfill{\small\color{FAUblue}§18.5}
+
+\Needspace{5\baselineskip}
+new index = \textit{key} mod new capacity
+
+Rests on: the load factor to say when, and the hash function to say where every pair goes next.
+\item \Needspace{4\baselineskip}
+\textbf{Hash quality} \hfill{\small\color{FAUblue}§18.6}
+
+\Needspace{4\baselineskip}
+deterministic \ensuremath{\cdot} efficient \ensuremath{\cdot} uniform
+
+Rests on: the hash function and collisions; a poor spread brings the long chains back.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How many pairs does a lookup compare in an ArrayMap or LinkedMap? & The key’s position, or \textit{n} if it is absent \\
+Which bucket does an integer key use? & key mod capacity \\
+What if several keys share a bucket? & Separate chaining, comparing stored keys \\
+When is the table too full, and what then? & λ against the threshold; expand and rehash every pair \\
+How do strings or other objects become integers? & A deterministic, efficient, uniform hash function, then mod \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{18.1 Dictionaries and baseline maps}
+
+\Needspace{9\baselineskip}
+A hash map implements a dictionary, so first fix what the abstract data type promises and what the two simplest implementations cost (slides 3–8).
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{dictionary} (or map) keeps pairs of a \textbf{key} and a \textbf{value} and remembers how many pairs it holds. The interface lists what you may ask it to do; an \textbf{implementation} decides how it does it, and that choice sets the speed. The lecture walks four implementations in turn: ArrayMap (a review), DirectAccessMap, SimpleHashMap and SeparateChainingHashMap (slides 4, 8, 15 and 19).\end{plainbox}
+
+\begin{equationcard}{Dictionary operations}
+\[ \begin{gathered} \texttt{put(key, value)}\, \cdot \, \text{add}\, \mathrm{a}\, \text{pair},\, \text{or}\, \text{replace}\, \text{the}\, \text{value}\, \text{of}\, \text{an}\, \text{existing}\, \text{key} \\ \texttt{get(key)}\, \cdot \, \text{return}\, \text{the}\, \text{value}\, \text{associated}\, \text{with}\, \text{the}\, \text{key} \\ \texttt{containsKey(key)}\, \cdot \, \text{report}\, \text{whether}\, \text{the}\, \text{key}\, \text{is}\, \text{present} \\ \texttt{remove(key)}\, \cdot \, \text{delete}\, \text{the}\, \text{key}\, \text{and}\, \text{its}\, \text{value} \\ \texttt{size()}\, \cdot \, \text{return}\, \text{the}\, \text{number}\, \text{of}\, \text{keys} \end{gathered} \]
+{\small The state is a set of keys, a collection of values and a count of keys (slide 3).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{ArrayMap and LinkedMap}
+
+\Needspace{16\baselineskip}
+An \texttt{ArrayMap} keeps a \texttt{Pair\ensuremath{<}K, V\ensuremath{>}[]} array. \texttt{put} scans for the key and overwrites the value if it finds it; otherwise it adds a new pair at the next free place and grows the array if necessary. \texttt{get} and \texttt{containsKey} scan all pairs. \texttt{remove} scans, then replaces the removed pair with the last pair of the collection, so nothing after it has to shift (slide 5). A \texttt{LinkedMap} keeps a \texttt{front} node and a \texttt{size}: \texttt{put} adds a new pair at the front of the list when the key is unused and otherwise replaces the value; \texttt{get} and \texttt{containsKey} scan; \texttt{remove} scans and then skips the pair in the list (slide 6).
+
+\begin{equationcard}{Cost of a scan}
+\[ \begin{gathered} \text{key}\, \text{at}\, \text{position}\, {i}:\, {i}\, \text{comparisons} \\ \text{key}\, \text{absent}:\, {n}\, \text{comparisons} \end{gathered} \]
+{\small \emph{Read it as: “a scan looks at the pairs in order and stops at a match, so it costs the key’s position, and a missing key costs every pair”.}\par  Positions count from 1 here. Both maps give O(\textit{n}) when the key is last or missing and O(1) when it is first; \texttt{size} is O(1) because the count is stored (slides 5 and 6).}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Operation} & \textbf{Key is the first one looked at} & \textbf{Key is last or not in the map} \\ \midrule
+\texttt{put} & O(1) & O(\textit{n}) \\
+\texttt{get} & O(1) & O(\textit{n}) \\
+\texttt{containsKey} & O(1) & O(\textit{n}) \\
+\texttt{remove} & O(1) & O(\textit{n}) \\
+\texttt{size} & O(1) & O(1) \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} ArrayMap on the slide 5 pairs}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Start with the four pairs (a, 1), (b, 2), (c, 3), (d, 4) in positions 0 to 3, so \textit{n} = 4.
+\item \texttt{put(‘b’, 97)}: compare a (no), then b (yes). That is 2 comparisons; the value 2 becomes 97 and \textit{n} stays 4.
+\item \texttt{put(‘e’, 20)}: compare a, b, c, d, none matches. That is 4 comparisons; the new pair goes into position 4 and \textit{n} becomes 5. This is the array drawn on the slide.
+\item \texttt{remove(‘b’)}: compare a, then b (2 comparisons); the last pair (e, 20) moves into b’s place. The keys are now a, e, c, d and \textit{n} = 4.
+\item Check: a key that is missing from the five-pair array would have cost 5 comparisons, and a key in position 1 costs 1; the loop never runs longer than \textit{n}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} LinkedMap on the slide 6 list}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The list reads front \ensuremath{\to} (a, 1) \ensuremath{\to} (b, 7) \ensuremath{\to} (c, 9) \ensuremath{\to} (d, 4), so \textit{n} = 4.
+\item \texttt{get(‘d’)}: compare a, b, c, d: 4 comparisons, and the result is 4.
+\item \texttt{put(‘b’, 20)}: compare a, then b: 2 comparisons, and the value 7 becomes 20.
+\item \texttt{put(‘z’, 5)}: compare all four pairs (4 comparisons) to learn that z is new, then add it at the front: z, a, b, c, d and \textit{n} = 5.
+\item \texttt{remove(‘c’)}: compare z, a, b, c (4 comparisons) and skip c: z, a, b, d.
+\item Check: adding at the front costs O(1) by itself, but the scan before it makes this \texttt{put} cost 4 of the possible 4 comparisons.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{put} is not O(1) just because adding a pair at the front or the end is. It must first look for the key, so a new key costs a full scan.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} The pairs (‘b’, 2) and (‘b’, 97) cannot both be stored. A dictionary holds each key once, so \texttt{put(‘b’, 97)} replaces the value 2 and the count does not change.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.1}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which five operations are in the lecture’s dictionary interface?
+\item How does an ArrayMap remove a pair, and why does a missing key cost \textit{n} comparisons?
+\item Why is \texttt{size} O(1) in both maps?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.1 Dictionaries and baseline maps” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{18.2 Direct access and modulo}
+
+\Needspace{7\baselineskip}
+Array indexing is constant time, so the scan disappears if the key can be turned into an index; the rest of the chapter is about doing that for any key (slides 7–14).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{DirectAccessMap} is a row of numbered shelves where the shelf number is the key, so you walk straight to it. A \textbf{hash function} squeezes keys of any size into a small, fixed range of shelf numbers, and the \textbf{remainder} of a division is the simplest way to do it.\end{plainbox}
+
+\begin{equationcard}{Direct access}
+\[ \begin{gathered} {data}[{key}]\, =\, {value} \\ \text{get}:\, \text{return}\, {data}[{key}] \end{gathered} \]
+{\small \emph{Read it as: “the pair for key k sits at array position k, so put and get are one array access each”.}\par  This is the DirectAccessMap of slides 9 and 10; \texttt{containsKey} asks whether \textit{data}[\textit{key}] is not empty and \texttt{remove} sets it back to empty. Every operation is O(1), best and worst case (slide 10).}
+\end{equationcard}
+
+\begin{equationcard}{Bucket index by remainder}
+\[ \begin{gathered} {index}\, =\, {key}\, \text{mod}\, {capacity} \end{gathered} \]
+{\small \emph{Read it as: “the index is the remainder when the key is divided by the array capacity”.}\par  For keys and capacities above zero the result lies between 0 and capacity \ensuremath{-} 1, so it is always a valid index. The lecture writes \texttt{\%} (slides 13 and 14).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Direct access and its limits}
+
+\texttt{DirectAccessMap} stores the value for key 3 at \texttt{data[3]}; the slide’s example is \texttt{put(3, “Alex”)} followed by \texttt{get(3)} in a ten-slot array (slide 9). It is fast, but the lecture names two costs (slide 11). It wastes space: keys 0 and 999999999 would need every position in between. It accepts only integer keys, although the useful part, going quickly from key to array index, is worth keeping. Slide 12 offers two ideas: a giant array with a position for every possible integer, which is too big and wasteful, or a smaller array with a translation from integer keys to its indexes. The translation is a hash function.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Hash functions and mod}
+
+\Needspace{15\baselineskip}
+A hash function is any function that maps data of an arbitrary size to fixed-size values (slide 13). For integer keys the lecture takes the key mod the array size. The remainder of 14 ÷ 4 is 2 and of 218 ÷ 5 is 3; it can be found by subtracting \textit{b} from \textit{a} while \textit{a} is at least \textit{b} (slide 14). Everyday uses are the last digit (230857 mod 10 = 7), parity (7 mod 2 = 1 and 42 mod 2 = 0) and wrapping into a range (8 mod 12 = 8 and 18 mod 12 = 6).
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Key} & \textbf{Capacity} & \textbf{Quotient} & \textbf{Remainder = index} \\ \midrule
+9002 & 10 & 900 & 2 \\
+218 & 5 & 43 & 3 \\
+14 & 4 & 3 & 2 \\
+18 & 12 & 1 & 6 \\
+8 & 12 & 0 & 8 \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} space wasted by direct access}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Keys 0 and 999999999 need positions 0 to 999999999, which is 1 000 000 000 positions.
+\item Only 2 of them are used: {\small\ensuremath{\dfrac{2}{1\, 000\, 000\, 000}}} = 2 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}9} of the array.
+\item Check: any table that must reach key \textit{k} has \textit{k} + 1 positions, however few keys it stores.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide 12 translation, and the mod loop}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The keys 504, 1 and 9002 go into an array of 5 positions. The slide does not name the translation; mod 5 reproduces it: 504 mod 5 = 4, 1 mod 5 = 1, 9002 mod 5 = 2.
+\item The lecture’s example is 9002 mod 10: 9002 = 900 \ensuremath{\times} 10 + 2, so the index is 2 (slide 13).
+\item The loop on slide 14 finds 14 mod 4 by subtracting: 14 \ensuremath{\to} 10 \ensuremath{\to} 6 \ensuremath{\to} 2, which is 3 subtractions and a remainder of 2.
+\item The same loop for 218 mod 5 subtracts 43 times and ends at 3; the long division 218 = 43 \ensuremath{\times} 5 + 3 gives it at once.
+\item Check: each remainder is at least 0 and below the divisor, so every index is valid.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The quotient is not the index. 9002 ÷ 10 gives 900, but the bucket is the remainder 2, and the largest index is capacity \ensuremath{-} 1.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Mod shrinks the range but does not make keys distinct: 0 mod 10 and 20 mod 10 are both 0, and so are 5, 13 and 21 mod 8.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.2}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which index does key 9002 get with capacity 10, and what is the quotient?
+\item Why does a DirectAccessMap waste space for the keys 0 and 999999999?
+\item What are the two limits of direct access that a hash function removes?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.2 Direct access and modulo” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{18.3 Simple hashing and collisions}
+
+\Needspace{6\baselineskip}
+Mod gives every integer key a valid index, but two keys can ask for the same index, and a map that keeps one value per index then loses one of them (slides 15–20).
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{collision} is two different keys being sent to the same bucket. In a row of shelves with room for one item each, the second arrival pushes the first one off.\end{plainbox}
+
+\begin{equationcard}{SimpleHashMap}
+\[ \begin{gathered} {data}[{key}\, \text{mod}\, \text{len}({data})]\, =\, {value} \\ \text{get}:\, \text{return}\, {data}[{key}\, \text{mod}\, \text{len}({data})] \end{gathered} \]
+{\small \emph{Read it as: “put the value in the shelf numbered by the key’s remainder, and read it back from the same shelf”.}\par  The slide calls the index step \texttt{hashToValidIndex}. Each shelf holds one value and no key (slide 16).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{The SimpleHashMap and its collision}
+
+With ten slots the lecture puts key 0 with “I”, 8 with “Maps”, 11 with “\ensuremath{<}3” and 23 with “Hash” at indexes 0, 8, 1 and 3 (slide 16). Slide 17 asks which input breaks this, and slide 18 answers: \texttt{put(20, “We”)} gives 20 mod 10 = 0, the slot that already holds “I”, so “We” overwrites it. The same happens for any two keys that differ by a multiple of the capacity.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Two ways to handle collisions}
+
+\Needspace{17\baselineskip}
+The lecture names two common strategies (slide 20). \textbf{Separate chaining} “chains” several values together in one bucket. \textbf{Open addressing} looks for another free bucket by a rule: linear probing, quadratic probing or double hashing; the slide marks it as advanced material. The course follows separate chaining, which the slide calls much more common in practice, and the next section builds it.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide 16 to 18 table}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Capacity 10. Insert (0, “I”): 0 mod 10 = 0, so slot 0 holds “I”.
+\item Insert (8, “Maps”), (11, “\ensuremath{<}3”) and (23, “Hash”): the indexes are 8, 1 and 3, so slots 8, 1 and 3 hold them and slots 2, 4, 5, 6, 7 and 9 are empty.
+\item Insert (20, “We”): 20 mod 10 = 0, so slot 0 now holds “We” and “I” is gone. Reading \texttt{get(0)} returns “We”.
+\item The table keeps no keys, so it cannot even tell the two keys apart: \texttt{get(10)} also lands in slot 0, and it returns the value stored there although 10 was never put. This follows from the code on slide 16, which never compares keys.
+\item Check: five puts, four occupied slots; a map with five different keys now holds four values.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A key being absent does not mean its slot is empty. In a map that keeps one value per slot, \texttt{get} returns whatever another key left in the slot.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Keys 0 and 20 do not become the same key just because both use slot 0. They stay different keys that collide; a collision strategy has to keep them both.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item What happens to key 0’s value when key 20 is put into the ten-slot SimpleHashMap?
+\item Name the two collision strategies, and the three open-addressing methods the slide lists.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.3 Simple hashing and collisions” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{18.4 Separate chaining}
+
+\Needspace{7\baselineskip}
+Chaining resolves a collision by letting a bucket hold a small list of pairs, so no key is lost and the cost depends on the length of one chain (slides 19–25).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Treat a bucket as a room shared by roommates. Everyone who hashes to that room joins its list, and each person keeps a name tag, the key, so that a visitor can ask for the right one.\end{plainbox}
+
+\begin{equationcard}{Lookup in a chain}
+\[ \begin{gathered} {bucket}\, =\, {key}\, \text{mod}\, {capacity} \\ \text{scan}\, \text{that}\, \text{bucket}’\mathrm{s}\, \text{list},\, \text{comparing}\, \text{stored}\, \text{keys} \\ \text{comparisons}\, =\, \text{position}\, \text{of}\, \text{the}\, \text{key};\, \text{chain}\, \text{length}\, \text{if}\, \text{absent} \end{gathered} \]
+{\small \emph{Read it as: “find the bucket by remainder, then walk its list until a stored key equals the one asked for”.}\par  If the bucket is empty, put creates a new list; otherwise it adds the pair to the list. A chain entry must store the key as well as the value (slides 21 and 22).}
+\end{equationcard}
+
+\Needspace{16\baselineskip}
+\texttt{get(key)} computes the bucket index, loops through the pairs in that bucket, returns the value of the pair whose key matches and returns null if the loop ends (slide 23). \texttt{put} and \texttt{containsKey} use the same bucket and the same comparison; \texttt{remove} also searches the chain. Whether a new pair goes at the front or the end of its chain is not fixed on the slides, and the number of comparisons for one lookup depends on it; this guide and its lab add new pairs at the end.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide 22 map, capacity 10}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Put the keys 1, 21, 22, 4, 7, 77 in that order. Their remainders are 1, 1, 2, 4, 7 and 7.
+\item The buckets are 1: (1, red), (21, pink); 2: (22, tan); 4: (4, orange); 7: (7, blue), (77, aqua). Buckets 0, 3, 5, 6, 8 and 9 are empty and \textit{n} = 6.
+\item \texttt{get(77)}: 77 mod 10 = 7; compare 7 (no), then 77 (yes): 2 comparisons, result “aqua”.
+\item \texttt{get(31)}: 31 mod 10 = 1; compare 1 and 21, neither matches: 2 comparisons, result null.
+\item \texttt{get(5)}: bucket 5 is empty, so 0 comparisons and null.
+\item Check: the load factor is {\small\ensuremath{\dfrac{6}{10}}} = 0.6, yet one lookup compared 2 pairs and another none; the average chain length is not the length of each chain.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} slide 24 worst case against slide 25 best case}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Worst case: the keys 1, 21, 11, 91, 41 and 51 all end in 1, so all six sit in bucket 1 as one chain of length 6.
+\item \texttt{get(51)} searches bucket 51 mod 10 = 1 and compares all six pairs: 6 comparisons, O(\textit{n}). The slide writes the index as (5); the remainder is 1, and the chain drawn is in bucket 1 (see the slips list).
+\item Best case: the keys 60, 1, 22, 4, 85 and 7 land in buckets 0, 1, 2, 4, 5 and 7, one pair each. \texttt{get(22)} uses bucket 2 and compares 1 pair, O(1).
+\item Check: both maps have \textit{n} = 6 and capacity 10, so λ = 0.6 in each, but the longest chains are 6 and 1. The load factor is an average and cannot say how bad the worst chain is.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Finding the bucket is not finding the pair. Compare the stored key with the requested key, or the lookup returns a neighbour’s value.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Key 22 is not in the chain of key 21 at capacity 10, because their remainders are 2 and 1. Keys 1 and 21 differ by the capacity, which is why they collide.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.4}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What does \texttt{get} compare inside the selected bucket, and what does it return if nothing matches?
+\item Which of the slide 22 keys share bucket 1 and which share bucket 7?
+\item Why can two maps with the same λ have very different lookup costs?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.4 Separate chaining” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.5 Cost, load factor and resizing}
+
+\Needspace{8\baselineskip}
+Chain length sets the cost, so the map needs a measure of how full it is and a way to bring the chains back down (slides 24–30).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} If the pairs are spread evenly, every lookup scans a short chain. If the table never grows, the chains lengthen with every new pair until a lookup is a long scan again. The \textbf{load factor} measures the crowding, and \textbf{resizing} builds a bigger table and deals every pair out again.\end{plainbox}
+
+\begin{equationcard}{Load factor}
+\[ \begin{gathered} {λ}\, =\, \dfrac{{n}}{{c}} \end{gathered} \]
+{\small \emph{Read it as: “lambda is the number of key/value pairs divided by the number of buckets”.}\par  \textit{n} is the total number of pairs and \textit{c} the capacity of the array, the number of buckets (slide 29). It is the average bucket size and has no unit.}
+\end{equationcard}
+
+\begin{equationcard}{Resize rule}
+\[ \begin{gathered} \text{resize}\, \text{when}\, {λ}\, \text{reaches}\, \text{the}\, \text{threshold} \\ \text{new}\, \text{capacity}\, =\, \text{growth}\, \times \, \text{old}\, \text{capacity} \\ \text{new}\, \text{index}\, =\, {key}\, \text{mod}\, \text{new}\, \text{capacity} \end{gathered} \]
+{\small \emph{Read it as: “when the table is too full, make the array bigger and place every pair again by the new length”.}\par  The lecture’s example threshold is 1 and it doubles the capacity (slide 30). “Hits” is read here as reaching or passing the threshold; the slide does not say when the check happens.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Cost in practice}
+
+\Needspace{17\baselineskip}
+A well-implemented chained map stays very close to its best case: most operations are fast, and now and then one expensive operation restores the near-best state. The lecture calls the usual situation “in practice”: items are fairly evenly distributed and no resize happens during the operation; this is similar to, but not the same as, amortised cost (slide 26). The table keeps the slide’s own labels.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Operation} & \textbf{Case} & \textbf{Runtime} \\ \midrule
+\texttt{put} & best, in practice & O(1) \\
+\texttt{put} & worst & O(\textit{n}) \\
+\texttt{get} & in practice, average & O(1) \\
+\texttt{get} & worst & O(\textit{n}) \\
+\texttt{remove} & best, in practice & O(1) \\
+\texttt{remove} & worst & O(\textit{n}) \\
+\bottomrule\end{tabularx}\end{center}
+
+With the number of buckets fixed, {\small\ensuremath{\dfrac{{n}}{\text{number}\, \text{of}\, \text{buckets}}}} still grows in proportion to \textit{n}, so the in-practice cost creeps up to O(\textit{n}) (slide 27). Resizing is the fix.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\subsection{Resizing and rehashing}
+
+\Needspace{18\baselineskip}
+To resize, first expand the buckets array, then take every pair from the old table and recompute its position with the new length (slide 28). Expanding alone is wrong: several pairs would sit in buckets that their new index never searches. If the table resizes when λ hits a constant such as 1, there is about one pair per bucket and lookups are constant; doubling the capacity each time makes the expensive resize less and less frequent (slide 30).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide 27 to 29 table doubles from 5 to 10 buckets}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item The 8 pairs in capacity 5 are in buckets 1: 1, 6; 2: 22, 7, 77; 3: 8, 53; 4: 4. So \textit{λ} = {\small\ensuremath{\dfrac{8}{5}}} = 1.6, and the longest chain has 3 pairs.
+\item The load is above 1, so the capacity doubles to 10 and every key is placed again by key mod 10.
+\item Remainders by 5 and by 10: 1 stays at 1; 6 goes from 1 to 6; 22 stays at 2; 7 goes from 2 to 7; 77 goes from 2 to 7; 8 goes from 3 to 8; 53 stays at 3; 4 stays at 4.
+\item New buckets: 1: 1; 2: 22; 3: 53; 4: 4; 6: 6; 7: 7, 77; 8: 8. The keys 6, 7, 77 and 8 moved, and the longest chain is now 2.
+\item The new load is {\small\ensuremath{\dfrac{8}{10}}} = 0.8, below 1, so the resizing stops.
+\item Check: leaving key 6 in bucket 1 would hide it, because \texttt{get(6)} now searches bucket 6 mod 10 = 6, which holds a different pair.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} how many resizes do 20 inserts cause}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Start with 5 buckets, threshold 1, doubling, and check λ after every insertion (a choice of this guide).
+\item With 5 pairs, λ = {\small\ensuremath{\dfrac{5}{5}}} = 1, so the capacity doubles to 10. With 10 pairs, λ = {\small\ensuremath{\dfrac{10}{10}}} = 1 and it doubles to 20. With 20 pairs, λ = {\small\ensuremath{\dfrac{20}{20}}} = 1 and it doubles to 40.
+\item That is 3 resizes in 20 inserts, and they move 5 + 10 + 20 = 35 pairs, fewer than 2 \ensuremath{\times} 20.
+\item Check: this follows from the doubling idea and the lecture’s remark that resizes become less frequent; each resize moves about as many pairs as all the earlier ones together, so the work per insert stays small.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Comparing the four designs}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Map} & \textbf{Keys} & \textbf{Lookup cost} & \textbf{Weak point} \\ \midrule
+ArrayMap, LinkedMap & any & O(1) if first, O(\textit{n}) if last or absent & searching every pair (slides 5 and 6) \\
+DirectAccessMap & integers only & O(1) always & wasted space (slide 11) \\
+SimpleHashMap & integers, via mod & one array access & a collision overwrites a value (slide 18) \\
+Separate chaining & any key with a hash & O(1) in practice, O(\textit{n}) worst & needs a good spread and resizing (slides 26 to 30) \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} After the capacity changes, recompute every bucket index. A key’s old index uses the old divisor and is usually wrong for the new table.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} A table with a chain of 3 does not have λ = 3. λ is the pairs divided by all buckets: the slide table has chains up to 3 but λ = 1.6. Likewise, λ exactly equal to the threshold counts as “hits” here, so 5 pairs in 5 buckets resize at threshold 1.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Memory hook:} λ tells you whether the table is crowded, never which lookup will be slow; one long chain can hide behind a small λ.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.5}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What are \textit{n} and \textit{c} in λ = n/c, and what does λ equal for 8 pairs in 5 buckets?
+\item What two steps make up the lecture’s resizing procedure?
+\item Why does a table with a fixed number of buckets drift towards O(\textit{n}) lookups?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.5 Cost, load factor and resizing” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{18.6 Hash functions and uses}
+
+\Needspace{7\baselineskip}
+A map accepts non-integer keys by turning them into integers first, and the quality of that step decides how many collisions the chains have to absorb (slides 31–35).
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A hash function is a fingerprint-maker: it takes any key and returns a fixed-size number. A useful one gives the same number every time for the same key, runs quickly and scatters different keys across the whole range instead of piling them on a few numbers.\end{plainbox}
+
+\begin{equationcard}{What a hash function should be}
+\[ \begin{gathered} \text{deterministic}\, \cdot \, \text{efficient}\, \cdot \, \text{uniform} \end{gathered} \]
+{\small \emph{Read it as: “the same input always gives the same output, the work is reasonable, and inputs spread evenly over the output range”.}\par  These are the three considerations of slide 31.}
+\end{equationcard}
+
+\begin{equationcard}{From key to bucket}
+\[ \begin{gathered} {index}\, =\, {hash}({key})\, \text{mod}\, {c} \end{gathered} \]
+{\small \emph{Read it as: “first turn the key into an integer, then take the remainder by the number of buckets”.}\par  Step 1 is the key’s hash value, an integer; step 2 reduces it to a valid index (slide 33).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{26\baselineskip}
+\subsection{Three string hashes}
+
+\Needspace{23\baselineskip}
+Slide 32 gives three ways to hash a string. \textbf{Length} is super fast but has lots of collisions. \textbf{The sum of the character values} uses more of the string and is still really fast, but collides for strings that share the same letters. \textbf{A prime-power product} multiplies a different prime raised to each character’s value; it has few collisions but is slower and makes gigantic integers. Fortunately, experts built a good hash into the language, and the lecture then uses its integer and takes it mod the number of buckets (slide 33).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the lecture’s names and words through the three hashes}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item Length hash for Santino, Joyce and Amanda: 7, 5 and 6, which land in buckets 7, 5 and 6 of ten. No collision here, although the same hash puts “cat”, “dog” and “CAT” all in bucket 3.
+\item Code sums use each letter’s character code: cat = 99 + 97 + 116 = 312, dog = 100 + 111 + 103 = 314, CAT = 67 + 65 + 84 = 216 and act = 97 + 99 + 116 = 312. Mod 10 these are 2, 4, 6 and 2.
+\item So cat and act collide under the sum: the same letters in another order add to the same total.
+\item The prime-power product takes a new prime for each position (the slide does not define \texttt{getNextPrime}; here 2, 3, 5 and so on in turn), so a three-letter word gives 2\textsuperscript{first} \ensuremath{\cdot} 3\textsuperscript{second} \ensuremath{\cdot} 5\textsuperscript{third}, each exponent being the character code. For cat that is 2\textsuperscript{99} \ensuremath{\cdot} 3\textsuperscript{97} \ensuremath{\cdot} 5\textsuperscript{116}, a 158-digit number beginning 1.456 \ensuremath{\times} 10\textsuperscript{157}; for act it is 2\textsuperscript{97} \ensuremath{\cdot} 3\textsuperscript{99} \ensuremath{\cdot} 5\textsuperscript{116}, beginning 3.276 \ensuremath{\times} 10\textsuperscript{157}.
+\item The two products differ: a number has only one prime factorisation, so different letter sequences give different exponents and different products. Seven letters such as Santino already give a 615-digit number.
+\item Check: the product separates cat and act at the cost of size; the sum is cheap but collides; the length is cheapest and collides most.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{What hashes are used for}
+
+\Needspace{11\baselineskip}
+Content hashing compares data cheaply. \textbf{Caching:} to learn whether a new version of a large video exists, compare your file’s hash with the server’s hash instead of downloading it again. \textbf{File verification and error checking:} the same idea checks files on your machine or across servers. \textbf{Fingerprinting} uses hashes to identify or detect duplicates: Git hashes, ad tracking and YouTube ContentID (slide 34). Slide 35 reminds you that the implementor chooses what is salient: whether “cat” and “CAT” hash alike, whether a flipped image counts as the same, and what makes a user unique.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} A good hash spreads inputs but cannot rule out collisions: there are more possible keys than buckets, so the chains still have to compare keys.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A hash that adds the character codes looks as if it uses the whole string, but “cat” and “act” are different strings with the same sum, 312. Using every character is not the same as using their order.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.6}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What are the three considerations for a hash function on slide 31?
+\item Name one caching or file-verification use and one fingerprinting use from slide 34.
+\item In what order are the two steps that turn an object into a bucket index?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.6 Hash functions and uses” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Formula map and checks}
+
+\begin{equationcard}{Bucket index}
+\[ \begin{gathered} {index}\, =\, {key}\, \text{mod}\, {capacity} \end{gathered} \]
+{\small For keys and capacities above zero; the index runs from 0 to capacity \ensuremath{-} 1. §18.2}
+\end{equationcard}
+
+\begin{equationcard}{Scan and chain cost}
+\[ \begin{gathered} \text{comparisons}\, =\, \text{position}\, \text{of}\, \text{the}\, \text{key},\, \text{or}\, \text{length}\, \text{if}\, \text{absent} \end{gathered} \]
+{\small The list is the whole map for ArrayMap and LinkedMap and one bucket’s chain for a chained map. §18.1, §18.4}
+\end{equationcard}
+
+\begin{equationcard}{Load factor}
+\[ \begin{gathered} {λ}\, =\, \dfrac{{n}}{{c}} \end{gathered} \]
+{\small Pairs divided by buckets; no unit; the average chain length. §18.5}
+\end{equationcard}
+
+\begin{equationcard}{Resize}
+\[ \begin{gathered} \text{new}\, \text{index}\, =\, {key}\, \text{mod}\, \text{new}\, \text{capacity} \end{gathered} \]
+{\small Redo it for every pair whenever the capacity changes; the lecture doubles the capacity at λ = 1. §18.5}
+\end{equationcard}
+
+\begin{equationcard}{Index from a hash value}
+\[ \begin{gathered} {index}\, =\, {hash}({key})\, \text{mod}\, {c} \end{gathered} \]
+{\small Deterministic, efficient and uniform. §18.6}
+\end{equationcard}
+
+\begin{notebox}\textbf{Check every answer:} the index is between 0 and capacity \ensuremath{-} 1; colliding keys both survive; a lookup compares keys, not only bucket numbers; after a resize every index uses the new capacity; λ divides all pairs by all buckets.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{Derive it cold}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Show that key mod capacity lies between 0 and capacity \ensuremath{-} 1 for any key and any positive capacity. \hfill{\small\color{FAUblue}§18.2}
+\item Derive the number of comparisons of \texttt{get} in a chain from the key’s position, and for a key that is absent. \hfill{\small\color{FAUblue}§18.4}
+\item Derive λ as the average chain length: \textit{n} pairs shared among \textit{c} chains. \hfill{\small\color{FAUblue}§18.5}
+\item Derive the new index of a key when the capacity doubles from \textit{c} to 2\textit{c}: it is the old index or the old index plus \textit{c}. This follows from the definition of the remainder; the lecture only says to recompute the mod. \hfill{\small\color{FAUblue}§18.5}
+\item Derive the total number of pairs moved when a table starts with \textit{c} buckets, resizes at λ = 1 by doubling and reaches \textit{n} = 4\textit{c} pairs: \textit{c} + 2\textit{c} + 4\textit{c} = 7\textit{c}, less than 2\textit{n}. This is an extension; the lecture only says resizes get less frequent. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why is a DirectAccessMap not a practical general dictionary?
+\item When does a hash map lose its short lookups?
+\item Why must a chain keep the key as well as the value?
+\item When must the bucket indexes be recomputed?
+\item Why is a length-only string hash collision-prone?
+\item When is content hashing useful?
+\item Why does resizing at a constant load factor keep lookups fast as the map grows?
+\item Why does doubling the capacity make resizes rare, where adding one bucket would not?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{Mixed practice}
+
+\Needspace{9\baselineskip}
+Try all 24 before opening the answers. The answers follow the question order exactly. Unless a problem says otherwise, a chained map adds a new pair at the end of its chain, and a table resizes when λ reaches the threshold. There are no course-sheet worked solutions for this chapter yet.
+
+\begin{enumerate}
+\item With capacity 12, which bucket receives key 4097?
+\item A chained map has 15 pairs in 6 buckets and doubles whenever λ reaches 1. How many doublings happen, and what are the final capacity and λ?
+\item An ArrayMap holds the keys p, q, r, s. \texttt{remove(‘p’)} is called. Which keys are stored afterwards, in order, and how many pairs were compared?
+\item A ten-slot SimpleHashMap receives \texttt{put(14, “x”)}, \texttt{put(37, “y”)}, \texttt{put(54, “z”)} and \texttt{put(7, “w”)} in that order. Which keys collide, and what do \texttt{get(14)} and \texttt{get(37)} return?
+\item A hash function returns the length of a string and the table has 4 buckets. Which buckets do “map”, “set”, “list” and “dict” receive?
+\item A chained map with 10 buckets receives the keys 3, 13, 23, 5, 33 in that order. How many pairs does \texttt{get(33)} compare, and what is λ?
+\item A DirectAccessMap must hold the keys 0 and 999999999. How many array positions does it need, and what fraction is in use?
+\item A chained map has 4 buckets and holds 1, 5, 9, 13, 6 (in that order) and doubles when λ reaches 1. Give the new capacity, the keys that change bucket and the chains afterwards.
+\item A LinkedMap adds a new key at the front in O(1). Why is \texttt{put} still O(\textit{n}) in the worst case?
+\item A string hash adds the character codes (cat is 99 + 97 + 116). Do “cat” and “act” collide? Would the prime-power product with the primes 2, 3, 5 in turn tell them apart?
+\item A ten-slot SimpleHashMap stores the keys 0, 8, 11 and 23. What does \texttt{get(10)} return, and why is that a problem?
+\item Use the lecture’s subtraction loop to find 47 mod 6. How many subtractions are made, and what is the result?
+\item With capacity 10 the keys 4, 14, 24, 34 are put in that order. How many pairs does \texttt{get(24)} compare, and how many does \texttt{get(44)} compare?
+\item 12 pairs are stored in 8 buckets. What is λ? What happens to λ if the capacity doubles and no pair is added?
+\item A student’s string hash returns a different number every time it is called on the same string. Which of the three properties does it break, and why does lookup then fail?
+\item An ArrayMap holds 1000 pairs. What is the most pairs \texttt{get} can compare, and how many does it compare when the key is first?
+\item Why must each pair in a chain store its key as well as its value?
+\item With capacity 8, which of the keys 5, 13, 21, 30 share bucket 5?
+\item A table keeps 10 buckets while its pair count grows from 20 to 40. What happens to λ, and what does that do to the cost of \texttt{get}?
+\item A server publishes a hash of a 700 MB video file. What do you compare to learn whether your copy is current, and what do you save?
+\item A SimpleHashMap has 7 buckets. \texttt{put(3, “a”)}, \texttt{put(10, “b”)} and \texttt{put(17, “c”)} are called. Give the three indexes and the values that remain.
+\item A map starts with 5 buckets and doubles when λ reaches 1, checking after every insertion. After 12 pairs have been inserted one at a time, how many resizes have happened, at which pair counts, and what are the capacity and λ?
+\item With capacity 10, the keys 5, 15, 25 are put in that order. How many pairs does \texttt{get(25)} compare? How many if the order was 25, 15, 5?
+\item One colleague says hash(“cat”) must equal hash(“CAT”) and another says they must differ. Who is right?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each. Work every part before opening the solution.
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Problem 1 \ensuremath{\cdot} eight buckets, five keys}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item A table has capacity 8 and receives the keys 19, 5, 27, 13, 40 in that order, with the values A, B, C, D, E. Give each key’s bucket index.
+\item The table keeps one value per bucket (SimpleHashMap). Which values are stored, and which are lost?
+\item Now use separate chaining and give the contents of every occupied bucket.
+\item How many pairs do \texttt{get(13)} and \texttt{get(35)} compare, and what does each return?
+\item Find λ and say whether the table resizes at threshold 1.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Problem 2 \ensuremath{\cdot} a crowded table}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item A chained map has 4 buckets and holds the keys 2, 6, 10, 14, 3, 7, inserted in that order. Give the chains and λ.
+\item The map doubles when λ reaches 1. Does it resize, and to what capacity?
+\item Give the new index of each key and say which keys move.
+\item Give the chains after the resize, the new λ and the longest chain before and after.
+\item How many pairs does \texttt{get(14)} compare before and after the resize, and why would it fail if the pairs were not redistributed?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Problem 3 \ensuremath{\cdot} hashing three strings}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Hash “dog”, “god” and “dig” by their length into 10 buckets. Give the buckets.
+\item Hash them by the sum of their character codes (d = 100, i = 105, o = 111, g = 103) into 10 buckets. Give the sums and buckets.
+\item Which pairs collide under each hash? Does the prime-power product with the primes 2, 3, 5 in turn separate “dog” from “god”?
+\item With the sum hash in a chained map of 10 buckets, how many pairs does a lookup of “god” compare when “dog” was stored first, and what is λ?
+\item For each of the three string hashes name which of deterministic, efficient and uniform it gives up, if any.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{32\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{31\baselineskip}
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} slide 24:} “Consider get(51)” says to use the hash function (\% 10) to get index (5). 51 mod 10 is 1, and the chain drawn on the slide is in bucket 1, so the index should read (1). Every key in that chain ends in 1.
+\item \textbf{Error \ensuremath{\cdot} slide 32, implementations 2 and 3:} both initialise \texttt{output} but update \texttt{out} (\texttt{out += int(c)} and \texttt{out *= …}). Run as printed, Python raises an \texttt{UnboundLocalError} on the first update; the variable should be \texttt{output} in both.
+\item \textbf{Uncertain \ensuremath{\cdot} slide 32, implementation 3:} even with the variable fixed, the function ends with \texttt{return math.pow(nextPrime, len(input))}, which ignores the product built in the loop. The Pro/Con box (few collisions, gigantic integers) describes the product, so it reads as \texttt{return output}.
+\item \textbf{Notation clash \ensuremath{\cdot} slide 32:} \texttt{int(c)} is applied to a character. For a letter Python’s \texttt{int(‘c’)} raises a \texttt{ValueError} (only digit characters convert); the slide means the character’s numeric code, which Python writes \texttt{ord(c)}. This guide uses the character codes (cat = 99 + 97 + 116).
+\item \textbf{Notation clash \ensuremath{\cdot} slide 33:} the text says every Python object has a \texttt{.hash()} method and shows the built-in \texttt{hash()}, while the diagram calls \texttt{key.hashCode()}. Both mean “obtain an integer for the key”; \texttt{hashCode()} is the Java spelling and Python’s method is \texttt{\_\_hash\_\_}.
+\item \textbf{Notation clash \ensuremath{\cdot} slides 10, 14, 16 to 18, 24 and 32:} the code mixes Python with Java habits. Slide 10 writes \texttt{this.array[key] = None;}, where Python needs \texttt{self}, and ends lines with semicolons, as do slides 14 and 24; slide 24 also closes with a stray \texttt{\}}. The headers \texttt{def get(key: int)} (slide 10) and \texttt{def hashCode(input: String)} (slide 32, implementation 2) lack their colons. The \texttt{get} on slides 16 to 18 returns \texttt{data[…]} without \texttt{self.}, which raises a \texttt{NameError} as printed.
+\item \textbf{Notation clash \ensuremath{\cdot} slide 26:} the three rows for \texttt{get} are labelled in-practice, average and worst, while \texttt{put} and \texttt{remove} use best, in-practice and worst. The first \texttt{get} row probably means “best”; all rows give O(1) except worst, O(\textit{n}).
+\item \textbf{Qualification \ensuremath{\cdot} slide 30:} resizing at λ = 1 gives “constant runtime”. It gives one pair per bucket \emph{on average}, so the constant is an average-case claim that rests on the even spread assumed on slide 26; the worst case stays O(\textit{n}).
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-check}
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can name the dictionary operations and say what ArrayMap and LinkedMap cost (3, 9, 16).
+\item $\mdlgwhtsquare$\  I can explain the limits of direct access (7, 18).
+\item $\mdlgwhtsquare$\  I can calculate bucket indexes with mod (1, 12, 18).
+\item $\mdlgwhtsquare$\  I can show how a simple map loses a value to a collision (4, 11, 21).
+\item $\mdlgwhtsquare$\  I can trace a chained lookup and count its comparisons (6, 13, 17, 23).
+\item $\mdlgwhtsquare$\  I can compare best, worst and in-practice costs (9, 16, 19).
+\item $\mdlgwhtsquare$\  I can compute and interpret a load factor (2, 14, 19).
+\item $\mdlgwhtsquare$\  I can decide on a resize and list the keys that move (2, 8, 22).
+\item $\mdlgwhtsquare$\  I can state and apply the three hash-function properties (15, 24).
+\item $\mdlgwhtsquare$\  I can evaluate the three string hashes (5, 10).
+\item $\mdlgwhtsquare$\  I can describe the uses of content hashing (20).
+\item $\mdlgwhtsquare$\  I can rebuild the derivations in the list.
+\item $\mdlgwhtsquare$\  I can solve the three exam problems with working.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item put, get, containsKey, remove and size. \hfill{\small\color{FAUblue}§18.1}
+\item It scans the pairs in order and stops at a match, so a key in the last position or missing costs all \textit{n} comparisons, while a key in the first position costs 1. \hfill{\small\color{FAUblue}§18.1}
+\item Every operation is one array access at the key’s own index. It needs an array as long as the largest key, which wastes space, and it only accepts integer keys. \hfill{\small\color{FAUblue}§18.2}
+\item It maps data of any size to a fixed-size value; for an integer key, key mod capacity is a remainder between 0 and capacity \ensuremath{-} 1, which is a valid index. \hfill{\small\color{FAUblue}§18.2}
+\item Two different keys get the same bucket. Each chain entry stores the key as well as the value, so a lookup can compare keys inside the bucket. \hfill{\small\color{FAUblue}§18.4}
+\item λ is the number of pairs divided by the number of buckets. When the array grows, every pair is taken from the old table and placed again with the new length. \hfill{\small\color{FAUblue}§18.5}
+\item Deterministic, efficient and uniform. \hfill{\small\color{FAUblue}§18.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.1 Dictionaries and baseline maps}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item put, get, containsKey, remove and size. \hfill{\small\color{FAUblue}§18.1}
+\item It replaces the removed pair with the last pair. A missing key is only ruled out after every one of the \textit{n} pairs has been compared. \hfill{\small\color{FAUblue}§18.1}
+\item Both maps keep a count of the pairs and return it without looking at any pair. \hfill{\small\color{FAUblue}§18.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.2 Direct access and modulo}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Index 2, the remainder; the quotient 900 is not used. \hfill{\small\color{FAUblue}§18.2}
+\item The array must reach position 999999999, so it has a billion positions for two pairs. \hfill{\small\color{FAUblue}§18.2}
+\item The array size would have to follow the largest key, and the keys must be integers; a hash function maps any key into a small range. \hfill{\small\color{FAUblue}§18.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.3 Simple hashing and collisions}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Both keys use slot 0, and the one-value slot is overwritten: “I” is replaced by “We”. \hfill{\small\color{FAUblue}§18.3}
+\item Separate chaining and open addressing; linear probing, quadratic probing and double hashing. \hfill{\small\color{FAUblue}§18.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.4 Separate chaining}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item It compares each stored pair’s key with the requested key and returns the value on a match; otherwise it returns null. \hfill{\small\color{FAUblue}§18.4}
+\item Keys 1 and 21 share bucket 1; keys 7 and 77 share bucket 7. \hfill{\small\color{FAUblue}§18.4}
+\item λ is the average number of pairs per bucket; the same average can be one chain of 6 or six chains of 1. \hfill{\small\color{FAUblue}§18.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.5 Cost, load factor and resizing}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \textit{n} is the number of pairs and \textit{c} the number of buckets; λ = {\small\ensuremath{\dfrac{8}{5}}} = 1.6. \hfill{\small\color{FAUblue}§18.5}
+\item Expand the bucket array, then recompute every old pair’s position with the new length. \hfill{\small\color{FAUblue}§18.5}
+\item The average chain length {\small\ensuremath{\dfrac{{n}}{{c}}}} grows with \textit{n} when \textit{c} stays constant. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.6 Hash functions and uses}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Deterministic, efficient and uniform. \hfill{\small\color{FAUblue}§18.6}
+\item Comparing a file’s hash with the server’s hash to check for a new version, or Git hashes, ad tracking or ContentID for identification and duplicates. \hfill{\small\color{FAUblue}§18.6}
+\item First the object’s hash gives an integer, then that integer mod the number of buckets gives the index. \hfill{\small\color{FAUblue}§18.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{22\baselineskip}
+\begin{enumerate}
+\item The array has to reach the largest key, so sparse large keys such as 0 and 999999999 waste almost every position, and it only accepts integer keys. \hfill{\small\color{FAUblue}§18.2}
+\item When many keys land in a few buckets, so some chains are long; a lookup then scans up to \textit{n} pairs, as in the all-in-bucket-1 table. \hfill{\small\color{FAUblue}§18.4}
+\item Several keys share a bucket, so the stored key is the only way to tell which pair belongs to the requested key. Without it, \texttt{get(21)} could return the value of key 1. \hfill{\small\color{FAUblue}§18.4}
+\item Whenever the capacity changes, because the divisor is part of the index. The same key can move to another bucket. \hfill{\small\color{FAUblue}§18.5}
+\item Every string of the same length gets the same value, whatever its letters, so “cat” and “dog” always collide. \hfill{\small\color{FAUblue}§18.6}
+\item When two large things must be compared or located cheaply: the same input gives the same short fingerprint, so equal hashes suggest equal content, as in caching and file verification. \hfill{\small\color{FAUblue}§18.6}
+\item Keeping λ below a constant keeps the average chain length below a constant, so an evenly spread lookup compares a constant number of pairs however large \textit{n} becomes. \hfill{\small\color{FAUblue}§18.5}
+\item Adding one bucket would trigger a resize on almost every insert, each moving every pair. Doubling moves 5, 10, 20, … pairs at resizes that are 5, 10, 20, … inserts apart, so the cost per insert stays small. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 4097 = 12 \ensuremath{\times} 341 + 5, so the bucket is 5. \hfill{\small\color{FAUblue}§18.2}
+\item λ = {\small\ensuremath{\dfrac{15}{6}}} = 2.5, so double to 12; λ = {\small\ensuremath{\dfrac{15}{12}}} = 1.25, so double to 24; λ = {\small\ensuremath{\dfrac{15}{24}}} = 0.625 is below 1. That is 2 doublings, final capacity 24 and λ = 0.625. \hfill{\small\color{FAUblue}§18.5}
+\item The scan finds p first (1 comparison). The last pair s replaces it, so the keys are s, q, r. \hfill{\small\color{FAUblue}§18.1}
+\item The indexes are 4, 7, 4 and 7, so 14 and 54 collide and 37 and 7 collide. The later put overwrites: \texttt{get(14)} returns “z” and \texttt{get(37)} returns “w”; “x” and “y” are lost. \hfill{\small\color{FAUblue}§18.3}
+\item 3 mod 4 = 3 for “map” and “set”, and 4 mod 4 = 0 for “list” and “dict”: buckets 3, 3, 0, 0, so two pairs collide. \hfill{\small\color{FAUblue}§18.6}
+\item All five keys except 5 end in 3, so the chain of bucket 3 is 3, 13, 23, 33 and \texttt{get(33)} compares 4 pairs. λ = {\small\ensuremath{\dfrac{5}{10}}} = 0.5. \hfill{\small\color{FAUblue}§18.4}
+\item It needs positions 0 to 999999999, which is 1 000 000 000 positions, and 2 are in use: {\small\ensuremath{\dfrac{2}{1\, 000\, 000\, 000}}} = 2 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}9}. \hfill{\small\color{FAUblue}§18.2}
+\item λ = {\small\ensuremath{\dfrac{5}{4}}} = 1.25 \ensuremath{\geq} 1, so the capacity becomes 8. The old chains are bucket 1: 1, 5, 9, 13 and bucket 2: 6. New indexes mod 8: 1 \ensuremath{\to} 1, 5 \ensuremath{\to} 5, 9 \ensuremath{\to} 1, 13 \ensuremath{\to} 5, 6 \ensuremath{\to} 6. The keys 5 and 13 move from bucket 1 to 5, and 6 moves from 2 to 6. Chains: bucket 1: 1, 9; bucket 5: 5, 13; bucket 6: 6. λ is now {\small\ensuremath{\dfrac{5}{8}}} = 0.625. \hfill{\small\color{FAUblue}§18.5}
+\item It must first scan for the key to know whether to replace or add. A new key therefore costs all \textit{n} comparisons before the O(1) add at the front. \hfill{\small\color{FAUblue}§18.1}
+\item Both sums are 312, so they collide. The product is 2\textsuperscript{99} \ensuremath{\cdot} 3\textsuperscript{97} \ensuremath{\cdot} 5\textsuperscript{116} for cat and 2\textsuperscript{97} \ensuremath{\cdot} 3\textsuperscript{99} \ensuremath{\cdot} 5\textsuperscript{116} for act; the exponents differ, so by unique prime factorisation the products differ. \hfill{\small\color{FAUblue}§18.6}
+\item 10 mod 10 = 0, so it returns the value in slot 0, “I”, although 10 was never put. The slots keep no keys, so the map cannot tell that 10 is missing. \hfill{\small\color{FAUblue}§18.3}
+\item 47 \ensuremath{\to} 41 \ensuremath{\to} 35 \ensuremath{\to} 29 \ensuremath{\to} 23 \ensuremath{\to} 17 \ensuremath{\to} 11 \ensuremath{\to} 5 takes 7 subtractions and leaves 5; check 47 = 6 \ensuremath{\times} 7 + 5. \hfill{\small\color{FAUblue}§18.2}
+\item All four keys use bucket 4 in the order 4, 14, 24, 34. \texttt{get(24)} compares 4, 14, 24: 3 pairs. \texttt{get(44)} is absent and compares all 4 pairs before returning null. \hfill{\small\color{FAUblue}§18.4}
+\item λ = {\small\ensuremath{\dfrac{12}{8}}} = 1.5. With 16 buckets λ = {\small\ensuremath{\dfrac{12}{16}}} = 0.75, half as much. \hfill{\small\color{FAUblue}§18.5}
+\item It breaks “deterministic”. \texttt{get} would compute a different bucket than \texttt{put} used, so it would look in the wrong place and miss a stored pair. \hfill{\small\color{FAUblue}§18.6}
+\item At most 1000 comparisons, for a last or missing key; 1 when the key is the first pair. That is O(\textit{n}) against O(1). \hfill{\small\color{FAUblue}§18.1}
+\item Several keys share a bucket. In the slide 22 map bucket 1 holds (1, red) and (21, pink); only the stored keys tell \texttt{get(21)} to return pink. \hfill{\small\color{FAUblue}§18.4}
+\item 5 mod 8 = 5, 13 mod 8 = 5 and 21 mod 8 = 5, while 30 mod 8 = 6. The keys 5, 13 and 21 share bucket 5; they differ by multiples of 8. \hfill{\small\color{FAUblue}§18.2}
+\item λ goes from {\small\ensuremath{\dfrac{20}{10}}} = 2 to {\small\ensuremath{\dfrac{40}{10}}} = 4, so it doubles. With the buckets fixed the chains grow with \textit{n} and \texttt{get} drifts towards O(\textit{n}). \hfill{\small\color{FAUblue}§18.5}
+\item Compare your file’s hash with the server’s. If they are equal, your copy is current and you avoid downloading 700 MB again. \hfill{\small\color{FAUblue}§18.6}
+\item 3 mod 7 = 3, 10 mod 7 = 3, 17 mod 7 = 3: all three use slot 3, and only “c” remains; “a” and “b” are lost. \hfill{\small\color{FAUblue}§18.3}
+\item λ reaches 1 at the 5th pair ({\small\ensuremath{\dfrac{5}{5}}}), so the capacity doubles to 10; at the 10th pair ({\small\ensuremath{\dfrac{10}{10}}}) it doubles to 20. After 12 pairs there have been 2 resizes, at 5 and 10 pairs, the capacity is 20 and λ = {\small\ensuremath{\dfrac{12}{20}}} = 0.6. \hfill{\small\color{FAUblue}§18.5}
+\item All three share bucket 5. In the order 5, 15, 25 the chain is 5, 15, 25 and \texttt{get(25)} compares 3; in the order 25, 15, 5 it compares 1. The position in the chain sets the cost. \hfill{\small\color{FAUblue}§18.4}
+\item Neither in general. Slide 35 says the implementor chooses what is salient: a search that ignores case wants them equal, one that keeps case wants them different. \hfill{\small\color{FAUblue}§18.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item 19 = 2 \ensuremath{\times} 8 + 3, 5 = 0 \ensuremath{\times} 8 + 5, 27 = 3 \ensuremath{\times} 8 + 3, 13 = 1 \ensuremath{\times} 8 + 5, 40 = 5 \ensuremath{\times} 8 + 0, so the indexes are 3, 5, 3, 5, 0. \hfill{\small\color{FAUblue}§18.2}
+\item Slot 3 receives A and then C, slot 5 receives B and then D, slot 0 receives E. The stored values are C, D and E; A and B are lost. \hfill{\small\color{FAUblue}§18.3}
+\item Bucket 0: (40, E); bucket 3: (19, A), (27, C); bucket 5: (5, B), (13, D). Buckets 1, 2, 4, 6 and 7 are empty. \hfill{\small\color{FAUblue}§18.4}
+\item \texttt{get(13)}: bucket 5, compare 5 and then 13: 2 comparisons, returns D. \texttt{get(35)}: 35 mod 8 = 3, compare 19 and 27: 2 comparisons, returns null. \hfill{\small\color{FAUblue}§18.4}
+\item λ = {\small\ensuremath{\dfrac{5}{8}}} = 0.625, below 1, so no resize. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Mod 4 the keys 2, 6, 10 and 14 give 2, and 3 and 7 give 3. Bucket 2: 2, 6, 10, 14; bucket 3: 3, 7. λ = {\small\ensuremath{\dfrac{6}{4}}} = 1.5. \hfill{\small\color{FAUblue}§18.4}
+\item 1.5 \ensuremath{\geq} 1, so it resizes: the capacity becomes 8. \hfill{\small\color{FAUblue}§18.5}
+\item Mod 8: 2 \ensuremath{\to} 2, 6 \ensuremath{\to} 6, 10 \ensuremath{\to} 2, 14 \ensuremath{\to} 6, 3 \ensuremath{\to} 3, 7 \ensuremath{\to} 7. The keys 6 and 14 move from bucket 2 to 6, and 7 moves from 3 to 7. \hfill{\small\color{FAUblue}§18.2, §18.5}
+\item Bucket 2: 2, 10; bucket 3: 3; bucket 6: 6, 14; bucket 7: 7. λ = {\small\ensuremath{\dfrac{6}{8}}} = 0.75. The longest chain goes from 4 to 2. \hfill{\small\color{FAUblue}§18.5}
+\item Before: bucket 2, compare 2, 6, 10, 14: 4 comparisons. After: bucket 14 mod 8 = 6, compare 6 and 14: 2 comparisons. Without redistribution 14 would still sit in bucket 2 while the lookup searched bucket 6, which would not hold it, so the lookup would miss. \hfill{\small\color{FAUblue}§18.4, §18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item All three have length 3, and 3 mod 10 = 3, so all go to bucket 3. \hfill{\small\color{FAUblue}§18.6}
+\item dog = 100 + 111 + 103 = 314, god = 103 + 111 + 100 = 314, dig = 100 + 105 + 103 = 308. Mod 10 the buckets are 4, 4 and 8. \hfill{\small\color{FAUblue}§18.6, §18.2}
+\item By length all three collide; by sum only dog and god collide. The product is 2\textsuperscript{100} \ensuremath{\cdot} 3\textsuperscript{111} \ensuremath{\cdot} 5\textsuperscript{103} for dog and 2\textsuperscript{103} \ensuremath{\cdot} 3\textsuperscript{111} \ensuremath{\cdot} 5\textsuperscript{100} for god; the exponents differ, so the numbers differ. \hfill{\small\color{FAUblue}§18.6}
+\item Bucket 4 holds dog and then god, so the lookup compares dog and then god: 2 comparisons. λ = {\small\ensuremath{\dfrac{3}{10}}} = 0.3. \hfill{\small\color{FAUblue}§18.4}
+\item Length: fast but not uniform (everything of one length collides). Sum: fast but only roughly uniform (permutations collide). Prime-power product: deterministic and well spread, but not efficient (slower, gigantic integers, 156 digits for “dog”). All three are deterministic. \hfill{\small\color{FAUblue}§18.6, §18.5}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on APDR Lecture 18, written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
