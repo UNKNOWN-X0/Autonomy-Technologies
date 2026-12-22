@@ -1,0 +1,832 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 16}
+\fancyhead[R]{\small\sffamily Version management and Git}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Version management and Git}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 16\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{4\baselineskip}
+{\large Lecture 16 moves from why versions matter to Git’s local workflow, branch history and remote collaboration. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Start from memory}
+
+\Needspace{10\baselineskip}
+Answer before reading.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item What does version control keep track of?
+\item Where do your changes sit after \texttt{git add}, after \texttt{git commit} and after \texttt{git push}?
+\item What does HEAD point to?
+\item What does \texttt{git pull} do in the lecture’s description?
+\item Why does the lecture advise against working directly on \texttt{main}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{How to use this guide}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§16.1–16.5, then redraw the four-phase picture and the branch pictures from memory.
+\item \textbf{Day 1:} do practice 1–8 and the lab experiment on the four phases (16.2).
+\item \textbf{Day 3:} do practice 9–14 and the branch-history experiment (16.4); trace one more branch sequence by hand.
+\item \textbf{About day 7:} redo what you missed, solve practice 15–22 and run the remote-sync experiment (16.5).
+\item \textbf{About day 14:} solve both exam-style problems closed-book.
+\item \textbf{Before the exam:} rebuild the four phases, the merge picture and the remote-divergence sequence from memory.
+\end{enumerate}
+
+\textbf{When stuck:} name the copy (working directory, staging area, local repository, remote repository) and the branch first; then trace each command in order and write down where HEAD and each branch point.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{8\baselineskip}
+\textbf{Measure}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{File state} \hfill{\small\color{FAUblue}§16.2}
+
+\Needspace{4\baselineskip}
+working directory \ensuremath{\to} staging area \ensuremath{\to} local repository \ensuremath{\to} remote repository
+
+Rests on: edits, staged content and recorded history are kept apart.
+\item \Needspace{4\baselineskip}
+\textbf{Commit history} \hfill{\small\color{FAUblue}§16.4}
+
+\Needspace{4\baselineskip}
+each commit points to its parent
+
+Rests on: the parent links, read with \texttt{git log --graph --oneline}.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Define}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Repository copies} \hfill{\small\color{FAUblue}§16.1}
+
+\Needspace{4\baselineskip}
+a local repository for each collaborator + a shared remote
+
+Rests on: the phases, since committing and sharing are different steps.
+\item \Needspace{4\baselineskip}
+\textbf{Branch name and HEAD} \hfill{\small\color{FAUblue}§16.4}
+
+\Needspace{4\baselineskip}
+a branch names a commit; HEAD names the branch you are on
+
+Rests on: the commit history, which the names point into.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Derive}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Merge outcome} \hfill{\small\color{FAUblue}§16.4}
+
+\Needspace{4\baselineskip}
+last shared commit \ensuremath{\to} fast-forward, up to date, or merge commit
+
+Rests on: which tip is an ancestor of the other.
+\item \Needspace{4\baselineskip}
+\textbf{Remote sync result} \hfill{\small\color{FAUblue}§16.5}
+
+\Needspace{4\baselineskip}
+fetch, merge, then push
+
+Rests on: two repository copies and the merge outcome.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Where are my edits? & \texttt{git status} and the four phases. \\
+What has been recorded? & \texttt{git log --graph --oneline} and the commit parents. \\
+What does this merge produce? & Find the last shared commit, then check whether either tip is an ancestor of the other. \\
+Why was my push refused? & The remote has a commit you lack: fetch, merge, then push. \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{16.1 Version control and repositories}
+
+\Needspace{8\baselineskip}
+A repository stores the project files and their history, and Git gives every collaborator a complete copy. (Slides 3–8 and 17.)
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Version control} is software that keeps track of changes to a set of files, so you can go back, compare and share. A \textbf{repository} is the place that stores the files and their history. In Git everyone has a full \textbf{local repository}, and a \textbf{remote repository} is the shared copy.\end{plainbox}
+
+\begin{equationcard}{Where files live}
+\[ \begin{gathered} \text{working}\, \text{directory}\, ≠\, \text{repository} \end{gathered} \]
+{\small \emph{Read it as: “the files you edit are not the stored history”.}\par  The working directory (working tree) holds the files you edit; a repository stores copies and history. Each collaborator has a complete local repository.}
+\end{equationcard}
+
+\Needspace{11\baselineskip}
+\textbf{Why bother.} The lecture opens with two scenarios. Alone, you overwrite a working version, delete a critical file by accident, lose every file when a computer breaks or is stolen, or end up with \texttt{final\_paper2.doc} and \texttt{UGH.doc}. In a team, you ask who holds the most up-to-date version, how changes are shared, how to compare a partner’s changes, and who keeps backups. Slide 5 adds that you already meet version control: Ctrl+Z in Word goes back to an earlier state, Google Docs shows who changed what, and law firms track document changes over time.
+
+\Needspace{13\baselineskip}
+\textbf{What belongs in a repository.} Source code files (\texttt{.c}, \texttt{.java}), build files (Makefiles, \texttt{build.xml}) and images or other resource files belong in it. Temporary files and passwords or login data generally do not (slide 7).
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Copy} & \textbf{What it is} & \textbf{Who has it} & \textbf{You use it to} \\ \midrule
+Working directory & The files you edit. & Each collaborator. & Make changes. \\
+Local repository & Your complete copy of the repository and its history. & Each collaborator. & Commit (slide 8). \\
+Remote repository & The shared, de facto central copy, hosted on a service such as GitHub or GitLab. & One, shared. & Share work with \texttt{push} and \texttt{pull}. \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{7\baselineskip}
+Slide 8 draws two local repositories around one remote: both \textbf{clone} from it, each commits locally, and changes travel with \textbf{push} and \textbf{pull}. Slide 17 names the RRZE GitLab, a GitLab service run by FAU.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} a remote is not your working directory and not your local repository; committing never touches it.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} a folder of copies named “final”, “final2” and “actually\_final” holds versions, but it records neither who changed what nor how the versions connect, and it has no shared copy to compare against.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 16.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Give two items that belong in a repository and two that generally do not.
+\item Which copy do you commit to, and which copy is shared?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “16.1 Version control and repositories” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{16.2 The four Git phases}
+
+\Needspace{7\baselineskip}
+Editing, preparing a snapshot, recording it and sharing it are four separate steps, so a change can be in one place and not another. (Slides 9–12 and 16.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Think of packing a parcel. Your \textbf{working directory} is the desk where you change things. The \textbf{staging area} (index) is the box where you put what goes in the next parcel. A \textbf{commit} seals the box into your \textbf{local repository}, and a \textbf{push} sends it to the \textbf{remote repository}.\end{plainbox}
+
+\begin{equationcard}{Four phases}
+\[ \begin{gathered} \text{working}\, \text{directory}\, \to \, \text{staging}\, \text{area}\, \to \, \text{local}\, \text{repository}\, \to \, \text{remote}\, \text{repository} \\ \texttt{git add}\, \cdot \, \texttt{git commit}\, \cdot \, \texttt{git push} \end{gathered} \]
+{\small \emph{Read it as: “add moves a change to the staging area, commit to the local repository, push to the remote”.}\par  The slide calls this a simplified model; there are many more Git commands.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.180) rectangle (2.016,-1.188);
+\node[,inner sep=1pt,font=\small] at (1.044,-0.540) {Working};
+\node[,inner sep=1pt,font=\scriptsize] at (1.044,-0.828) {files you edit};
+\draw[-{Stealth[length=4pt]},black!80] (2.052,-0.684) -- (2.412,-0.684);
+\filldraw[draw=black!50,fill=Paperblue] (2.448,-0.180) rectangle (4.392,-1.188);
+\node[,inner sep=1pt,font=\small] at (3.420,-0.540) {Staging};
+\node[,inner sep=1pt,font=\scriptsize] at (3.420,-0.828) {next snapshot};
+\draw[-{Stealth[length=4pt]},black!80] (4.428,-0.684) -- (4.788,-0.684);
+\filldraw[draw=black!50,fill=Paperblue] (4.824,-0.180) rectangle (6.768,-1.188);
+\node[,inner sep=1pt,font=\small] at (5.796,-0.540) {Local};
+\node[,inner sep=1pt,font=\scriptsize] at (5.796,-0.828) {commits};
+\draw[-{Stealth[length=4pt]},black!80] (6.804,-0.684) -- (7.164,-0.684);
+\filldraw[draw=black!50,fill=FAUblue!25] (7.200,-0.180) rectangle (9.144,-1.188);
+\node[,inner sep=1pt,font=\small] at (8.172,-0.540) {Remote};
+\node[,inner sep=1pt,font=\scriptsize] at (8.172,-0.828) {shared copy};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Four phases.} Working directory, staging area, local repository, remote repository. Follow a change from left to right: \texttt{git add}, \texttt{git commit} and \texttt{git push} each move it one place along.\par}\end{minipage}
+\end{center}
+
+\Needspace{9\baselineskip}
+\texttt{git add} copies the file’s current content into the staging area. You can keep editing the working directory afterwards, but a later edit is not staged until you add again. \texttt{git commit} records what is staged, not everything on the desk. \texttt{git push} sends your commits to the remote. Slide 16 draws \texttt{git pull} as an arrow coming back from the remote towards the working directory: it brings other people’s commits into your local repository and the files you edit.
+
+\Needspace{14\baselineskip}
+Two commands inspect the phases (slide 10). \texttt{git status} covers the working directory and the staging area; \texttt{git log} shows the commit history.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} two files, two commits (slides 11–12)}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \texttt{git status} shows “Changes not staged for commit” with \texttt{file1.txt} and \texttt{file2.txt} marked modified. “Not staged” means they are still only in the working directory, so the answer to the slide’s first question is A, the working directory.
+\item Stage the first file: \texttt{git add file1.txt}.
+\item Commit it alone: \texttt{git commit -m "Update file1"}. The commit holds file1’s change only.
+\item Stage the second file: \texttt{git add file2.txt}.
+\item Commit it: \texttt{git commit -m "Update file2"}.
+\item Sanity check: \texttt{git log --oneline} now lists two new commits, one per file, and \texttt{git status} reports nothing left to commit. Nothing has been pushed yet; the remote is unchanged until \texttt{git push}.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{git add} stages a snapshot of the content at that moment. If you edit the file again, the staged version stays as it was.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a file listed as “modified” under “Changes not staged for commit” is still in the working directory only. Listing it in \texttt{git status} does not put it in the index.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 16.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item You edit a file, run \texttt{git add}, edit it again and run \texttt{git commit}. Which version is recorded?
+\item Which phases does \texttt{git status} report on, and which does \texttt{git log} report on?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “16.2 The four Git phases” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{16.3 Commands, commit messages and setup}
+
+\Needspace{7\baselineskip}
+A handful of commands covers the basic local workflow, and a commit message and a name are what make a commit readable later. (Slides 13–15 and 18.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} The commands are the verbs of §16.2: copy a repository, choose what to save, save it, look at what is pending and what is saved. Before your first commit you tell Git your name and email, and you write each commit a short message that says what changed.\end{plainbox}
+
+\begin{equationcard}{Command overview}
+\[ \begin{gathered} \texttt{git clone}\, {url}\, [{dir}]\, \cdot \, \texttt{git add}\, {files}\, \cdot \, \texttt{git commit} \\ \texttt{git status}\, \cdot \, \texttt{git diff}\, \cdot \, \texttt{git log}\, \cdot \, \texttt{git pull}\, \cdot \, \texttt{git push} \end{gathered} \]
+{\small \emph{Read it as: “clone a repository from a URL, optionally into a directory \textit{dir}”.}\par  \texttt{git stage} \textit{files} is the same as \texttt{git add} \textit{files} (slide 13).}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Command} & \textbf{What it does (slide 13)} \\ \midrule
+\texttt{git clone} \textit{url} [\textit{dir}] & Copies a repository. \\
+\texttt{git add} \textit{files} (or \texttt{git stage}) & Adds file contents to the staging area. \\
+\texttt{git commit} & Takes a snapshot of the staging area and creates a commit. \\
+\texttt{git status} & Shows the state of files in the working directory and staging area. \\
+\texttt{git diff} & Shows the difference between the staging area and the working directory. \\
+\texttt{git log} & Shows the commit history. \\
+\texttt{git pull} & Fetches from the remote repository and tries to merge. \\
+\texttt{git push} & Pushes the local repository to the remote repository. \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{11\baselineskip}
+\textbf{Adding, unstaging and committing (slide 14).} Slide 14 says a file must be added before every commit, and shows \texttt{git add file1.txt file2.txt}. To unstage a change it gives \texttt{git reset HEAD} \textit{filename}: the file leaves the staging area and your edit stays in the working directory. \texttt{git commit -m "Updated filename"} commits with a message typed on the command line. All of these act on the local copy; you need to \texttt{push} before anyone else sees the commits.
+
+\Needspace{12\baselineskip}
+\textbf{Commit messages (slide 15).} Plain \texttt{git commit} opens a text editor. The lecture suggests a subject of under 50 characters on the first line, followed by paragraphs that describe the commit. \texttt{git commit -m "Your Message"} takes the text directly and is handy for simple commits; the lecture advises against it for more complicated ones.
+
+\Needspace{16\baselineskip}
+\textbf{Setup (slide 18).} Tell Git who you are with \texttt{git config --global user.name "Bugs Bunny"} and \texttt{git config --global user.email bugs@gmail.com}. \texttt{git config --list} verifies the settings. With \texttt{--global} they hold for all your projects; leave the flag out to set them for one project only. The slide also shows \texttt{git config --global push.default simple} and \texttt{git config --global core.editor emacs}. The guide treats two of its remarks with care: see the slips list for the push warning and the default editor.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} first commit in a new repository}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Set the identity: \texttt{git config --global user.name "Bugs Bunny"}, then \texttt{git config --global user.email bugs@gmail.com}. Type straight quotes, not the curly ones on the slide.
+\item Check it: \texttt{git config --list} shows \texttt{user.name=Bugs Bunny} and the email.
+\item Stage the file: \texttt{git add notes.txt} (the same as \texttt{git stage notes.txt}).
+\item Commit it: \texttt{git commit -m "Add notes"}. “Add notes” is far below 50 characters.
+\item Sanity check: \texttt{git log -1} shows the commit with the author name and email you set.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} the lecture’s command lines use curly quotes around messages and names. In a terminal they are ordinary characters, so a message with spaces is split up or the name is stored wrongly. Use straight quotes.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} \texttt{git diff} sounds like “everything that changed”, but it compares the staging area with the working directory. Changes that are already staged do not appear in it.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 16.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item How do you set your name for the current project only, and how do you check it?
+\item When does the lecture advise opening the editor instead of using \texttt{-m}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “16.3 Commands, commit messages and setup” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{16.4 Branches, HEAD and merging}
+
+\Needspace{8\baselineskip}
+Branches let work proceed away from the stable \texttt{main} line, and the commit parent links explain how two lines of work join again. (Slides 19–26.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{branch} is a movable name for a commit, like a bookmark that advances when you commit on that branch. \textbf{HEAD} says which branch you are working on. Every commit remembers its \textbf{parent}, the commit before it, so history is a chain you can follow backwards. A \textbf{merge} joins two lines of work.\end{plainbox}
+
+\begin{equationcard}{Commit ancestry}
+\[ \begin{gathered} \text{new}\, \text{commit}\, \to \, \text{parent}\, \text{commit} \end{gathered} \]
+{\small \emph{Read it as: “each commit points back to the commit that came before it”.}\par  The arrows run back in time (slide 21): in A, B, C the arrow leaves C and ends at B.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\textbf{Why branch.} So far (slide 19) all operations were on the \texttt{main} branch, but you rarely work on it directly. \texttt{main} is the single source of truth, the project’s history, and its code should be stable and compile. That makes in-progress work hard to share and makes parallel, unrelated features hard to keep apart.
+
+\Needspace{10\baselineskip}
+\textbf{Vocabulary (slides 20–22).} HEAD is a pointer to the branch you are currently working on. \texttt{main} is the main branch and, in the lecture, the only branch created by default. To see history use \texttt{git log}, or \texttt{git log --graph --oneline} for a picture like the slides’. Note that \texttt{git log} prints the newest commit first, the reverse of the slides’ left-to-right drawing.
+
+\Needspace{11\baselineskip}
+\textbf{Branch and merge (slides 23–26).} \texttt{git branch feature} creates the name \texttt{feature} at the current commit. \texttt{git checkout feature} moves HEAD to it. A commit on \texttt{feature} moves only \texttt{feature}. After \texttt{git checkout main} a commit on \texttt{main} moves only \texttt{main}. \texttt{git merge feature} while on \texttt{main} then joins the two lines into a merge commit M that has both tips as parents (slide 26).
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.848,-2.928) rectangle (1.888,-1.888);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.368,-2.408) {\textit{A}};
+\filldraw[draw=black!40,fill=Paperblue] (2.720,-2.928) rectangle (3.760,-1.888);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.240,-2.408) {\textit{B}};
+\filldraw[draw=black!40,fill=Paperblue] (4.592,-2.928) rectangle (5.632,-1.888);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.112,-2.408) {\textit{C}};
+\filldraw[draw=black!40,fill=Paperblue] (6.464,-2.928) rectangle (7.504,-1.888);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.984,-2.408) {\textit{E}};
+\filldraw[draw=black!40,fill=Paperblue] (8.336,-2.928) rectangle (9.376,-1.888);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (8.856,-2.408) {\textit{M}};
+\filldraw[draw=black!40,fill=Paperblue] (6.464,-4.800) rectangle (7.504,-3.760);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.984,-4.280) {\textit{D}};
+\draw[-{Stealth[length=4pt]},black!80] (2.668,-2.408) -- (1.940,-2.408);
+\draw[-{Stealth[length=4pt]},black!80] (4.540,-2.408) -- (3.812,-2.408);
+\draw[-{Stealth[length=4pt]},black!80] (6.412,-2.408) -- (5.684,-2.408);
+\draw[-{Stealth[length=4pt]},black!80] (8.284,-2.408) -- (7.556,-2.408);
+\draw[-{Stealth[length=4pt]},black!80] (6.412,-3.968) -- (5.632,-2.980);
+\draw[-{Stealth[length=4pt]},black!80] (8.648,-2.980) -- (7.556,-3.864);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (8.856,-1.472) {\textit{main}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.984,-5.268) {\textit{feature}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After the merge.} Arrows run from each commit to its parent. M has two parents, E and D; \texttt{main} names M, \texttt{feature} still names D, and C is the last commit both lines share.\par}\end{minipage}
+\end{center}
+
+\Needspace{20\baselineskip}
+\textbf{Other merge results (beyond the slides).} Slide 26 shows only the case where both branches have new commits. The same rule gives two more cases, checked in a temporary repository: if the current branch’s tip is already inside the other branch, \texttt{git merge} simply moves the current branch forward (a \textbf{fast-forward}) and creates no commit; if the other branch’s tip is already inside the current branch, Git says it is already up to date and changes nothing. A merge commit is only needed when each side has commits the other lacks.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the lecture’s branch and merge (slides 23–26)}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Start: A ← B ← C, \texttt{main} at C, HEAD on \texttt{main}.
+\item \texttt{git branch feature}: \texttt{feature} also names C; HEAD is still on \texttt{main}.
+\item \texttt{git checkout feature}: HEAD is now on \texttt{feature}.
+\item Commit D (it changes \texttt{d.txt}): \texttt{feature} moves to D; \texttt{main} stays at C.
+\item \texttt{git checkout main}: HEAD is on \texttt{main} again, at C.
+\item Commit E (it changes \texttt{e.txt}): \texttt{main} moves to E. D and E both have parent C.
+\item \texttt{git merge feature}: neither tip contains the other, so Git creates M with parents E and D. Git lists E, the branch you were on, as the first parent. \texttt{main} moves to M; \texttt{feature} stays at D; HEAD stays on \texttt{main}.
+\item Sanity check: \texttt{git log --graph --oneline} shows M above two side-by-side lines, E and D, that meet at C.
+\end{enumerate}
+
+\begin{notebox}The slides write both D and E into the same \texttt{file.txt}. Run exactly as printed, \texttt{git merge feature} stops with a content conflict, because both branches add a line in the same place. This example gives each commit its own file so the merge is clean (see the slips list).\end{notebox}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{git branch feature} only creates the name. It does not move HEAD, so the next commit still goes to the branch you were on.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} after the merge, \texttt{feature} still names D, not M. Merging into \texttt{main} moves \texttt{main} only.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 16.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which way do the arrows between commits point, and what does HEAD point to?
+\item When does \texttt{git merge} create a merge commit rather than a fast-forward?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “16.4 Branches, HEAD and merging” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{16.5 Remote branches and pull requests}
+
+\Needspace{7\baselineskip}
+Your local branch and the remote branch move independently, so sharing means seeing what the other side did and joining the histories. (Slides 27–40.)
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Your repository keeps a note of where the remote branch was the last time you looked. It is called \texttt{origin/main}. \textbf{Fetch} updates that note, \textbf{merge} joins histories, and \textbf{push} sends your commits. A \textbf{pull request} asks teammates to review a branch before it reaches \texttt{main}.\end{plainbox}
+
+\begin{equationcard}{Remote integration}
+\[ \begin{gathered} \texttt{git pull}\, =\, \texttt{git fetch}\, +\, \texttt{git merge} \end{gathered} \]
+{\small \emph{Read it as: “pull is a fetch followed by a merge”.}\par  Slide 33 writes this as the note that pull is “an alias” for the pair. \texttt{origin/main} is your local record of the remote \texttt{main}.}
+\end{equationcard}
+
+\Needspace{20\baselineskip}
+\textbf{Working with the remote (slides 27–34).} In sync, local and remote both end at B (slide 27). Commit C locally: local \texttt{main} moves, \texttt{origin/main} and the remote stay at B (slide 28). A teammate adds D on the remote (slide 29). \texttt{git push} now fails with a diverging-branch error (slides 30–31): the remote holds D, which your history lacks, so moving the remote branch to C would lose it. \texttt{git fetch} updates \texttt{origin/main} to D without touching your \texttt{main} (slide 32). \texttt{git merge} then creates the merge commit M in your local repository (slide 33), and \texttt{git push} sends it, so local and remote end at M (slide 34).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} divergence, fetch, merge, push (slides 27–34)}
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item Local \texttt{main}, \texttt{origin/main} and the remote \texttt{main} all name B.
+\item Commit C locally: \texttt{main} names C; \texttt{origin/main} and the remote still name B.
+\item A teammate pushes D to the remote: the remote \texttt{main} names D (D’s parent is B). Your repository does not know yet.
+\item \texttt{git push} is rejected: the remote tip D is not an ancestor of C.
+\item \texttt{git fetch}: \texttt{origin/main} now names D; your \texttt{main} still names C.
+\item \texttt{git merge} (the upstream branch is the default): M with parents C and D. Local \texttt{main} names M; \texttt{origin/main} still names D until the next push or fetch.
+\item \texttt{git push}: the remote moves from D to M, which contains D, so nothing is lost. \texttt{origin/main} names M.
+\item Sanity check: local \texttt{main}, \texttt{origin/main} and the remote \texttt{main} all name M, and \texttt{git status} says you are up to date.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.809,-3.633) rectangle (1.750,-2.692);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.279,-3.162) {\textit{A}};
+\filldraw[draw=black!40,fill=Paperblue] (2.503,-3.633) rectangle (3.445,-2.692);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.974,-3.162) {\textit{B}};
+\filldraw[draw=black!40,fill=Paperblue] (4.198,-2.315) rectangle (5.140,-1.374);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-1.844) {\textit{C}};
+\filldraw[draw=black!40,fill=Paperblue] (4.198,-4.951) rectangle (5.140,-4.010);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-4.481) {\textit{D}};
+\draw[-{Stealth[length=4pt]},black!80] (2.456,-3.162) -- (1.797,-3.162);
+\draw[-{Stealth[length=4pt]},black!80] (4.151,-2.033) -- (3.492,-2.833);
+\draw[-{Stealth[length=4pt]},black!80] (4.151,-4.292) -- (3.492,-3.492);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-0.903) {\textit{main}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-5.422) {\textit{origin/main}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After the fetch.} Local \texttt{main} names C; \texttt{origin/main} names D. Both have B as parent, so neither contains the other: a push is refused, and a merge is needed.\par}\end{minipage}
+\end{center}
+
+\Needspace{12\baselineskip}
+\textbf{Pull requests (slides 35–40).} Merging into \texttt{main} locally and pushing is rare in practice. Instead (slide 35): (1) create a local branch and commit; (2) push those commits to the remote; (3) open a pull or merge request on GitLab or GitHub; (4) collaborate: comments, fixes, conflicts; (5) merge into \texttt{main} (or another branch). The aim is to be deliberate about what reaches \texttt{main}. Slides 36–40 draw it: a local branch \texttt{feature} with commit X, and a new commit Y that appears on the remote \texttt{main} (slide 37); \texttt{git push feature} publishes X to the remote (slide 38); on GitLab a merge commit M1 with parents X and Y brings Y into \texttt{feature} (slide 39); the request then merges \texttt{feature} into \texttt{main} with a merge commit M2 whose parents are Y and M1 (slide 40).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{origin/main} is your local record of the remote branch, not the remote repository. It moves only when you fetch, pull or push.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} after \texttt{git fetch} the remote’s new commits are in your repository but not in your branch. Nothing has been merged.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} the lecture calls \texttt{git pull} fetch plus merge. In current Git a bare \texttt{git pull} on diverged branches stops with “Need to specify how to reconcile divergent branches” until you choose merge or rebase (for example \texttt{git pull --no-rebase}). Running \texttt{git fetch} then \texttt{git merge}, as the slides do, always works.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 16.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Why is a push refused after the remote gained a commit you do not have?
+\item What does \texttt{git fetch} change, and what does it leave alone?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “16.5 Remote branches and pull requests” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{Formula map and checks}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Operation} & \textbf{Effect} & \textbf{Between} \\ \midrule
+\texttt{git add} & Copies the file’s current content into the index. & Working directory \ensuremath{\to} staging area \\
+\texttt{git commit} & Creates a commit from the staged content. & Staging area \ensuremath{\to} local repository \\
+\texttt{git push} & Sends local commits to the remote. & Local repository \ensuremath{\to} remote repository \\
+\texttt{git fetch} & Updates \texttt{origin/main}; no merge. & Remote \ensuremath{\to} your record of it \\
+\texttt{git merge} & Joins another tip: fast-forward, nothing, or a merge commit. & Within the local repository \\
+\texttt{git pull} & Fetches, then tries to merge. & Remote \ensuremath{\to} local repository and working directory \\
+\texttt{git branch} \textit{name} \ensuremath{\cdot} \texttt{git checkout} \textit{name} & Creates a name at the current commit \ensuremath{\cdot} moves HEAD to a branch. & Within the local repository \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} say which copy and phase each command acts on; draw the parent arrows back in time; mark where HEAD and every branch point; and say whether the last shared commit is one of the tips.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Derive it cold}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Trace one file through edit, add, a second edit, commit and push, and say what each phase holds at every step. \hfill{\small\color{FAUblue}§16.2}
+\item Draw \texttt{main}, \texttt{feature} and HEAD after every command of the branch and merge example. \hfill{\small\color{FAUblue}§16.4}
+\item Rebuild the remote sequence: local commit, remote commit, rejected push, fetch, merge, push. \hfill{\small\color{FAUblue}§16.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Explain it}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Why} is staging a separate phase from editing?
+\item \textbf{When} does a later edit need another \texttt{git add}?
+\item \textbf{Why} use a branch for work in progress?
+\item \textbf{When} does \texttt{git merge} fast-forward instead of making a merge commit?
+\item \textbf{Why} can a push fail after the remote changed independently?
+\item \textbf{When} does a pull request enter the lecture’s workflow, and why?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Mixed practice}
+
+\Needspace{8\baselineskip}
+Try all 22 before opening answers. The questions mix commands, phases, branch state and remote history. In the Git questions, assume commits change different files unless a question says otherwise.
+
+\begin{enumerate}
+\item Which command copies a repository, and which part of it is optional?
+\item \texttt{git status} lists \texttt{file1.txt} under “Changes not staged for commit”. Which phase holds that change?
+\item Local and remote both end at B. You commit C locally and run \texttt{git push}. What does the remote hold afterwards?
+\item Which of these belong in a repository: a Makefile, \texttt{build.xml}, a file of passwords, a temporary file, a logo image?
+\item On A ← B ← C (\texttt{main} at C) you run \texttt{git branch feature} and then \texttt{git checkout feature}. Where is HEAD, and which commit does each branch name?
+\item You edit a file, run \texttt{git add}, edit it again and run \texttt{git commit}. Which version is recorded, and what does \texttt{git status} list afterwards?
+\item Which command shows the difference between the staging area and the working directory?
+\item After B, local added C and the remote added D, and you run \texttt{git push}. What happens, and what do you do next?
+\item Name two of the team problems from the lecture’s second scenario that version control addresses.
+\item From A ← B ← C you create \texttt{feature}, commit D on it, switch back, commit E on \texttt{main}, and merge \texttt{feature} into \texttt{main}. What are the parents of the merge commit M, and where does each branch point?
+\item You want a one-line message without opening an editor. Which command is that, and when does the lecture advise against it?
+\item Which command moves staged changes into the local repository, and which one sends them on to the remote?
+\item What does \texttt{git pull} do in the lecture, and what can go wrong with a bare \texttt{git pull} in current Git?
+\item \texttt{feature} has a commit D whose parent is C, and \texttt{main} still names C. You merge \texttt{feature} while on \texttt{main}. What happens?
+\item How do you set your name and email for one project only, and how do you check them?
+\item Which lecture command unstages \texttt{file.txt}, and where is your edit afterwards?
+\item Put the pull-request steps in order: merge into \texttt{main}; open the request; push; collaborate and fix conflicts; create a local branch and commit.
+\item Why does the lecture say the local copy is what you use to commit?
+\item In A ← B ← C, which way does each arrow point, and what does HEAD point to?
+\item After \texttt{git fetch}, which pointer has moved?
+\item What is \texttt{git stage}?
+\item Just before the merge in question 10, which commits are in the history of \texttt{main} and of \texttt{feature}, and what is their last shared commit?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes per problem. Attempt all parts before revealing the worked answer.
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{A \ensuremath{\cdot} Stage, commit and share two edits}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \texttt{git status} shows \texttt{file1.txt} and \texttt{file2.txt} as modified under “Changes not staged for commit”. Which phase holds each change?
+\item Give commands that commit \texttt{file1.txt} in one commit and \texttt{file2.txt} in a second, with messages that follow the lecture’s advice.
+\item After the first \texttt{git add} and before its commit, you edit \texttt{file1.txt} again. What does that commit contain, and what does \texttt{git status} show afterwards?
+\item Which command makes the commits visible to a teammate, and what does the remote hold before it?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{B \ensuremath{\cdot} A merge and a refused push}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item On A ← B ← C (\texttt{main} at C, which the remote also has) you create \texttt{feature}, commit D there, return to \texttt{main}, commit E, and run \texttt{git merge feature}. Give the parents of the new commit M and say where each branch points.
+\item Meanwhile a teammate has pushed a commit Y (parent C) to the remote \texttt{main}. You run \texttt{git fetch}. Where do \texttt{main} and \texttt{origin/main} point, and what does \texttt{git push} do now?
+\item Merge \texttt{origin/main} into \texttt{main}. What is the new commit’s parent pair, and where does \texttt{origin/main} point before you push?
+\item After the push, where do local \texttt{main}, \texttt{origin/main} and the remote \texttt{main} point?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{8\baselineskip}
+Only items checked on the rendered slides and by running the commands in a temporary repository (Git 2.50) are listed. Slide numbers are PDF page numbers; wherever a slide prints a number, it is the same (slide 1 is an unnumbered cover).
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} Slides 14, 15, 18 and 24–26.} The printed commands use curly quotes: \texttt{git commit -m “Updated filename”} on slide 14, \texttt{git config --global user.name “Bugs Bunny”} on slide 18 and \texttt{echo “D”} on slides 24–26. Typed as shown, the commit fails with \texttt{pathspec 'filename”' did not match}, and the config command stores \texttt{“Bugs} as the name and ignores the rest. The guide uses straight quotes.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 24–26.} Both branches append a line to \texttt{file.txt}: \texttt{echo “D”} on \texttt{feature} and \texttt{echo “E”} on \texttt{main}. Run as printed, \texttt{git merge feature} stops with “CONFLICT (content): Merge conflict in file.txt”, not the clean M of slide 26. The picture is right when the two commits change different files or different places; the guide’s worked example does so.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 14.} “Every time before we commit a file we must add it” holds for the lecture’s commands. \texttt{git commit -a} also stages changes to tracked files; a new file still needs \texttt{git add}. The lecture does not mention \texttt{-a}.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 18.} The remark that the latest Git prompts about \texttt{push.default} is out of date: no such prompt appeared in Git 2.50, where the default is already \texttt{simple}. The slide’s “default = vim” also depends on the machine: Git uses \texttt{\$VISUAL} or \texttt{\$EDITOR} first, and its built-in default is \texttt{vi}.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 31–33.} A bare \texttt{git pull} on diverged branches stops with “Need to specify how to reconcile divergent branches” in current Git (checked with 2.50) until you choose \texttt{--no-rebase}, \texttt{--rebase} or set \texttt{pull.rebase}. The slides’ own route, \texttt{git fetch} then \texttt{git merge}, works. Slide 33 also calls pull an “alias”; it is a single command that runs fetch and then merge.
+\item \textbf{Error \ensuremath{\cdot} Slide 33.} The note reads “\texttt{git fetch} + get merge”; it should read \texttt{git fetch} + \texttt{git merge}.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 39–40.} M1 has parents X and Y and sits on \texttt{feature}, so \texttt{main} (Y) is already inside it. A plain \texttt{git merge feature} on \texttt{main} would then fast-forward to M1 and create no M2. Slide 40’s M2 appears only when the hosting service is set to always make a merge commit.
+\item \textbf{Uncertain \ensuremath{\cdot} Slides 26, 33 and 40.} The exported slides stack animation steps, so some labels may be leftovers. Slide 26 shows a second \texttt{feature} label on M, slide 33 shows \texttt{origin/main} on M before any push, and slide 40 shows \texttt{feature} on M2 with none on M1. In Git a merge never moves the branch being merged in (\texttt{feature} stays on D, or on M1), and \texttt{origin/main} stays on D until the next fetch or push. The guide follows that.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 6.} The agenda lists “Resolving merge conflicts”, but no slide shows how. Conflicts appear only as “fix conflicts” in step 4 of slide 35 and as “without conflicts” on slide 33. The guide teaches no conflict resolution.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick in a later session when you can demonstrate each skill without notes.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can explain what version control solves and what each repository copy is for (4, 9, 18).
+\item $\mdlgwhtsquare$\  I can say where a change sits among the four phases (2, 6, 12, 16).
+\item $\mdlgwhtsquare$\  I can choose the right command for the local workflow (1, 7, 21).
+\item $\mdlgwhtsquare$\  I can set and check my name and email for one project or for all (15).
+\item $\mdlgwhtsquare$\  I can write a commit message the way the lecture advises (11).
+\item $\mdlgwhtsquare$\  I can trace branch names, HEAD and parent links (5, 19).
+\item $\mdlgwhtsquare$\  I can tell a merge commit from a fast-forward and from “already up to date” (10, 14, 22).
+\item $\mdlgwhtsquare$\  I can explain fetch, merge, pull and push, and why a push is refused (3, 8, 13, 20).
+\item $\mdlgwhtsquare$\  I can list the pull-request steps and say why they exist (17).
+\item $\mdlgwhtsquare$\  I can rebuild all three derivations from the list.
+\item $\mdlgwhtsquare$\  I can solve both exam-style problems in about 20 minutes each.
+\item $\mdlgwhtsquare$\  I can use the lab sandboxes to check my own command sequences and explain each result.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Changes to a set of files. \hfill{\small\color{FAUblue}§16.1}
+\item In the staging area, in the local repository, and in the remote repository. \hfill{\small\color{FAUblue}§16.2}
+\item The branch you are currently working on. \hfill{\small\color{FAUblue}§16.4}
+\item It fetches from the remote repository and tries to merge. \hfill{\small\color{FAUblue}§16.5}
+\item \texttt{main} is the stable “single source of truth”, so unfinished work on it is hard to share and hard to keep apart from unrelated features. \hfill{\small\color{FAUblue}§16.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{16.1 Version control and repositories}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Belong: source files, build files (Makefile), images. Do not: temporary files, passwords and login data. \hfill{\small\color{FAUblue}§16.1}
+\item You commit to your local repository; the remote repository is the shared one. \hfill{\small\color{FAUblue}§16.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{16.2 The four Git phases}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The version from the moment of \texttt{git add}; the second edit is still unstaged. \hfill{\small\color{FAUblue}§16.2}
+\item \texttt{git status}: the working directory and the staging area. \texttt{git log}: the commit history. \hfill{\small\color{FAUblue}§16.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{16.3 Commands, commit messages and setup}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Run \texttt{git config user.name "…"} without \texttt{--global}, then \texttt{git config --list}. \hfill{\small\color{FAUblue}§16.3}
+\item For more complicated commits: a subject line under 50 characters, then paragraphs. \hfill{\small\color{FAUblue}§16.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{16.4 Branches, HEAD and merging}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Each arrow points from a commit to its parent, back in time; HEAD points to the branch you are on. \hfill{\small\color{FAUblue}§16.4}
+\item When both branches have commits the other lacks; if the current tip is already inside the other branch, Git fast-forwards. \hfill{\small\color{FAUblue}§16.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{16.5 Remote branches and pull requests}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The remote tip is not inside your history, so moving the remote branch to your tip would drop that commit. \hfill{\small\color{FAUblue}§16.5}
+\item It updates \texttt{origin/main}, your record of the remote; your own branch and files are untouched. \hfill{\small\color{FAUblue}§16.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item It lets you choose exactly which content goes into the next commit while other edits stay in the working directory, so each commit can be one deliberate change.
+\item Whenever you want the later content in the next commit. The staged copy is the content at the time of the add.
+\item The lecture treats \texttt{main} as the stable source of truth. A separate branch lets work proceed and be shared without disturbing it.
+\item When the current branch’s tip is already inside the other branch, so moving the pointer forward loses nothing.
+\item The remote holds a commit your history lacks. Moving the remote branch to your tip would drop it, so Git refuses until you have merged it.
+\item After you push your branch and before it reaches \texttt{main}: the request gives others a chance to comment and fix conflicts, so what lands on \texttt{main} is deliberate.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item \texttt{git clone} \textit{url} [\textit{dir}] copies the repository from \textit{url}; the \textit{dir} part is optional. \hfill{\small\color{FAUblue}§16.3}
+\item The working directory: it has not been added to the staging area. \hfill{\small\color{FAUblue}§16.2}
+\item C is sent, so the remote moves from B to C. B is an ancestor of C, so nothing is lost. \hfill{\small\color{FAUblue}§16.5}
+\item The Makefile, \texttt{build.xml} and the logo image belong. Passwords and temporary files generally do not. \hfill{\small\color{FAUblue}§16.1}
+\item HEAD is on \texttt{feature}; both \texttt{main} and \texttt{feature} name C. \hfill{\small\color{FAUblue}§16.4}
+\item The version from the moment of \texttt{git add}. The file is still listed under “Changes not staged for commit”, because the second edit is only in the working directory. \hfill{\small\color{FAUblue}§16.2}
+\item \texttt{git diff}. \hfill{\small\color{FAUblue}§16.3}
+\item The push is rejected, because the remote has D, which you lack. Run \texttt{git fetch}, merge (a merge commit M with parents C and D), then \texttt{git push}. \hfill{\small\color{FAUblue}§16.5}
+\item Any two of: who keeps the most up-to-date version, how changes are shared, how to compare a partner’s changes, who stores the backups. \hfill{\small\color{FAUblue}§16.1}
+\item M has parents E and D. \texttt{main} names M, \texttt{feature} still names D, and HEAD is on \texttt{main}. \hfill{\small\color{FAUblue}§16.4}
+\item \texttt{git commit -m "message"}. The lecture advises against it for more complicated commits, where you use the editor: a subject under 50 characters, then paragraphs. \hfill{\small\color{FAUblue}§16.3}
+\item \texttt{git commit} moves staged changes into the local repository; \texttt{git push} sends them to the remote. \hfill{\small\color{FAUblue}§16.2}
+\item It fetches from the remote and tries to merge. In current Git (checked with 2.50) a bare \texttt{git pull} on diverged branches refuses until you choose merge or rebase; fetch then merge works. \hfill{\small\color{FAUblue}§16.5}
+\item It fast-forwards: \texttt{main} moves to D and no merge commit is created, because C is already inside \texttt{feature}. \hfill{\small\color{FAUblue}§16.4}
+\item Run \texttt{git config user.name "…"} and \texttt{git config user.email …} without \texttt{--global}, then \texttt{git config --list}. \hfill{\small\color{FAUblue}§16.3}
+\item \texttt{git reset HEAD file.txt}. The edit stays in the working directory, unstaged. \hfill{\small\color{FAUblue}§16.2} \hfill{\small\color{FAUblue}§16.3}
+\item Create a local branch and commit; push; open the request; collaborate and fix conflicts; merge into \texttt{main} (or another branch). \hfill{\small\color{FAUblue}§16.5}
+\item Every collaborator has a complete repository, so commits are recorded in the local copy; they are shared later with push and pull. \hfill{\small\color{FAUblue}§16.1}
+\item Each arrow points from a commit to its parent, back in time. HEAD points to the branch you are on, \texttt{main}, which names C. \hfill{\small\color{FAUblue}§16.4}
+\item \texttt{origin/main}, your record of the remote branch. Your own branch and files do not move. \hfill{\small\color{FAUblue}§16.5}
+\item The same command as \texttt{git add}. \hfill{\small\color{FAUblue}§16.3}
+\item \texttt{main}: A, B, C, E. \texttt{feature}: A, B, C, D. Their last shared commit is C. \hfill{\small\color{FAUblue}§16.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Both changes are in the working directory only. \hfill{\small\color{FAUblue}§16.2}
+\item \texttt{git add file1.txt}, \texttt{git commit -m "Update file1"}, \texttt{git add file2.txt}, \texttt{git commit -m "Update file2"}. Subjects stay well under 50 characters. \hfill{\small\color{FAUblue}§16.2} \hfill{\small\color{FAUblue}§16.3}
+\item The commit holds the version from the moment of the add. The later edit is only in the working directory, so \texttt{git status} lists \texttt{file1.txt} under “Changes not staged for commit”; add and commit again to record it. \hfill{\small\color{FAUblue}§16.2}
+\item \texttt{git push}. Until then the remote holds none of the new commits, because every command before it acts on the local copy. \hfill{\small\color{FAUblue}§16.2} \hfill{\small\color{FAUblue}§16.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item M has parents E and D. \texttt{main} names M and \texttt{feature} still names D. \hfill{\small\color{FAUblue}§16.4}
+\item \texttt{main} names M and \texttt{origin/main} names Y. The push is rejected: Y is not in your history, so moving the remote from Y to M would drop it. \hfill{\small\color{FAUblue}§16.5}
+\item Run \texttt{git merge} (the upstream branch is the default): the new commit M2 has parents M and Y, and \texttt{main} moves to M2. \texttt{origin/main} still names Y until you push. \hfill{\small\color{FAUblue}§16.4} \hfill{\small\color{FAUblue}§16.5}
+\item All three name M2. Y is inside M2, so the remote loses nothing, and the push is accepted. \hfill{\small\color{FAUblue}§16.5}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “Version management and git” (40 PDF pages, 17 June 2024). Written in my own words; no lecture pages or figures are reproduced. Slide references use printed slide numbers; slides 2–40 match PDF pages 2–40, and PDF page 1 is an unnumbered cover. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
