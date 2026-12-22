@@ -1,0 +1,943 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 17}
+\fancyhead[R]{\small\sffamily Graphs, graph algorithms and Dijkstra}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Graphs, graph algorithms and Dijkstra}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 17\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large This lecture models relationships as graphs, compares two ways to store them, then lets the order of a traversal answer reachability and shortest-path questions: BFS and DFS first, Dijkstra’s algorithm when edges carry weights. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Start from memory}
+
+\Needspace{12\baselineskip}
+Answer these before reading.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item What do \textit{V} and \textit{E} stand for in a graph, and what is the origin of an edge?
+\item Which of matrix and adjacency list answers “is there an edge from \textit{u} to \textit{v}?” in constant time?
+\item Why does a recursive connectivity search need a visited set?
+\item Which data structure makes BFS explore layer by layer?
+\item Why can BFS return a path that is not the cheapest on a weighted graph?
+\item What does Dijkstra’s algorithm choose at each step, and what does “known” mean?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{How to use this guide}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§17.1–17.5 once, and redraw the matrix and list for the slide-5 graph and the Dijkstra trace of example 1 on paper.
+\item \textbf{Day 1:} solve practice 1–8 without notes, then run the representation and DFS experiments in the lab.
+\item \textbf{Day 3:} solve practice 9–16, then trace both lecture Dijkstra examples without looking.
+\item \textbf{About day 7:} solve practice 17–24, and type your own edge lists into the BFS and Dijkstra experiments.
+\item \textbf{About day 14:} attempt both exam-style problems closed-book.
+\item \textbf{Before the exam:} explain why Dijkstra needs non-negative weights and rebuild the order in which vertices become known.
+\end{enumerate}
+
+\Needspace{9\baselineskip}
+\textbf{When stuck:} say which graph model you are using (directed or undirected, weighted or not), which structure stores it, the start vertex, and the order rule (queue, stack or closest unknown) before you trace anything.
+
+The lecture’s own aims are to categorise graph data structures, choose the graph properties a scenario needs, compare the runtimes of the matrix and list, describe the s-t connectivity algorithm, explain why BFS fails on weighted graphs, trace Dijkstra’s algorithm and choose between DFS, BFS and Dijkstra for a problem (slides 3 and 26).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{8\baselineskip}
+\textbf{Measured}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Storage and lookup cost} \hfill{\small\color{FAUblue}§17.1}
+
+\Needspace{4\baselineskip}
+matrix Θ(\textit{n}\textsuperscript{2}) \ensuremath{\cdot} list O(\textit{n} + \textit{m})
+
+Rests on: a graph is vertices plus edges, and each structure keeps them differently.
+\item \Needspace{4\baselineskip}
+\textbf{Edge-count distance} \hfill{\small\color{FAUblue}§17.3}
+
+\Needspace{5\baselineskip}
+\textit{distTo}[\textit{v}] = \textit{distTo}[\textit{u}] + 1
+
+Rests on: the queue finishes each layer before the next, so the first discovery is the shortest.
+\end{itemize}
+
+\Needspace{9\baselineskip}
+\textbf{Defined}
+
+\Needspace{7\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Visited set and frontier} \hfill{\small\color{FAUblue}§17.2}
+
+\Needspace{5\baselineskip}
+BFS: queue \ensuremath{\cdot} DFS: stack or recursion
+
+Rests on: neighbours come from the stored graph; the visited set stops cycles; the frontier structure picks the next vertex.
+\item \Needspace{4\baselineskip}
+\textbf{Weighted path cost} \hfill{\small\color{FAUblue}§17.4}
+
+\Needspace{4\baselineskip}
+cost of a path = sum of its edge weights
+
+Rests on: edge-count distance, which no longer ranks paths once weights differ.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Derived}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Relaxation and settling} \hfill{\small\color{FAUblue}§17.5}
+
+\Needspace{4\baselineskip}
+\textit{newDist} = \textit{distTo}[\textit{u}] + \textit{w}
+
+Rests on: a visit order that takes the closest unknown vertex first, replacing the queue.
+\item \Needspace{4\baselineskip}
+\textbf{Known set is final} \hfill{\small\color{FAUblue}§17.5}
+
+\Needspace{5\baselineskip}
+every known vertex has its shortest path, if \textit{w} \ensuremath{\geq} 0
+
+Rests on: relaxation can never lengthen a distance, and no non-negative edge can undercut a settled vertex.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Does a path from \textit{s} to \textit{t} exist? & BFS or DFS with a visited set, checking each vertex for \textit{t} \\
+Fewest edges from \textit{s}, and which edges? & BFS with \texttt{distTo} and \texttt{edgeTo} \\
+Least total weight, all weights \ensuremath{\geq} 0? & Dijkstra’s algorithm \\
+Least total weight with a negative edge? & Dijkstra is not guaranteed to work \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{17.1 Graphs and how to store them}
+
+\Needspace{8\baselineskip}
+Everything later runs on a graph that is stored somehow, so the vocabulary and the cost of each storage choice come first (slides 3–8).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{graph} is a set of points joined by links. The points are \textbf{vertices} (nodes), the links are \textbf{edges}, and an edge can have a direction, a number (a \textbf{weight}) or other \textbf{labels}. You can store the whole picture as a grid with one cell for every possible link, or as a list of each point’s links.\end{plainbox}
+
+\begin{equationcard}{Graph}
+\[ \begin{gathered} {G}\, =\, ({V},\, {E}) \\ {n}\, =\, |{V}|,\, {m}\, =\, |{E}| \end{gathered} \]
+{\small \emph{Read it as: “a graph consists of a set of vertices V and a set of edges E; n counts the vertices and m the edges”.}\par  An edge is a pair of vertices; in a directed graph the order of the pair matters. A weighted graph gives every edge a number.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Vocabulary}
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item \textbf{Directed:} edges are arrows; the \textbf{origin} is first in the pair and the \textbf{destination} second. Otherwise the graph is \textbf{undirected}.
+\item \textbf{In-neighbours} of a vertex are the vertices that point to it; \textbf{out-neighbours} are the vertices it points to. \textbf{In-degree} counts edges pointing to the vertex, \textbf{out-degree} edges leaving it.
+\item A \textbf{path} is a sequence of vertices reachable by edges; a \textbf{simple path} repeats no vertex; a \textbf{cycle} is a path that starts and ends at the same vertex. A graph with at least one cycle is \textbf{cyclic}, otherwise \textbf{acyclic}.
+\item A \textbf{self-loop} is an edge from a vertex to itself. A \textbf{simple graph} has no self-loops and no parallel edges; the lecture calls two edges between the same vertices that go in opposite directions parallel (slide 4).
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Adjacency matrix and adjacency list}
+
+\Needspace{17\baselineskip}
+An \textbf{adjacency matrix} is a 2D array with a cell for every possible edge: one row per vertex as origin, one column per vertex as destination, and a 1 where an edge exists (slide 5). To check an edge (\textit{u}, \textit{v}) you find row \textit{u}, then column \textit{v}, each in Θ(1). An \textbf{adjacency list} is an outer hash map from each origin to a linked list of its destinations (slide 6); checking (\textit{u}, \textit{v}) looks \textit{u} up in the map, then walks its list.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Operation} & \textbf{Matrix} & \textbf{Adjacency list} \\ \midrule
+Add edge & O(1) & O(1) \\
+Remove edge & O(1) & O(deg(\textit{u})) \\
+Check whether edge (\textit{u}, \textit{v}) exists & O(1) & O(deg(\textit{u})) \\
+Out-neighbours of \textit{u} & O(\textit{n}) & O(deg(\textit{u})) \\
+In-neighbours of \textit{v} & O(\textit{n}) & O(\textit{n} + \textit{m}) \\
+Space & O(\textit{n}\textsuperscript{2}) & O(\textit{n} + \textit{m}) \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{equationcard}{Storage cost}
+\[ \begin{gathered} \text{matrix}:\, {n}\, \times \, {n}\, \text{cells},\, \text{whatever}\, {m}\, \text{is} \\ \text{list}:\, {n}\, \text{keys}\, +\, {m}\, \text{entries} \end{gathered} \]
+{\small \emph{Read it as: “the matrix always has n squared cells; the list grows with the number of edges”.}\par  An undirected edge is stored in both directions (slide 7), which doubles the list’s entries.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide-5 graph (slides 5–7)}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item The directed edges are A\ensuremath{\to}B, A\ensuremath{\to}C, C\ensuremath{\to}B, C\ensuremath{\to}D and D\ensuremath{\to}B, and E has no edges, so \textit{n} = 5 and \textit{m} = 5.
+\item Matrix, row = origin: A has 1s in columns B and C; C has 1s in B and D; D has a 1 in B; rows B and E are all 0. There are 5 ones in 25 cells.
+\item List: A \ensuremath{\to} B, C; C \ensuremath{\to} B, D; D \ensuremath{\to} B; B and E have empty lists. There are 5 entries.
+\item In-neighbours of B are A, C, D. The matrix scans column B (5 cells); the list must visit every key and every entry, \textit{n} + \textit{m} = 10 places.
+\item Make the same five connections undirected (slide 7): the matrix becomes symmetric with 10 ones, and the list stores 10 entries.
+\item Check: the matrix keeps its 25 cells in both versions, while the list grew from 5 to 10 entries.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Tradeoffs}
+
+\Needspace{11\baselineskip}
+The matrix takes more space, so why use it? Checking an edge is O(1) but finding neighbours takes Θ(\textit{n}); for a \textbf{dense} graph (\textit{m} close to \textit{n}\textsuperscript{2}) the running times are close; the constant factors can be much better for a matrix than for lists; and sometimes the matrix itself is the object of interest (“spectral graph theory”). Between linked lists and hash tables for the neighbour lists: a hash table still \emph{might} hit its worst case and a linked list might not, and graph algorithms often only need to iterate over all neighbours, so a list can give the better guarantee (slide 8).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} O(1) for an edge check in the matrix does not make “list all neighbours” O(1); that scans a row (or column) of \textit{n} cells.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a directed matrix with A\ensuremath{\to}B but no B\ensuremath{\to}A has a 1 in (A, B) and a 0 in (B, A). Only the undirected rule stores each edge in both directions.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.1}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item In the adjacency matrix, what do row \textit{u} and column \textit{v} stand for, and what is stored there?
+\item Why does finding all in-neighbours of \textit{v} cost O(\textit{n} + \textit{m}) with lists?
+\item What happens to the number of list entries when a graph’s edges are made undirected?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.1 Graphs and how to store them” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{17.2 Connectivity: visited sets, DFS and BFS}
+
+\Needspace{8\baselineskip}
+With the graph stored, the first question is reachability, and the way you order the exploration gives two different traversals (slides 9–20).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} To find out whether you can walk from \textbf{s} to \textbf{t}, keep a list of places you have already stood on, so you never loop. A \textbf{stack} of places to try next, newest first, makes you follow one path to its end; a \textbf{queue}, oldest first, makes you explore everything one step away, then two steps away, and so on.\end{plainbox}
+
+\begin{equationcard}{s-t connectivity}
+\[ \begin{gathered} \text{connected}({s},\, {t})\, =\, {s}\, =\, {t}\, \text{or}\, \text{connected}({n},\, {t})\, \text{for}\, \text{some}\, \text{unvisited}\, \text{neighbour}\, {n}\, \text{of}\, {s} \end{gathered} \]
+{\small \emph{Read it as: “s is connected to t if s is t, or if one of its neighbours is connected to t”.}\par  The recursion is correct only with a visited set (slide 11).}
+\end{equationcard}
+
+\begin{equationcard}{Frontier rule}
+\[ \begin{gathered} \text{BFS}:\, \text{queue}\, (\texttt{popleft})\, \cdot \, \text{DFS}:\, \text{stack}\, (\texttt{pop})\, \text{or}\, \text{recursion} \end{gathered} \]
+{\small \emph{Read it as: “breadth-first takes the oldest waiting vertex, depth-first the newest”.}\par  Neighbour order may be arbitrary, so the visiting order can vary.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Why a visited set}
+
+The first recursive solution (slide 10) returns True when \texttt{s == t} and otherwise tries \texttt{connected(n, t)} for every neighbour. On the slide’s graph with \textit{s} = 0 it calls connected(1, 7), which calls connected(0, 7) again, and so on: on an undirected graph the single edge 0–1 is already a loop the recursion can walk round forever. The fix (slide 11) is to add \textit{s} to \texttt{visited} before the loop and skip neighbours that are already in it. The lecture says this crawling pattern is the basis for many algorithms.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{Depth-first search}
+
+With the visited set, the recursive code explores one option “all the way down” before coming back to try other options; that is \textbf{depth-first search} (slide 12). If the order of \texttt{s.neighbors} is arbitrary, many orderings are possible. The same code works on a tree (slide 13), where depth-first has three options for when the root is processed: \textbf{pre-order} (before its children), \textbf{in-order} (between them) and \textbf{post-order} (after them); the code’s \texttt{visited.add(s)} before the loop is the pre-order case. The iterative version (slide 18) replaces the queue of BFS by a stack: \texttt{perimeter = []} and \texttt{pop()}, marking a vertex when it is pushed. Recursive DFS on a huge graph may overflow the call stack (slide 19).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\subsection{Breadth-first search}
+
+\Needspace{19\baselineskip}
+BFS visits closer nodes first, like the level-order traversal of a tree generalised to any graph (slide 14). Finishing the neighbour loop before processing children needs a data structure to “queue up” the children, so BFS keeps a \texttt{perimeter} queue and a \texttt{visited} set: append the start and mark it; while the queue is not empty, \texttt{popleft} a vertex, and for each unvisited neighbour append and mark it (slides 15–17). Marking at the moment of discovery means each vertex is enqueued once. To answer s-t connectivity with BFS, test each dequeued vertex against \textit{t} (slide 20); the lecture notes that this uses no special property of BFS, and DFS would work too.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} BFS on the slide-16 graph (slides 14–17)}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item The undirected edges are 1–2, 1–4, 2–5, 4–3, 4–5, 5–6, 5–8, 6–9 and 6–7, and the start is 1; neighbours are taken in the order listed.
+\item Queue 1. Remove 1: discover 2 and 4. Queue: 2, 4.
+\item Remove 2: discover 5 (1 is visited). Remove 4: discover 3 (1 and 5 are visited). Queue: 5, 3.
+\item Remove 5: discover 6 and 8. Remove 3: nothing new. Remove 6: discover 9 and 7. Queue: 8, 9, 7.
+\item Order removed: 1, 2, 4, 5, 3, 6, 8, 9, 7, which is the perimeter drawn on slide 16. The layers are \{1\}, \{2, 4\}, \{5, 3\}, \{6, 8\}, \{9, 7\}.
+\item Check: every vertex is enqueued exactly once, and the layer numbers 0 to 4 match the rings drawn on slide 14.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} DFS on the slide-9 graph (slides 9–12)}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Use the edges 0–1, 1–4, 1–2, 4–3, 4–5, 2–5, 5–6, 5–8, 6–9 and 6–7, start 0, neighbours in the order listed.
+\item Recursive code: 0, then 1, then 4, then 3 (a dead end). Back at 4, the unvisited neighbour 5 comes next, then 2 (back to 5), then 6, 9, back to 6 for 7, and last 8. Order: 0, 1, 4, 3, 5, 2, 6, 9, 7, 8.
+\item Stack code (slide 18): 1 pushes 4 then 2, so 2 pops first; 5 pushes 6 and 8 (4 is already marked), so 8 pops, then 6, whose 9 and 7 pop as 7, 9; then 4 and 3. Order: 0, 1, 2, 5, 8, 6, 7, 9, 4, 3.
+\item The two orders differ, which the slips list at the end of this guide explains.
+\item Check: both are permutations of the same ten vertices, and BFS from 0 gives the layered order 0, 1, 4, 2, 3, 5, 6, 8, 9, 7.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} DFS and BFS differ only in the data structure holding the waiting vertices (stack or queue); the visited set is needed in both.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} marking a vertex visited when it is removed from the queue, instead of when it is first discovered, lets the same vertex be enqueued more than once.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} BFS fans out in rings; DFS dives down one branch and backtracks.\end{notebox}
+
+\Needspace{4\baselineskip}
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.2}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What goes wrong in the first recursive \texttt{connected} when the graph contains a cycle?
+\item Which data structure holds the waiting vertices in BFS, and which in iterative DFS?
+\item When is a vertex marked visited in the BFS code, and why then?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.2 Connectivity: visited sets, DFS and BFS” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{17.3 Shortest paths without weights}
+
+\Needspace{7\baselineskip}
+BFS already visits vertices by distance, so keeping a little extra information turns it into a shortest-path algorithm (slides 21–25 and 28).
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Write a number on each vertex as you discover it: one more than the vertex you came from. Also write down which vertex you came from. Following those “came from” notes backwards from any vertex gives a shortest route home.\end{plainbox}
+
+\begin{equationcard}{BFS distance}
+\[ \begin{gathered} {distTo}[{start}]\, =\, 0 \\ {distTo}[{v}]\, =\, {distTo}[{u}]\, +\, 1\, \text{and}\, {edgeTo}[{v}]\, =\, \text{edge}\, ({u},\, {v}),\, \text{when}\, {v}\, \text{is}\, \text{first}\, \text{discovered}\, \text{from}\, {u} \end{gathered} \]
+{\small \emph{Read it as: “a newly discovered vertex is one step farther than the vertex that discovered it, and remembers that vertex”.}\par  The distance counts edges, not weights.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+The \textbf{(unweighted) shortest-path problem} asks, for a source \textit{s} and target \textit{t}, how long the shortest path is and which edges make it up. The BFS of slide 22 adds two dictionaries to the code of §17.2: \texttt{edge\_to} stores for each vertex the edge it was reached by (\texttt{None} for the start) and \texttt{dist\_to} the layer it is in (0 for the start). The \textbf{first-try phenomenon} (slide 30) is why it is correct: BFS enqueues a vertex only once, and as soon as it does, the path to that vertex is final. If you always process the closest vertices first, the first path you discover to a new vertex is the shortest.
+
+\Needspace{15\baselineskip}
+The result is a \textbf{shortest-path tree} (slide 24): the \texttt{distTo} values and the \texttt{edgeTo} backpointers give the shortest path from the start to \emph{every} other reachable vertex, although the code never mentions the target. The length to a vertex is a lookup in \texttt{distTo}; the path is built backwards by following \texttt{edgeTo} from the target to the start. All the lecture’s shortest-path algorithms keep this property, and if only the target matters you can sometimes stop early.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Problem (slides 25 and 28)} & \textbf{Base traversal} & \textbf{Modification} \\ \midrule
+s-t connectivity & BFS or DFS & check whether each vertex is \textit{t} \\
+Unweighted shortest path & BFS & generate the shortest-path tree as you go \\
+Weighted shortest path & not yet known (marked ??? on the slide) & see §17.4 and §17.5 \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the BFS shortest-path tree on slides 23–24}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item The edges are A–B, A–C, B–D, C–D and C–E; start at A; neighbours in the order listed.
+\item distTo[A] = 0. Remove A: discover B and C at distance 1; edgeTo[B] = A, edgeTo[C] = A.
+\item Remove B: discover D at distance 2, edgeTo[D] = B. Remove C: D is already visited; discover E at distance 2, edgeTo[E] = C.
+\item Length of the shortest path from A to D: distTo[D] = 2. Path: start at D, follow its backpointer to B, then to A, and reverse: A \ensuremath{\to} B \ensuremath{\to} D, as the slide says.
+\item D can also be reached as A \ensuremath{\to} C \ensuremath{\to} D, also 2 edges; the first discovery, through B, is the one kept.
+\item Check: the path has distTo[D] = 2 edges, and every distance is one more than its predecessor’s.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \texttt{distTo} and \texttt{edgeTo} are two separate maps; the slide-22 function returns only \texttt{edge\_to} (see the slips list), so a version that also needs the lengths must return \texttt{dist\_to} as well.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} the path A \ensuremath{\to} C \ensuremath{\to} D has the same length as A \ensuremath{\to} B \ensuremath{\to} D, but BFS reports only one of them; equal-length alternatives are not stored.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item How are \texttt{distTo} and \texttt{edgeTo} set when BFS discovers a vertex?
+\item How do you get the length and the edges of the shortest path to \textit{t} from the shortest-path tree?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.3 Shortest paths without weights” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{17.4 Weighted paths and why BFS fails}
+
+\Needspace{6\baselineskip}
+Real roads have different lengths, so the fewest-edges answer of §17.3 can be the wrong answer; the lecture explains exactly why before fixing it (slides 26–34).
+
+\Needspace{10\baselineskip}
+\begin{plainbox}\textbf{In plain words:} BFS treats every road as one step long. If one road is 300 km and another is a chain of four 1 km roads, BFS happily takes the 300 km road because it has fewer roads in it.\end{plainbox}
+
+\begin{equationcard}{Weighted shortest path}
+\[ \begin{gathered} \text{cost}({p})\, =\, \text{sum}\, \text{of}\, \text{the}\, \text{weights}\, \text{of}\, \text{the}\, \text{edges}\, \text{of}\, {p} \end{gathered} \]
+{\small \emph{Read it as: “the cost of a path is the sum of its edge weights; we want the path of least cost”.}\par  The weighted shortest-path problem asks for the path from \textit{s} to \textit{t} that minimises it, its length, and its edges.}
+\end{equationcard}
+
+\Needspace{11\baselineskip}
+On slide 29 the lecture models a trip from TF to the station: buildings and road junctions are vertices, roads are edges and the edge weights model distance, because not all edges have the same cost. BFS is no use for it: both routes TF–Shop–Station and TF–WvS–Station have two edges.
+
+BFS works for unweighted graphs because of the first-try phenomenon: it processes the closest vertices first, so the first path found to a vertex is the shortest. It still has that first-try phenomenon on a weighted graph (it enqueues each vertex once), but it no longer processes the \emph{closest} vertices first, closest in the sense of the edge weights, so the first path found is no longer reliably the best (slides 30–31). The edge weights do not affect how BFS runs; it chooses exactly the same path.
+
+\begin{keepsection}
+\Needspace{23\baselineskip}
+\subsection{Idea 1: reduce to an unweighted graph}
+
+\Needspace{20\baselineskip}
+A \textbf{reduction} turns a problem you cannot solve into one you can (slides 32–33): transform the input, run the algorithm you have, transform the output back. Here the plan is to replace an edge of weight \textit{w} by a chain of unit edges, so BFS on the new graph gives the weighted answer. On slide 33 the three edges of weight 2.0 each get one extra vertex. It fails in general (slide 34): weights such as 1.5, 0.01, 9.2 or π cannot be turned into whole numbers of vertices, and even for whole weights such as 899999 or 500000 so many vertices would have to be created that the conversion takes too long. The lecture adds that good examples of reductions come later in the course. Idea 2 is to change the order in which vertices are visited so that edge weights are taken into account; that is Dijkstra’s algorithm.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} BFS against the cheapest path (slide 31)}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item A hexagon has the vertices A, B, C, D, E, F in a ring. The edge weights are A–D 1.0, D–E 1.0, E–F 1.0, F–C 1.0, A–B 100.0 and B–C 200.0; start A, target C.
+\item BFS counts edges: from A it reaches D and B at distance 1, then C (through B) at distance 2. Its path is A \ensuremath{\to} B \ensuremath{\to} C.
+\item Weights of that path: 100 + 200 = 300.
+\item The path A \ensuremath{\to} D \ensuremath{\to} E \ensuremath{\to} F \ensuremath{\to} C has four edges but weights 1 + 1 + 1 + 1 = 4.
+\item Check: 4 \ensuremath{<} 300, so the cheapest path is the one BFS rejected. The edge weights did not change what BFS did, so BFS cannot find the cheapest path.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} how big the reduction gets (slides 33–34)}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Slide 33’s weights are 2.0, 1.0, 2.0, 1.0, 2.0. A weight-\textit{w} edge needs \textit{w} \ensuremath{-} 1 extra vertices, so the three weight-2 edges need 1 each: 3 extra vertices.
+\item Slide 34’s whole-number weights are 1, 899999, 500000, 3000 and 20000, whose sum is 1,423,000.
+\item Extra vertices: (1 \ensuremath{-} 1) + (899999 \ensuremath{-} 1) + (500000 \ensuremath{-} 1) + (3000 \ensuremath{-} 1) + (20000 \ensuremath{-} 1) = 1,422,995. The slide only says “so many nodes to create”; the count follows from its weights.
+\item Check: 1,423,000 \ensuremath{-} 5 edges = 1,422,995.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} BFS keeps the first-try phenomenon on a weighted graph; what it loses is the “closest first” ordering by weight, so its first path is no longer necessarily the cheapest.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} a weighted graph whose weights are all equal behaves like an unweighted one, so BFS still gives the cheapest path there.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.4}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Why does BFS pick A \ensuremath{\to} B \ensuremath{\to} C on slide 31 even though A \ensuremath{\to} D \ensuremath{\to} E \ensuremath{\to} F \ensuremath{\to} C is cheaper?
+\item What is a reduction, and why does the weighted-to-unweighted one fail for large or fractional weights?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.4 Weighted paths and why BFS fails” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{17.5 Dijkstra’s algorithm}
+
+\Needspace{8\baselineskip}
+Dijkstra’s algorithm keeps BFS’s idea of settling vertices in order of closeness, but measures closeness by total weight (slides 35–61).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Imagine a growing cloud of vertices whose best distance you are sure of. Every vertex outside it carries a “best so far” number. Repeatedly pull the outside vertex with the smallest number into the cloud, then check whether going through it gives its neighbours a better number.\end{plainbox}
+
+\begin{equationcard}{Relaxation}
+\[ \begin{gathered} {newDist}\, =\, {distTo}({u})\, +\, {w} \\ \text{if}\, {newDist}\, <\, {distTo}({v}):\, {distTo}({v})\, ←\, {newDist}\, \text{and}\, {edgeTo}({v})\, ←\, {u} \end{gathered} \]
+{\small \emph{Read it as: “try reaching v through u at cost w, and keep it if that beats the best distance so far”.}\par  \textit{w} is the weight of the edge (\textit{u}, \textit{v}), drawn from \textit{u} to \textit{v}.}
+\end{equationcard}
+
+\begin{equationcard}{Dijkstra’s invariant}
+\[ \begin{gathered} \text{every}\, \text{vertex}\, \text{in}\, {known}\, \text{has}\, \text{its}\, \text{correct}\, \text{shortest}\, \text{path} \end{gathered} \]
+{\small \emph{Read it as: “once a vertex is in the known set, its distance and path never change”.}\par  The lecture’s argument assumes non-negative edge weights.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{The algorithm}
+
+\Needspace{15\baselineskip}
+Dijkstra’s algorithm is named after Edsger Dijkstra (1930–2002), a founder of computer science and 1972 Turing Award winner (slide 35). It resembles BFS but is adapted to weights: grow the set of vertices whose shortest distance has been computed, and give every vertex outside it a “best distance so far” (slide 35). Start with distance 0 at the start and \ensuremath{\infty} everywhere else; at each step pick the closest unknown vertex \textit{v}, add it to the known “cloud”, and update the best-so-far distances of vertices with edges from \textit{v} (slide 36). The pseudocode (slides 37–38) is:
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Initialise \texttt{distTo} with \ensuremath{\infty} for every vertex, except 0 for the start.
+\item While there are unknown vertices: let \textit{u} be the closest unknown vertex and add it to \texttt{known}.
+\item For each edge (\textit{u}, \textit{v}) to an unknown \textit{v} with weight \textit{w}, compute \texttt{newDist = distTo.get(u) + w} and compare it with \texttt{oldDist = distTo.get(v)}.
+\item If \texttt{newDist \ensuremath{<} oldDist}, update \texttt{distTo} and \texttt{edgeTo}.
+\end{enumerate}
+
+\Needspace{15\baselineskip}
+Slide 37 uses a small illustration: with B already visited, distTo[D] = 7 = 2 + 5; considering the edge (C, D) of weight 1 with distTo[C] = 3 gives newDist = 3 + 1 = 4, which is better, so distTo[D] and edgeTo[D] are updated. Slide 38 lists the key properties: once a vertex is known its shortest path is known, so you can rebuild the path by following the backpointers; while a vertex is not known another shorter path may be found, and this update is called \textbf{relaxing} the distance because it only ever shortens the current best path; going through the closest vertices first lets you say no shorter path will be found, because it is not possible to find a shorter path that uses a farther vertex considered later.
+
+When you finish, \texttt{distTo} and \texttt{edgeTo} make up the shortest-path tree (slide 48). The “order added to known set” is unimportant: it is a detail of how the algorithm works, it is not used by the algorithm, and it is sorted by path distance with ties resolved “somehow”. If you only need the path to one vertex you can stop once it is known, returning a partial shortest-path tree (slide 49).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\subsection{Lecture example 1 (slides 39–48)}
+
+\Needspace{19\baselineskip}
+The directed weighted graph: A\ensuremath{\to}B 2, A\ensuremath{\to}C 1, A\ensuremath{\to}D 4, B\ensuremath{\to}F 2, B\ensuremath{\to}C 5, B\ensuremath{\to}E 10, C\ensuremath{\to}A 9, C\ensuremath{\to}E 11, D\ensuremath{\to}C 2, E\ensuremath{\to}D 7, E\ensuremath{\to}G 1, G\ensuremath{\to}E 3, G\ensuremath{\to}F 2, F\ensuremath{\to}H 3, H\ensuremath{\to}G 1. Start at A. An arrow only works in its own direction: for example, the edge of weight 7 runs from E to D, so it never helps to reach E.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Step} & \textbf{Settle (distance)} & \textbf{Distances that change} \\ \midrule
+0 & A (0) & B = 2, C = 1, D = 4 \\
+1 & C (1) & E = 12 via C (C\ensuremath{\to}A leads to a known vertex) \\
+2 & B (2) & F = 4 via B; B\ensuremath{\to}E would give 12, not better; C is known \\
+3 & D (4) & none (D\ensuremath{\to}C leads to a known vertex) \\
+4 & F (4) & H = 7 via F \\
+5 & H (7) & G = 8 via H \\
+6 & G (8) & E = 11 via G (8 + 3 \ensuremath{<} 12); G\ensuremath{\to}F leads to a known vertex \\
+7 & E (11) & none (E\ensuremath{\to}D, E\ensuremath{\to}G lead to known vertices) \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} reading example 1 (slides 39–48)}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Order added to the known set: A, C, B, D, F, H, G, E. The tie between D and F at distance 4 is resolved “somehow”; the slides take D first.
+\item Final distTo: A 0, B 2, C 1, D 4, E 11, F 4, G 8, H 7. edgeTo: B ← A, C ← A, D ← A, F ← B, H ← F, G ← H, E ← G.
+\item Path from A to E: start at E, follow backpointers to G, to H, to F, to B, to A. Reversed: A \ensuremath{\to} B \ensuremath{\to} F \ensuremath{\to} H \ensuremath{\to} G \ensuremath{\to} E.
+\item Check: the edge weights along that path are 2 + 2 + 3 + 1 + 3 = 11 = distTo[E].
+\item The first guess for E, 12 via C, was replaced by 11 through G: E’s distance was not final until G was known.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Lecture example 2 (slides 50–57)}
+
+\Needspace{16\baselineskip}
+The directed weighted graph: B\ensuremath{\to}A 2, E\ensuremath{\to}B 1, A\ensuremath{\to}C 2, A\ensuremath{\to}D 1, D\ensuremath{\to}B 5, D\ensuremath{\to}E 1, C\ensuremath{\to}D 1, D\ensuremath{\to}G 5, G\ensuremath{\to}E 3, C\ensuremath{\to}F 2, D\ensuremath{\to}F 6, F\ensuremath{\to}G 10. Start at A.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Step} & \textbf{Settle (distance)} & \textbf{Distances that change} \\ \midrule
+0 & A (0) & C = 2, D = 1 \\
+1 & D (1) & B = 6, E = 2, F = 7, G = 6 \\
+2 & C (2) & F = 4 via C (replaces 7) \\
+3 & E (2) & B = 3 via E (replaces 6) \\
+4 & B (3) & none (B\ensuremath{\to}A leads to a known vertex) \\
+5 & F (4) & none (F\ensuremath{\to}G would give 14) \\
+6 & G (6) & none (G\ensuremath{\to}E leads to a known vertex) \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} reading example 2 (slides 50–57)}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Order added to the known set: A, D, C, E, B, F, G. After D, vertices C and E are tied at distance 2; the slides take C first.
+\item Final distTo: A 0, B 3, C 2, D 1, E 2, F 4, G 6. edgeTo: C ← A, D ← A, E ← D, B ← E, F ← C, G ← D.
+\item A has no edge to B. B is first reached from D at 1 + 5 = 6 and is improved to 2 + 1 = 3 once E (distance 2) is known and its edge E\ensuremath{\to}B of weight 1 is relaxed.
+\item Check: the path A \ensuremath{\to} D \ensuremath{\to} E \ensuremath{\to} B has weights 1 + 1 + 1 = 3 = distTo[B].
+\item The ordering of the tie does not change the final distances; it only changes the order of the table.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Why it works, and when it does not}
+
+\Needspace{13\baselineskip}
+The invariant is that all known vertices have the correct shortest path. It resembles the first-try phenomenon of BFS: if you always add the closest vertices to known first, then by the time a vertex is added any possible relaxing has happened, so the path you know is always the shortest. Suppose a vertex X is about to be added and a vertex A outside the known set might offer a shorter path to X; Dijkstra would then have explored A first (slides 58–59).
+
+\Needspace{10\baselineskip}
+The lecture’s counterexample (slides 60–61) has a known vertex at distance 5 with edges of weight 3 to X and 6 to A, and an edge A\ensuremath{\to}X of weight \ensuremath{-}5. The tentative values are X = 8 and A = 11, so X is added first, because 8 \ensuremath{<} 11. But 8 is not the shortest distance to X: through A the path has length 5 + 6 \ensuremath{-} 5 = 6. Dijkstra’s algorithm is not guaranteed to work on graphs with negative edge weights; it can work, but it is fooled when a negative edge “hides” behind a large edge weight, and it will still run but give a wrong answer (slide 61).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the settled vertex is the one with the smallest \emph{total} distance so far, not the one reached by the cheapest single edge or the first one discovered.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} an edge is usable only in its drawn direction; the edge E\ensuremath{\to}D of weight 7 gives no way into E.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} changing \texttt{distTo[v]} without updating \texttt{edgeTo[v]} leaves the path tree disagreeing with the distance you report.\end{notebox}
+
+\Needspace{4\baselineskip}
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.5}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What does Dijkstra do in each pass of the loop?
+\item In example 1, why does distTo[E] change from 12 to 11?
+\item Why can a negative edge break the algorithm?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.5 Dijkstra’s algorithm” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Formula map and checks}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Quantity} & \textbf{Relation or cost} & \textbf{Meaning} \\ \midrule
+Matrix space & Θ(\textit{n}\textsuperscript{2}) & one cell per possible edge \\
+List space & O(\textit{n} + \textit{m}) & one key per vertex, one entry per stored edge \\
+Edge check, matrix \ensuremath{\cdot} list & O(1) \ensuremath{\cdot} O(deg(\textit{u})) & row and column lookup \ensuremath{\cdot} walk \textit{u}’s list \\
+In-neighbours, matrix \ensuremath{\cdot} list & O(\textit{n}) \ensuremath{\cdot} O(\textit{n} + \textit{m}) & scan a column \ensuremath{\cdot} visit every key and entry \\
+BFS distance & \textit{distTo}[\textit{v}] = \textit{distTo}[\textit{u}] + 1 & edges from the start, by first discovery \\
+Path cost & sum of edge weights & what Dijkstra minimises \\
+Dijkstra candidate & \textit{distTo}[\textit{u}] + \textit{w} & relax an unknown neighbour \textit{v} if it is smaller than \textit{distTo}[\textit{v}] \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} say whether you count edges or add weights; follow arrows only in their drawn direction; show unreachable vertices as \ensuremath{\infty} (or “not reached”); resolve ties the same way you say you do; and add up the edge weights of your path to see that they equal the distance you report.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Derive it cold}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Derive the matrix and list costs for edge lookup, out-neighbours and in-neighbours, and the space of each. \hfill{\small\color{FAUblue}§17.1}
+\item Derive why s-t connectivity needs a visited set, and how the same code with a queue instead of a stack gives BFS. \hfill{\small\color{FAUblue}§17.2}
+\item Derive the BFS shortest-path tree with distTo and edgeTo on a small graph, and read a path from it. \hfill{\small\color{FAUblue}§17.3}
+\item Show on one weighted graph that BFS and the cheapest path disagree. \hfill{\small\color{FAUblue}§17.4}
+\item Derive each relaxation and settling step of Dijkstra on a directed weighted graph, then break it with a negative edge. \hfill{\small\color{FAUblue}§17.5}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Explain it}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Why can an adjacency matrix still be a good choice for a dense graph although it uses more space?
+\item Why does a traversal need a visited set even when it only answers reachability?
+\item Why is the first path BFS finds to a vertex a shortest one in an unweighted graph?
+\item When would depth-first search do just as well as breadth-first search, and when not?
+\item Why does a weighted graph need a different visiting order from BFS?
+\item Why does a negative edge invalidate Dijkstra’s guarantee?
+\item Why is it safe to stop Dijkstra early once the target is known?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+24 questions. Vertex names are letters or numbers; edges are written A\ensuremath{\to}B for directed and A–B for undirected; weights are non-negative unless a question says otherwise.
+
+\begin{enumerate}
+\item Use the slide-5 graph: A\ensuremath{\to}B, A\ensuremath{\to}C, C\ensuremath{\to}B, C\ensuremath{\to}D, D\ensuremath{\to}B, and E with no edges. Give the in-degree and out-degree of B and of C.
+\item Run BFS from 1 on the undirected edges 1–2, 1–3, 2–4, 3–4, 4–5, taking neighbours in the order listed. Give the order vertices leave the queue, distTo[5] and edgeTo[4].
+\item Run Dijkstra from S on the directed edges S\ensuremath{\to}A 4, S\ensuremath{\to}B 1, B\ensuremath{\to}A 2. Give the order in which vertices become known, and the final distTo and edgeTo of A.
+\item A directed graph has \textit{n} = 8 vertices and \textit{m} = 12 edges. How many cells does its adjacency matrix have, what is the list’s \textit{n} + \textit{m}, and which is smaller?
+\item On slide 31’s hexagon the weights are A–D, D–E, E–F, F–C all 1.0, A–B 100.0 and B–C 200.0. Which path does BFS from A report to C, what is its weight, and what is the weight of the cheapest path?
+\item Take the undirected edges A–B, A–C, A–D, B–D listed in that order. Give the visiting order of the recursive DFS from A and of the stack code of slide 18.
+\item On the slide-23 graph (edges A–B, A–C, B–D, C–D, C–E, neighbours in the order listed), what are distTo[E] and the path from A to E?
+\item In an adjacency list, vertex \textit{u} has 6 out-neighbours. What is the cost of checking an edge (\textit{u}, \textit{v}) there, and in the matrix? What does the matrix need to list all out-neighbours of \textit{u}?
+\item As on slide 37, distTo[D] = 7 after B was visited, distTo[C] = 3, and the edge (C, D) has weight 1. What happens when C’s edges are relaxed?
+\item The first recursive \texttt{connected} (without a visited set) runs on an undirected graph that contains the edge 0–1, and \textit{t} is not in the graph. What happens, and what changes with the visited set?
+\item In example 1, A, C and B are known. Give the current distTo of D, E and F. Is any of them final yet?
+\item Slide 33’s weights are 2.0, 1.0, 2.0, 1.0, 2.0. How many extra vertices does the reduction to an unweighted graph add (one fewer than each whole weight), and how many edges does the new graph have?
+\item An undirected graph has 7 edges and no self-loops. How many entries does its adjacency list hold, and how many 1s does its matrix hold?
+\item In example 2, what is edgeTo[F] at the end, and why is it not D?
+\item Run BFS from 1 on the undirected edges 1–2, 2–3, 4–5. What do distTo and edgeTo hold for 4 and 5, and what is the answer to s-t connectivity for \textit{s} = 1, \textit{t} = 5?
+\item The BFS code marks a vertex visited when it is appended. On the edges A–B, A–C, B–C from A, what would go wrong if it marked only when removing from the queue?
+\item Slide 60: a known vertex at distance 5 has edges of weight 3 to X and 6 to A, and A\ensuremath{\to}X has weight \ensuremath{-}5. Which of X and A is settled next, what distTo[X] results, and what is the true shortest distance to X?
+\item Why can the weights 1.5, 0.01 and π of slide 34 not be handled by adding dummy vertices?
+\item On slide 13’s tree, \texttt{visited.add(s)} runs before the loop over the children. Which tree traversal order is that?
+\item In example 2 the only edge written between A and B is B\ensuremath{\to}A of weight 2. Does Dijkstra from A reach B, and if so with what distance and path?
+\item Why might an implementation keep each vertex’s neighbours in a linked list rather than a hash table?
+\item The slide-22 function \texttt{bfs} builds \texttt{dist\_to} but ends with \texttt{return edge\_to}. How can a caller still get the distance to a vertex?
+\item Run Dijkstra from S on the directed edges S\ensuremath{\to}A 2, S\ensuremath{\to}B 7, A\ensuremath{\to}B 3, A\ensuremath{\to}C 8, B\ensuremath{\to}C 1, C\ensuremath{\to}D 2. Give the order known, the final distTo and the edgeTo of each vertex.
+\item Name the right tool: (a) does a path from \textit{s} to \textit{t} exist; (b) the path with fewest edges; (c) the least-weight path when all weights are non-negative; (d) the least-weight path when some weight is negative.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes per problem. Attempt all parts before revealing the worked answer.
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Problem 1 \ensuremath{\cdot} Store it, search it}
+
+\Needspace{10\baselineskip}
+A directed graph has the edges A\ensuremath{\to}B, A\ensuremath{\to}C, B\ensuremath{\to}D, C\ensuremath{\to}D, C\ensuremath{\to}E, E\ensuremath{\to}F and D\ensuremath{\to}F (neighbours taken in the order listed).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Give \textit{n}, \textit{m}, the number of matrix cells and the list’s \textit{n} + \textit{m}.
+\item Find the in-neighbours of D and say what each structure must look at to find them.
+\item Run BFS from A: give the order vertices leave the queue and every distTo.
+\item Give edgeTo[F] and the path from A to F.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Problem 2 \ensuremath{\cdot} Cheapest, not shortest}
+
+\Needspace{11\baselineskip}
+A directed weighted graph has the edges S\ensuremath{\to}A 1, S\ensuremath{\to}B 4, A\ensuremath{\to}B 2, A\ensuremath{\to}C 6, B\ensuremath{\to}C 3, C\ensuremath{\to}D 1 and B\ensuremath{\to}D 7.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Trace Dijkstra from S: the order vertices become known and the final distTo and edgeTo.
+\item Give the cheapest path to D and its weight.
+\item BFS from S, counting edges only, reaches D by which path? What is its weight and how does it compare?
+\item Add the edges S\ensuremath{\to}E 5 and E\ensuremath{\to}A \ensuremath{-}6. What does the algorithm report for A, and what is A’s true shortest distance?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{32\baselineskip}
+\section{Slips in the notes}
+
+\Needspace{32\baselineskip}
+Only items checked on the rendered slides (and by running the slide code or the pictured graph) are listed. Slide numbers are PDF page numbers; wherever a slide prints a number it is the same (slide 1 is the module cover).
+
+\Needspace{33\baselineskip}
+\begin{itemize}
+\item \textbf{Notation clash \ensuremath{\cdot} Slide 12.} The two possible DFS orders on the slide both start at 0, but its picture has no vertex 0: the start \textit{s} is labelled on vertex 1, and the edge between 4 and 5 that appears on slides 9, 10 and 14–17 is missing. Reading the orders on the slide-9 graph (with 0–1 and 4–5), the first one, 0, 1, 2, 5, 6, 9, 7, 8, 4, 3, is possible, but the second, 0, 1, 4, 3, 2, 5, 8, 6, 7, 9, is not: after the dead end 3 the search returns to 4, whose unvisited neighbour 5 must come before 2. It is a possible order only without the edge 4–5, as the slide-12 picture draws it. The guide uses the slide-9 graph.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 18.} “Just change the Queue to a Stack and it becomes DFS” holds for the idea, but the code marks a vertex visited when it is pushed, which does not always give a depth-first visiting order. On the edges A–B, A–C, A–D, B–D from A the stack code pops A, D, C, B. No recursive DFS gives that order: after A, D the unvisited neighbour B of D has to be tried before C. Recursion, or marking a vertex when it is popped, gives a true depth-first order. The lab shows both versions side by side.
+\item \textbf{Qualification \ensuremath{\cdot} Slide 22.} The function builds \texttt{dist\_to} but ends with \texttt{return edge\_to}, so the distances are lost to the caller, while slide 24 says you look the length up in \texttt{distTo}. The guide notes that \texttt{dist\_to} must be returned as well (or the length counted along the backpointers).
+\item \textbf{Error \ensuremath{\cdot} Slide 29.} The label for Nürnberger Str. reads “1.5 Miles” while the other roads are in km (0.4 km, 2.0 km), and the graph below uses the bare numbers 0.4, 1.5, 2.0 and 0.4. Read literally, 1.5 miles is about 2.4 km, longer than the 2.0 km of Kurt-Schumacher-Str., and the route the slide says to prefer would no longer be the shorter one. The guide reads all weights as the same unit, so the route through the Shop (1.5 + 0.4 = 1.9) beats the route through WvS (2.0 + 0.4 = 2.4).
+\item \textbf{Notation clash \ensuremath{\cdot} Slide 4.} “Parallel edges” are defined as two edges between the same vertices in a directed graph going in opposite directions. Many texts use the word for repeated edges with the same endpoints in the same direction, and call opposite edges antiparallel. The guide keeps the lecture’s wording and says so in §17.1.
+\item \textbf{Qualification \ensuremath{\cdot} Slides 58–59.} Slide 58 says “we’re about to add X to the known set”, but in the drawing A (6) is closer than X (8), so A would be added first. Slide 59 shows A already known and X at 7, which is where the sentence fits.
+\end{itemize}
+
+Slide 60 is not a slip: its tentative values are the set-up for the counterexample that slide 61 completes (X looks best at 8, but 6 is possible through A).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-check}
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can state the graph terms and read degrees and stored entries from a list of edges. (1, 13)
+\item $\mdlgwhtsquare$\  I can compare the costs of the matrix and the adjacency list for each operation. (4, 8, 21)
+\item $\mdlgwhtsquare$\  I can explain why connectivity needs a visited set and trace it. (10, 15)
+\item $\mdlgwhtsquare$\  I can trace recursive and stack DFS and name the tree orders. (6, 19)
+\item $\mdlgwhtsquare$\  I can trace BFS with a queue and say when a vertex is marked. (2, 16)
+\item $\mdlgwhtsquare$\  I can read distance and path from distTo and edgeTo. (7, 22)
+\item $\mdlgwhtsquare$\  I can show with numbers why BFS and the unit-edge reduction fail on weights. (5, 12, 18)
+\item $\mdlgwhtsquare$\  I can trace Dijkstra on a directed weighted graph. (3, 9, 23)
+\item $\mdlgwhtsquare$\  I can explain relaxing, ties, early stop and edge direction. (11, 14, 20)
+\item $\mdlgwhtsquare$\  I can state the invariant and find where a negative edge breaks it. (17)
+\item $\mdlgwhtsquare$\  I can choose between DFS, BFS and Dijkstra for a problem. (24)
+\item $\mdlgwhtsquare$\  I rebuilt the derivations from memory.
+\item $\mdlgwhtsquare$\  I solved both exam-style problems closed-book.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textit{V} is the set of vertices and \textit{E} the set of edges (pairs of vertices); in a directed edge the origin is the first vertex of the pair. \hfill{\small\color{FAUblue}§17.1}
+\item The adjacency matrix: find row \textit{u} and column \textit{v}. The list has to walk along \textit{u}’s entries. \hfill{\small\color{FAUblue}§17.1}
+\item On a graph with a cycle the search would keep returning to vertices it has already left and never stop. \hfill{\small\color{FAUblue}§17.2}
+\item A queue: the oldest discovered vertex is processed first. \hfill{\small\color{FAUblue}§17.2}
+\item BFS ranks paths by number of edges, not by the sum of the edge weights. \hfill{\small\color{FAUblue}§17.4}
+\item The closest unknown vertex; “known” vertices are those whose shortest distance is final. \hfill{\small\color{FAUblue}§17.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.1 Graphs and how to store them}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Row \textit{u} is the origin and column \textit{v} the destination; a 1 means the edge (\textit{u}, \textit{v}) exists. \hfill{\small\color{FAUblue}§17.1}
+\item Lists are keyed by origin, so every vertex’s list has to be searched: \textit{n} keys and \textit{m} entries. \hfill{\small\color{FAUblue}§17.1}
+\item They double, since each edge is stored in both directions; the matrix becomes symmetric. \hfill{\small\color{FAUblue}§17.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.2 Connectivity: visited sets, DFS and BFS}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item It re-enters vertices it has already left and recurses without end, as connected(1, 7) and connected(0, 7) call each other. \hfill{\small\color{FAUblue}§17.2}
+\item A queue for BFS and a stack for iterative DFS. \hfill{\small\color{FAUblue}§17.2}
+\item When it is discovered and appended, so it can never be enqueued twice. \hfill{\small\color{FAUblue}§17.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.3 Shortest paths without weights}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \texttt{distTo} of the new vertex is its discoverer’s distance plus 1 and \texttt{edgeTo} is the edge from the discoverer. \hfill{\small\color{FAUblue}§17.3}
+\item Look up \texttt{distTo[t]} for the length; follow \texttt{edgeTo} from \textit{t} back to the start and reverse it for the path. \hfill{\small\color{FAUblue}§17.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.4 Weighted paths and why BFS fails}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item It processes vertices by number of edges, ignores the weights, and the first path to C has only two edges. \hfill{\small\color{FAUblue}§17.4}
+\item A reduction transforms a problem you cannot solve into one you can and transforms the answer back; a fractional weight is no whole number of vertices, and a weight like 899999 needs far too many new vertices. \hfill{\small\color{FAUblue}§17.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.5 Dijkstra’s algorithm}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item It settles the closest unknown vertex, adds it to \texttt{known}, and relaxes its edges to unknown vertices. \hfill{\small\color{FAUblue}§17.5}
+\item G becomes known at 8 and the edge G\ensuremath{\to}E of weight 3 gives 11, which beats 12 through C. \hfill{\small\color{FAUblue}§17.5}
+\item A vertex can be settled before a later, negative edge reveals a shorter path to it, so the invariant fails. \hfill{\small\color{FAUblue}§17.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item An edge check is one lookup, the running times are close when \textit{m} is near \textit{n}\textsuperscript{2}, and the constant factors can be much better for a matrix; the wasted cells then hardly matter.
+\item Without it the search can return to vertices it has already left, so on any graph with a cycle (including a single undirected edge) it never stops.
+\item The queue finishes every layer before starting the next, so the first time a vertex is discovered it comes from a vertex as close to the start as possible; no later path can be shorter.
+\item For connectivity alone either traversal works, since only a traversal is needed. DFS does not give fewest edges: it can reach a vertex by a long route before it tries the short one.
+\item Edge count no longer ranks paths once weights differ, so the next vertex has to be the closest by total weight so far, not the oldest in a queue.
+\item Settling relies on no later vertex being able to lower an already settled distance. A negative edge reached later can do exactly that, but the settled vertex is never revisited.
+\item When a vertex is known its distance cannot change, because every vertex still unknown is at least as far away and weights are not negative; so its shortest path is already final.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item B has in-degree 3 (from A, C and D) and out-degree 0. C has in-degree 1 (from A) and out-degree 2 (to B and D). \hfill{\small\color{FAUblue}§17.1}
+\item Queue 1; remove 1: discover 2, 3; remove 2: discover 4 (edgeTo[4] = 2); remove 3: 4 is already visited; remove 4: discover 5. Order 1, 2, 3, 4, 5; distTo[4] = 2, so distTo[5] = 3; edgeTo[4] = 2. \hfill{\small\color{FAUblue}§17.2} \hfill{\small\color{FAUblue}§17.3}
+\item Settle S (0): A = 4, B = 1. Settle B (1): A = 1 + 2 = 3 \ensuremath{<} 4, so A improves. Settle A (3). Order S, B, A; distTo[A] = 3 and edgeTo[A] = B. \hfill{\small\color{FAUblue}§17.5}
+\item The matrix has \textit{n}\textsuperscript{2} = 64 cells whatever \textit{m} is; the list measure is 8 + 12 = 20. The list is smaller because the graph is sparse (12 of 64 possible edges). \hfill{\small\color{FAUblue}§17.1}
+\item BFS reports A \ensuremath{\to} B \ensuremath{\to} C (2 edges) with weight 100 + 200 = 300. The cheapest path is A \ensuremath{\to} D \ensuremath{\to} E \ensuremath{\to} F \ensuremath{\to} C with weight 1 + 1 + 1 + 1 = 4. \hfill{\small\color{FAUblue}§17.4}
+\item Recursive: A, then B, then B’s unvisited neighbour D, back to A for C: A, B, D, C. Stack code: A pushes B, C, D, so D pops first, then C, then B: A, D, C, B. \hfill{\small\color{FAUblue}§17.2}
+\item A discovers B and C; C discovers E when it is removed. distTo[E] = 2, edgeTo[E] = C, so the path is A \ensuremath{\to} C \ensuremath{\to} E. \hfill{\small\color{FAUblue}§17.3}
+\item List: O(deg(\textit{u})) = O(6), by walking \textit{u}’s list. Matrix: O(1). Listing all out-neighbours in the matrix scans a row, O(\textit{n}). \hfill{\small\color{FAUblue}§17.1}
+\item newDist = 3 + 1 = 4, and 4 \ensuremath{<} 7, so distTo[D] becomes 4 and edgeTo[D] becomes C. \hfill{\small\color{FAUblue}§17.5}
+\item Without it connected(0, \textit{t}) calls connected(1, \textit{t}), which calls connected(0, \textit{t}) again, forever. With \texttt{visited} each of 0 and 1 is entered once and the call returns False. \hfill{\small\color{FAUblue}§17.2}
+\item D = 4, E = 12 (via C) and F = 4 (via B). None is known yet. D and F will stay at 4, but E will drop to 11 when G is settled, so a number is only final once the vertex is known. \hfill{\small\color{FAUblue}§17.5}
+\item Each weight-2 edge needs 1 extra vertex, so 3 extra vertices; each of those edges becomes 2 unit edges and the weight-1 edges stay single: 3 \ensuremath{\times} 2 + 2 \ensuremath{\times} 1 = 8 edges. \hfill{\small\color{FAUblue}§17.4}
+\item Each edge is stored in both directions: 14 list entries, and 14 ones in a symmetric matrix. \hfill{\small\color{FAUblue}§17.1}
+\item edgeTo[F] = C. D first offered F 1 + 6 = 7, but C (distance 2) offers 2 + 2 = 4, which relaxes F to 4 via C. \hfill{\small\color{FAUblue}§17.5}
+\item BFS never reaches 4 or 5, so they have no entries; the answer is False, since 5 is in a different connected piece of the graph. \hfill{\small\color{FAUblue}§17.3} \hfill{\small\color{FAUblue}§17.2}
+\item Removing A appends B and C. Removing B then finds C still unmarked and appends it a second time, so C would sit in the queue twice. Marking at discovery enqueues each vertex once. \hfill{\small\color{FAUblue}§17.2}
+\item X = 5 + 3 = 8 and A = 5 + 6 = 11, so X is settled first, with distTo[X] = 8. Through A the path costs 5 + 6 \ensuremath{-} 5 = 6, so the true shortest distance is 6. \hfill{\small\color{FAUblue}§17.5}
+\item An edge of weight \textit{w} would need \textit{w} \ensuremath{-} 1 extra vertices, a whole number; fractional and irrational weights give no whole count. \hfill{\small\color{FAUblue}§17.4}
+\item Pre-order: the node is processed before its children. In-order would process it between its children, post-order after them. \hfill{\small\color{FAUblue}§17.2}
+\item Yes, through other edges: A\ensuremath{\to}D (1), D\ensuremath{\to}E (1), E\ensuremath{\to}B (1). distTo[B] = 3, path A \ensuremath{\to} D \ensuremath{\to} E \ensuremath{\to} B. The arrow B\ensuremath{\to}A cannot be walked from A to B. \hfill{\small\color{FAUblue}§17.5}
+\item A hash table might still hit its worst case, a linked list has no such case, and graph algorithms often only iterate over all neighbours, so the list can give the better guarantee. \hfill{\small\color{FAUblue}§17.1}
+\item \texttt{dist\_to} is a local variable and is lost. Either return it too, or count the backpointers: follow \texttt{edge\_to} from the target to the start and count the edges. \hfill{\small\color{FAUblue}§17.3}
+\item Settle S: A = 2, B = 7. Settle A (2): B = 5, C = 10. Settle B (5): C = 6. Settle C (6): D = 8. Settle D. Order S, A, B, C, D; distances 0, 2, 5, 6, 8; edgeTo: A ← S, B ← A, C ← B, D ← C. \hfill{\small\color{FAUblue}§17.5}
+\item (a) BFS or DFS with a visited set, checking for \textit{t}. (b) BFS with distTo and edgeTo. (c) Dijkstra’s algorithm. (d) Dijkstra is not guaranteed to work; it may run and give a wrong answer. \hfill{\small\color{FAUblue}§17.4} \hfill{\small\color{FAUblue}§17.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \textit{n} = 6 and \textit{m} = 7. The matrix has 6 \ensuremath{\times} 6 = 36 cells; the list measure is 6 + 7 = 13. \hfill{\small\color{FAUblue}§17.1}
+\item The in-neighbours of D are B and C (the edges B\ensuremath{\to}D and C\ensuremath{\to}D). The matrix scans the 6 cells of column D; the list must visit all 6 keys and 7 entries, 13 places. \hfill{\small\color{FAUblue}§17.1}
+\item Queue A. Remove A: discover B, C. Remove B: discover D. Remove C: D is visited; discover E. Remove D: discover F. Remove E: F is visited. Order A, B, C, D, E, F; distTo A 0, B 1, C 1, D 2, E 2, F 3. \hfill{\small\color{FAUblue}§17.2} \hfill{\small\color{FAUblue}§17.3}
+\item F is first discovered when D is removed, so edgeTo[F] = D. Following backpointers from F: D, B, A. Path A \ensuremath{\to} B \ensuremath{\to} D \ensuremath{\to} F, 3 edges. \hfill{\small\color{FAUblue}§17.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Settle S (0): A = 1, B = 4. Settle A (1): B = 3, C = 7. Settle B (3): C = 6, D = 10. Settle C (6): D = 7. Settle D (7). Order S, A, B, C, D; distTo 0, 1, 3, 6, 7; edgeTo A ← S, B ← A, C ← B, D ← C. \hfill{\small\color{FAUblue}§17.5}
+\item S \ensuremath{\to} A \ensuremath{\to} B \ensuremath{\to} C \ensuremath{\to} D with weight 1 + 2 + 3 + 1 = 7. \hfill{\small\color{FAUblue}§17.5}
+\item BFS reaches D at distance 2 through B: S \ensuremath{\to} B \ensuremath{\to} D with weight 4 + 7 = 11, which is more than 7. BFS counts edges, so the 2-edge path wins over the 4-edge one that is cheaper. \hfill{\small\color{FAUblue}§17.3} \hfill{\small\color{FAUblue}§17.4}
+\item S is settled, then A (1), B (3) and then E (5). The edge E\ensuremath{\to}A leads to the known vertex A, so it is never relaxed: the algorithm reports distTo[A] = 1. The path S \ensuremath{\to} E \ensuremath{\to} A costs 5 \ensuremath{-} 6 = \ensuremath{-}1, so the true distance is \ensuremath{-}1 (and B, C and D are also too large, 3, 6 and 7 against 1, 4 and 5). \hfill{\small\color{FAUblue}§17.5} \hfill{\small\color{FAUblue}§17.4}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on “Graphs and graph algorithms and Dijkstra” (24 June 2024), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
