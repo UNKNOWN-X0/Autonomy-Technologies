@@ -1,0 +1,1375 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 17a}
+\fancyhead[R]{\small\sffamily Graph Algorithms Advanced}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Graph Algorithms Advanced}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 17a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large Lecture 17a goes beyond BFS, DFS and Dijkstra: why negative weights break a greedy rule, Bellman–Ford, currency arbitrage as a negative cycle, ordering a dependency graph, minimum spanning trees, and network flow with its cut theorem and two applications. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Start from memory}
+
+\Needspace{13\baselineskip}
+Answer these before reading; a wrong guess still helps you notice what to look for.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why can a later negative edge invalidate a distance that Dijkstra has already settled?
+\item How many full passes over the edges does basic Bellman–Ford make, and why that many?
+\item If every exchange edge gets the weight \ensuremath{-}ln(rate), what sign does a profitable currency cycle have?
+\item What must be true of a directed graph before it can have a topological order?
+\item How does Prim’s next choice differ from Kruskal’s?
+\item What does the capacity of a cut add up, and which edges does it leave out?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{How to use this guide}
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§17.0–17.7 once, working the slide examples in §17.1 and §17.3 and the traces in §17.2, §17.4, §17.5 and §17.6 with a pencil. Read the slips list last.
+\item \textbf{Day 1:} cover the answers and attempt practice 1–8 from memory, then play the Bellman–Ford and arbitrage experiments in the lab.
+\item \textbf{Day 3:} attempt practice 9–16, then the topological-sorting and spanning-tree experiments; rebuild Kahn’s algorithm and the Prim and Kruskal steps on blank paper.
+\item \textbf{About day 7:} attempt practice 17–24, then the max-flow and matching experiments with capacities of your own.
+\item \textbf{About day 14:} attempt the three exam problems against the clock, about 20 minutes each.
+\item \textbf{Before the exam:} redo every practice problem you missed, then recite each algorithm’s precondition and cost.
+\end{enumerate}
+
+\Needspace{11\baselineskip}
+\textbf{When stuck:} name the problem (shortest path, order, cheapest tree or most flow), the graph assumptions (directed or not, weights negative or not, cycles or not) and the algorithm’s current state, then ask what condition makes the next step safe.
+
+The lecture slides are numbered 1–110 and the printed slide number equals the PDF page. This guide covers slides 3–109 in eight sections (17.0 context, 17.1 negative weights, 17.2 Bellman–Ford, 17.3 arbitrage, 17.4 topological sorting, 17.5 Prim and Kruskal, 17.6 max-flow min-cut, 17.7 applications); slide 1 is the title, slides 2, 12, 24, 39, 56, 71, 86 and 96 repeat the agenda, and slide 110 is the closing page. Examples marked \emph{my example} are mine, not the slides’; they are there to give you numbers to check against.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{10\baselineskip}
+\textbf{Measured}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Representation cost} \hfill{\small\color{FAUblue}§17.0}
+
+\Needspace{4\baselineskip}
+list O(\textit{V} + \textit{E}) \ensuremath{\cdot} matrix O(\textit{V}\textsuperscript{2})
+
+Rests on: a graph is vertices plus edges, and each storage choice keeps them differently.
+\item \Needspace{4\baselineskip}
+\textbf{Repeated relaxation} \hfill{\small\color{FAUblue}§17.2}
+
+\Needspace{4\baselineskip}
+|\textit{V}| \ensuremath{-} 1 passes \ensuremath{\cdot} O(|\textit{V}||\textit{E}|)
+
+Rests on: relaxing every edge once lets correct distances grow by one more edge.
+\item \Needspace{4\baselineskip}
+\textbf{Network bottleneck} \hfill{\small\color{FAUblue}§17.6}
+
+\Needspace{4\baselineskip}
+maximum flow = minimum cut capacity
+
+Rests on: every s–t flow must cross every cut, and cut capacity counts only S-to-T edges.
+\end{itemize}
+
+\Needspace{13\baselineskip}
+\textbf{Defined}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Greedy choice property} \hfill{\small\color{FAUblue}§17.1}
+
+\Needspace{4\baselineskip}
+\textit{d}[\textit{v}] \ensuremath{\geq} \textit{d}[\textit{u}] for every unsettled \textit{v}
+
+Rests on: extending a path can only keep or raise its cost, which needs non-negative weights.
+\item \Needspace{4\baselineskip}
+\textbf{Edge relaxation} \hfill{\small\color{FAUblue}§17.2}
+
+\Needspace{4\baselineskip}
+\textit{d}[\textit{u}] + \textit{w} \ensuremath{<} \textit{d}[\textit{v}] \ensuremath{\Rightarrow} \textit{d}[\textit{v}] = \textit{d}[\textit{u}] + \textit{w}
+
+Rests on: a distance estimate may be lowered at any time, so no vertex is final early.
+\item \Needspace{4\baselineskip}
+\textbf{Topological order} \hfill{\small\color{FAUblue}§17.4}
+
+\Needspace{4\baselineskip}
+edge \textit{u} \ensuremath{\to} \textit{v} \ensuremath{\Rightarrow} \textit{u} before \textit{v}
+
+Rests on: a directed graph with no cycle, so the constraints never contradict each other.
+\item \Needspace{4\baselineskip}
+\textbf{Feasible flow} \hfill{\small\color{FAUblue}§17.6}
+
+\Needspace{5\baselineskip}
+0 \ensuremath{\leq} \textit{f}(\textit{u}, \textit{v}) \ensuremath{\leq} \textit{c}(\textit{u}, \textit{v}), conservation inside
+
+Rests on: every edge has a capacity and every vertex between s and t passes on all it receives.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Derived}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Arbitrage cycle} \hfill{\small\color{FAUblue}§17.3}
+
+\Needspace{4\baselineskip}
+\ensuremath{\textstyle\prod} \textit{R}\textsubscript{\textit{i}} \ensuremath{>} 1 \ensuremath{\Leftrightarrow} \ensuremath{\textstyle\sum} (\ensuremath{-}ln \textit{R}\textsubscript{\textit{i}}) \ensuremath{<} 0
+
+Rests on: the logarithm turns a product into a sum, and Bellman–Ford finds negative cycles.
+\item \Needspace{4\baselineskip}
+\textbf{Minimum spanning tree} \hfill{\small\color{FAUblue}§17.5}
+
+\Needspace{4\baselineskip}
+|\textit{V}| \ensuremath{-} 1 edges, least total weight
+
+Rests on: an undirected weighted graph and a greedy rule that never closes a cycle.
+\item \Needspace{4\baselineskip}
+\textbf{Reductions to flow} \hfill{\small\color{FAUblue}§17.7}
+
+\Needspace{5\baselineskip}
+matching size = value of a unit-capacity flow
+
+Rests on: the max-flow min-cut theorem, once a problem’s constraints are written as capacities.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Least total weight, all weights \ensuremath{\geq} 0? & Dijkstra (Lecture 17); the greedy choice property holds \\
+Least total weight with a negative edge, or a negative cycle to detect? & Bellman–Ford: |\textit{V}| \ensuremath{-} 1 passes plus one more scan \\
+Is there a trading loop that returns more than you put in? & Weights \ensuremath{-}ln(rate), then a negative-cycle test \\
+Can these tasks be ordered so every prerequisite comes first? & Kahn’s algorithm or DFS finishing order, on a DAG \\
+Connect every vertex as cheaply as possible? & Prim or Kruskal on a weighted undirected graph \\
+Largest amount that can travel from a source to a sink? & Augmenting paths; the residual graph then gives a minimum cut \\
+Assign each of one group to a different member of another? & Unit-capacity flow network (bipartite matching) \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{17.0 Context and objectives}
+
+\Needspace{9\baselineskip}
+Lecture 17a assumes Lecture 17’s graph vocabulary, BFS, DFS and Dijkstra, and the next sections reuse its cost vocabulary, so this block fixes what is assumed (slides 3–11).
+
+\Needspace{16\baselineskip}
+\begin{plainbox}\textbf{In plain words:} This lecture is the second graph lecture. It takes the first one’s toolbox (graphs, BFS, DFS, Dijkstra, a priority queue and a hash map) and asks what to do when edges can be negative, when a problem is really about ordering, or when the question is how much can flow through a network. Every algorithm comes with a price, so you will keep asking how long it takes and how much memory it needs.\end{plainbox}
+
+\begin{equationcard}{Graph and storage costs}
+\[ \begin{gathered} {G}\, =\, ({V},\, {E}),\, {E}\, ⊆\, {V}\, \times \, {V} \\ \text{adjacency}\, \text{list}\, \mathrm{O}({V}\, +\, {E})\, \cdot \, \text{adjacency}\, \text{matrix}\, \mathrm{O}({V}^{2})\, \cdot \, \text{edge}\, \text{list}\, \mathrm{O}({E})\, \text{space} \end{gathered} \]
+{\small \emph{Read it as: “a graph is a set of vertices V and a set of edges E, each edge a pair of vertices; the list stores each vertex and each edge once, the matrix has a cell for every pair, the edge list stores only the edges”.}\par  The slides’ costs are for space (slides 6–7). Slide 6 lists the types directed or undirected, weighted or unweighted, simple or multigraph, connected or disconnected, and the properties path, cycle, degree and connectivity.}
+\end{equationcard}
+
+\begin{equationcard}{Costs of the structures the lecture relies on}
+\[ \begin{gathered} \text{priority}\, \text{queue}\, \mathrm{O}(\log \, {n})\, \text{per}\, \text{operation}\, \cdot \, \text{hash}\, \text{map}\, \mathrm{O}(1)\, \text{on}\, \text{average}\, \cdot \, \text{disjoint}\, \text{set}\, \text{nearly}\, \mathrm{O}(1)\, \text{with}\, \text{path}\, \text{compression}\, \cdot \, \text{dynamic}\, \text{array}\, \mathrm{O}(1)\, \text{amortised}\, \text{append} \end{gathered} \]
+{\small Slide 7. These are the building blocks for Dijkstra and Prim (priority queue), lookups by name (hash map), Kruskal’s cycle test (disjoint set, §17.5) and growing result lists (dynamic array).}
+\end{equationcard}
+
+\begin{equationcard}{Breadth-first search}
+\[ \begin{gathered} \text{time}\, \mathrm{O}({V}\, +\, {E})\, \cdot \, \text{space}\, \mathrm{O}({V}) \end{gathered} \]
+{\small The review code of slide 11 marks a vertex when it is dequeued and extends the queue with unvisited neighbours; the costs are the ones Lecture 17 derived.}
+\end{equationcard}
+
+\Needspace{17\baselineskip}
+The stated audience is a student with mathematical maturity, who understands big-O notation and knows the core data structures (slide 3). The prerequisite algorithms are BFS, DFS and basic Dijkstra, with priority queues and hash maps as the structures (slide 3). The outcomes (slide 4) are to master advanced shortest-path algorithms, understand heuristic-search optimisation, implement network-flow solutions, analyse complexity and apply the theory to real problems, motivated by social-network analysis, GPS, network routing and resource allocation. The mathematical background (slide 5) is set theory (\ensuremath{\cup}, \ensuremath{\cap}, \ensuremath{\subseteq}), the notation \textit{G} = (\textit{V}, \textit{E}), functions \textit{f} : \textit{V} \ensuremath{\to} \ensuremath{\mathbb{R}}, logic (\ensuremath{\forall}, \ensuremath{\exists}, \ensuremath{\Rightarrow}), big-O, space and time complexity, and amortised analysis.
+
+\Needspace{18\baselineskip}
+Slide 8 adds the trade-offs to keep in mind: memory use against speed, pre-computation against query time, and cache efficiency. Slide 9 groups the real uses as social networks (friend recommendation, community detection, influence), transportation (GPS routing, traffic optimisation, transit planning) and computer networks (flow optimisation, load balancing, resource allocation). Slide 10 lists how the course is assessed: written proofs, complexity analysis and algorithm design; programming assignments, implementation challenges and optimisation tasks; project work with a real problem, an implementation and a performance analysis.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} which storage is smaller? (my example; slide 7 gives only the formulas)}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Take \textit{V} = 1,000 vertices and \textit{E} = 3,000 edges. The adjacency list costs \textit{V} + \textit{E} = 4,000 entries; the matrix has \textit{V}\textsuperscript{2} = 1,000,000 cells, 250 times as many.
+\item Now take a dense graph with \textit{E} = 400,000. The list costs 401,000 and the matrix still 1,000,000, only about 2.5 times as many: the matrix stops being wasteful when \textit{E} comes close to \textit{V}\textsuperscript{2}.
+\item Sanity check: an edge list for the sparse graph stores just \textit{E} = 3,000 entries, fewer than either, but finding the neighbours of one vertex then means scanning all of them.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} “O(\textit{V} + \textit{E}) space” is a count of stored entries in the list. It says nothing about how long a search takes; BFS is O(\textit{V} + \textit{E}) in time as well, but for a different reason.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} a hash map “O(1)” is an average case (slide 7), not a worst-case guarantee, and the disjoint set’s “nearly O(1)” needs path compression.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.0}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Name the five prerequisites listed on slide 3.
+\item Give the three storage bounds of slide 7 for adjacency list, adjacency matrix and edge list.
+\item Which structure from slide 7 is “nearly O(1) with path compression”?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.0 Context and objectives” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{17.1 Greedy approaches on negative weights}
+
+\Needspace{8\baselineskip}
+Dijkstra (Lecture 17) is greedy, and this block shows exactly which assumption makes its early decisions safe and why a negative edge removes it (slides 13–23).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Dijkstra looks at the closest unsettled vertex and says “nothing can beat this”. That is true when every step you take only adds cost. With a negative edge a step can give cost back, so a vertex that looked settled can still be reached more cheaply through a route that is not yet explored.\end{plainbox}
+
+\begin{equationcard}{The greedy choice property}
+\[ \begin{gathered} \text{extending}\, \mathrm{a}\, \text{path}\, \text{never}\, \text{lowers}\, \text{its}\, \text{cost},\, \text{so}\, {d}[{v}]\, \geq \, {d}[{u}]\, \text{for}\, \text{every}\, \text{unsettled}\, {v} \end{gathered} \]
+{\small \emph{Read it as: “once u is the closest unsettled vertex, every unsettled vertex is at least as far, so d[u] is final”.}\par  Slide 14. It needs every edge weight to be non-negative.}
+\end{equationcard}
+
+\begin{equationcard}{Adding a constant to every edge}
+\[ \begin{gathered} {w}_{\text{new}}\, =\, {w}\, +\, {k}{C} \end{gathered} \]
+{\small \emph{Read it as: “a path with k edges and total weight w, after C is added to every edge, weighs w plus k times C”.}\par  Slide 18. The addition penalises paths with more edges more heavily, so the cheapest path can change.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{The failure on slides 15 and 16}
+
+\Needspace{14\baselineskip}
+Slide 15 imagines two paths: \textit{P}\textsubscript{1} with cost 5 and \textit{P}\textsubscript{2} with current cost 8. If \textit{P}\textsubscript{2} meets an edge of weight \ensuremath{-}4 it drops to 4, better than \textit{P}\textsubscript{1}, but Dijkstra would already have finalised \textit{P}\textsubscript{1}. Slide 16 makes it concrete with directed edges A \ensuremath{\to} B (5), A \ensuremath{\to} C (6) and C \ensuremath{\to} B (\ensuremath{-}3): the direct route to B costs 5, the route A \ensuremath{\to} C \ensuremath{\to} B costs 6 + (\ensuremath{-}3) = 3.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} Dijkstra on the slide-16 graph}
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Step} & \textbf{Settle (distance)} & \textbf{What changes} \\ \midrule
+0 & A (0) & B = 5 and C = 6 \\
+1 & B (5) & B has no outgoing edge; nothing changes \\
+2 & C (6) & the edge C \ensuremath{\to} B would give 6 \ensuremath{-} 3 = 3, but B is already settled, so Dijkstra never tries it \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Dijkstra reports \textit{d}[B] = 5.
+\item The route A \ensuremath{\to} C \ensuremath{\to} B costs 6 + (\ensuremath{-}3) = 3, so the true distance is 3, below what was reported.
+\item Check against Bellman–Ford (§17.2): scanning A \ensuremath{\to} B, A \ensuremath{\to} C and then C \ensuremath{\to} B in the first pass gives B = 5, C = 6 and then B = 3.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Adding a constant does not repair it}
+
+\Needspace{16\baselineskip}
+A tempting repair is to add a big constant to every edge so that all weights become positive. Slide 17 shows why it fails: \textit{P}\textsubscript{1} has 2 edges and total weight 4, \textit{P}\textsubscript{2} has 5 edges and total weight 3, and adding \textit{C} = 10 turns them into 4 + 2 \ensuremath{\cdot} 10 = 24 and 3 + 5 \ensuremath{\cdot} 10 = 53. The cheaper path became the dearer one. Slide 18 gives the reason, \textit{w}\textsubscript{new} = \textit{w} + \textit{k}\textit{C}: the two paths change by different amounts when their edge counts differ.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} how big must the constant be? (slides 17–18 with my arithmetic)}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The cheaper path \textit{P}\textsubscript{2} stays cheaper while 3 + 5\textit{C} is below 4 + 2\textit{C}, that is while 3\textit{C} is below 1, so for \textit{C} below {\small\ensuremath{\dfrac{1}{3}}}.
+\item For \textit{C} = 0 the totals are 3 and 4; for \textit{C} = {\small\ensuremath{\dfrac{1}{4}}} they are 4.25 and 4.5, so \textit{P}\textsubscript{2} still wins; at \textit{C} = {\small\ensuremath{\dfrac{1}{3}}} they tie at {\small\ensuremath{\dfrac{14}{3}}}.
+\item For every \textit{C} above {\small\ensuremath{\dfrac{1}{3}}} the order is reversed, so slide 17’s \textit{C} = 10 (24 against 53) is far past the point where the shortest path changes.
+\item Sanity check: two paths with the same number of edges \textit{k} both gain \textit{k}\textit{C}, so their order never changes, which is why the transformation fails only because the edge counts differ.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{What slides 19–23 conclude}
+
+\Needspace{14\baselineskip}
+With negative edges optimal substructure still holds, because the subpaths of a shortest path are shortest paths, but the greedy choice property fails, so vertices cannot be finalised early (slide 19). An algorithm for negative weights must therefore delay finalisation, allow multiple visits, consider paths with more edges, handle improvements through negative edges, and balance thorough exploration against efficiency (slide 20). Slide 21 notes that these limits apply to any greedy approach, not just Dijkstra’s, and slide 22 introduces Bellman–Ford as the answer: multiple passes through all edges, costs allowed to decrease at any time, no vertex finalised until all possibilities are considered, and a negative-cycle test, at the price of O(|\textit{V}||\textit{E}|) time. Slide 23 sums up and points ahead to Bellman–Ford and dynamic programming.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} “Dijkstra fails with negative edges” means it is not guaranteed to be correct. On the graph S \ensuremath{\to} A (1), A \ensuremath{\to} B (\ensuremath{-}1), B \ensuremath{\to} C (2), Dijkstra still gives the right distances (my check), because no negative edge hides behind a vertex it has already settled.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} adding a constant keeps the order of two paths only when they have the same number of edges, because then both change by the same \textit{k}\textit{C}. It is not a general transformation.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.1}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item State the greedy choice property that Dijkstra relies on.
+\item On slide 16’s graph, what does Dijkstra report for B, and what is the true distance?
+\item With slide 17’s paths of 2 edges (weight 4) and 5 edges (weight 3), why does adding 10 to every edge reverse their order?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.1 Greedy approaches on negative weights” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{17.2 The Bellman–Ford algorithm}
+
+\Needspace{9\baselineskip}
+Since a negative edge can improve an old estimate at any time, Bellman–Ford never finalises a vertex early; it keeps relaxing every edge for enough passes that all shortest paths are covered (slides 25–38).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Give every vertex a “best price found so far”, with 0 at the start and \ensuremath{\infty} elsewhere. Walk through all the edges: if travelling to an edge’s start and then crossing it beats the price at its end, lower that price. Do whole walks again and again, because a good price found late may have to travel on along a longer route.\end{plainbox}
+
+\begin{equationcard}{Edge relaxation}
+\[ \begin{gathered} \text{if}\, {d}[{v}]\, >\, {d}[{u}]\, +\, {w}({u},\, {v})\, \text{then}\, {d}[{v}]\, =\, {d}[{u}]\, +\, {w}({u},\, {v}) \end{gathered} \]
+{\small \emph{Read it as: “if reaching v through u is cheaper than the best known way to v, take it”.}\par  Slide 26. Start with \textit{d}[source] = 0, every other distance \ensuremath{\infty}, and a predecessor array that records \textit{u} whenever \textit{d}[\textit{v}] improves.}
+\end{equationcard}
+
+\begin{equationcard}{Passes and cost}
+\[ \begin{gathered} \text{repeat}\, |{V}|\, -\, 1\, \text{times}:\, \text{relax}\, \text{every}\, \text{edge} \\ \text{time}\, \mathrm{O}(|{V}||{E}|)\, \cdot \, \text{space}\, \mathrm{O}(|{V}|) \end{gathered} \]
+{\small Slides 27 and 33: |\textit{V}| \ensuremath{-} 1 passes of |\textit{E}| relaxations of O(1) each; the distance array and predecessor array take O(|\textit{V}|) each.}
+\end{equationcard}
+
+\begin{equationcard}{Why |V| \ensuremath{-} 1 passes are enough}
+\[ \begin{gathered} \text{after}\, {i}\, \text{passes}\, \text{every}\, \text{shortest}\, \text{path}\, \text{with}\, \text{at}\, \text{most}\, {i}\, \text{edges}\, \text{is}\, \text{correct} \end{gathered} \]
+{\small \emph{Read it as: “each pass adds one more edge to the paths that are known to be right”.}\par  Slide 32: induction on \textit{i}, base case \textit{i} = 0 where only the source is correct. A simple path has at most |\textit{V}| \ensuremath{-} 1 edges, and more edges would repeat a vertex and so contain a cycle.}
+\end{equationcard}
+
+\begin{equationcard}{Negative-cycle test}
+\[ \begin{gathered} \text{one}\, \text{more}\, \text{scan}:\, \text{if}\, \text{any}\, {d}[{u}]\, +\, {w}\, <\, {d}[{v}],\, \mathrm{a}\, \text{negative}\, \text{cycle}\, \text{is}\, \text{reachable} \end{gathered} \]
+{\small Slides 30–31. A negative cycle has total weight below 0. If one is reachable from the source, shortest paths do not exist, because going round again always lowers the cost.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{The algorithm and its code}
+
+\Needspace{14\baselineskip}
+Slide 27 gives the steps: initialise (source 0, others \ensuremath{\infty}, a predecessor array for path reconstruction), then repeat |\textit{V}| \ensuremath{-} 1 times: for every edge (\textit{u}, \textit{v}), relax it and update the predecessor when the path improves. The code of slide 29 loops \texttt{for u in graph} and then over \texttt{graph[u].items()}, so the edges are scanned vertex by vertex in dictionary order; that order matters for how many passes actually change something. Slide 31’s \texttt{detect\_negative\_cycle} runs the algorithm and then scans every edge once more, returning \texttt{True} if one still improves.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} one relaxation (slide 28)}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The picture shows \textit{d}[u] = 5, an edge of weight \textit{w} = 2 from u to v, and \textit{d}[v] = \ensuremath{\infty}.
+\item The candidate cost is 5 + 2 = 7, and 7 \ensuremath{<} \ensuremath{\infty} is true, so \textit{d}[v] becomes 7 (marked “New Best”) and u is stored as its predecessor.
+\item Sanity check: had \textit{d}[v] been 6, the test 7 \ensuremath{<} 6 would fail and nothing would change.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} Bellman–Ford on the slide-16 graph}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Vertices A, B, C; edges A \ensuremath{\to} B (5), A \ensuremath{\to} C (6), C \ensuremath{\to} B (\ensuremath{-}3). Source A: \textit{d} = (A 0, B \ensuremath{\infty}, C \ensuremath{\infty}). |\textit{V}| \ensuremath{-} 1 = 2 passes.
+\item Pass 1, scanning A’s edges, then B’s (none), then C’s: A \ensuremath{\to} B gives B = 5; A \ensuremath{\to} C gives C = 6; C \ensuremath{\to} B gives 6 \ensuremath{-} 3 = 3 \ensuremath{<} 5, so B = 3 with predecessor C.
+\item Pass 2 changes nothing (it is also the last allowed pass), and the extra scan finds no improvement, so there is no negative cycle.
+\item Result: A 0, B 3, C 6; the path to B is A \ensuremath{\to} C \ensuremath{\to} B. This is what Dijkstra missed in §17.1.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} passes on a graph with a negative edge (my example)}
+Directed edges, typed in this order: S \ensuremath{\to} A (4), S \ensuremath{\to} B (5), A \ensuremath{\to} C (2), B \ensuremath{\to} A (\ensuremath{-}3), B \ensuremath{\to} C (6), C \ensuremath{\to} D (\ensuremath{-}1). Source S, so the vertices are scanned in the order S, A, B, C, D and each vertex’s edges in the order typed.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Pass} & \textbf{Relaxations that change something} & \textbf{d: S, A, B, C, D after the pass} \\ \midrule
+start & none & 0, \ensuremath{\infty}, \ensuremath{\infty}, \ensuremath{\infty}, \ensuremath{\infty} \\
+1 & A = 4; B = 5; C = 6 (through A); A = 2 (through B, since 5 \ensuremath{-} 3 \ensuremath{<} 4); D = 5 & 0, 2, 5, 6, 5 \\
+2 & C = 4 (through the improved A); D = 3 & 0, 2, 5, 4, 3 \\
+3 & none & 0, 2, 5, 4, 3 \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The loop may run |\textit{V}| \ensuremath{-} 1 = 4 passes; pass 3 changes nothing, so slide 35’s early exit stops there.
+\item Shortest distances: A 2, B 5, C 4, D 3. The path to D is S \ensuremath{\to} B \ensuremath{\to} A \ensuremath{\to} C \ensuremath{\to} D: 5 \ensuremath{-} 3 + 2 \ensuremath{-} 1 = 3.
+\item Dijkstra’s rule (settle the closest, never reopen) reports A 4, C 6 and D 5, wrong for A, C and D, because the \ensuremath{-}3 edge B \ensuremath{\to} A is only seen after A was settled.
+\item Check: the only three routes from S to D cost 5 (S, A, C, D), 10 (S, B, C, D) and 3 (S, B, A, C, D), so 3 is the minimum.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a reachable negative cycle (my example)}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Edges S \ensuremath{\to} A (1), A \ensuremath{\to} B (\ensuremath{-}2), B \ensuremath{\to} C (1), C \ensuremath{\to} A (\ensuremath{-}1), source S. The cycle A \ensuremath{\to} B \ensuremath{\to} C \ensuremath{\to} A weighs \ensuremath{-}2 + 1 \ensuremath{-} 1 = \ensuremath{-}2, below zero.
+\item After pass 1 the distances for A, B, C are \ensuremath{-}1, \ensuremath{-}1, 0; after pass 2 they are \ensuremath{-}3, \ensuremath{-}3, \ensuremath{-}2; after pass 3 (the last allowed, |\textit{V}| \ensuremath{-} 1 = 3) they are \ensuremath{-}5, \ensuremath{-}5, \ensuremath{-}4.
+\item Extra scan: A \ensuremath{\to} B would give \ensuremath{-}5 \ensuremath{-} 2 = \ensuremath{-}7 \ensuremath{<} \ensuremath{-}5, so an edge still improves and a negative cycle is reachable from S. Every pass lowered the numbers by 2, the cycle’s weight.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{Comparison and practical points}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{} & \textbf{Bellman–Ford} & \textbf{Dijkstra} \\ \midrule
+Time (slide 34) & O(|\textit{V}||\textit{E}|) & O(|\textit{E}| log |\textit{V}|) \\
+Edges & negative edges allowed & non-negative only \\
+Use it when & there are negative weights, negative cycles must be detected, or a simpler implementation is wanted & all weights are non-negative, performance matters, or memory is tight \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{15\baselineskip}
+Slide 35 adds early termination: stop the passes as soon as one pass relaxes nothing. Slide 36 lists uses: distance-vector routing, BGP path selection and delay optimisation in networks; arbitrage detection, trading opportunities and risk assessment in finance; and project scheduling, cost minimisation and resource distribution. Slide 37 warns about infinite loops with negative cycles, overflow with large weights and path-reconstruction errors, and recommends always implementing cycle detection, using suitable numeric types, keeping the predecessor array correct, validating the input graph and handling disconnected components. The code of slide 29 cannot loop forever, because it runs exactly |\textit{V}| \ensuremath{-} 1 passes; the infinite-loop warning applies to a version that repeats until nothing changes. Slide 38 summarises the strengths (negative weights, cycle detection, simplicity, guaranteed correctness) and limits (slower than Dijkstra, may process unnecessary edges).
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} a negative cycle must be reachable from the source for this source-based test to see it. A negative cycle elsewhere in the graph leaves every distance from the source correct.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a single negative edge is not a negative cycle: S \ensuremath{\to} A (1), A \ensuremath{\to} B (\ensuremath{-}1), B \ensuremath{\to} C (2) is fine. Only a closed route with total weight below 0 breaks shortest paths.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.2}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What does one relaxation of edge (u, v) do, and when does it do nothing?
+\item Why are |V| \ensuremath{-} 1 passes enough when no negative cycle is reachable?
+\item How does the extra scan reveal a negative cycle, and what must be true of the cycle?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.2 The Bellman–Ford algorithm” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{17.3 Currency arbitrage}
+
+\Needspace{9\baselineskip}
+Exchange rates multiply along a trade sequence while Bellman–Ford adds weights, and a logarithm is the bridge between the two (slides 40–55).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Picture currencies as dots and each exchange rate as an arrow. Trading a unit round a loop of arrows multiplies it by every rate on the way. The loop is a free profit if you end with more than you began. Taking logarithms turns “multiply and compare with 1” into “add and compare with 0”, and finding a loop whose total is below 0 is exactly what Bellman–Ford can do.\end{plainbox}
+
+\begin{equationcard}{A profitable trade sequence}
+\[ \begin{gathered} {R}_{1}\, \times \, {R}_{2}\, \times \, …\, \times \, {R}_{{k}}\, >\, 1 \end{gathered} \]
+{\small \emph{Read it as: “the rates multiply to more than one”.}\par  Slide 41. \textit{R}\textsubscript{\textit{i}} is one exchange rate. For a trade sequence that is not a cycle the product is just the conversion rate, for example 0.85 \ensuremath{\times} 1.10 = 0.935.}
+\end{equationcard}
+
+\begin{equationcard}{The logarithmic transform}
+\[ \begin{gathered} \log \, {R}_{1}\, +\, \log \, {R}_{2}\, +\, …\, +\, \log \, {R}_{{k}}\, >\, 0 \\ (-\log \, {R}_{1})\, +\, (-\log \, {R}_{2})\, +\, …\, +\, (-\log \, {R}_{{k}})\, <\, 0 \end{gathered} \]
+{\small \emph{Read it as: “taking logs makes a product above 1 a sum above 0, and negating every term makes it a sum below 0, a negative cycle”.}\par  Slide 43. The edge weight is \ensuremath{-}log(rate), so a cycle of negative total weight is an arbitrage. The base of the logarithm does not change the sign; the code of slide 44 uses \texttt{math.log}, the natural logarithm ln, and so does the lab.}
+\end{equationcard}
+
+\begin{equationcard}{Costs}
+\[ \begin{gathered} \text{time}\, \mathrm{O}({V}{E})\, \cdot \, \text{space}\, \mathrm{O}({E}\, +\, {V}) \end{gathered} \]
+{\small Slide 49: graph construction O(\textit{E}), Bellman–Ford O(\textit{V}\textit{E}), path extraction O(\textit{V}); storage is O(\textit{E}) for the edge list plus O(\textit{V}) for the distance and parent arrays.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{The model and its code}
+
+\Needspace{17\baselineskip}
+Slide 40 says the idea: exchange rates form a weighted directed graph, the challenge is to find sequences of trades that yield profit, and the trick is to turn multiplicative weights into additive ones with logarithms and then run a modified Bellman–Ford. Slide 44 builds the graph with edge weights \ensuremath{-}log(rate); slide 45’s \texttt{find\_arbitrage} initialises \texttt{dist[0] = 0}, relaxes all edges \texttt{V-1} times and then reports \texttt{True} if one more scan still improves a distance; slides 46–47’s \texttt{get\_arbitrage\_path} also stores a parent for each vertex and, after finding an improvable edge, walks back through the parents until a vertex repeats.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the three-currency cycle (slide 42)}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The picture shows USD \ensuremath{\to} EUR with factor 0.95, EUR \ensuremath{\to} GBP with 0.90 and GBP \ensuremath{\to} USD with 1.20, starting with \$1.00 and ending with \$1.026.
+\item Multiply: 0.95 \ensuremath{\times} 0.90 = 0.855, and 0.855 \ensuremath{\times} 1.20 = 1.026, which exceeds 1, a gain of 2.6 per cent before any costs.
+\item The weights \ensuremath{-}ln(rate) are 0.0513, 0.1054 and \ensuremath{-}0.1823, and their sum is \ensuremath{-}0.0257: negative, as the product above 1 predicts (e\textsuperscript{0.0257} \ensuremath{\approx} 1.026).
+\item Check: ln 1.026 \ensuremath{\approx} 0.0257, the same size as the sum with the opposite sign.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide-48 usage example is not profitable}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Slide 48 enters five rates: USD \ensuremath{\to} EUR 0.85, EUR \ensuremath{\to} GBP 0.88, GBP \ensuremath{\to} CHF 1.21, CHF \ensuremath{\to} CAD 1.35 and CAD \ensuremath{\to} USD 0.75, a cycle through five currencies.
+\item The product is 0.85 \ensuremath{\times} 0.88 = 0.748; \ensuremath{\times} 1.21 = 0.90508; \ensuremath{\times} 1.35 = 1.221858; \ensuremath{\times} 0.75 = 0.9163935. That is below 1: a unit comes back as about 0.916, a loss of about 8.4 per cent.
+\item The sum of the five weights \ensuremath{-}ln(rate) is +0.0873, positive, so there is no negative cycle and \texttt{find\_arbitrage} returns \texttt{False}.
+\item Check: the two large rates (1.21 and 1.35) do not make up for the three below 1, so the loop loses money.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a fee removes the profit (slide 50 applied to slide 42, my numbers)}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Slide 50 says transaction fees reduce the profit and the edge weight becomes \ensuremath{-}log(rate \ensuremath{-} fee). Take a fee of 0.01 on every trade.
+\item The rates become 0.94, 0.89 and 1.19, and 0.94 \ensuremath{\times} 0.89 = 0.8366; \ensuremath{\times} 1.19 = 0.995554, just below 1.
+\item So the 2.6 per cent margin was smaller than the cost of three trades; the cycle is no longer a negative cycle.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a cycle the code cannot see (my example)}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Rates X \ensuremath{\to} A 1.0, B \ensuremath{\to} C 0.95 and C \ensuremath{\to} B 1.2. The cycle B \ensuremath{\to} C \ensuremath{\to} B has product 0.95 \ensuremath{\times} 1.2 = 1.14, an arbitrage.
+\item Slide 45 runs Bellman–Ford from \texttt{dist[0]}, here X. No edge leads from X to B or C, so their distances stay \ensuremath{\infty} and no edge ever improves: the function returns \texttt{False}.
+\item Starting from B instead finds it. This is why slide 54 suggests considering several starting currencies, and why the slide-45 comment “Start from any vertex” is only right when every currency can be reached from that vertex.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Practical points on slides 50–55}
+
+\Needspace{15\baselineskip}
+Slide 50 names transaction costs, time sensitivity (rates change quickly, so real-time data and fast execution are needed) and market depth (limited volume at quoted rates, and large trades move markets). Slide 51 recommends \texttt{Decimal} for exact arithmetic, care with overflow in logarithms and an epsilon tolerance for negative cycles, and slide 52 recommends validating rates (above 0), checking for missing currency pairs and handling disconnected currency graphs. Slide 53 lists performance ideas (early termination, tracking the vertices that were updated, parallel processing by splitting pairs or using the GPU, an adjacency matrix for dense graphs, compressing currency identifiers) and slide 54 extensions (multiple starting currencies, highest-profit cycles, time-dependent rates with temporal graph algorithms, volatility and risk-adjusted arbitrage). Slide 55 sums up: the approach applies to other problems with multiplicative constraints, cyclic relationships and opportunity detection.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} the sum must use \ensuremath{-}log, not log. With plain log a profitable cycle has a positive sum and Bellman–Ford, which looks for negative cycles, misses it.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} a cycle with product exactly 1 (rates 2 and 0.5, for instance) is break-even and has sum exactly 0. Floating-point rounding can make it look slightly negative, which is why slide 51 asks for an epsilon tolerance; the lab uses 10\textsuperscript{\ensuremath{-}9}.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} having some rates above 1 proves nothing: the slide-48 cycle has two rates above 1 and still loses money. Only the whole product decides.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.3}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Why does the profit test use \ensuremath{-}log(rate) instead of the rate itself?
+\item What do the slide-42 rates 0.95, 0.90 and 1.20 give as a product, and what sign has the sum of \ensuremath{-}ln(rate)?
+\item Name two real-world limits slide 50 puts on an apparent arbitrage.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.3 Currency arbitrage” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{17.4 Topological sorting}
+
+\Needspace{7\baselineskip}
+Many problems are about doing things in an order that respects prerequisites, and that order exists exactly when the dependencies never loop back (slides 57–70).
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An arrow from u to v says “u must happen before v”, like getting dressed before going out. A topological order is a single list of everything that obeys every arrow. If the arrows form a loop, every task in it waits for another one in it, and no list can exist.\end{plainbox}
+
+\begin{equationcard}{Topological order}
+\[ \begin{gathered} \text{for}\, \text{every}\, \text{directed}\, \text{edge}\, {u}\, \to \, {v},\, {u}\, \text{comes}\, \text{before}\, {v}\, \text{in}\, \text{the}\, \text{list} \end{gathered} \]
+{\small \emph{Read it as: “each prerequisite appears earlier than the thing that depends on it”.}\par  Slide 57. The graph must be directed and acyclic (a DAG). Every DAG has at least one order and may have several (slide 58).}
+\end{equationcard}
+
+\begin{equationcard}{Costs of the two methods}
+\[ \begin{gathered} \text{time}\, \mathrm{O}({V}\, +\, {E})\, \cdot \, \text{space}\, \mathrm{O}({V}) \end{gathered} \]
+{\small Slides 61 and 65, for Kahn’s algorithm (in-degree counts, queue and result are O(\textit{V}) each) and for DFS (recursion stack, visited and in-progress sets and result are O(\textit{V}) each).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Kahn’s algorithm (slides 59–61)}
+
+Keep the in-degree (number of incoming edges) of every vertex. Put every vertex of in-degree 0 into a queue. While the queue is not empty: take a vertex, append it to the result, and subtract 1 from the in-degree of each of its out-neighbours, queueing a neighbour whose count reaches 0. At the end, if the result has fewer vertices than the graph, the rest belong to cycles or depend on them (slide 60: \texttt{return None}). Slide 61 breaks the cost into computing the in-degrees (O(\textit{V} + \textit{E})), handling each vertex once (O(\textit{V})) and each edge once (O(\textit{E})).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{The DFS approach (slides 62–65)}
+
+\Needspace{14\baselineskip}
+A vertex is appended to the result only after all its descendants are done, so the finishing order lists dependents before their prerequisites, and reversing it gives a topological order. Each vertex is in one of three states: unvisited, in progress (on the DFS stack) or completed. Meeting an in-progress vertex again means a cycle (slide 63 returns \texttt{False} and then \texttt{None} for the whole sort).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} why a cycle has no order (slide 58)}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The cycle a \ensuremath{\to} b \ensuremath{\to} c \ensuremath{\to} a asks for a before b, b before c and c before a.
+\item Following the constraints round gives a before a, which is impossible, so no order exists.
+\item Kahn’s algorithm sees it as a count: every vertex of the cycle keeps an incoming edge from another vertex of the cycle, so none ever reaches in-degree 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} Kahn on a small DAG, then DFS on the same DAG (my example)}
+Edges A \ensuremath{\to} B, A \ensuremath{\to} C, B \ensuremath{\to} D, C \ensuremath{\to} D, typed in that order, so the vertices are met as A, B, C, D.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Step} & \textbf{Queue before} & \textbf{Remove} & \textbf{In-degrees change} & \textbf{Result so far} \\ \midrule
+start & A (in-degrees A 0, B 1, C 1, D 2) & – & – & – \\
+1 & A & A & B 0 (queued), C 0 (queued) & A \\
+2 & B, C & B & D 1 & A, B \\
+3 & C & C & D 0 (queued) & A, B, C \\
+4 & D & D & none & A, B, C, D \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Kahn returns A, B, C, D: 4 of 4 vertices, so there is no cycle.
+\item DFS visits A, then its first neighbour B, then D, and finishes D, then B; it goes on to C (D is done), finishes C and finally A. The finishing order is D, B, C, A and the reverse is A, C, B, D.
+\item Both are valid, and they differ: B and C have no dependency between them, so either may come first. There are exactly two valid orders here.
+\item Check: in A, C, B, D every edge points forward (A before B and C, B and C before D).
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} Kahn stops on a cycle (slide 58’s cycle with an entry and an exit, my example)}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Edges s \ensuremath{\to} a, a \ensuremath{\to} b, b \ensuremath{\to} c, c \ensuremath{\to} a, c \ensuremath{\to} t. In-degrees: s 0, a 2, b 1, c 1, t 1.
+\item The queue starts with s alone. Removing s lowers a to 1, not 0, so nothing new is queued and the queue is empty.
+\item The result is just s, 1 vertex of 5, so Kahn reports a cycle; a, b, c and t were never removed (t waits behind the cycle).
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Choosing and using it (slides 66–70)}
+
+\Needspace{16\baselineskip}
+Slide 66 lists Kahn’s strengths as intuitive cycle detection, no recursion stack and a natural level-by-level processing, and its drawbacks as explicit in-degree tracking and more bookkeeping; DFS is an elegant, simple recursive solution that suits deep dependency chains, but costs recursion-stack overhead and detects cycles less intuitively. Slide 67 gives uses (build systems such as Make and Maven; course prerequisites and learning paths; task scheduling, resource allocation and critical-path analysis) and slide 68 practice points: adjacency lists over matrices, hash maps for sparse graphs, in-degrees stored separately for Kahn, validating that the graph is not empty and has no unexpected cycles, handling disconnected components, sets for O(1) lookup, a preallocated result array when the size is known, and possibly parallel processing. Slide 69 lists the edge cases (empty graph, single vertex, disconnected components, several valid orders, nearly cyclic graphs) and slide 70 gives the advice to start with Kahn’s algorithm unless recursion is specifically needed.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the in-degree you test is the \emph{current} one, after the edges from already removed vertices have been deleted, not the original count.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the DFS list is built in finishing order, which is the reverse of an order. Reading it as it stands puts prerequisites last.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a directed graph with one cycle is not a DAG even if all its other vertices could be ordered; a single back edge makes the whole sort impossible.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.4}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What does Kahn’s algorithm do to an out-neighbour’s in-degree when it removes a vertex, and when is the neighbour queued?
+\item How can you tell from Kahn’s output that the graph has a cycle?
+\item In the DFS method, what does meeting an in-progress vertex mean, and why is the finishing list reversed?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.4 Topological sorting” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{17.5 Prim’s and Kruskal’s algorithms}
+
+\Needspace{9\baselineskip}
+When the goal is to connect every vertex as cheaply as possible, two greedy algorithms build a minimum spanning tree, one growing a tree from a vertex and one sorting the edges (slides 72–85).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Imagine laying cable between towns so that every town is connected, using the least total cable. You never need a loop, because a loop wastes a cable. \textbf{Prim} starts at one town and keeps adding the cheapest cable that reaches a town not yet connected. \textbf{Kruskal} lists all cables from cheapest to dearest and buys each one unless its two towns are already connected.\end{plainbox}
+
+\begin{equationcard}{Minimum spanning tree (MST)}
+\[ \begin{gathered} \mathrm{a}\, \text{set}\, \text{of}\, \text{edges}\, \text{of}\, \mathrm{a}\, \text{weighted}\, \text{undirected}\, \text{graph}\, \text{that}\, \text{connects}\, \text{every}\, \text{vertex},\, \text{has}\, \text{minimum}\, \text{total}\, \text{weight}\, \text{and}\, \text{contains}\, \text{no}\, \text{cycle} \\ |{E}_{\text{MST}}|\, =\, |{V}|\, -\, 1 \end{gathered} \]
+{\small \emph{Read it as: “a tree on V vertices always has exactly V minus one edges”.}\par  Slide 72 gives the three properties; the edge count is my remark: fewer edges would leave a vertex unconnected, more would close a cycle. It holds when the graph is connected.}
+\end{equationcard}
+
+\begin{equationcard}{Time and space}
+\[ \begin{gathered} \text{Prim}\, (\text{binary}\, \text{heap})\, \mathrm{O}({E}\, \log \, {V})\, \cdot \, \text{Kruskal}\, \mathrm{O}({E}\, \log \, {E})\, \cdot \, \text{both}\, \mathrm{O}({V}\, +\, {E})\, \text{space} \end{gathered} \]
+{\small Slides 78–79. Prim: extract-min O(log \textit{V}) per vertex plus decrease-key O(log \textit{V}) per edge gives O(\textit{V} log \textit{V} + \textit{E} log \textit{V}) = O(\textit{E} log \textit{V}). Kruskal: sorting O(\textit{E} log \textit{E}) plus Union-Find O(\textit{E}α(\textit{V})), where α is the nearly constant inverse Ackermann function and the sort dominates.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{27\baselineskip}
+\subsection{The two algorithms}
+
+\Needspace{24\baselineskip}
+Both are greedy (slide 72). \textbf{Prim} is vertex-centric (slide 73): start with any vertex as the tree, keep a priority queue of the edges that cross from the tree to unvisited vertices (the cut), repeatedly take the cheapest that reaches a new vertex and add that vertex and edge. The code of slide 74 keeps tuples (weight, vertex, parent) in a heap, skips a popped vertex that is already visited, and records (parent, vertex, weight) otherwise. \textbf{Kruskal} is edge-centric (slides 75–77): sort all edges by weight, go from lightest to heaviest and add an edge if it does not create a cycle, using Union-Find to keep the connected components. The code of slides 76–77 gives each vertex a parent and a rank, uses path compression in \texttt{find} and union by rank, and accepts an edge exactly when \texttt{union} returns \texttt{True}.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} Prim and Kruskal on one graph (my example)}
+Undirected edges A–B 4, A–C 2, B–C 1, B–D 5, C–D 8, C–E 10, D–E 2. Five vertices, so the tree needs 4 edges.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Prim from A: step} & \textbf{Edges leaving the tree} & \textbf{Take} \\ \midrule
+1 & A–B 4, A–C 2 & A–C (2); tree \{A, C\} \\
+2 & A–B 4, B–C 1, C–D 8, C–E 10 & B–C (1); tree \{A, B, C\} \\
+3 & B–D 5, C–D 8, C–E 10 (A–B is now inside the tree) & B–D (5); tree \{A, B, C, D\} \\
+4 & C–E 10, D–E 2 & D–E (2); all five vertices \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Kruskal: sorted edge} & \textbf{Components before} & \textbf{Decision} \\ \midrule
+B–C 1 & B and C apart & accept \\
+A–C 2 & A alone, C with B & accept \\
+D–E 2 & D and E apart & accept \\
+A–B 4 & A, B, C already together & reject (would close a cycle) \\
+B–D 5 & \{A, B, C\} and \{D, E\} & accept; now 4 edges, the tree is complete \\
+C–D 8, C–E 10 & everything connected & reject \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Both trees contain A–C, B–C, B–D and D–E, with total weight 2 + 1 + 5 + 2 = 10, the same for both and equal to Kruskal’s 1 + 2 + 2 + 5.
+\item Prim added D–E last, though it is among the cheapest edges: at step 1 it did not touch the tree, so it could not be taken (see the near miss).
+\item Sanity check: 4 edges for 5 vertices, no cycle, and every vertex reachable.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} equal weights (my example)}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item A triangle A–B, B–C, A–C, all of weight 1. Any two edges form a spanning tree of weight 2.
+\item With the tie rules of the code, Prim from A (its heap compares weight, then vertex position) takes A–B and A–C; Kruskal (a stable sort keeps the typed order) takes A–B and B–C.
+\item The trees differ, the total weight is 2 for both. A different tie rule would change the edges but never the total.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Which one, and what else slides 80–85 say}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{} & \textbf{Prim} & \textbf{Kruskal} \\ \midrule
+Style (slide 72) & vertex-centric, grows one tree & edge-centric, joins components \\
+Key structure & priority queue (min-heap) & Union-Find (disjoint set) \\
+Time (slide 78) & O(\textit{E} log \textit{V}) & O(\textit{E} log \textit{E}) \\
+Fits (slide 80) & dense graphs, \textit{E} \ensuremath{\approx} \textit{V}\textsuperscript{2}; better locality; easier to modify for incremental updates & sparse graphs, \textit{E} \ensuremath{\ll} \textit{V}\textsuperscript{2}; simpler; natural for distributed work; good when edges are already sorted \\
+Input form (slide 82) & adjacency list; can use lazy updates & an edge list is enough; sorting is the bottleneck \\
+Speed-ups (slide 83) & Fibonacci heap O(\textit{E} + \textit{V} log \textit{V}), lazy updates, adjacency matrix for dense graphs & path compression, partial sorting, parallel edge sorting \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{13\baselineskip}
+Slide 81 compares the two for dense graphs (\textit{E} \ensuremath{\approx} \textit{V}\textsuperscript{2}): Prim O(\textit{V}\textsuperscript{2} log \textit{V}), Kruskal O(\textit{V}\textsuperscript{2} log \textit{V}\textsuperscript{2}) = O(\textit{V}\textsuperscript{2} log \textit{V}), and names Prim the winner because of better constants; for sparse graphs (\textit{E} \ensuremath{\approx} \textit{V}) both are O(\textit{V} log \textit{V}) and Kruskal wins by being simpler. So the asymptotic orders agree in both cases, and the choice is about constants and convenience. That log \textit{E} and log \textit{V} are the same order follows from \textit{E} \ensuremath{\leq} \textit{V}\textsuperscript{2}, so log \textit{E} \ensuremath{\leq} 2 log \textit{V} (my remark). Slide 85 recommends implementing and timing both, trying other graph representations, and handling disconnected graphs, negative edge weights and parallel edges, and mentions explaining why both are optimal and modifying them for a maximum spanning tree. Both only compare weights, so negative weights need no special treatment (my remark); a disconnected graph has no spanning tree, only a spanning forest.
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Kruskal does not accept every edge in order; an edge whose two ends are already in one component is skipped.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Prim’s “cheapest edge” means the cheapest edge \emph{crossing the cut} of the tree, not the cheapest edge of the whole graph.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} after A–C and B–C the cheapest unused edge is D–E (2), but it touches neither A, B nor C, so Prim must take B–D (5) first; A–B (4) is cheaper than B–D but both ends are in the tree.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.5}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which data structure does Kruskal use to decide whether an edge would close a cycle?
+\item Which edge may Prim take next?
+\item How many edges does a minimum spanning tree of a connected graph with 9 vertices have?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.5 Prim’s and Kruskal’s algorithms” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\section{17.6 The max-flow min-cut theorem}
+
+\Needspace{9\baselineskip}
+Shortest paths and spanning trees ask about cost; a flow network asks how much can be moved at once through links of limited capacity, and cuts give the matching upper bound (slides 87–95).
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Think of pipes. Each pipe carries at most its capacity. Water enters at the source s, leaves at the sink t, and at every junction in between what flows in equals what flows out. However you cut the network into a side with s and a side with t, all the water has to cross the cut, so the pipes that cross it limit the total. The surprise is that the best cut is exactly as small as the best flow is large.\end{plainbox}
+
+\begin{equationcard}{Feasible flow}
+\[ \begin{gathered} 0\, \leq \, {f}({u},\, {v})\, \leq \, {c}({u},\, {v})\, \text{for}\, \text{every}\, \text{edge} \\ \sum_{{u}\in {V}} \, {f}({u},\, {v})\, =\, \sum_{{w}\in {V}} \, {f}({v},\, {w})\, \text{for}\, \text{every}\, \text{vertex}\, {v}\, \text{other}\, \text{than}\, {s}\, \text{and}\, {t} \end{gathered} \]
+{\small \emph{Read it as: “flow on an edge is never negative and never above its capacity, and each vertex between s and t sends out exactly what it receives”.}\par  Slide 88 (capacity constraint and flow conservation). Slide 87 adds that the network is a directed graph with a source s, a sink t and capacities \textit{c}(\textit{u}, \textit{v}) \ensuremath{\geq} 0.}
+\end{equationcard}
+
+\begin{equationcard}{Cut capacity and the theorem}
+\[ \begin{gathered} {capacity}({S},\, {T})\, =\, \sum_{{u}\in {S}} \, \sum_{{v}\in {T}} \, {c}({u},\, {v}) \\ \text{maximum}\, \text{flow}\, \text{value}\, =\, \text{minimum}\, \text{cut}\, \text{capacity} \end{gathered} \]
+{\small \emph{Read it as: “add up the capacities of the edges that run from S to T; the most you can send equals the smallest such total over all cuts”.}\par  Slides 87–89. A cut splits \textit{V} into \textit{S} and \textit{T} with \textit{s} \ensuremath{\in} \textit{S}, \textit{t} \ensuremath{\in} \textit{T}, \textit{S} \ensuremath{\cup} \textit{T} = \textit{V} and \textit{S} \ensuremath{\cap} \textit{T} = \ensuremath{\emptyset}. No flow can exceed any cut capacity, and the bound is achievable.}
+\end{equationcard}
+
+\begin{equationcard}{Augmenting step and residual capacity}
+\[ \begin{gathered} \text{push}\, {c}_{{f}}\, =\, \text{min}\, \text{of}\, \text{the}\, \text{residual}\, \text{capacities}\, \text{along}\, \text{an}\, {s}–{t}\, \text{path}\, {p} \end{gathered} \]
+{\small Slide 92 (Ford–Fulkerson): while an augmenting path exists in the residual graph, add the path’s bottleneck to the flow on every forward edge and subtract it from the reverse edge. The residual capacity of an edge is what is still unused; a reverse edge lets the algorithm undo earlier flow.}
+\end{equationcard}
+
+\begin{equationcard}{Costs (slide 94)}
+\[ \begin{gathered} \text{Ford}–\text{Fulkerson}\, \text{with}\, \text{integer}\, \text{capacities}\, \mathrm{O}({E}{f})\, \cdot \, \text{unit}\, \text{capacities}\, \mathrm{O}({E}{V})\, \cdot \, \text{Edmonds}–\text{Karp}\, \mathrm{O}({V}{E}^{2})\, \cdot \, \text{push}-\text{relabel}\, \mathrm{O}({V}^{2}{E})\, \cdot \, \text{space}\, \mathrm{O}({V}\, +\, {E}) \end{gathered} \]
+{\small Here \textit{f} is the value of the maximum flow, so O(\textit{E}\textit{f}) is large when the capacities are large.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{26\baselineskip}
+\subsection{Finding the flow and the cut}
+
+\Needspace{23\baselineskip}
+Slide 92 starts from zero flow and repeats: find an augmenting path, take its smallest residual capacity, add it along the path. When no augmenting path is left, the flow is maximum. Slide 93 then finds a minimum cut by reachability: \textit{S} is the set of vertices reachable from \textit{s} in the residual graph, and \textit{T} is the rest. Then \textit{s} \ensuremath{\in} \textit{S}, \textit{t} \ensuremath{\in} \textit{T}, no augmenting path exists, and the cut capacity equals the flow value. Slide 91 lists the properties of cuts: every cut separates \textit{s} from \textit{t}, a flow must cross every cut, the flow value across any cut is constant (the net flow, in my reading), only forward edges count, capacity is independent of the flow, it upper-bounds the flow value, and a minimum cut may not be unique. Slide 90’s water picture says the narrowest cross-section limits the flow.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a maximum flow and its cut (my example)}
+Capacities: s \ensuremath{\to} a 3, s \ensuremath{\to} b 2, a \ensuremath{\to} b 1, a \ensuremath{\to} t 2, b \ensuremath{\to} t 3. The path of fewest edges is found first each time.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Augmenting path} & \textbf{Bottleneck} & \textbf{Flow so far} \\ \midrule
+s \ensuremath{\to} a \ensuremath{\to} t & min(3, 2) = 2 & 2 \\
+s \ensuremath{\to} b \ensuremath{\to} t & min(2, 3) = 2 & 4 \\
+s \ensuremath{\to} a \ensuremath{\to} b \ensuremath{\to} t & min(1 left on s \ensuremath{\to} a, 1, 1 left on b \ensuremath{\to} t) = 1 & 5 \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Now s \ensuremath{\to} a carries 3 of 3 and s \ensuremath{\to} b carries 2 of 2, so no augmenting path leaves s. The vertices reachable from s in the residual graph are just S = \{s\}, and T = \{a, b, t\}.
+\item The edges from S to T are s \ensuremath{\to} a (3) and s \ensuremath{\to} b (2): cut capacity 5, equal to the flow, so the flow is maximum and S = \{s\} is a minimum cut.
+\item Other cuts, same network: S = \{s, a\} gives s \ensuremath{\to} b 2 + a \ensuremath{\to} b 1 + a \ensuremath{\to} t 2 = 5; S = \{s, a, b\} gives a \ensuremath{\to} t 2 + b \ensuremath{\to} t 3 = 5; S = \{s, b\} gives s \ensuremath{\to} a 3 + b \ensuremath{\to} t 3 = 6, because the edge a \ensuremath{\to} b runs from T back to S and does not count. A minimum cut need not be unique (slide 91).
+\item Check conservation at a: inflow 3, outflow 2 + 1 = 3; at b: inflow 2 + 1 = 3, outflow 3.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a bottleneck (my example)}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item A chain s \ensuremath{\to} a (10), a \ensuremath{\to} b (1), b \ensuremath{\to} t (10).
+\item Every unit must cross a \ensuremath{\to} b, so the flow is at most 1, and one augmenting path of bottleneck 1 reaches it.
+\item The residual graph then reaches a but not b, so S = \{s, a\} and the only edge crossing to T is a \ensuremath{\to} b with capacity 1 = the flow.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} cut capacity adds only the edges that run from S to T. An edge from T to S crossing the same cut is ignored (slide 91: only forward edges count).\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} the flow value is not the sum of all capacities or the capacity of one path; it is limited by the narrowest cut.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a partition that puts s and t on the same side is not an s–t cut and gives no bound.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.6}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which vertices are excluded from flow conservation, and why?
+\item After the maximum flow is found, how is the source side S of a minimum cut obtained?
+\item Which edges does the capacity of a cut (S, T) count?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.6 The max-flow min-cut theorem” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{17.7 Applications of max flow}
+
+\Needspace{7\baselineskip}
+The theorem pays off when a problem that does not look like flow can be written as a network whose maximum flow or minimum cut answers it (slides 97–109).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A reduction is a translation. You rewrite the question as vertices, edges and capacities so that “the biggest possible flow” or “the cheapest cut” is the answer you want. The capacities carry the rules of the original problem, and the flow algorithm does the rest.\end{plainbox}
+
+\begin{equationcard}{Bipartite matching as a flow network}
+\[ \begin{gathered} \text{source}\, \to \, \text{each}\, {u}\, \text{in}\, {U}\, (\text{capacity}\, 1)\, \cdot \, \text{each}\, \text{allowed}\, \text{pair}\, {u}\, \to \, {v}\, (\text{capacity}\, 1)\, \cdot \, \text{each}\, {v}\, \text{in}\, {V}\, \to \, \text{sink}\, (\text{capacity}\, 1) \end{gathered} \]
+{\small \emph{Read it as: “each vertex on either side can take part in at most one pair, so every edge carries 0 or 1 unit”.}\par  Slides 98–100. A matching is a set of edges of a bipartite graph in which no two share a vertex; U and V are disjoint and edges join U to V only. The value of a maximum flow equals the size of a maximum matching (slide 99).}
+\end{equationcard}
+
+\begin{equationcard}{Image segmentation capacities}
+\[ \begin{gathered} {c}({p},\, {q})\, \propto \, \exp \left(-\dfrac{({I}_{{p}}\, -\, {I}_{{q}})^{2}}{2{σ}^{2}}\right) \end{gathered} \]
+{\small \emph{Read it as: “the link between neighbouring pixels p and q is strong when their brightness is close and weak when it differs a lot”.}\par  Slide 104. \textit{I}\textsubscript{\textit{p}} is the intensity of pixel \textit{p}. T-link capacities come from how likely a pixel is foreground or background, or from user-given seeds.}
+\end{equationcard}
+
+\begin{equationcard}{Graph size and cost (slides 106–107)}
+\[ \begin{gathered} \text{nodes}\, \mathrm{O}({W}{H}),\, \text{edges}\, \mathrm{O}({W}{H})\, \text{for}\, \mathrm{a}\, {W}\, \times \, {H}\, \text{image};\, \text{push}-\text{relabel}\, \mathrm{O}({V}^{2}{E})\, =\, \mathrm{O}(({W}{H})^{3}) \end{gathered} \]
+{\small Matching with Ford–Fulkerson is O(\textit{V}\textit{E}) (slide 107). These are upper bounds for the algorithm named; the slide notes that special max-flow algorithms for grid graphs and parallel implementations exist.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\subsection{Bipartite matching (slides 98–101)}
+
+\Needspace{19\baselineskip}
+The task is to find the largest possible set of valid pairs. The reduction adds a source connected to every vertex of U with capacity 1, keeps the original U-to-V edges with capacity 1 and connects every vertex of V to a sink with capacity 1 (slide 99); the code of slide 100 builds exactly these three groups of edges. Slide 101 frames an example: three students, three projects, edges for preferences, and the maximum matching ensures each student gets at most one project, each project goes to at most one student and the number of pairs is as large as possible. The slide gives no preference list, so the numbers below are mine.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} students and projects (slide 101’s setting, my preferences)}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item S1 likes A and B, S2 likes A, S3 likes B and C. The network has 3 + 5 + 3 = 11 edges, all of capacity 1.
+\item Fewest-edge paths come first: s \ensuremath{\to} S1 \ensuremath{\to} A \ensuremath{\to} t (pair S1–A), then s \ensuremath{\to} S3 \ensuremath{\to} B \ensuremath{\to} t (pair S3–B). S2 is still free and its only path is s \ensuremath{\to} S2 \ensuremath{\to} A \ensuremath{\to} S1 \ensuremath{\to} B \ensuremath{\to} S3 \ensuremath{\to} C \ensuremath{\to} t, which uses the reverse edges A \ensuremath{\to} S1 and B \ensuremath{\to} S3: it takes A away from S1 and B away from S3 and gives S1 the project B and S3 the project C.
+\item The final flow is 3: S1–B, S2–A, S3–C, a perfect matching, and the maximum flow equals the maximum matching.
+\item Check: no student or project appears twice, and each pair was an allowed edge.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} when a perfect matching is impossible (my example)}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item S1, S2 and S3 all like A, and S3 also likes B. The projects offer only A and B to the three students.
+\item The maximum flow is 2: one of S1 or S2 gets A, and S3 gets B. The sink side has just two edges of capacity 1 into the sink, so no flow above 2 is possible.
+\item So 2 pairs is the maximum, and one student is left without a project.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\subsection{Image segmentation (slides 102–106)}
+
+\Needspace{18\baselineskip}
+Segmentation partitions an image into regions, for example foreground and background (slide 102). The graph has a node for every pixel plus a source s standing for the foreground and a sink t for the background (slide 103). N-links join adjacent pixels with a capacity that is high for similar pixels; T-links join pixels to the source or the sink and encode region preference, from seeds or learned models (slides 103–104). A minimum cut separates the two kinds of node and the cheapest boundary follows the places where neighbours differ. The code of slide 105 sets N-link capacities from the intensity difference and gives seed pixels an infinite-capacity T-link.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} N-link capacities (slide 104’s formula, my numbers)}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Take σ = 10 and a constant of proportionality 1. Two neighbours with the same intensity (difference 0) get exp(0) = 1.
+\item A difference of 10 gives exp(\ensuremath{-}{\small\ensuremath{\dfrac{100}{200}}}) = exp(\ensuremath{-}0.5) \ensuremath{\approx} 0.607, and a difference of 30 gives exp(\ensuremath{-}{\small\ensuremath{\dfrac{900}{200}}}) = exp(\ensuremath{-}4.5) \ensuremath{\approx} 0.011.
+\item So a minimum cut finds it much cheaper to cut between two pixels that differ by 30 than between two that are equal, which is exactly why the cut follows object boundaries.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{13\baselineskip}
+Slide 107 compares the two applications: matching is a simple reduction with an exact answer but is limited to binary assignment problems, with O(\textit{V}\textit{E}) for Ford–Fulkerson; segmentation handles continuous values and finds natural boundaries but needs a large graph and is sensitive to its parameters, with O(\textit{V}\textsuperscript{2}\textit{E}) for push-relabel. Slide 108 names other reductions (network reliability, where a minimum cut is the weakest link, with critical-path analysis; baseball elimination; project selection with dependency constraints), and slide 109 says to look for flow-like structure in new problems. Slide 97’s title reads “6.3 Applications of Max Flow”, a leftover number: the agenda calls it part 8.
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} a reduction is only as good as its capacities. If a capacity does not encode the real rule (a project that can take two students gets capacity 1 anyway), the flow algorithm will faithfully solve the wrong problem.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} a graph with an edge between two students is not bipartite for this reduction: bipartite edges join U to V only, never two vertices of the same side.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 17.7}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item What capacities does the matching reduction use, and what does a capacity of 1 on the source edges enforce?
+\item In segmentation, what do N-links and T-links represent?
+\item What does the value of the maximum flow equal in the matching network?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “17.7 Applications of max flow” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Formula map and checks}
+
+\begin{equationcard}{Relaxation and passes}
+\[ \begin{gathered} {d}[{v}]\, ←\, \text{min}({d}[{v}],\, {d}[{u}]\, +\, {w}({u},\, {v})) \\ |{V}|\, -\, 1\, \text{passes},\, \text{then}\, \text{one}\, \text{scan}\, \text{more}\, \cdot \, \text{time}\, \mathrm{O}(|{V}||{E}|) \end{gathered} \]
+{\small Bellman–Ford, any real weights. An improvement in the extra scan means a reachable negative cycle. §17.2}
+\end{equationcard}
+
+\begin{equationcard}{Arbitrage}
+\[ \begin{gathered} {R}_{1}\, \times \, …\, \times \, {R}_{{k}}\, >\, 1\, \Leftrightarrow \, (-\ln \, {R}_{1})\, +\, …\, +\, (-\ln \, {R}_{{k}})\, <\, 0 \end{gathered} \]
+{\small A profitable loop is a negative cycle for the weights \ensuremath{-}ln(rate \ensuremath{-} fee). §17.3}
+\end{equationcard}
+
+\begin{equationcard}{Order and cost}
+\[ \begin{gathered} \text{edge}\, {u}\, \to \, {v}\, \Rightarrow \, {u}\, \text{before}\, {v}\, \cdot \, \text{Kahn}\, \text{and}\, \text{DFS}:\, \mathrm{O}({V}\, +\, {E}) \end{gathered} \]
+{\small Possible exactly for a DAG. §17.4}
+\end{equationcard}
+
+\begin{equationcard}{Spanning tree}
+\[ \begin{gathered} |{E}_{\text{MST}}|\, =\, |{V}|\, -\, 1\, \cdot \, \text{Prim}\, \mathrm{O}({E}\, \log \, {V})\, \cdot \, \text{Kruskal}\, \mathrm{O}({E}\, \log \, {E}) \end{gathered} \]
+{\small Connected, undirected, weighted graph. §17.5}
+\end{equationcard}
+
+\begin{equationcard}{Flow and cut}
+\[ \begin{gathered} \text{maximum}\, \text{flow}\, \text{value}\, =\, \text{minimum}\, \text{cut}\, \text{capacity},\, \text{counting}\, \text{only}\, \text{edges}\, \text{from}\, {S}\, \text{to}\, {T} \end{gathered} \]
+{\small Feasible flow respects capacities and conserves flow between s and t. §17.6}
+\end{equationcard}
+
+\begin{notebox}\textbf{Check every answer:} read each edge in its drawn direction; tell a negative edge from a negative cycle; check that a topological order puts every edge’s start first; count |\textit{V}| \ensuremath{-} 1 edges in a spanning tree of a connected graph; for flow, check conservation at every inner vertex and compare the value with a cut that counts only edges from S to T.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\section{Derive it cold}
+
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item Show that adding \textit{C} to every edge changes a \textit{k}-edge path of weight \textit{w} to \textit{w} + \textit{k}\textit{C}, and find when two given paths swap order. \hfill{\small\color{FAUblue}§17.1}
+\item Prove by induction on \textit{i} that after \textit{i} passes every shortest path with at most \textit{i} edges is correct, and conclude that |\textit{V}| \ensuremath{-} 1 passes suffice. \hfill{\small\color{FAUblue}§17.2}
+\item Take the logarithm of a cycle’s rate product and derive the negative-cycle condition on the weights \ensuremath{-}ln(rate). \hfill{\small\color{FAUblue}§17.3}
+\item Explain why every vertex on a cycle keeps a positive in-degree in Kahn’s algorithm, and why reversing the DFS finishing order lists every edge’s start first. \hfill{\small\color{FAUblue}§17.4}
+\item Derive O(\textit{E} log \textit{V}) for Prim with a binary heap and O(\textit{E} log \textit{E}) for Kruskal, and show they are the same order. \hfill{\small\color{FAUblue}§17.5}
+\item Show that every feasible flow has a value no larger than the capacity of every s–t cut. \hfill{\small\color{FAUblue}§17.6}
+\item Build the flow network for a bipartite matching and show that an integer flow of value \textit{m} gives a matching of \textit{m} pairs. \hfill{\small\color{FAUblue}§17.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Explain it}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why does a negative edge break the proof behind Dijkstra’s early finalisation?
+\item When can Bellman–Ford stop before |V| \ensuremath{-} 1 passes, and when is it forced to run all of them?
+\item Why can an exchange-rate loop be checked with an algorithm for sums?
+\item Why can a DAG have several topological orders, and why does a cycle have none?
+\item When does Kruskal reject an edge, and why is the result still a tree?
+\item Why does the capacity of a minimum cut certify that a flow is maximum?
+\item Why do bipartite-matching edges all get capacity 1?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Mixed practice}
+
+\Needspace{8\baselineskip}
+24 problems, mixed across §§17.0–17.7 so you have to choose the method. Try each before opening its answer; the algorithms’ tie rules are those of the lab. Rounded answers use three significant figures. After these, try the exam-style problems below.
+
+\begin{enumerate}
+\item Slide 15 compares two paths: P\textsubscript{1} costs 5 and P\textsubscript{2} currently costs 8. P\textsubscript{2} then meets an edge of weight \ensuremath{-}4. What does each path cost afterwards, which is better, and why had Dijkstra already gone wrong?
+\item In slide 28’s relaxation, \textit{d}[u] = 5, \textit{w}(u, v) = 2 and \textit{d}[v] = \ensuremath{\infty}. What is \textit{d}[v] afterwards? Later \textit{d}[u] drops to 3 and the edge is relaxed again: what are \textit{d}[v] and its predecessor now?
+\item The edges are X \ensuremath{\to} Y, X \ensuremath{\to} Z, Y \ensuremath{\to} W, Z \ensuremath{\to} W, W \ensuremath{\to} V. Which of these are topological orders: (i) X, Y, Z, W, V (ii) X, Z, Y, W, V (iii) Y, X, Z, W, V (iv) X, Y, W, Z, V?
+\item Slide 41 turns 1 USD into 0.85 EUR and then 1.10 CHF per EUR. How many CHF do 200 USD give, and what must the product of the rates in a round trip exceed for a profit?
+\item A connected undirected graph has 12 vertices. How many edges does a spanning tree have, and what is the total weight of a minimum spanning tree if every edge weighs 3?
+\item Network: s \ensuremath{\to} p 5, s \ensuremath{\to} q 4, p \ensuremath{\to} q 3, q \ensuremath{\to} p 1, p \ensuremath{\to} t 2, q \ensuremath{\to} t 6. What is the capacity of the cut S = \{s, p\}, T = \{q, t\}? Can the maximum flow exceed it?
+\item A graph has 8 vertices. How many passes does basic Bellman–Ford run, which scan detects a negative cycle, and what stops the early-exit version before that many passes?
+\item A graph has \textit{V} = 500 vertices and \textit{E} = 2,000 edges. Compare the adjacency list (\textit{V} + \textit{E}) with the adjacency matrix (\textit{V}\textsuperscript{2}) in entries. Which is smaller, and by what factor?
+\item Path P\textsubscript{1} has 3 edges and weight 6; path P\textsubscript{2} has 6 edges and weight 4. For which constants \textit{C}, added to every edge, does P\textsubscript{1} become strictly cheaper than P\textsubscript{2}? Check \textit{C} = 1.
+\item Run Kahn’s algorithm on A \ensuremath{\to} D, B \ensuremath{\to} D, B \ensuremath{\to} E, C \ensuremath{\to} E, D \ensuremath{\to} F, E \ensuremath{\to} F, taking vertices in the order they first appear and each vertex’s edges in the order typed. Give the starting queue and the output.
+\item The weights \ensuremath{-}ln(rate) around a loop of trades add up to \ensuremath{-}0.2. What is the product of the rates, and is there an arbitrage?
+\item Run Kruskal on P–Q 3, P–R 6, Q–R 2, Q–S 7, R–S 4, R–T 5, S–T 1. List the sorted edges, which are accepted and which rejected, and the total weight.
+\item Network: s \ensuremath{\to} a 4, s \ensuremath{\to} b 3, a \ensuremath{\to} b 2, a \ensuremath{\to} c 3, b \ensuremath{\to} c 2, b \ensuremath{\to} t 3, c \ensuremath{\to} t 5. Find the maximum flow and the source side of a minimum cut.
+\item Edges S \ensuremath{\to} A (1), A \ensuremath{\to} B (\ensuremath{-}2), B \ensuremath{\to} C (1), C \ensuremath{\to} A (\ensuremath{-}1), source S. Give the distances after pass 1 (edges scanned in the order S, A, B, C and as typed). Is a negative cycle reachable?
+\item Workers W1–W4 and jobs J1–J3 with allowed pairs W1–J1, W1–J2, W2–J2, W3–J2, W3–J3, W4–J3. How many edges does the matching network have, and what is the maximum matching?
+\item Which property of Dijkstra’s algorithm fails with negative weights and which still holds? Name two things an algorithm for negative weights must do instead (slide 20).
+\item Run the DFS method of slide 63 on P \ensuremath{\to} Q, P \ensuremath{\to} R, R \ensuremath{\to} Q, S \ensuremath{\to} R, taking vertices in the order P, Q, R, S and neighbours in the order typed. Give the finishing order and the topological order.
+\item A loop has rates 1.10, 0.95 and 1.00 (product 1.045). Each trade costs a fee of 0.02 subtracted from its rate (slide 50). Is the loop still profitable?
+\item A graph has 1,000 vertices and 400,000 edges. Is it dense or sparse in the sense of slide 80? Which algorithm do slides 80–84 recommend, and do their time bounds differ in order?
+\item Edge a \ensuremath{\to} b has capacity 4 and currently carries flow 3. What are the residual capacities forward and backward, and can an augmenting path push 2 units from b to a?
+\item A graph has \textit{V} = 1,000 and \textit{E} = 5,000. Compare |\textit{V}||\textit{E}| for Bellman–Ford with \textit{E} log\textsubscript{2} \textit{V} for Dijkstra (slide 34).
+\item With σ = 10 and constant 1, compute the N-link capacities exp(\ensuremath{-}{\small\ensuremath{\dfrac{({I}_{{p}}\, -\, {I}_{{q}})^{2}}{2{σ}^{2}}}}) for intensity differences 0, 10 and 30. Which neighbours are cheapest to separate?
+\item A network has a feasible flow of value 6, one cut of capacity 9 and another of capacity 7. Between which values must the maximum flow lie, and could it be 8?
+\item Which structure does Kruskal’s cycle test use, what does a find or union cost with path compression, and which structure does Prim use?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Problem 1 \ensuremath{\cdot} a negative edge, Dijkstra and Bellman–Ford \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{13\baselineskip}
+A directed graph has the edges S \ensuremath{\to} A (5), S \ensuremath{\to} B (2), A \ensuremath{\to} B (\ensuremath{-}4) and B \ensuremath{\to} C (3).
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Run Dijkstra’s rule from S (settle the closest, never reopen). Give the settling order and the distances it reports.
+\item Run Bellman–Ford from S, scanning the vertices S, A, B, C and each vertex’s edges as typed. Give the changes in each pass and the true distances.
+\item To avoid the negative edge, every weight is raised by 4. What does Dijkstra now report for B, and has the shortest route to B changed?
+\item Now add B \ensuremath{\to} A (3) to the original graph. What is the weight of the cycle A \ensuremath{\to} B \ensuremath{\to} A, and what do the passes and the extra scan show?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{Problem 2 \ensuremath{\cdot} an arbitrage loop \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{11\baselineskip}
+The rates are USD \ensuremath{\to} EUR 0.90, EUR \ensuremath{\to} GBP 0.80 and GBP \ensuremath{\to} USD 1.45.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Multiply the three rates round the loop. Is it an arbitrage, and by how much per dollar?
+\item Write the edge weights \ensuremath{-}ln(rate) to four decimals and add them. What sign should the sum have?
+\item Run Bellman–Ford from USD on those weights (|\textit{V}| = 3, so 2 passes, scanning USD, EUR, GBP as typed) and then the extra scan. What happens?
+\item Each trade now costs a fee of 0.02 subtracted from its rate (slide 50). Does the arbitrage survive?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Problem 3 \ensuremath{\cdot} jobs, a flow network and a bottleneck \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{12\baselineskip}
+Four workers W1–W4 can do these jobs: W1 does J1 or J2, W2 does J2, W3 does J2 or J3, W4 does J3 or J4. Each worker takes one job and each job one worker.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Build the flow network (source, workers, jobs, sink, capacity 1 everywhere). How many edges does it have?
+\item Give a matching of maximum size and the value of the maximum flow.
+\item Job J1 is withdrawn. Recompute the maximum flow, and the source side S of a minimum cut found from the residual graph.
+\item Name the workers whose jobs form the bottleneck and the edges that make up the cut.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Slips in the notes}
+
+\begin{itemize}
+\item \textbf{Qualification \ensuremath{\cdot} slide 18:} “Relative ordering changes when \textit{k}\textsubscript{1} \ensuremath{\neq} \textit{k}\textsubscript{2}” holds only for large enough \textit{C}. For slide 17’s paths the order flips only once \textit{C} exceeds {\small\ensuremath{\dfrac{1}{3}}}; for \textit{C} = 0.1 it is unchanged (computed: 3 + 5 \ensuremath{\cdot} 0.1 = 3.5 against 4 + 2 \ensuremath{\cdot} 0.1 = 4.2).
+\item \textbf{Notation clash \ensuremath{\cdot} slides 30 and 31:} slide 30 says to “Return False if negative cycle found”, while slide 31’s \texttt{detect\_negative\_cycle} returns \texttt{True} when one exists, and slide 29’s \texttt{bellman\_ford} returns distances and predecessors, not a flag. The two conventions point opposite ways; read the check as “a further improvement means a negative cycle”.
+\item \textbf{Qualification \ensuremath{\cdot} slide 45:} the code starts from \texttt{dist[0]} and its comment says “Start from any vertex”. It only finds cycles reachable from that vertex: on X \ensuremath{\to} A (1.0), B \ensuremath{\to} C (0.95), C \ensuremath{\to} B (1.2) from X it returns \texttt{False} although B \ensuremath{\to} C \ensuremath{\to} B has product 1.14 (computed).
+\item \textbf{Error \ensuremath{\cdot} slides 46–48:} \texttt{get\_arbitrage\_path} collects vertices by following parents, which runs backwards along the trades, so the returned cycle is in reverse trade order. For slide 42’s rates (USD, EUR, GBP) it returns EUR, USD, GBP, which would be read as EUR \ensuremath{\to} USD \ensuremath{\to} GBP, trades the graph does not contain; the trade cycle is EUR \ensuremath{\to} GBP \ensuremath{\to} USD \ensuremath{\to} EUR (computed by running the slide’s code).
+\item \textbf{Qualification \ensuremath{\cdot} slide 48:} the usage example enters five rates whose product is 0.9163935, below 1, so \texttt{find\_arbitrage} returns \texttt{False} and the code prints nothing; it demonstrates the setup, not an arbitrage.
+\item \textbf{Qualification \ensuremath{\cdot} slides 66 and 70:} slide 70 prefers Kahn’s algorithm for “better memory usage”, yet slides 61 and 65 give both methods O(\textit{V}) space. The real difference is that DFS recurses, so a very deep dependency chain can exhaust the recursion limit.
+\item \textbf{Qualification \ensuremath{\cdot} slides 74 and 78:} slide 78’s Prim analysis counts a decrease-key per edge, but slide 74’s code pushes a new heap entry instead and skips visited vertices later (a lazy update, slide 82). The heap then holds up to \textit{E} entries (slide 79 says O(\textit{E})); the bound O(\textit{E} log \textit{V}) still holds because log \textit{E} \ensuremath{\leq} 2 log \textit{V}.
+\item \textbf{Qualification \ensuremath{\cdot} slides 76 and 83:} slide 83 lists “use path compression in Union-Find” as an optimisation for Kruskal, but the \texttt{find} of slide 76 already compresses paths (and the union uses rank).
+\item \textbf{Qualification \ensuremath{\cdot} slide 84:} “Both algorithms are optimal and produce the same result” is true of the total weight. With distinct edge weights the minimum spanning tree is unique, so the edges agree too; with ties they can differ: on a triangle with weights 1, 1, 1 any two edges form a minimum tree (computed: Prim from A and Kruskal choose different pairs, both weigh 2).
+\item \textbf{Notation clash \ensuremath{\cdot} slide 92:} the pseudocode uses \texttt{cf} for both the bottleneck (\texttt{cf = min\{cf(u,v) ...\}}) and the residual capacity function \texttt{cf(u,v)}, and its last line subtracts from \texttt{f(v,u)} as if flow were antisymmetric, \texttt{f(v,u) = \ensuremath{-}f(u,v)}, while slide 88 defines a flow as non-negative on the edges of \textit{E}. Read the update as: add the bottleneck to \textit{f} on the forward edge and remove it from the reverse residual edge.
+\item \textbf{Error \ensuremath{\cdot} slide 105:} the segmentation code adds each N-link in one direction only (to the vertical neighbour below and the horizontal neighbour to the right). A cut counts only edges from S to T, so a boundary between a pixel in T and a later pixel in S would cost nothing: with pixels p and q joined by one link p \ensuremath{\to} q, seed p as background and q as foreground, the flow is 0 (computed) however similar they are. Each N-link needs both directions.
+\item \textbf{Notation clash \ensuremath{\cdot} slide 97:} the title reads “6.3 Applications of Max Flow”, while the agenda of slides 2, 12 and the others names it item 8.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+These are chapter learning goals; tick each one only when you have done its practice problems closed-book on a later day.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can explain why a negative edge breaks Dijkstra’s greedy choice (practice 1, 16).
+\item $\mdlgwhtsquare$\  I can show why adding a constant to every edge changes the cheapest path (practice 9).
+\item $\mdlgwhtsquare$\  I can relax edges, count passes and compare costs with Dijkstra (practice 2, 7, 21).
+\item $\mdlgwhtsquare$\  I can detect a reachable negative cycle (practice 14).
+\item $\mdlgwhtsquare$\  I can turn exchange rates into \ensuremath{-}ln weights and judge a loop with or without fees (practice 4, 11, 18).
+\item $\mdlgwhtsquare$\  I can run Kahn’s algorithm and read its cycle test (practice 10).
+\item $\mdlgwhtsquare$\  I can check a topological order and run the DFS method (practice 3, 17).
+\item $\mdlgwhtsquare$\  I can run Kruskal and Prim and count a tree’s edges (practice 5, 12).
+\item $\mdlgwhtsquare$\  I can choose between Prim and Kruskal and compare their bounds (practice 19).
+\item $\mdlgwhtsquare$\  I can compute a maximum flow, read a minimum cut and count only S-to-T edges (practice 6, 13, 23).
+\item $\mdlgwhtsquare$\  I can use residual and reverse capacities (practice 20).
+\item $\mdlgwhtsquare$\  I can build a matching network and read a segmentation capacity (practice 15, 22).
+\item $\mdlgwhtsquare$\  I can compare storage costs and name the data structures each algorithm uses (practice 8, 24).
+\item $\mdlgwhtsquare$\  I can rebuild every derivation on the list from memory.
+\item $\mdlgwhtsquare$\  I can solve all three exam problems within the time budget.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item A route that looks dearer at first can become cheaper once it uses a negative edge, but Dijkstra never reopens a vertex it has settled. \hfill{\small\color{FAUblue}§17.1}
+\item |\textit{V}| \ensuremath{-} 1 passes, because a shortest path without a cycle has at most |\textit{V}| \ensuremath{-} 1 edges and each pass can add one more edge to what is correct. \hfill{\small\color{FAUblue}§17.2}
+\item Negative: a product of rates above 1 is the same as the sum of the \ensuremath{-}ln(rate) values being below 0. \hfill{\small\color{FAUblue}§17.3}
+\item It must be directed and have no cycle (a DAG). \hfill{\small\color{FAUblue}§17.4}
+\item Prim takes the cheapest edge that leaves the tree it has grown so far; Kruskal takes the cheapest edge of the whole sorted list that does not close a cycle. \hfill{\small\color{FAUblue}§17.5}
+\item The capacities of the edges that run from the source side S to the sink side T; edges running from T back to S do not count. \hfill{\small\color{FAUblue}§17.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.0 Context and objectives}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item BFS, DFS, basic Dijkstra’s algorithm, priority queues and hash maps. \hfill{\small\color{FAUblue}§17.0}
+\item Adjacency list O(\textit{V} + \textit{E}), adjacency matrix O(\textit{V}\textsuperscript{2}), edge list O(\textit{E}). \hfill{\small\color{FAUblue}§17.0}
+\item The disjoint set (Union-Find). \hfill{\small\color{FAUblue}§17.0}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.1 Greedy approaches on negative weights}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Extending a path can only increase or keep its cost, so the closest unsettled vertex has a final distance. \hfill{\small\color{FAUblue}§17.1}
+\item 5, although A \ensuremath{\to} C \ensuremath{\to} B costs 6 + (\ensuremath{-}3) = 3. \hfill{\small\color{FAUblue}§17.1}
+\item A path with \textit{k} edges gains \textit{k} \ensuremath{\cdot} 10: 4 + 20 = 24 against 3 + 50 = 53, so the path with more edges is penalised more. \hfill{\small\color{FAUblue}§17.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.2 The Bellman–Ford algorithm}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item If \textit{d}[u] + \textit{w} is less than \textit{d}[v], it lowers \textit{d}[v] and records u as the predecessor; otherwise it changes nothing. \hfill{\small\color{FAUblue}§17.2}
+\item A shortest path without a repeated vertex has at most |\textit{V}| \ensuremath{-} 1 edges, and each pass makes paths with one more edge correct. \hfill{\small\color{FAUblue}§17.2}
+\item If any edge can still improve a distance after |\textit{V}| \ensuremath{-} 1 passes, a negative cycle exists; it must be reachable from the source. \hfill{\small\color{FAUblue}§17.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.3 Currency arbitrage}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The logarithm of a product is a sum, so a profit becomes a cycle with a total below 0, and Bellman–Ford finds negative cycles. \hfill{\small\color{FAUblue}§17.3}
+\item 0.95 \ensuremath{\times} 0.90 \ensuremath{\times} 1.20 = 1.026, so the sum of \ensuremath{-}ln(rate) is about \ensuremath{-}0.0257, negative. \hfill{\small\color{FAUblue}§17.3}
+\item Any two of transaction fees, rates that change quickly (time sensitivity) and limited market depth. \hfill{\small\color{FAUblue}§17.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.4 Topological sorting}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item It subtracts 1 for each edge from the removed vertex, and queues the neighbour when its count reaches 0. \hfill{\small\color{FAUblue}§17.4}
+\item The output has fewer vertices than the graph. \hfill{\small\color{FAUblue}§17.4}
+\item It means a cycle (a back edge to a vertex on the current DFS path); a vertex finishes only after its descendants, so the finishing order has dependents first and must be reversed. \hfill{\small\color{FAUblue}§17.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.5 Prim’s and Kruskal’s algorithms}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Union-Find (a disjoint set). \hfill{\small\color{FAUblue}§17.5}
+\item The cheapest edge that joins a vertex in the current tree to a vertex outside it. \hfill{\small\color{FAUblue}§17.5}
+\item 8, which is |\textit{V}| \ensuremath{-} 1. \hfill{\small\color{FAUblue}§17.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.6 The max-flow min-cut theorem}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The source s and the sink t: flow enters the network at s and leaves it at t. \hfill{\small\color{FAUblue}§17.6}
+\item Take every vertex reachable from s in the residual graph; the rest form T. \hfill{\small\color{FAUblue}§17.6}
+\item Only the edges that run from S to T. \hfill{\small\color{FAUblue}§17.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{17.7 Applications of max flow}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Every edge (source to U, U to V, V to sink) has capacity 1, so each vertex takes part in at most one pair. \hfill{\small\color{FAUblue}§17.7}
+\item N-links join adjacent pixels with a similarity-based capacity; T-links join pixels to the source or sink to encode foreground or background preference. \hfill{\small\color{FAUblue}§17.7}
+\item The size of a maximum matching. \hfill{\small\color{FAUblue}§17.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{27\baselineskip}
+\begin{enumerate}
+\item The proof says that once \textit{u} is the closest unsettled vertex nothing can reach any vertex more cheaply than through it, because every extra step adds cost. A negative edge gives cost back, so an unsettled vertex further out can lead to a settled one more cheaply than the value Dijkstra fixed. \hfill{\small\color{FAUblue}§17.1}
+\item It can stop after any pass that relaxes nothing, because the next pass would see the same distances and do nothing either. It needs all |\textit{V}| \ensuremath{-} 1 passes when the edges are scanned in an order that lets each pass extend the correct paths by only one edge, as on a chain listed from its far end. \hfill{\small\color{FAUblue}§17.2}
+\item The logarithm of a product is the sum of the logarithms. Using \ensuremath{-}ln(rate) as the weight makes a product above 1 a total below 0, which is a negative cycle, and Bellman–Ford detects those. \hfill{\small\color{FAUblue}§17.3}
+\item Vertices with no dependency between them can be listed either way round, so several lists obey every arrow. On a cycle each member needs another member first, so the first of them in the list would need one of the others before it. \hfill{\small\color{FAUblue}§17.4}
+\item When both its ends are already in the same Union-Find component: adding it would close a cycle. Every accepted edge joins two different components, so the result stays a forest and, once connected, is a tree. \hfill{\small\color{FAUblue}§17.5}
+\item Every flow is at most the capacity of every cut. When no augmenting path remains, the set reachable from s in the residual graph is a cut whose edges are all full, so its capacity equals the flow; a flow equal to a cut capacity cannot be increased. \hfill{\small\color{FAUblue}§17.6}
+\item Each student can take part in one pair and each project in one pair, so capacity 1 on the source and sink edges enforces that, and a flow of 0 or 1 on a pair edge says whether the pair is used. \hfill{\small\color{FAUblue}§17.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item P\textsubscript{1} stays 5; P\textsubscript{2} becomes 8 + (\ensuremath{-}4) = 4, which is better. Dijkstra had already finalised P\textsubscript{1} as if nothing could beat it, but the negative edge lowered P\textsubscript{2} afterwards. \hfill{\small\color{FAUblue}§17.1}
+\item 5 + 2 = 7 and 7 \ensuremath{<} \ensuremath{\infty}, so \textit{d}[v] = 7 with predecessor u. With \textit{d}[u] = 3, 3 + 2 = 5 \ensuremath{<} 7, so \textit{d}[v] = 5; the predecessor is still u. \hfill{\small\color{FAUblue}§17.2}
+\item (i) and (ii) are valid. (iii) puts Y before X, against X \ensuremath{\to} Y. (iv) puts W before Z, against Z \ensuremath{\to} W. \hfill{\small\color{FAUblue}§17.4}
+\item 200 \ensuremath{\times} 0.85 \ensuremath{\times} 1.10 = 187 CHF. A round trip must multiply to more than 1. \hfill{\small\color{FAUblue}§17.3}
+\item 12 \ensuremath{-} 1 = 11 edges; with every edge 3 the total is 11 \ensuremath{\times} 3 = 33. \hfill{\small\color{FAUblue}§17.5}
+\item The edges from S to T are s \ensuremath{\to} q (4), p \ensuremath{\to} q (3) and p \ensuremath{\to} t (2): 4 + 3 + 2 = 9. The edge q \ensuremath{\to} p runs from T to S and is not counted. No flow can exceed 9; in fact the cut S = \{s, p, q\} has capacity 2 + 6 = 8, so the maximum flow is at most 8. \hfill{\small\color{FAUblue}§17.6}
+\item 7 passes (|\textit{V}| \ensuremath{-} 1); the 8th scan, one more over all edges, detects a negative cycle if any edge still improves. The early-exit version stops after the first pass in which nothing changes. \hfill{\small\color{FAUblue}§17.2}
+\item The list needs 500 + 2,000 = 2,500 entries and the matrix 500\textsuperscript{2} = 250,000, so the list is smaller, by a factor of 100. \hfill{\small\color{FAUblue}§17.0}
+\item P\textsubscript{1} costs 6 + 3\textit{C} and P\textsubscript{2} costs 4 + 6\textit{C}. P\textsubscript{1} is cheaper when 6 + 3\textit{C} \ensuremath{<} 4 + 6\textit{C}, that is 2 \ensuremath{<} 3\textit{C}, so for \textit{C} above {\small\ensuremath{\dfrac{2}{3}}}. At \textit{C} = 1: 9 against 10, so P\textsubscript{1} now wins although P\textsubscript{2} (4 against 6) did before. \hfill{\small\color{FAUblue}§17.1}
+\item The vertices appear in the order A, D, B, E, C, F. In-degrees: A 0, D 2, B 0, E 2, C 0, F 2. Starting queue: A, B, C. Remove A (D to 1); B (D to 0, queued; E to 1); C (E to 0, queued); D (F to 1); E (F to 0, queued); F. Output A, B, C, D, E, F. \hfill{\small\color{FAUblue}§17.4}
+\item The sum of \ensuremath{-}ln is \ensuremath{-}0.2, so the sum of ln R is 0.2 and the product is e\textsuperscript{0.2} \ensuremath{\approx} 1.22. It is above 1, so there is an arbitrage of about 22 per cent per loop, before costs. \hfill{\small\color{FAUblue}§17.3}
+\item Sorted: S–T 1, Q–R 2, P–Q 3, R–S 4, R–T 5, P–R 6, Q–S 7. Accept S–T, Q–R, P–Q, R–S (4 edges for 5 vertices); reject R–T, P–R and Q–S (each closes a cycle). Total 1 + 2 + 3 + 4 = 10. \hfill{\small\color{FAUblue}§17.5}
+\item Source edges carry 4 + 3 = 7 at most, and the augmenting paths s \ensuremath{\to} b \ensuremath{\to} t (3), s \ensuremath{\to} a \ensuremath{\to} c \ensuremath{\to} t (3) and s \ensuremath{\to} a \ensuremath{\to} b \ensuremath{\to} c \ensuremath{\to} t (1) reach 7. Both edges from s are full, so S = \{s\} and the cut s \ensuremath{\to} a (4) + s \ensuremath{\to} b (3) = 7 equals the flow. Maximum flow 7. \hfill{\small\color{FAUblue}§17.6}
+\item Pass 1: A = 1, then B = \ensuremath{-}1, then C = 0, then C \ensuremath{\to} A gives \ensuremath{-}1 \ensuremath{<} 1 so A = \ensuremath{-}1: distances S 0, A \ensuremath{-}1, B \ensuremath{-}1, C 0. The cycle A \ensuremath{\to} B \ensuremath{\to} C \ensuremath{\to} A weighs \ensuremath{-}2 + 1 \ensuremath{-} 1 = \ensuremath{-}2 and is reachable, so the numbers keep falling by 2 per pass and the extra scan still finds an improvement. Yes. \hfill{\small\color{FAUblue}§17.2}
+\item The vertices W1–W4 are U and J1–J3 are V. Edges: 4 from the source, 6 pairs, 3 to the sink: 13. At most 3 jobs, and a matching of 3 exists (W1–J1, W2–J2, W3–J3), so the maximum matching is 3 (W4 is unmatched). \hfill{\small\color{FAUblue}§17.7}
+\item The greedy choice property fails; optimal substructure still holds. An algorithm must delay finalising distances and allow multiple visits or improvements, and consider paths with more edges (any two of slide 20’s list). \hfill{\small\color{FAUblue}§17.1}
+\item DFS from P: its first neighbour Q finishes; then R (Q is done) finishes; then P. Then S (R is done) finishes. Finishing order Q, R, P, S; reversed, S, P, R, Q. Every edge starts earlier (S \ensuremath{\to} R, P \ensuremath{\to} Q, P \ensuremath{\to} R, R \ensuremath{\to} Q), so it is valid; Kahn’s algorithm gives P, S, R, Q instead. \hfill{\small\color{FAUblue}§17.4}
+\item The rates become 1.08, 0.93 and 0.98. The product is 1.08 \ensuremath{\times} 0.93 = 1.0044; \ensuremath{\times} 0.98 = 0.984312, below 1. The fee removes the profit. \hfill{\small\color{FAUblue}§17.3}
+\item V\textsuperscript{2} = 1,000,000 and 400,000 is 0.4 of that, so it is dense (E \ensuremath{\approx} V\textsuperscript{2}), and slides 80–84 recommend Prim. The bounds E log V and E log E differ only by a constant factor: log E \ensuremath{\leq} 2 log V (here about 18.6 against 10.0), so they are the same order. \hfill{\small\color{FAUblue}§17.5}
+\item Forward residual 4 \ensuremath{-} 3 = 1 and backward residual 3. Yes: the backward edge lets an augmenting path push up to 3 units from b to a, cancelling flow, so 2 units are possible and the flow on a \ensuremath{\to} b falls to 1. \hfill{\small\color{FAUblue}§17.6}
+\item Bellman–Ford: 1,000 \ensuremath{\times} 5,000 = 5,000,000. Dijkstra: 5,000 \ensuremath{\times} log\textsubscript{2} 1,000 \ensuremath{\approx} 5,000 \ensuremath{\times} 9.97 \ensuremath{\approx} 49,800. The ratio is about 100. \hfill{\small\color{FAUblue}§17.2}
+\item Difference 0: exp(0) = 1. Difference 10: exp(\ensuremath{-}{\small\ensuremath{\dfrac{100}{200}}}) = exp(\ensuremath{-}0.5) \ensuremath{\approx} 0.607. Difference 30: exp(\ensuremath{-}{\small\ensuremath{\dfrac{900}{200}}}) = exp(\ensuremath{-}4.5) \ensuremath{\approx} 0.0111. The neighbours that differ by 30 have the smallest capacity, so they are cheapest to separate. \hfill{\small\color{FAUblue}§17.7}
+\item Every flow is at most every cut, so the maximum is at most 7; a feasible flow of 6 exists, so it is at least 6. It lies between 6 and 7 and cannot be 8. \hfill{\small\color{FAUblue}§17.6}
+\item Union-Find (disjoint set), nearly O(1) per find or union with path compression; Prim uses a priority queue (min-heap), O(log \textit{n}) per operation. \hfill{\small\color{FAUblue}§17.0}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item Settle S (0): A = 5, B = 2. Settle B (2): C = 5. Now A and C are tied at 5; the lab’s rule takes the alphabetically first, A (5). A \ensuremath{\to} B leads to the settled B and is skipped. Then C (5). Order S, B, A, C; reported distances A 5, B 2, C 5. \hfill{\small\color{FAUblue}§17.1}
+\item Pass 1: S \ensuremath{\to} A gives A = 5; S \ensuremath{\to} B gives B = 2; A \ensuremath{\to} B gives 5 \ensuremath{-} 4 = 1 \ensuremath{<} 2 so B = 1; B \ensuremath{\to} C gives C = 4. Pass 2: nothing changes, so it stops. True distances A 5, B 1, C 4. Dijkstra was wrong for B (2 against 1) and C (5 against 4). \hfill{\small\color{FAUblue}§17.2}
+\item The weights become S \ensuremath{\to} A 9, S \ensuremath{\to} B 6, A \ensuremath{\to} B 0, B \ensuremath{\to} C 7. Dijkstra reports B = 6 (direct), C = 13. The original shortest route to B, S \ensuremath{\to} A \ensuremath{\to} B (5 \ensuremath{-} 4 = 1), has 2 edges and the direct edge has 1; raising by 4 turns them into 9 + 0 = 9 and 6, so the order flipped. The shortest route to B changed, which is why the transformation is not valid. \hfill{\small\color{FAUblue}§17.1}
+\item The cycle A \ensuremath{\to} B \ensuremath{\to} A weighs \ensuremath{-}4 + 3 = \ensuremath{-}1. Pass 1 gives A 5, B 1, C 4 and then B \ensuremath{\to} A makes A = 4; pass 2 lowers B to 0, C to 3 and A to 3; pass 3 lowers them again to B \ensuremath{-}1, C 2, A 2. Every one of the |\textit{V}| \ensuremath{-} 1 = 3 passes changes something, and the extra scan still improves, so a negative cycle is reachable from S. \hfill{\small\color{FAUblue}§17.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item 0.90 \ensuremath{\times} 0.80 = 0.72; 0.72 \ensuremath{\times} 1.45 = 1.044. Above 1, so it is an arbitrage: 1 USD becomes 1.044 USD, 4.4 per cent, before costs. \hfill{\small\color{FAUblue}§17.3}
+\item \ensuremath{-}ln 0.90 = 0.1054, \ensuremath{-}ln 0.80 = 0.2231, \ensuremath{-}ln 1.45 = \ensuremath{-}0.3716; the sum is \ensuremath{-}0.0431. It must be negative, and it is: ln 1.044 = 0.0431. \hfill{\small\color{FAUblue}§17.3}
+\item Start: USD 0. Pass 1: USD \ensuremath{\to} EUR gives EUR = 0.1054; EUR \ensuremath{\to} GBP gives GBP = 0.3285; GBP \ensuremath{\to} USD gives 0.3285 \ensuremath{-} 0.3716 = \ensuremath{-}0.0431 \ensuremath{<} 0, so USD = \ensuremath{-}0.0431. Pass 2: EUR = 0.0623, GBP = 0.2854, USD = \ensuremath{-}0.0861. Extra scan: USD \ensuremath{\to} EUR would give \ensuremath{-}0.0861 + 0.1054 = 0.0193 \ensuremath{<} 0.0623, so an edge still improves. A negative cycle is reachable from USD: the arbitrage loop. \hfill{\small\color{FAUblue}§17.2}
+\item The rates become 0.88, 0.78 and 1.43, and 0.88 \ensuremath{\times} 0.78 \ensuremath{\times} 1.43 = 0.981552, below 1. The fee (0.02 per trade) removes the 4.4 per cent margin; the sum of \ensuremath{-}ln of the new rates is positive and there is no negative cycle. \hfill{\small\color{FAUblue}§17.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item 4 edges from the source (one per worker), 7 worker–job edges, and 4 edges from the jobs to the sink: 15. \hfill{\small\color{FAUblue}§17.7}
+\item W1–J1, W2–J2, W3–J3, W4–J4 is a perfect matching, so the maximum flow is 4, equal to the cut that consists of the four source edges (S = \{source\}). \hfill{\small\color{FAUblue}§17.6}
+\item Without J1 there are 3 jobs (J2, J3, J4), so the flow is at most 3, and a matching of 3 exists (for example W1–J2, W3–J3, W4–J4). Maximum flow 3. After it, the residual graph reaches W2 along the unused edge source \ensuremath{\to} W2, then J2 along W2 \ensuremath{\to} J2, then W1 through the reverse of the full edge W1 \ensuremath{\to} J2, so S = \{source, W1, W2, J2\}. \hfill{\small\color{FAUblue}§17.6}
+\item W1 and W2 can only use J2, and one job can serve only one of them. The edges from S to T are source \ensuremath{\to} W3, source \ensuremath{\to} W4 and J2 \ensuremath{\to} sink, three edges of capacity 1, so the cut capacity is 3, equal to the flow. \hfill{\small\color{FAUblue}§17.7}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on APDR Lecture 17a (110 slides), written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
