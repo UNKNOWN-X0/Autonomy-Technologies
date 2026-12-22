@@ -1,0 +1,440 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#04316A"><meta name="description" content="APDR Lecture 16 study guide to version control, Git phases and commands, branches, merges and remote collaboration."><title>Version management and Git · APDR Chapter 16</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="From Fundamentals to AI Apocalypse"><meta property="og:title" content="Version management and Git · APDR Chapter 16"><meta property="og:description" content="APDR Lecture 16 study guide to version control, Git phases and commands, branches, merges and remote collaboration."><meta property="og:url" content="https://unknown-x0.github.io/Autonomy-Technologies/apdr/ch16-version-management-git.html"><meta property="og:image" content="https://unknown-x0.github.io/Autonomy-Technologies/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="From Fundamentals to AI Apocalypse study materials"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="../css/system.css"><script src="../js/settings.js"></script><script src="../js/progress.js"></script><link rel="stylesheet" href="../css/guide.css"></head><body class="s-apdr-1" data-key="apdr1-ch16"><div class="wrap"><nav class="toc" aria-label="Guide contents"><a class="brand" href="../index.html"><span>From Fundamentals to AI Apocalypse</span></a><a class="home" href="../index.html">All semesters</a><nav class="chapter-switch" aria-label="Chapter 16"><a aria-current="page" href="ch16-version-management-git.html">Guide</a><a href="ch16-version-management-git-lab.html">Lab</a></nav><details class="mobile-toc"><summary>Jump to a section</summary><ol><li><a href="#plan">Study plan</a></li><li class="toc-group" aria-hidden="true">Topics</li><li><a href="#sec-161">16.1 Version control and repositories</a></li><li><a href="#sec-162">16.2 The four Git phases</a></li><li><a href="#sec-163">16.3 Commands and commit messages</a></li><li><a href="#sec-164">16.4 Branches, HEAD and merging</a></li><li><a href="#sec-165">16.5 Remote branches and pull requests</a></li><li class="toc-group" aria-hidden="true">Practise</li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></details><ol><li><a href="#plan">Study plan</a></li><li class="toc-group" aria-hidden="true">Topics</li><li><a href="#sec-161">16.1 Version control and repositories</a></li><li><a href="#sec-162">16.2 The four Git phases</a></li><li><a href="#sec-163">16.3 Commands and commit messages</a></li><li><a href="#sec-164">16.4 Branches, HEAD and merging</a></li><li><a href="#sec-165">16.5 Remote branches and pull requests</a></li><li class="toc-group" aria-hidden="true">Practise</li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></nav><main>
+<header class="sign"><span class="code">APDR</span><h1>Version management and Git</h1>
+<p class="course">Algorithms, Programming, and Data Representation · Module 92313 · Chapter 16</p>
+<p class="meta" id="guide-meta"></p></header>
+<p class="standfirst">Lecture 16 moves from why versions matter to Git’s local workflow, branch history and remote collaboration. <a href="ch16-version-management-git-lab.html">Open the companion lab</a>; get the <a href="ch16-version-management-git.pdf">PDF</a> or <a href="ch16-version-management-git.tex">LaTeX source</a>.</p>
+<section class="cold-start" id="cold-start">
+<h2>Start from memory</h2>
+<p>Answer before reading.</p>
+<ol>
+<li>What does version control keep track of?</li>
+<li>Where do your changes sit after <code>git add</code>, after <code>git commit</code> and after <code>git push</code>?</li>
+<li>What does HEAD point to?</li>
+<li>What does <code>git pull</code> do in the lecture’s description?</li>
+<li>Why does the lecture advise against working directly on <code>main</code>?</li>
+</ol>
+<details class="answers"><summary>Check your answers</summary>
+<ol>
+<li>Changes to a set of files. <span class="sec-ref">§16.1</span></li>
+<li>In the staging area, in the local repository, and in the remote repository. <span class="sec-ref">§16.2</span></li>
+<li>The branch you are currently working on. <span class="sec-ref">§16.4</span></li>
+<li>It fetches from the remote repository and tries to merge. <span class="sec-ref">§16.5</span></li>
+<li><code>main</code> is the stable “single source of truth”, so unfinished work on it is hard to share and hard to keep apart from unrelated features. <span class="sec-ref">§16.4</span></li>
+</ol>
+</details>
+</section>
+<section id="plan">
+<h2>How to use this guide</h2>
+<ol>
+<li><strong>Day 0:</strong> read §§16.1–16.5, then redraw the four-phase picture and the branch pictures from memory.</li>
+<li><strong>Day 1:</strong> do practice 1–8 and the lab experiment on the four phases (16.2).</li>
+<li><strong>Day 3:</strong> do practice 9–14 and the branch-history experiment (16.4); trace one more branch sequence by hand.</li>
+<li><strong>About day 7:</strong> redo what you missed, solve practice 15–22 and run the remote-sync experiment (16.5).</li>
+<li><strong>About day 14:</strong> solve both exam-style problems closed-book.</li>
+<li><strong>Before the exam:</strong> rebuild the four phases, the merge picture and the remote-divergence sequence from memory.</li>
+</ol>
+<p><strong>When stuck:</strong> name the copy (working directory, staging area, local repository, remote repository) and the branch first; then trace each command in order and write down where HEAD and each branch point.</p>
+</section>
+<section id="route">
+<h2>How the chapter fits together</h2>
+<div class="cmap" data-cmap>
+<div class="cm-col">
+<p class="cm-head"><strong>Measure</strong></p>
+<ul>
+<li class="cm-node" data-id="phases" data-deps="" data-sec="16.2">
+<p class="cm-title"><strong>File state</strong> <span class="sec-ref">§16.2</span></p>
+<p class="cm-formula">working directory → staging area → local repository → remote repository</p>
+<p class="cm-why">Rests on: edits, staged content and recorded history are kept apart.</p></li>
+<li class="cm-node" data-id="history" data-deps="" data-sec="16.4">
+<p class="cm-title"><strong>Commit history</strong> <span class="sec-ref">§16.4</span></p>
+<p class="cm-formula">each commit points to its parent</p>
+<p class="cm-why">Rests on: the parent links, read with <code>git log --graph --oneline</code>.</p></li>
+</ul>
+</div>
+<div class="cm-col">
+<p class="cm-head"><strong>Define</strong></p>
+<ul>
+<li class="cm-node" data-id="repo" data-deps="phases" data-sec="16.1">
+<p class="cm-title"><strong>Repository copies</strong> <span class="sec-ref">§16.1</span></p>
+<p class="cm-formula">a local repository for each collaborator + a shared remote</p>
+<p class="cm-why">Rests on: the phases, since committing and sharing are different steps.</p></li>
+<li class="cm-node" data-id="branch" data-deps="history" data-sec="16.4">
+<p class="cm-title"><strong>Branch name and HEAD</strong> <span class="sec-ref">§16.4</span></p>
+<p class="cm-formula">a branch names a commit; HEAD names the branch you are on</p>
+<p class="cm-why">Rests on: the commit history, which the names point into.</p></li>
+</ul>
+</div>
+<div class="cm-col">
+<p class="cm-head"><strong>Derive</strong></p>
+<ul>
+<li class="cm-node" data-id="merge" data-deps="branch history" data-sec="16.4">
+<p class="cm-title"><strong>Merge outcome</strong> <span class="sec-ref">§16.4</span></p>
+<p class="cm-formula">last shared commit → fast-forward, up to date, or merge commit</p>
+<p class="cm-why">Rests on: which tip is an ancestor of the other.</p></li>
+<li class="cm-node" data-id="sync" data-deps="repo merge" data-sec="16.5">
+<p class="cm-title"><strong>Remote sync result</strong> <span class="sec-ref">§16.5</span></p>
+<p class="cm-formula">fetch, merge, then push</p>
+<p class="cm-why">Rests on: two repository copies and the merge outcome.</p></li>
+</ul>
+</div>
+</div>
+<div class="tw">
+<table><thead>
+<tr><th>Question</th><th>Tool</th></tr></thead><tbody>
+<tr><td>Where are my edits?</td><td><code>git status</code> and the four phases.</td></tr>
+<tr><td>What has been recorded?</td><td><code>git log --graph --oneline</code> and the commit parents.</td></tr>
+<tr><td>What does this merge produce?</td><td>Find the last shared commit, then check whether either tip is an ancestor of the other.</td></tr>
+<tr><td>Why was my push refused?</td><td>The remote has a commit you lack: fetch, merge, then push.</td></tr></tbody>
+</table>
+</div>
+</section>
+<section id="sec-161">
+<h2>16.1 Version control and repositories</h2>
+<p class="why">A repository stores the project files and their history, and Git gives every collaborator a complete copy. (Slides 3–8 and 17.)</p>
+<p class="plain"><strong>In plain words:</strong> <strong>Version control</strong> is software that keeps track of changes to a set of files, so you can go back, compare and share. A <strong>repository</strong> is the place that stores the files and their history. In Git everyone has a full <strong>local repository</strong>, and a <strong>remote repository</strong> is the shared copy.</p>
+<div class="eq"><strong>Where files live</strong><span class="formula">working directory ≠ repository</span><span class="eq-note"><span class="say">Read it as: “the files you edit are not the stored history”.</span> The working directory (working tree) holds the files you edit; a repository stores copies and history. Each collaborator has a complete local repository.</span>
+</div>
+<p><strong>Why bother.</strong> The lecture opens with two scenarios. Alone, you overwrite a working version, delete a critical file by accident, lose every file when a computer breaks or is stolen, or end up with <code>final_paper2.doc</code> and <code>UGH.doc</code>. In a team, you ask who holds the most up-to-date version, how changes are shared, how to compare a partner’s changes, and who keeps backups. Slide 5 adds that you already meet version control: Ctrl+Z in Word goes back to an earlier state, Google Docs shows who changed what, and law firms track document changes over time.</p>
+<p><strong>What belongs in a repository.</strong> Source code files (<code>.c</code>, <code>.java</code>), build files (Makefiles, <code>build.xml</code>) and images or other resource files belong in it. Temporary files and passwords or login data generally do not (slide 7).</p>
+<div class="tw">
+<table><thead>
+<tr><th>Copy</th><th>What it is</th><th>Who has it</th><th>You use it to</th></tr></thead><tbody>
+<tr><td>Working directory</td><td>The files you edit.</td><td>Each collaborator.</td><td>Make changes.</td></tr>
+<tr><td>Local repository</td><td>Your complete copy of the repository and its history.</td><td>Each collaborator.</td><td>Commit (slide 8).</td></tr>
+<tr><td>Remote repository</td><td>The shared, de facto central copy, hosted on a service such as GitHub or GitLab.</td><td>One, shared.</td><td>Share work with <code>push</code> and <code>pull</code>.</td></tr></tbody>
+</table>
+</div>
+<p>Slide 8 draws two local repositories around one remote: both <strong>clone</strong> from it, each commits locally, and changes travel with <strong>push</strong> and <strong>pull</strong>. Slide 17 names the RRZE GitLab, a GitLab service run by FAU.</p>
+<p class="method"><strong>Trap:</strong> a remote is not your working directory and not your local repository; committing never touches it.</p>
+<p class="method"><strong>Near miss:</strong> a folder of copies named “final”, “final2” and “actually_final” holds versions, but it records neither who changed what nor how the versions connect, and it has no shared copy to compare against.</p>
+<div class="recall">
+<p class="recall-title">Recall · 16.1</p>
+<ol>
+<li>Give two items that belong in a repository and two that generally do not.</li>
+<li>Which copy do you commit to, and which copy is shared?</li></ol>
+<details class="answers"><summary>Answers</summary>
+<ol>
+<li>Belong: source files, build files (Makefile), images. Do not: temporary files, passwords and login data. <span class="sec-ref">§16.1</span></li>
+<li>You commit to your local repository; the remote repository is the shared one. <span class="sec-ref">§16.1</span></li></ol>
+</details>
+</div>
+</section>
+<section id="sec-162">
+<h2>16.2 The four Git phases</h2>
+<p class="why">Editing, preparing a snapshot, recording it and sharing it are four separate steps, so a change can be in one place and not another. (Slides 9–12 and 16.)</p>
+<p class="plain"><strong>In plain words:</strong> Think of packing a parcel. Your <strong>working directory</strong> is the desk where you change things. The <strong>staging area</strong> (index) is the box where you put what goes in the next parcel. A <strong>commit</strong> seals the box into your <strong>local repository</strong>, and a <strong>push</strong> sends it to the <strong>remote repository</strong>.</p>
+<div class="eq"><strong>Four phases</strong><span class="formula">working directory → staging area → local repository → remote repository</span><span class="formula"><code>git add</code> · <code>git commit</code> · <code>git push</code></span><span class="eq-note"><span class="say">Read it as: “add moves a change to the staging area, commit to the local repository, push to the remote”.</span> The slide calls this a simplified model; there are many more Git commands.</span>
+</div>
+<div class="figs"><figure class="viz" data-kind="flow" data-steps="Working / files you edit|Staging / next snapshot|Local / commits|Remote / shared copy"><figcaption><strong>Four phases.</strong> Working directory, staging area, local repository, remote repository. Follow a change from left to right: <code>git add</code>, <code>git commit</code> and <code>git push</code> each move it one place along.</figcaption></figure></div>
+<p><code>git add</code> copies the file’s current content into the staging area. You can keep editing the working directory afterwards, but a later edit is not staged until you add again. <code>git commit</code> records what is staged, not everything on the desk. <code>git push</code> sends your commits to the remote. Slide 16 draws <code>git pull</code> as an arrow coming back from the remote towards the working directory: it brings other people’s commits into your local repository and the files you edit.</p>
+<p>Two commands inspect the phases (slide 10). <code>git status</code> covers the working directory and the staging area; <code>git log</code> shows the commit history.</p>
+<div class="worked"><p class="worked-title">Worked example · two files, two commits (slides 11–12)</p>
+<ol>
+<li><code>git status</code> shows “Changes not staged for commit” with <code>file1.txt</code> and <code>file2.txt</code> marked modified. “Not staged” means they are still only in the working directory, so the answer to the slide’s first question is A, the working directory.</li>
+<li>Stage the first file: <code>git add file1.txt</code>.</li>
+<li>Commit it alone: <code>git commit -m "Update file1"</code>. The commit holds file1’s change only.</li>
+<li>Stage the second file: <code>git add file2.txt</code>.</li>
+<li>Commit it: <code>git commit -m "Update file2"</code>.</li>
+<li>Sanity check: <code>git log --oneline</code> now lists two new commits, one per file, and <code>git status</code> reports nothing left to commit. Nothing has been pushed yet; the remote is unchanged until <code>git push</code>.</li></ol>
+</div>
+<p class="method"><strong>Trap:</strong> <code>git add</code> stages a snapshot of the content at that moment. If you edit the file again, the staged version stays as it was.</p>
+<p class="method"><strong>Near miss:</strong> a file listed as “modified” under “Changes not staged for commit” is still in the working directory only. Listing it in <code>git status</code> does not put it in the index.</p>
+<p class="lab-link"><a href="ch16-version-management-git-lab.html#exp-phases">Follow one file through the four phases</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 16.2</p>
+<ol>
+<li>You edit a file, run <code>git add</code>, edit it again and run <code>git commit</code>. Which version is recorded?</li>
+<li>Which phases does <code>git status</code> report on, and which does <code>git log</code> report on?</li></ol>
+<details class="answers"><summary>Answers</summary>
+<ol>
+<li>The version from the moment of <code>git add</code>; the second edit is still unstaged. <span class="sec-ref">§16.2</span></li>
+<li><code>git status</code>: the working directory and the staging area. <code>git log</code>: the commit history. <span class="sec-ref">§16.2</span></li></ol>
+</details>
+</div>
+</section>
+<section id="sec-163">
+<h2>16.3 Commands, commit messages and setup</h2>
+<p class="why">A handful of commands covers the basic local workflow, and a commit message and a name are what make a commit readable later. (Slides 13–15 and 18.)</p>
+<p class="plain"><strong>In plain words:</strong> The commands are the verbs of §16.2: copy a repository, choose what to save, save it, look at what is pending and what is saved. Before your first commit you tell Git your name and email, and you write each commit a short message that says what changed.</p>
+<div class="eq"><strong>Command overview</strong><span class="formula"><code>git clone</code> <var>url</var> [<var>dir</var>] · <code>git add</code> <var>files</var> · <code>git commit</code></span><span class="formula"><code>git status</code> · <code>git diff</code> · <code>git log</code> · <code>git pull</code> · <code>git push</code></span><span class="eq-note"><span class="say">Read it as: “clone a repository from a URL, optionally into a directory <var>dir</var>”.</span> <code>git stage</code> <var>files</var> is the same as <code>git add</code> <var>files</var> (slide 13).</span>
+</div>
+<div class="tw">
+<table><thead>
+<tr><th>Command</th><th>What it does (slide 13)</th></tr></thead><tbody>
+<tr><td><code>git clone</code> <var>url</var> [<var>dir</var>]</td><td>Copies a repository.</td></tr>
+<tr><td><code>git add</code> <var>files</var> (or <code>git stage</code>)</td><td>Adds file contents to the staging area.</td></tr>
+<tr><td><code>git commit</code></td><td>Takes a snapshot of the staging area and creates a commit.</td></tr>
+<tr><td><code>git status</code></td><td>Shows the state of files in the working directory and staging area.</td></tr>
+<tr><td><code>git diff</code></td><td>Shows the difference between the staging area and the working directory.</td></tr>
+<tr><td><code>git log</code></td><td>Shows the commit history.</td></tr>
+<tr><td><code>git pull</code></td><td>Fetches from the remote repository and tries to merge.</td></tr>
+<tr><td><code>git push</code></td><td>Pushes the local repository to the remote repository.</td></tr></tbody>
+</table>
+</div>
+<p><strong>Adding, unstaging and committing (slide 14).</strong> Slide 14 says a file must be added before every commit, and shows <code>git add file1.txt file2.txt</code>. To unstage a change it gives <code>git reset HEAD</code> <var>filename</var>: the file leaves the staging area and your edit stays in the working directory. <code>git commit -m "Updated filename"</code> commits with a message typed on the command line. All of these act on the local copy; you need to <code>push</code> before anyone else sees the commits.</p>
+<p><strong>Commit messages (slide 15).</strong> Plain <code>git commit</code> opens a text editor. The lecture suggests a subject of under 50 characters on the first line, followed by paragraphs that describe the commit. <code>git commit -m "Your Message"</code> takes the text directly and is handy for simple commits; the lecture advises against it for more complicated ones.</p>
+<p><strong>Setup (slide 18).</strong> Tell Git who you are with <code>git config --global user.name "Bugs Bunny"</code> and <code>git config --global user.email bugs@gmail.com</code>. <code>git config --list</code> verifies the settings. With <code>--global</code> they hold for all your projects; leave the flag out to set them for one project only. The slide also shows <code>git config --global push.default simple</code> and <code>git config --global core.editor emacs</code>. The guide treats two of its remarks with care: see the slips list for the push warning and the default editor.</p>
+<div class="worked"><p class="worked-title">Worked example · first commit in a new repository</p>
+<ol>
+<li>Set the identity: <code>git config --global user.name "Bugs Bunny"</code>, then <code>git config --global user.email bugs@gmail.com</code>. Type straight quotes, not the curly ones on the slide.</li>
+<li>Check it: <code>git config --list</code> shows <code>user.name=Bugs Bunny</code> and the email.</li>
+<li>Stage the file: <code>git add notes.txt</code> (the same as <code>git stage notes.txt</code>).</li>
+<li>Commit it: <code>git commit -m "Add notes"</code>. “Add notes” is far below 50 characters.</li>
+<li>Sanity check: <code>git log -1</code> shows the commit with the author name and email you set.</li></ol>
+</div>
+<p class="method"><strong>Trap:</strong> the lecture’s command lines use curly quotes around messages and names. In a terminal they are ordinary characters, so a message with spaces is split up or the name is stored wrongly. Use straight quotes.</p>
+<p class="method"><strong>Near miss:</strong> <code>git diff</code> sounds like “everything that changed”, but it compares the staging area with the working directory. Changes that are already staged do not appear in it.</p>
+<div class="recall">
+<p class="recall-title">Recall · 16.3</p>
+<ol>
+<li>How do you set your name for the current project only, and how do you check it?</li>
+<li>When does the lecture advise opening the editor instead of using <code>-m</code>?</li></ol>
+<details class="answers"><summary>Answers</summary>
+<ol>
+<li>Run <code>git config user.name "…"</code> without <code>--global</code>, then <code>git config --list</code>. <span class="sec-ref">§16.3</span></li>
+<li>For more complicated commits: a subject line under 50 characters, then paragraphs. <span class="sec-ref">§16.3</span></li></ol>
+</details>
+</div>
+</section>
+<section id="sec-164">
+<h2>16.4 Branches, HEAD and merging</h2>
+<p class="why">Branches let work proceed away from the stable <code>main</code> line, and the commit parent links explain how two lines of work join again. (Slides 19–26.)</p>
+<p class="plain"><strong>In plain words:</strong> A <strong>branch</strong> is a movable name for a commit, like a bookmark that advances when you commit on that branch. <strong>HEAD</strong> says which branch you are working on. Every commit remembers its <strong>parent</strong>, the commit before it, so history is a chain you can follow backwards. A <strong>merge</strong> joins two lines of work.</p>
+<div class="eq"><strong>Commit ancestry</strong><span class="formula">new commit → parent commit</span><span class="eq-note"><span class="say">Read it as: “each commit points back to the commit that came before it”.</span> The arrows run back in time (slide 21): in A, B, C the arrow leaves C and ends at B.</span>
+</div>
+<p><strong>Why branch.</strong> So far (slide 19) all operations were on the <code>main</code> branch, but you rarely work on it directly. <code>main</code> is the single source of truth, the project’s history, and its code should be stable and compile. That makes in-progress work hard to share and makes parallel, unrelated features hard to keep apart.</p>
+<p><strong>Vocabulary (slides 20–22).</strong> HEAD is a pointer to the branch you are currently working on. <code>main</code> is the main branch and, in the lecture, the only branch created by default. To see history use <code>git log</code>, or <code>git log --graph --oneline</code> for a picture like the slides’. Note that <code>git log</code> prints the newest commit first, the reverse of the slides’ left-to-right drawing.</p>
+<p><strong>Branch and merge (slides 23–26).</strong> <code>git branch feature</code> creates the name <code>feature</code> at the current commit. <code>git checkout feature</code> moves HEAD to it. A commit on <code>feature</code> moves only <code>feature</code>. After <code>git checkout main</code> a commit on <code>main</code> moves only <code>main</code>. <code>git merge feature</code> while on <code>main</code> then joins the two lines into a merge commit M that has both tips as parents (slide 26).</p>
+<div class="figs"><figure class="viz" data-kind="scene" data-scene="view|0|0|9|5|520;rect|0.4|2.6|1.4|3.6|light;label|0.9|3.1|A|c;rect|2.2|2.6|3.2|3.6|light;label|2.7|3.1|B|c;rect|4.0|2.6|5.0|3.6|light;label|4.5|3.1|C|c;rect|5.8|2.6|6.8|3.6|light;label|6.3|3.1|E|c;rect|7.6|2.6|8.6|3.6|light;label|8.1|3.1|M|c;rect|5.8|0.8|6.8|1.8|light;label|6.3|1.3|D|c;arrow|2.15|3.1|1.45|3.1;arrow|3.95|3.1|3.25|3.1;arrow|5.75|3.1|5.05|3.1;arrow|7.55|3.1|6.85|3.1;arrow|5.75|1.6|5.0|2.55;arrow|7.9|2.55|6.85|1.7;label|8.1|4.0|main|c;label|6.3|0.35|feature|c"><figcaption><strong>After the merge.</strong> Arrows run from each commit to its parent. M has two parents, E and D; <code>main</code> names M, <code>feature</code> still names D, and C is the last commit both lines share.</figcaption></figure></div>
+<p><strong>Other merge results (beyond the slides).</strong> Slide 26 shows only the case where both branches have new commits. The same rule gives two more cases, checked in a temporary repository: if the current branch’s tip is already inside the other branch, <code>git merge</code> simply moves the current branch forward (a <strong>fast-forward</strong>) and creates no commit; if the other branch’s tip is already inside the current branch, Git says it is already up to date and changes nothing. A merge commit is only needed when each side has commits the other lacks.</p>
+<div class="worked"><p class="worked-title">Worked example · the lecture’s branch and merge (slides 23–26)</p>
+<ol>
+<li>Start: A ← B ← C, <code>main</code> at C, HEAD on <code>main</code>.</li>
+<li><code>git branch feature</code>: <code>feature</code> also names C; HEAD is still on <code>main</code>.</li>
+<li><code>git checkout feature</code>: HEAD is now on <code>feature</code>.</li>
+<li>Commit D (it changes <code>d.txt</code>): <code>feature</code> moves to D; <code>main</code> stays at C.</li>
+<li><code>git checkout main</code>: HEAD is on <code>main</code> again, at C.</li>
+<li>Commit E (it changes <code>e.txt</code>): <code>main</code> moves to E. D and E both have parent C.</li>
+<li><code>git merge feature</code>: neither tip contains the other, so Git creates M with parents E and D. Git lists E, the branch you were on, as the first parent. <code>main</code> moves to M; <code>feature</code> stays at D; HEAD stays on <code>main</code>.</li>
+<li>Sanity check: <code>git log --graph --oneline</code> shows M above two side-by-side lines, E and D, that meet at C.</li></ol>
+<p class="method">The slides write both D and E into the same <code>file.txt</code>. Run exactly as printed, <code>git merge feature</code> stops with a content conflict, because both branches add a line in the same place. This example gives each commit its own file so the merge is clean (see the slips list).</p>
+</div>
+<p class="method"><strong>Trap:</strong> <code>git branch feature</code> only creates the name. It does not move HEAD, so the next commit still goes to the branch you were on.</p>
+<p class="method"><strong>Near miss:</strong> after the merge, <code>feature</code> still names D, not M. Merging into <code>main</code> moves <code>main</code> only.</p>
+<p class="lab-link"><a href="ch16-version-management-git-lab.html#exp-branches">Trace branch history, HEAD and merges</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 16.4</p>
+<ol>
+<li>Which way do the arrows between commits point, and what does HEAD point to?</li>
+<li>When does <code>git merge</code> create a merge commit rather than a fast-forward?</li></ol>
+<details class="answers"><summary>Answers</summary>
+<ol>
+<li>Each arrow points from a commit to its parent, back in time; HEAD points to the branch you are on. <span class="sec-ref">§16.4</span></li>
+<li>When both branches have commits the other lacks; if the current tip is already inside the other branch, Git fast-forwards. <span class="sec-ref">§16.4</span></li></ol>
+</details>
+</div>
+</section>
+<section id="sec-165">
+<h2>16.5 Remote branches and pull requests</h2>
+<p class="why">Your local branch and the remote branch move independently, so sharing means seeing what the other side did and joining the histories. (Slides 27–40.)</p>
+<p class="plain"><strong>In plain words:</strong> Your repository keeps a note of where the remote branch was the last time you looked. It is called <code>origin/main</code>. <strong>Fetch</strong> updates that note, <strong>merge</strong> joins histories, and <strong>push</strong> sends your commits. A <strong>pull request</strong> asks teammates to review a branch before it reaches <code>main</code>.</p>
+<div class="eq"><strong>Remote integration</strong><span class="formula"><code>git pull</code> = <code>git fetch</code> + <code>git merge</code></span><span class="eq-note"><span class="say">Read it as: “pull is a fetch followed by a merge”.</span> Slide 33 writes this as the note that pull is “an alias” for the pair. <code>origin/main</code> is your local record of the remote <code>main</code>.</span>
+</div>
+<p><strong>Working with the remote (slides 27–34).</strong> In sync, local and remote both end at B (slide 27). Commit C locally: local <code>main</code> moves, <code>origin/main</code> and the remote stay at B (slide 28). A teammate adds D on the remote (slide 29). <code>git push</code> now fails with a diverging-branch error (slides 30–31): the remote holds D, which your history lacks, so moving the remote branch to C would lose it. <code>git fetch</code> updates <code>origin/main</code> to D without touching your <code>main</code> (slide 32). <code>git merge</code> then creates the merge commit M in your local repository (slide 33), and <code>git push</code> sends it, so local and remote end at M (slide 34).</p>
+<div class="worked"><p class="worked-title">Worked example · divergence, fetch, merge, push (slides 27–34)</p>
+<ol>
+<li>Local <code>main</code>, <code>origin/main</code> and the remote <code>main</code> all name B.</li>
+<li>Commit C locally: <code>main</code> names C; <code>origin/main</code> and the remote still name B.</li>
+<li>A teammate pushes D to the remote: the remote <code>main</code> names D (D’s parent is B). Your repository does not know yet.</li>
+<li><code>git push</code> is rejected: the remote tip D is not an ancestor of C.</li>
+<li><code>git fetch</code>: <code>origin/main</code> now names D; your <code>main</code> still names C.</li>
+<li><code>git merge</code> (the upstream branch is the default): M with parents C and D. Local <code>main</code> names M; <code>origin/main</code> still names D until the next push or fetch.</li>
+<li><code>git push</code>: the remote moves from D to M, which contains D, so nothing is lost. <code>origin/main</code> names M.</li>
+<li>Sanity check: local <code>main</code>, <code>origin/main</code> and the remote <code>main</code> all name M, and <code>git status</code> says you are up to date.</li></ol>
+</div>
+<div class="figs"><figure class="viz" data-kind="scene" data-scene="view|0|0|6.5|5.4|340;rect|0.4|2.0|1.4|3.0|light;label|0.9|2.5|A|c;rect|2.2|2.0|3.2|3.0|light;label|2.7|2.5|B|c;rect|4.0|3.4|5.0|4.4|light;label|4.5|3.9|C|c;rect|4.0|0.6|5.0|1.6|light;label|4.5|1.1|D|c;arrow|2.15|2.5|1.45|2.5;arrow|3.95|3.7|3.25|2.85;arrow|3.95|1.3|3.25|2.15;label|4.5|4.9|main|c;label|4.5|0.1|origin/main|c"><figcaption><strong>After the fetch.</strong> Local <code>main</code> names C; <code>origin/main</code> names D. Both have B as parent, so neither contains the other: a push is refused, and a merge is needed.</figcaption></figure></div>
+<p><strong>Pull requests (slides 35–40).</strong> Merging into <code>main</code> locally and pushing is rare in practice. Instead (slide 35): (1) create a local branch and commit; (2) push those commits to the remote; (3) open a pull or merge request on GitLab or GitHub; (4) collaborate: comments, fixes, conflicts; (5) merge into <code>main</code> (or another branch). The aim is to be deliberate about what reaches <code>main</code>. Slides 36–40 draw it: a local branch <code>feature</code> with commit X, and a new commit Y that appears on the remote <code>main</code> (slide 37); <code>git push feature</code> publishes X to the remote (slide 38); on GitLab a merge commit M1 with parents X and Y brings Y into <code>feature</code> (slide 39); the request then merges <code>feature</code> into <code>main</code> with a merge commit M2 whose parents are Y and M1 (slide 40).</p>
+<p class="method"><strong>Trap:</strong> <code>origin/main</code> is your local record of the remote branch, not the remote repository. It moves only when you fetch, pull or push.</p>
+<p class="method"><strong>Near miss:</strong> after <code>git fetch</code> the remote’s new commits are in your repository but not in your branch. Nothing has been merged.</p>
+<p class="method"><strong>Trap:</strong> the lecture calls <code>git pull</code> fetch plus merge. In current Git a bare <code>git pull</code> on diverged branches stops with “Need to specify how to reconcile divergent branches” until you choose merge or rebase (for example <code>git pull --no-rebase</code>). Running <code>git fetch</code> then <code>git merge</code>, as the slides do, always works.</p>
+<p class="lab-link"><a href="ch16-version-management-git-lab.html#exp-remote">Compare local and remote histories</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 16.5</p>
+<ol>
+<li>Why is a push refused after the remote gained a commit you do not have?</li>
+<li>What does <code>git fetch</code> change, and what does it leave alone?</li></ol>
+<details class="answers"><summary>Answers</summary>
+<ol>
+<li>The remote tip is not inside your history, so moving the remote branch to your tip would drop that commit. <span class="sec-ref">§16.5</span></li>
+<li>It updates <code>origin/main</code>, your record of the remote; your own branch and files are untouched. <span class="sec-ref">§16.5</span></li></ol>
+</details>
+</div>
+</section>
+<section id="formula-map">
+<h2>Formula map and checks</h2>
+<div class="tw">
+<table><thead>
+<tr><th>Operation</th><th>Effect</th><th>Between</th></tr></thead><tbody>
+<tr><td><code>git add</code></td><td>Copies the file’s current content into the index.</td><td>Working directory → staging area</td></tr>
+<tr><td><code>git commit</code></td><td>Creates a commit from the staged content.</td><td>Staging area → local repository</td></tr>
+<tr><td><code>git push</code></td><td>Sends local commits to the remote.</td><td>Local repository → remote repository</td></tr>
+<tr><td><code>git fetch</code></td><td>Updates <code>origin/main</code>; no merge.</td><td>Remote → your record of it</td></tr>
+<tr><td><code>git merge</code></td><td>Joins another tip: fast-forward, nothing, or a merge commit.</td><td>Within the local repository</td></tr>
+<tr><td><code>git pull</code></td><td>Fetches, then tries to merge.</td><td>Remote → local repository and working directory</td></tr>
+<tr><td><code>git branch</code> <var>name</var> · <code>git checkout</code> <var>name</var></td><td>Creates a name at the current commit · moves HEAD to a branch.</td><td>Within the local repository</td></tr></tbody>
+</table>
+</div>
+<p class="method"><strong>Check every answer:</strong> say which copy and phase each command acts on; draw the parent arrows back in time; mark where HEAD and every branch point; and say whether the last shared commit is one of the tips.</p>
+</section>
+<section id="derivations">
+<h2>Derive it cold</h2>
+<ol>
+<li>Trace one file through edit, add, a second edit, commit and push, and say what each phase holds at every step. <span class="sec-ref">§16.2</span></li>
+<li>Draw <code>main</code>, <code>feature</code> and HEAD after every command of the branch and merge example. <span class="sec-ref">§16.4</span></li>
+<li>Rebuild the remote sequence: local commit, remote commit, rejected push, fetch, merge, push. <span class="sec-ref">§16.5</span></li>
+</ol>
+</section>
+<section id="explain">
+<h2>Explain it</h2>
+<ol>
+<li><strong>Why</strong> is staging a separate phase from editing?</li>
+<li><strong>When</strong> does a later edit need another <code>git add</code>?</li>
+<li><strong>Why</strong> use a branch for work in progress?</li>
+<li><strong>When</strong> does <code>git merge</code> fast-forward instead of making a merge commit?</li>
+<li><strong>Why</strong> can a push fail after the remote changed independently?</li>
+<li><strong>When</strong> does a pull request enter the lecture’s workflow, and why?</li>
+</ol>
+<details class="answers"><summary>Model answers</summary>
+<ol>
+<li>It lets you choose exactly which content goes into the next commit while other edits stay in the working directory, so each commit can be one deliberate change.</li>
+<li>Whenever you want the later content in the next commit. The staged copy is the content at the time of the add.</li>
+<li>The lecture treats <code>main</code> as the stable source of truth. A separate branch lets work proceed and be shared without disturbing it.</li>
+<li>When the current branch’s tip is already inside the other branch, so moving the pointer forward loses nothing.</li>
+<li>The remote holds a commit your history lacks. Moving the remote branch to your tip would drop it, so Git refuses until you have merged it.</li>
+<li>After you push your branch and before it reaches <code>main</code>: the request gives others a chance to comment and fix conflicts, so what lands on <code>main</code> is deliberate.</li>
+</ol>
+</details>
+</section>
+<section id="practice">
+<h2>Mixed practice</h2>
+<p>Try all 22 before opening answers. The questions mix commands, phases, branch state and remote history. In the Git questions, assume commits change different files unless a question says otherwise.</p>
+<ol class="problems">
+<li>Which command copies a repository, and which part of it is optional?</li>
+<li><code>git status</code> lists <code>file1.txt</code> under “Changes not staged for commit”. Which phase holds that change?</li>
+<li>Local and remote both end at B. You commit C locally and run <code>git push</code>. What does the remote hold afterwards?</li>
+<li>Which of these belong in a repository: a Makefile, <code>build.xml</code>, a file of passwords, a temporary file, a logo image?</li>
+<li>On A ← B ← C (<code>main</code> at C) you run <code>git branch feature</code> and then <code>git checkout feature</code>. Where is HEAD, and which commit does each branch name?</li>
+<li>You edit a file, run <code>git add</code>, edit it again and run <code>git commit</code>. Which version is recorded, and what does <code>git status</code> list afterwards?</li>
+<li>Which command shows the difference between the staging area and the working directory?</li>
+<li>After B, local added C and the remote added D, and you run <code>git push</code>. What happens, and what do you do next?</li>
+<li>Name two of the team problems from the lecture’s second scenario that version control addresses.</li>
+<li>From A ← B ← C you create <code>feature</code>, commit D on it, switch back, commit E on <code>main</code>, and merge <code>feature</code> into <code>main</code>. What are the parents of the merge commit M, and where does each branch point?</li>
+<li>You want a one-line message without opening an editor. Which command is that, and when does the lecture advise against it?</li>
+<li>Which command moves staged changes into the local repository, and which one sends them on to the remote?</li>
+<li>What does <code>git pull</code> do in the lecture, and what can go wrong with a bare <code>git pull</code> in current Git?</li>
+<li><code>feature</code> has a commit D whose parent is C, and <code>main</code> still names C. You merge <code>feature</code> while on <code>main</code>. What happens?</li>
+<li>How do you set your name and email for one project only, and how do you check them?</li>
+<li>Which lecture command unstages <code>file.txt</code>, and where is your edit afterwards?</li>
+<li>Put the pull-request steps in order: merge into <code>main</code>; open the request; push; collaborate and fix conflicts; create a local branch and commit.</li>
+<li>Why does the lecture say the local copy is what you use to commit?</li>
+<li>In A ← B ← C, which way does each arrow point, and what does HEAD point to?</li>
+<li>After <code>git fetch</code>, which pointer has moved?</li>
+<li>What is <code>git stage</code>?</li>
+<li>Just before the merge in question 10, which commits are in the history of <code>main</code> and of <code>feature</code>, and what is their last shared commit?</li>
+</ol>
+<details class="answers"><summary>Show answers</summary>
+<ol>
+<li><code>git clone</code> <var>url</var> [<var>dir</var>] copies the repository from <var>url</var>; the <var>dir</var> part is optional. <span class="sec-ref">§16.3</span></li>
+<li>The working directory: it has not been added to the staging area. <span class="sec-ref">§16.2</span></li>
+<li>C is sent, so the remote moves from B to C. B is an ancestor of C, so nothing is lost. <span class="sec-ref">§16.5</span></li>
+<li>The Makefile, <code>build.xml</code> and the logo image belong. Passwords and temporary files generally do not. <span class="sec-ref">§16.1</span></li>
+<li>HEAD is on <code>feature</code>; both <code>main</code> and <code>feature</code> name C. <span class="sec-ref">§16.4</span></li>
+<li>The version from the moment of <code>git add</code>. The file is still listed under “Changes not staged for commit”, because the second edit is only in the working directory. <span class="sec-ref">§16.2</span></li>
+<li><code>git diff</code>. <span class="sec-ref">§16.3</span></li>
+<li>The push is rejected, because the remote has D, which you lack. Run <code>git fetch</code>, merge (a merge commit M with parents C and D), then <code>git push</code>. <span class="sec-ref">§16.5</span></li>
+<li>Any two of: who keeps the most up-to-date version, how changes are shared, how to compare a partner’s changes, who stores the backups. <span class="sec-ref">§16.1</span></li>
+<li>M has parents E and D. <code>main</code> names M, <code>feature</code> still names D, and HEAD is on <code>main</code>. <span class="sec-ref">§16.4</span></li>
+<li><code>git commit -m "message"</code>. The lecture advises against it for more complicated commits, where you use the editor: a subject under 50 characters, then paragraphs. <span class="sec-ref">§16.3</span></li>
+<li><code>git commit</code> moves staged changes into the local repository; <code>git push</code> sends them to the remote. <span class="sec-ref">§16.2</span></li>
+<li>It fetches from the remote and tries to merge. In current Git (checked with 2.50) a bare <code>git pull</code> on diverged branches refuses until you choose merge or rebase; fetch then merge works. <span class="sec-ref">§16.5</span></li>
+<li>It fast-forwards: <code>main</code> moves to D and no merge commit is created, because C is already inside <code>feature</code>. <span class="sec-ref">§16.4</span></li>
+<li>Run <code>git config user.name "…"</code> and <code>git config user.email …</code> without <code>--global</code>, then <code>git config --list</code>. <span class="sec-ref">§16.3</span></li>
+<li><code>git reset HEAD file.txt</code>. The edit stays in the working directory, unstaged. <span class="sec-ref">§16.2</span> <span class="sec-ref">§16.3</span></li>
+<li>Create a local branch and commit; push; open the request; collaborate and fix conflicts; merge into <code>main</code> (or another branch). <span class="sec-ref">§16.5</span></li>
+<li>Every collaborator has a complete repository, so commits are recorded in the local copy; they are shared later with push and pull. <span class="sec-ref">§16.1</span></li>
+<li>Each arrow points from a commit to its parent, back in time. HEAD points to the branch you are on, <code>main</code>, which names C. <span class="sec-ref">§16.4</span></li>
+<li><code>origin/main</code>, your record of the remote branch. Your own branch and files do not move. <span class="sec-ref">§16.5</span></li>
+<li>The same command as <code>git add</code>. <span class="sec-ref">§16.3</span></li>
+<li><code>main</code>: A, B, C, E. <code>feature</code>: A, B, C, D. Their last shared commit is C. <span class="sec-ref">§16.4</span></li>
+</ol>
+</details>
+</section>
+<section id="exam">
+<h2>Exam-style problems</h2>
+<p>Allow about 20 minutes per problem. Attempt all parts before revealing the worked answer.</p>
+<h3>A · Stage, commit and share two edits</h3>
+<ol>
+<li><code>git status</code> shows <code>file1.txt</code> and <code>file2.txt</code> as modified under “Changes not staged for commit”. Which phase holds each change?</li>
+<li>Give commands that commit <code>file1.txt</code> in one commit and <code>file2.txt</code> in a second, with messages that follow the lecture’s advice.</li>
+<li>After the first <code>git add</code> and before its commit, you edit <code>file1.txt</code> again. What does that commit contain, and what does <code>git status</code> show afterwards?</li>
+<li>Which command makes the commits visible to a teammate, and what does the remote hold before it?</li>
+</ol>
+<details class="answers"><summary>Show worked answer</summary>
+<ol>
+<li>Both changes are in the working directory only. <span class="sec-ref">§16.2</span></li>
+<li><code>git add file1.txt</code>, <code>git commit -m "Update file1"</code>, <code>git add file2.txt</code>, <code>git commit -m "Update file2"</code>. Subjects stay well under 50 characters. <span class="sec-ref">§16.2</span> <span class="sec-ref">§16.3</span></li>
+<li>The commit holds the version from the moment of the add. The later edit is only in the working directory, so <code>git status</code> lists <code>file1.txt</code> under “Changes not staged for commit”; add and commit again to record it. <span class="sec-ref">§16.2</span></li>
+<li><code>git push</code>. Until then the remote holds none of the new commits, because every command before it acts on the local copy. <span class="sec-ref">§16.2</span> <span class="sec-ref">§16.5</span></li>
+</ol>
+</details>
+<h3>B · A merge and a refused push</h3>
+<ol>
+<li>On A ← B ← C (<code>main</code> at C, which the remote also has) you create <code>feature</code>, commit D there, return to <code>main</code>, commit E, and run <code>git merge feature</code>. Give the parents of the new commit M and say where each branch points.</li>
+<li>Meanwhile a teammate has pushed a commit Y (parent C) to the remote <code>main</code>. You run <code>git fetch</code>. Where do <code>main</code> and <code>origin/main</code> point, and what does <code>git push</code> do now?</li>
+<li>Merge <code>origin/main</code> into <code>main</code>. What is the new commit’s parent pair, and where does <code>origin/main</code> point before you push?</li>
+<li>After the push, where do local <code>main</code>, <code>origin/main</code> and the remote <code>main</code> point?</li>
+</ol>
+<details class="answers"><summary>Show worked answer</summary>
+<ol>
+<li>M has parents E and D. <code>main</code> names M and <code>feature</code> still names D. <span class="sec-ref">§16.4</span></li>
+<li><code>main</code> names M and <code>origin/main</code> names Y. The push is rejected: Y is not in your history, so moving the remote from Y to M would drop it. <span class="sec-ref">§16.5</span></li>
+<li>Run <code>git merge</code> (the upstream branch is the default): the new commit M2 has parents M and Y, and <code>main</code> moves to M2. <code>origin/main</code> still names Y until you push. <span class="sec-ref">§16.4</span> <span class="sec-ref">§16.5</span></li>
+<li>All three name M2. Y is inside M2, so the remote loses nothing, and the push is accepted. <span class="sec-ref">§16.5</span></li>
+</ol>
+</details>
+</section>
+<section id="slips">
+<h2>Slips in the notes</h2>
+<p>Only items checked on the rendered slides and by running the commands in a temporary repository (Git 2.50) are listed. Slide numbers are PDF page numbers; wherever a slide prints a number, it is the same (slide 1 is an unnumbered cover).</p>
+<ul>
+<li><strong>Error · Slides 14, 15, 18 and 24–26.</strong> The printed commands use curly quotes: <code>git commit -m “Updated filename”</code> on slide 14, <code>git config --global user.name “Bugs Bunny”</code> on slide 18 and <code>echo “D”</code> on slides 24–26. Typed as shown, the commit fails with <code>pathspec 'filename”' did not match</code>, and the config command stores <code>“Bugs</code> as the name and ignores the rest. The guide uses straight quotes.</li>
+<li><strong>Qualification · Slides 24–26.</strong> Both branches append a line to <code>file.txt</code>: <code>echo “D”</code> on <code>feature</code> and <code>echo “E”</code> on <code>main</code>. Run as printed, <code>git merge feature</code> stops with “CONFLICT (content): Merge conflict in file.txt”, not the clean M of slide 26. The picture is right when the two commits change different files or different places; the guide’s worked example does so.</li>
+<li><strong>Qualification · Slide 14.</strong> “Every time before we commit a file we must add it” holds for the lecture’s commands. <code>git commit -a</code> also stages changes to tracked files; a new file still needs <code>git add</code>. The lecture does not mention <code>-a</code>.</li>
+<li><strong>Qualification · Slide 18.</strong> The remark that the latest Git prompts about <code>push.default</code> is out of date: no such prompt appeared in Git 2.50, where the default is already <code>simple</code>. The slide’s “default = vim” also depends on the machine: Git uses <code>$VISUAL</code> or <code>$EDITOR</code> first, and its built-in default is <code>vi</code>.</li>
+<li><strong>Qualification · Slides 31–33.</strong> A bare <code>git pull</code> on diverged branches stops with “Need to specify how to reconcile divergent branches” in current Git (checked with 2.50) until you choose <code>--no-rebase</code>, <code>--rebase</code> or set <code>pull.rebase</code>. The slides’ own route, <code>git fetch</code> then <code>git merge</code>, works. Slide 33 also calls pull an “alias”; it is a single command that runs fetch and then merge.</li>
+<li><strong>Error · Slide 33.</strong> The note reads “<code>git fetch</code> + get merge”; it should read <code>git fetch</code> + <code>git merge</code>.</li>
+<li><strong>Qualification · Slides 39–40.</strong> M1 has parents X and Y and sits on <code>feature</code>, so <code>main</code> (Y) is already inside it. A plain <code>git merge feature</code> on <code>main</code> would then fast-forward to M1 and create no M2. Slide 40’s M2 appears only when the hosting service is set to always make a merge commit.</li>
+<li><strong>Uncertain · Slides 26, 33 and 40.</strong> The exported slides stack animation steps, so some labels may be leftovers. Slide 26 shows a second <code>feature</code> label on M, slide 33 shows <code>origin/main</code> on M before any push, and slide 40 shows <code>feature</code> on M2 with none on M1. In Git a merge never moves the branch being merged in (<code>feature</code> stays on D, or on M1), and <code>origin/main</code> stays on D until the next fetch or push. The guide follows that.</li>
+<li><strong>Qualification · Slide 6.</strong> The agenda lists “Resolving merge conflicts”, but no slide shows how. Conflicts appear only as “fix conflicts” in step 4 of slide 35 and as “without conflicts” on slide 33. The guide teaches no conflict resolution.</li>
+</ul>
+</section>
+<section id="checklist">
+<h2>Self-check</h2>
+<p>Tick in a later session when you can demonstrate each skill without notes.</p>
+<ul>
+<li class="check"><label><input type="checkbox" data-k="purpose"> I can explain what version control solves and what each repository copy is for (4, 9, 18).</label></li>
+<li class="check"><label><input type="checkbox" data-k="phases"> I can say where a change sits among the four phases (2, 6, 12, 16).</label></li>
+<li class="check"><label><input type="checkbox" data-k="commands"> I can choose the right command for the local workflow (1, 7, 21).</label></li>
+<li class="check"><label><input type="checkbox" data-k="setup"> I can set and check my name and email for one project or for all (15).</label></li>
+<li class="check"><label><input type="checkbox" data-k="messages"> I can write a commit message the way the lecture advises (11).</label></li>
+<li class="check"><label><input type="checkbox" data-k="branches"> I can trace branch names, HEAD and parent links (5, 19).</label></li>
+<li class="check"><label><input type="checkbox" data-k="merges"> I can tell a merge commit from a fast-forward and from “already up to date” (10, 14, 22).</label></li>
+<li class="check"><label><input type="checkbox" data-k="remote"> I can explain fetch, merge, pull and push, and why a push is refused (3, 8, 13, 20).</label></li>
+<li class="check"><label><input type="checkbox" data-k="pullrequest"> I can list the pull-request steps and say why they exist (17).</label></li>
+<li class="check"><label><input type="checkbox" data-k="derive"> I can rebuild all three derivations from the list.</label></li>
+<li class="check"><label><input type="checkbox" data-k="exam"> I can solve both exam-style problems in about 20 minutes each.</label></li>
+<li class="check"><label><input type="checkbox" data-k="lab"> I can use the lab sandboxes to check my own command sequences and explain each result.</label></li>
+</ul>
+</section>
+<p class="source-note">Personal study guide based on “Version management and git” (40 PDF pages, 17 June 2024). Written in my own words; no lecture pages or figures are reproduced. Slide references use printed slide numbers; slides 2–40 match PDF pages 2–40, and PDF page 1 is an unnumbered cover. Not an official FAU publication; check course details against the current notes. Made by <strong>Thanate Amornjiraporn (Focus)</strong>.</p></main>
+</div><script src="../js/concept-map.js"></script><script src="../js/guide.js"></script><script src="../js/tooltip.js"></script><script src="../js/nav.js"></script></body></html>
