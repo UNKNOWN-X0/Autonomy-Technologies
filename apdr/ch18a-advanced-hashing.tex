@@ -1,0 +1,1609 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · APDR · Chapter 18a}
+\fancyhead[R]{\small\sffamily Hashing Advanced}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Hashing Advanced}
+\author{Algorithms, Programming, and Data Representation \ensuremath{\cdot} Module 92313 \ensuremath{\cdot} Chapter 18a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large Lecture 18a builds on Lecture 18’s hash maps: it adds pairwise collision guarantees, hardware-aware open addressing, and ways to test practical hash quality. Open the companion lab; get the PDF or LaTeX source.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Start from memory}
+
+\Needspace{12\baselineskip}
+Try these before reading. Wrong answers are fine; they show where to look first.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item What exactly does a universal family randomise: the keys or the function?
+\item How does a random binary matrix turn a bit-vector key into a hash value?
+\item When does a Robin Hood insertion swap two keys?
+\item What does a Hopscotch hop bitmap record, and what bounds a lookup?
+\item Name two goals of a hash function for tables and one test family SMHasher runs.
+\item Why can two hash tables that are both O(1) differ a lot in measured speed?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{How to use this guide}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read §§18.0–18.7 once, answering the recall checks aloud, and trace the slide-48 matrix, the slide-72 swap and the Hopscotch hop by hand.
+\item \textbf{Day 1:} recall §§18.1–18.3 from memory; do mixed practice 1–9 and the Carter–Wegman and matrix lab experiments.
+\item \textbf{Day 3:} rebuild the Robin Hood and Hopscotch traces on blank paper; do practice 10–18 and both table experiments.
+\item \textbf{About day 7:} explain the criteria and the SMHasher tests aloud and run the avalanche experiment; do practice 19–26.
+\item \textbf{About day 14:} attempt the three exam-style problems, 20 minutes each, then check the slips list against the slides.
+\item \textbf{Before the exam:} rebuild the derivations from memory and redo the practice problems you got wrong.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+\textbf{When stuck:} name the guarantee or invariant first (universality, PSL order, neighbourhood), then compute the specific collision, output bit, PSL or count.
+
+Slide citations use the printed numbers; the PDF page number equals the printed number, and PDF pages 1–2 are the title and contents. The guide covers all of slides 1–130. The slips list records where the slides are wrong; this guide follows the corrected statement and says so.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{How the chapter fits together}
+
+\Needspace{10\baselineskip}
+\textbf{Measured}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Three eras} \hfill{\small\color{FAUblue}§18.0}
+
+\Needspace{4\baselineskip}
+heuristics \ensuremath{\to} theory \ensuremath{\to} hardware
+
+Rests on: the need to reason beyond average-case O(1).
+\item \Needspace{4\baselineskip}
+\textbf{Hash quality} \hfill{\small\color{FAUblue}§18.6}
+
+\Needspace{4\baselineskip}
+speed \ensuremath{\cdot} avalanche \ensuremath{\cdot} ILP
+
+Rests on: real hardware costs and the key patterns a table sees.
+\item \Needspace{4\baselineskip}
+\textbf{SMHasher evidence} \hfill{\small\color{FAUblue}§18.7}
+
+\Needspace{4\baselineskip}
+sparse \ensuremath{\cdot} permutations \ensuremath{\cdot} bit flips
+
+Rests on: quality criteria turned into finite empirical tests.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Defined}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Universality} \hfill{\small\color{FAUblue}§18.1}
+
+\Needspace{4\baselineskip}
+Pr[\textit{h}(\textit{x}) = \textit{h}(\textit{y})] \ensuremath{\leq} {\small\ensuremath{\dfrac{1}{{m}}}}
+
+Rests on: a random choice from a family and a pairwise collision bound.
+\item \Needspace{4\baselineskip}
+\textbf{GF(2) matrix} \hfill{\small\color{FAUblue}§18.2}
+
+\Needspace{4\baselineskip}
+\textit{h}\textsubscript{\textit{M}}(\textit{x}) = \textit{M}\textit{x} (mod 2)
+
+Rests on: XOR addition and independently sampled matrix rows.
+\item \Needspace{4\baselineskip}
+\textbf{Carter–Wegman} \hfill{\small\color{FAUblue}§18.3}
+
+\Needspace{4\baselineskip}
+((\textit{a} \ensuremath{\cdot} \textit{x} + \textit{b}) mod \textit{p}) mod \textit{m}
+
+Rests on: arithmetic in the prime field and the bucket compression.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Derived}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Robin Hood} \hfill{\small\color{FAUblue}§18.4}
+
+\Needspace{4\baselineskip}
+swap when \textit{d}\textsubscript{new} \ensuremath{>} \textit{d}\textsubscript{resident}
+
+Rests on: linear probing and the PSL as the distance from home.
+\item \Needspace{4\baselineskip}
+\textbf{Hopscotch} \hfill{\small\color{FAUblue}§18.5}
+
+\Needspace{4\baselineskip}
+key within \textit{H} buckets of its home
+
+Rests on: a bounded neighbourhood and its hop bitmap.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+How likely is a fixed pair of keys to collide? & The universal bound {\small\ensuremath{\dfrac{1}{{m}}}}, proved by counting functions \hfill{\small\color{FAUblue}§18.1, §18.3} \\
+What are the output bits of a matrix hash? & One row parity per output bit \hfill{\small\color{FAUblue}§18.2} \\
+Which bucket does a Carter–Wegman key get? & Reduce modulo \textit{p}, then modulo \textit{m} \hfill{\small\color{FAUblue}§18.3} \\
+Does an incoming key take a Robin Hood slot? & Compare the two PSLs, strictly greater \hfill{\small\color{FAUblue}§18.4} \\
+Where can a Hopscotch key be, and how many buckets does a lookup read? & The offsets set in the home bitmap, at most \textit{H} \hfill{\small\color{FAUblue}§18.5} \\
+Does a mixer spread similar keys? & Avalanche: bits flipped by one input-bit flip \hfill{\small\color{FAUblue}§18.6} \\
+How is a quality claim backed? & Sparse, permutation and avalanche tests \hfill{\small\color{FAUblue}§18.7} \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.0 Introduction and historical context}
+
+\Needspace{8\baselineskip}
+Lecture 18 built hash maps that are O(1) on average; this section asks what guarantee that average rests on and what the hidden constant costs (slides 3–20).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Early hash functions were \textbf{heuristics}: tricks tuned to the keys people expected. \textbf{Universal hashing} moved the randomness out of the keys and into the choice of function, so a bad input cannot be planned. Today the question is also \textbf{hardware}: two tables that are both O(1) can differ a lot, because memory is slower than the processor.\end{plainbox}
+
+\begin{equationcard}{Three eras}
+\[ \begin{gathered} \text{Heuristic}\, \text{era}:\, \text{rules}\, \text{of}\, \text{thumb},\, \text{average}\, \text{case}\, \mathrm{O}(1)\, \text{if}\, \text{the}\, \text{keys}\, \text{look}\, \text{random} \\ \text{Theoretical}\, \text{era}:\, \mathrm{a}\, \text{random}\, \text{function}\, \text{from}\, \mathrm{a}\, \text{universal}\, \text{family},\, \text{expected}\, \mathrm{O}(1)\, \text{for}\, \text{every}\, \text{input} \\ \text{Hardware}-\text{aware}\, \text{era}:\, \text{caches},\, \text{SIMD}\, \text{and}\, \text{memory}\, \text{hierarchies},\, \text{constant}\, \text{factors}\, \text{engineered} \end{gathered} \]
+{\small Asymptotic O(1) is a starting point, not a performance claim for real hardware (slides 3, 11, 20).}
+\end{equationcard}
+
+\begin{equationcard}{The two integer or string hashes of the section}
+\[ \begin{gathered} \texttt{heuristic\_hash}({key})\, =\, (∑\, \text{of}\, \text{the}\, \text{character}\, \text{codes}\, \text{of}\, {key})\, \text{mod}\, {table_size} \\ {h}_{{a},{b}}({x})\, =\, (({a}\, \cdot \, {x}\, +\, {b})\, \text{mod}\, {p})\, \text{mod}\, {m} \end{gathered} \]
+{\small \emph{Read it as: “add up the letters and wrap, against: multiply by a random \textit{a}, add a random \textit{b}, wrap by the prime \textit{p}, then by the table size”.}\par  \textit{p} is prime and larger than every key, \textit{a} is drawn from 1 to \textit{p} \ensuremath{-} 1 and \textit{b} from 0 to \textit{p} \ensuremath{-} 1 once, and the same pair is used for the whole table (slides 8–10).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\subsection{Heuristics and their limits}
+
+\Needspace{18\baselineskip}
+The heuristic era treated hashing as a practical trick for symbol tables and dictionaries: map keys to array indexes and expect O(1) lookup, insert and delete on average (slide 4). The design advice was “mix the bits”, “use a prime table size”, “take the remainder by a large prime”, all justified by how real keys looked. The limit (slide 5) is that the speed depended on nice inputs. With no worst-case guarantee, carefully chosen bad keys can force Θ(\textit{n}) per operation, and nobody could reason formally about every workload.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the sum-of-codes hash on slide 8}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The character codes are c = 99, a = 97, t = 116, so “cat” sums to 99 + 97 + 116 = 312. With \texttt{table\_size} 10 the bucket is 312 mod 10 = 2.
+\item “act” and “tac” contain the same letters, so they also sum to 312 and land in bucket 2. “dog” is 100 + 111 + 103 = 314, bucket 4.
+\item All 3! = 6 orderings of “abc” sum to 97 + 98 + 99 = 294, so they share bucket 294 mod 10 = 4: a chain of 6 in a table that holds only those 6 keys.
+\item Check: for any set of \textit{n} anagrams the sum is the same, so all \textit{n} keys share one bucket and each lookup costs Θ(\textit{n}). That is the slide-5 failure, produced by a pattern in the keys rather than by bad luck.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Universality moves the randomness}
+
+Carter and Wegman (1979) changed the question: instead of hoping the keys are random, choose the hash function at random from a family \textit{H} (slide 6). The definition on slide 7 asks, for every pair of different keys, that a random member of the family collides them with probability at most {\small\ensuremath{\dfrac{1}{{m}}}}; that is §18.1. The Python class on slides 9 and 10 draws \textit{a} and \textit{b} once and then evaluates ((\textit{a} \ensuremath{\cdot} \textit{x} + \textit{b}) mod \textit{p}) mod \textit{m} for every key, in O(1) time with chaining expected O(1) per operation. The lecture’s heuristic code costs O(\texttt{len(key)}) per call because it loops over the characters (slide 8).
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{23\baselineskip}
+\subsection{Hardware-aware hashing}
+
+\Needspace{20\baselineskip}
+Slides 11 and 12 say modern processors are fast and memory, above all DRAM, is slow. For a hash table the cost is then how many cache lines an operation touches and whether SIMD can compare several buckets at once. Robin Hood hashing, Hopscotch hashing and Google’s SwissTable are named as designs that shorten probe sequences, pack metadata for SIMD and control the constant hidden in O(1). The chart on slide 14 shows two curves, both O(1): the cache-friendly design with the small constant and the scattered-probe design with the larger one. The lecture gives no nanosecond figures, so no speed-up factor can be read off it.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the probe of slides 15–17, with wrap-around (own table)}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Take \textit{m} = 8 and a precomputed hash value 13. The first probe index is 13 mod 8 = 5, with \texttt{dist} = 0.
+\item Bucket 5 holds the key \texttt{a}, bucket 6 holds \texttt{b}, bucket 7 is empty. Looking for \texttt{k}: bucket 5 has another key, so \texttt{idx} becomes 6 and \texttt{dist} 1; bucket 6 also; at bucket 7 the slot is \texttt{EMPTY} and the function returns 7 after reading 3 consecutive buckets.
+\item Now take the hash value 15 with bucket 7 occupied by \texttt{c} and bucket 0 empty. The first index is 15 mod 8 = 7; the next is (7 + 1) mod 8 = 0, which is empty, so the function returns 0 with \texttt{dist} = 1.
+\item Check: the probes visit neighbouring buckets, which is why the lecture calls the scheme cache-friendly, and the index never leaves 0 to \textit{m} \ensuremath{-} 1 because of the final mod.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{15\baselineskip}
+\begin{notebox}\textbf{Trap:} O(1) is silent about cache lines. The lecture’s own caveat (slide 17) is that the expected O(1) holds only with a good hash function and a controlled load factor. The function on slide 16 also loops forever if the table is completely full and the key is absent, because it only stops at \texttt{EMPTY} or at the key (see the slips list).\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Era} & \textbf{Randomness} & \textbf{Guarantee} & \textbf{Hardware} \\ \midrule
+Heuristic & assumed in the input keys & empirical “usually fast” & largely ignored \\
+Theoretical & injected by choosing \textit{h} from \textit{H} & expected O(1) for every input & abstract RAM, unit-cost memory \\
+Hardware-aware & still algorithmic; universal or \textit{k}-independent families & O(1) plus bounds on probe lengths and cache misses & caches, prefetchers, SIMD, TLB, tuned to the machine \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{15\baselineskip}
+\begin{notebox}\textbf{Near miss:} “The keys are random, so the hash is fine” is the heuristic-era assumption. Universal hashing makes no such assumption: the keys may be adversarial, and the randomness comes from the function drawn after they are fixed. Evaluating an implementation with both Big-O and microbenchmarks (slide 20) is the third part of the modern recipe, not a replacement for either.\end{notebox}
+
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.0}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item What did Carter and Wegman move out of the input data?
+\item Give the bucket of “cat” under the sum-of-codes hash with 10 buckets, and one other word with the same bucket.
+\item Why can two O(1) tables differ in measured time?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.0 Introduction and historical context” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.1 2-Universality}
+
+\Needspace{8\baselineskip}
+A bound on the collision chance of every pair of keys is enough to prove expected O(1) chaining without assuming anything about the keys (slides 22–34).
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{universal family} is a bag of hash functions from which one is drawn at random. Pick any two different keys: a drawn function may send them to the same slot, but no more often than a perfectly random function would. Then each key meets few others in its slot on average.\end{plainbox}
+
+\begin{equationcard}{Universal (2-universal) family}
+\[ \begin{gathered} \forall \, {x}\, ≠\, {y}\, \in \, {U}:\, \text{Pr}_{{h}\in {H}}[{h}({x})\, =\, {h}({y})]\, \leq \, \dfrac{1}{{m}} \end{gathered} \]
+{\small \emph{Read it as: “for every pair of different keys, a randomly drawn function puts them in the same slot with probability at most one over the table size”.}\par  The probability is over the uniform choice of \textit{h} from \textit{H}, not over keys; the keys are fixed (slides 7, 23).}
+\end{equationcard}
+
+\begin{equationcard}{Expected collisions of one key}
+\[ \begin{gathered} {E}[{C}_{{x}}]\, =\, ∑_{{i}=1}^{{n}-1}\, {E}[{I}_{{i}}]\, \leq \, ({n}\, -\, 1)\, \cdot \, \dfrac{1}{{m}}\, \leq \, \dfrac{{n}}{{m}}\, =\, α \end{gathered} \]
+{\small \emph{Read it as: “the expected number of other keys sharing \textit{x}’s slot is at most the number of other keys times one over \textit{m}”.}\par  \textit{I}\textsubscript{\textit{i}} is 1 if the \textit{i}th other stored key collides with \textit{x} and 0 otherwise; linearity of expectation needs no independence between the indicators. α = {\small\ensuremath{\dfrac{{n}}{{m}}}} is the load factor (slides 25, 26, 32).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{The definition and the ideal}
+
+\Needspace{15\baselineskip}
+A truly random function gives every key an independent, uniform value in \{0, …, \textit{m} \ensuremath{-} 1\}, so two different keys collide with probability exactly {\small\ensuremath{\dfrac{1}{{m}}}} (slide 24). A universal family promises only the upper bound, no worse than that ideal. Why not use the ideal? Storing a fully random function \textit{h} : \textit{U} \ensuremath{\to} \{0, …, \textit{m} \ensuremath{-} 1\} takes Θ(|\textit{U}| log \textit{m}) space, while a member of the simple family below is described by two numbers (slides 24, 27).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} what a truly random function would cost to store}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Let |\textit{U}| = 2\textsuperscript{32} keys and \textit{m} = 2\textsuperscript{10} = 1024 buckets. Each of the 2\textsuperscript{32} values needs 10 bits.
+\item The table of \textit{h} is 2\textsuperscript{32} \ensuremath{\cdot} 10 bits = 5 \ensuremath{\cdot} 2\textsuperscript{30} bytes = 5 GiB.
+\item For the family \textit{h}\textsubscript{\textit{a},\textit{b}} the prime must exceed every key: the least prime above 2\textsuperscript{32} is 4 294 967 311, which has 33 bits. So \textit{a} and \textit{b} take about 33 bits each, 66 bits in all, about 9 bytes plus \textit{p} and \textit{m} (slide 27 states O(log \textit{p}) bits).
+\item Check: 5 GiB against 9 bytes is the whole point of “a compact description”.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Expected collisions and the load factor}
+
+\Needspace{16\baselineskip}
+Fix a stored key \textit{x} and let \textit{y}\textsubscript{1}, …, \textit{y}\textsubscript{\textit{n}\ensuremath{-}1} be the others. Universality bounds each indicator’s expectation, and the sum of expectations is the expectation of the sum whatever the dependence between collisions, so \textit{E}[\textit{C}\textsubscript{\textit{x}}] \ensuremath{\leq} {\small\ensuremath{\dfrac{{n}\, -\, 1}{{m}}}} \ensuremath{\leq} α (slides 25–26). With separate chaining the expected chain length for \textit{x} is then O(1 + α), and if α = O(1) lookup, insert and delete are expected O(1) (slides 32–34).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the bound, and the table-size trade-off}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Store \textit{n} = 8 keys in \textit{m} = 10 slots and fix one stored key \textit{x}. The other 7 keys each collide with \textit{x} with probability at most {\small\ensuremath{\dfrac{1}{10}}}, so \textit{E}[\textit{C}\textsubscript{\textit{x}}] \ensuremath{\leq} {\small\ensuremath{\dfrac{7}{10}}} = 0.7; the slide’s looser {\small\ensuremath{\dfrac{{n}}{{m}}}} is 0.8.
+\item Now keep \textit{n} = 1000 and vary \textit{m}: for \textit{m} = 500, 1000, 2000 the load factor is α = 2, 1 and 0.5, so a key shares its slot with at most 2, 1 and 0.5 others in expectation.
+\item Doubling \textit{m} halves both α and the collision chance and costs twice the slots; halving it doubles both and saves memory but may slow operations (slides 32–33).
+\item Check: \textit{E}[\textit{C}\textsubscript{\textit{x}}] \ensuremath{\leq} 0.7 is an average over the random function, not a promise for one draw of \textit{h}.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{A concrete family and an exact count}
+
+\Needspace{14\baselineskip}
+The standard construction on slide 27 takes a prime \textit{p} \ensuremath{\geq} |\textit{U}| with \textit{m} \ensuremath{\leq} \textit{p} and the functions \textit{h}\textsubscript{\textit{a},\textit{b}}(\textit{x}) = ((\textit{a}\textit{x} + \textit{b}) mod \textit{p}) mod \textit{m} with \textit{a} \ensuremath{\in} \{1, …, \textit{p} \ensuremath{-} 1\} and \textit{b} \ensuremath{\in} \{0, …, \textit{p} \ensuremath{-} 1\}. For a small prime you can check the definition by counting every function.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} universality checked by counting all 42 functions (own example)}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Take \textit{p} = 7, \textit{m} = 3 and the keys \textit{x} = 1 and \textit{y} = 2. There are 6 \ensuremath{\cdot} 7 = 42 functions (\textit{a}, \textit{b}).
+\item For each (\textit{a}, \textit{b}) compare (\textit{a} + \textit{b}) mod 7 with (2\textit{a} + \textit{b}) mod 7 after reducing both by 3. Exactly ten pairs agree: (\textit{a}, \textit{b}) = (1, 5), (3, 0), (3, 4), (3, 5), (3, 6), (4, 0), (4, 1), (4, 2), (4, 6), (6, 1).
+\item So Pr[\textit{h}(1) = \textit{h}(2)] = {\small\ensuremath{\dfrac{10}{42}}} = {\small\ensuremath{\dfrac{5}{21}}} \ensuremath{\approx} 0.238, below {\small\ensuremath{\dfrac{1}{{m}}}} = {\small\ensuremath{\dfrac{1}{3}}} \ensuremath{\approx} 0.333.
+\item Check: the other residues also never agree before the final mod: (\textit{a} + \textit{b}) mod 7 \ensuremath{\neq} (2\textit{a} + \textit{b}) mod 7 because \textit{a} \ensuremath{\neq} 0. The collisions come only from the final mod 3 (see §18.3).
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Estimating the collision probability by experiment}
+
+\Needspace{10\baselineskip}
+The code on slides 30 and 31 draws \texttt{trials} random pairs and a fresh random function each time and counts how often they collide; the result should be near {\small\ensuremath{\dfrac{1}{{m}}}} (slide 31 note). The estimate is itself random. With \textit{m} = 10 and 1000 trials the count has mean 100 and standard deviation \ensuremath{\sqrt{1000\, \cdot \, 0.1\, \cdot \, 0.9}} \ensuremath{\approx} 9.5, so an estimate between about 0.081 and 0.119 is within two standard deviations of 0.1 (own statistics, not the lecture’s).
+
+\Needspace{9\baselineskip}
+\begin{notebox}\textbf{Trap:} “Universal” does not mean “collision-free”: pairs still collide with probability up to {\small\ensuremath{\dfrac{1}{{m}}}}, exactly as often as for a random function. It also says nothing about a single draw of \textit{h}; it is a statement about the average over the draw.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} The estimator on slide 30 averages over random pairs and random functions together, but the definition is per pair: every pair, including the worst, must satisfy the bound. A family in which one pair always collides and most pairs never do can still average {\small\ensuremath{\dfrac{1}{{m}}}} and fails the definition.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.1}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Over what is the probability in the definition taken?
+\item For \textit{n} = 9 stored keys and \textit{m} = 12 slots, what is the bound on the expected number of other keys sharing one fixed key’s slot, and what is the slide’s looser {\small\ensuremath{\dfrac{{n}}{{m}}}}?
+\item Why is a fully random function not used in practice?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.1 2-Universality” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{18.2 The matrix method over GF(2)}
+
+\Needspace{7\baselineskip}
+Linear algebra over two elements gives a universal family built only from AND and XOR, the cheapest operations in hardware (slides 36–49).
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Write a key as a row of bits. A hash function is a grid of 0s and 1s: each row says which key bits to look at, and the output bit for that row is whether an odd number of those bits are 1. Choosing the grid at random is choosing the hash function at random.\end{plainbox}
+
+\begin{equationcard}{Matrix hash}
+\[ \begin{gathered} {h}_{{M}}({x})\, =\, {M}{x}\, (\text{mod}\, 2),\, {M}\, \in \, \{0,\, 1\}^{{b}\times {u}},\, {x}\, \in \, \{0,\, 1\}^{{u}},\, {m}\, =\, 2^{{b}} \end{gathered} \]
+{\small \emph{Read it as: “multiply the \textit{b} by \textit{u} bit matrix with the key vector, adding with XOR”.}\par  In GF(2) = \{0, 1\}: 1 + 1 = 0 (XOR) and 1 \ensuremath{\cdot} 1 = 1 (AND). Output bit \textit{i} is (\textit{h}\textsubscript{\textit{M}}(\textit{x}))\textsubscript{\textit{i}} = \textit{r}\textsubscript{\textit{i}} \ensuremath{\cdot} \textit{x} (mod 2), where \textit{r}\textsubscript{\textit{i}} is row \textit{i}. The family has 2\textsuperscript{\textit{bu}} members (slides 36–39).}
+\end{equationcard}
+
+\begin{equationcard}{Universality of the matrix family}
+\[ \begin{gathered} \text{Pr}_{{M}}[{M}{z}\, =\, 0]\, =\, \left(\dfrac{1}{2}\right)^{{b}}\, =\, \dfrac{1}{2^{{b}}}\, =\, \dfrac{1}{{m}}\, \text{for}\, \text{every}\, {z}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: “a random matrix sends a fixed non-zero vector to zero with probability one half for each row, and the rows are independent”.}\par  A collision \textit{h}\textsubscript{\textit{M}}(\textit{x}) = \textit{h}\textsubscript{\textit{M}}(\textit{y}) means \textit{M}(\textit{x} \ensuremath{-} \textit{y}) = 0, and over GF(2) the difference is \textit{z} = \textit{x} \ensuremath{\oplus} \textit{y}, which is non-zero when \textit{x} \ensuremath{\neq} \textit{y} (slides 41–43).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{Keys as vectors, hashes as matrices}
+
+\Needspace{14\baselineskip}
+A key is a vector \textit{x} = (\textit{x}\textsubscript{1}, …, \textit{x}\textsubscript{\textit{u}}) of \textit{u} bits, and vector addition is bitwise XOR (slide 37). The table has \textit{m} = 2\textsuperscript{\textit{b}} slots, so the family only fits power-of-two table sizes. Because XOR is the only operation, the hash is a fixed network of XOR gates, which suits hardware (slides 38–39).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the slide-40 matrix on the key of slide 48}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The matrix has rows (1 0 1 0) and (0 1 1 1), so \textit{y}\textsubscript{1} = \textit{x}\textsubscript{1} \ensuremath{\oplus} \textit{x}\textsubscript{3} and \textit{y}\textsubscript{2} = \textit{x}\textsubscript{2} \ensuremath{\oplus} \textit{x}\textsubscript{3} \ensuremath{\oplus} \textit{x}\textsubscript{4}.
+\item The code on slide 48 stores each printed row reversed, so that the lowest bit is \textit{x}\textsubscript{1}: \texttt{rows = [0b0101, 0b1110]}. It writes \textit{x} = \texttt{0b1011} and says “\textit{x}\textsubscript{4} \textit{x}\textsubscript{3} \textit{x}\textsubscript{2} \textit{x}\textsubscript{1} = 1 0 1 1”, so \textit{x}\textsubscript{1} = 1, \textit{x}\textsubscript{2} = 1, \textit{x}\textsubscript{3} = 0, \textit{x}\textsubscript{4} = 1.
+\item \textit{y}\textsubscript{1} = 1 \ensuremath{\oplus} 0 = 1 and \textit{y}\textsubscript{2} = 1 \ensuremath{\oplus} 0 \ensuremath{\oplus} 1 = 0.
+\item The program stores output bit \textit{i} as bit \textit{i} of \textit{h} (\texttt{h |= bit\_i \ensuremath{<}\ensuremath{<} i}), so \textit{y}\textsubscript{1} is the lowest bit and \textit{h} = 0b01 = 1. \texttt{print(bin(h))} prints \texttt{0b1}, not “0b10 or 0b01” as the slide comment says (see the slips list).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-0.252) {x4};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {1};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-0.252) {x3};
+\filldraw[draw=black!50,fill=FAUblue!25] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {0};
+\node[,inner sep=1pt,font=\scriptsize] at (1.242,-0.252) {x2};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.476,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.242,-0.630) {1};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-0.252) {x1};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.476,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.710,-0.630) {1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Row 1.} Row 1 selects \textit{x}\textsubscript{1} and \textit{x}\textsubscript{3} (highlighted): 1 \ensuremath{\oplus} 0 = 1, so \textit{y}\textsubscript{1} = 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-0.252) {x4};
+\filldraw[draw=black!50,fill=FAUblue!25] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {1};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-0.252) {x3};
+\filldraw[draw=black!50,fill=FAUblue!25] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {0};
+\node[,inner sep=1pt,font=\scriptsize] at (1.242,-0.252) {x2};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.476,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.242,-0.630) {1};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-0.252) {x1};
+\filldraw[draw=black!50,fill=Paperblue] (1.476,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.710,-0.630) {1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Row 2.} Row 2 selects \textit{x}\textsubscript{2}, \textit{x}\textsubscript{3} and \textit{x}\textsubscript{4}: 1 \ensuremath{\oplus} 0 \ensuremath{\oplus} 1 = 0, so \textit{y}\textsubscript{2} = 0.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} when two keys collide, and linearity (own example)}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Apply the same matrix to all 16 four-bit keys, writing the output as \textit{y}\textsubscript{2}\textit{y}\textsubscript{1}. Four keys give 00 (0000, 0111, 1010, 1101), four give 01, four give 10 and four give 11.
+\item Take \textit{x} = 1011 (output 01) and \textit{y} = 0110: \textit{y}\textsubscript{1} = 0 \ensuremath{\oplus} 1 = 1 and \textit{y}\textsubscript{2} = 1 \ensuremath{\oplus} 1 \ensuremath{\oplus} 0 = 0, also 01. They collide.
+\item Their XOR is \textit{z} = 1011 \ensuremath{\oplus} 0110 = 1101, and \textit{M}\textit{z} = (1 \ensuremath{\oplus} 1, 0 \ensuremath{\oplus} 1 \ensuremath{\oplus} 1) = (0, 0): \textit{z} is one of the four keys that map to 00.
+\item Check: \textit{h}(\textit{x}) \ensuremath{\oplus} \textit{h}(\textit{y}) = 01 \ensuremath{\oplus} 01 = 00 = \textit{h}(\textit{x} \ensuremath{\oplus} \textit{y}). The hash is linear, so two keys collide exactly when their XOR is in the null set of \textit{M}.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Why the collision probability is exactly {\small\ensuremath{\dfrac{1}{{m}}}}}
+
+\Needspace{15\baselineskip}
+Fix \textit{z} \ensuremath{\neq} 0. The equation \textit{M}\textit{z} = 0 means every row satisfies \textit{r}\textsubscript{\textit{i}} \ensuremath{\cdot} \textit{z} = 0 (mod 2). As the row ranges over all \textit{u}-bit vectors, \textit{r}\textsubscript{\textit{i}} \ensuremath{\cdot} \textit{z} is 0 for exactly half of them, because \textit{z} has at least one 1 and flipping the matching bit of \textit{r}\textsubscript{\textit{i}} flips the dot product. The \textit{b} rows are chosen independently, so the probability is ({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{\textit{b}} = {\small\ensuremath{\dfrac{1}{{m}}}} (slide 43). Unlike most universal families this is an equality, not just a bound.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} counting all 64 matrices for \textit{u} = 3, \textit{b} = 2 (own example)}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item A matrix has 2 \ensuremath{\cdot} 3 = 6 bits, so there are 2\textsuperscript{6} = 64 matrices.
+\item Take the keys 001 and 010. Then \textit{z} = 011 selects bits \textit{x}\textsubscript{1} and \textit{x}\textsubscript{2}, and a row \textit{r} satisfies \textit{r} \ensuremath{\cdot} \textit{z} = 0 exactly when \textit{r}\textsubscript{1} = \textit{r}\textsubscript{2}: 4 of the 8 possible rows.
+\item Both rows must satisfy it: 4 \ensuremath{\cdot} 4 = 16 matrices, and {\small\ensuremath{\dfrac{16}{64}}} = {\small\ensuremath{\dfrac{1}{4}}} = {\small\ensuremath{\dfrac{1}{2^{2}}}}.
+\item Check: enumerating all 64 matrices for all 28 pairs of 3-bit keys gives exactly 16 collisions every time.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Cost and trade-offs}
+
+\Needspace{15\baselineskip}
+The nested loops on slides 44–45 do \textit{b} \ensuremath{\cdot} \textit{u} AND-and-XOR steps, O(\textit{bu}) time and O(\textit{bu}) bits for \textit{M}. The bit-mask version on slides 46–48 keeps each row in one integer, takes the parity of \texttt{row \& x} and sets output bit \textit{i}; its cost is O(\textit{b} \ensuremath{\cdot} popcount(\texttt{row \& x})), at worst O(\textit{bu}), with O(\textit{b}) words of memory. Edge cases: the key must fit in \textit{u} bits, rows must have no bit above position \textit{u} \ensuremath{-} 1, and \textit{x} = 0 always hashes to 0 (slide 45).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} storing a 32-bit to 16-bit matrix}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item For \textit{u} = 32 key bits and \textit{b} = 16 output bits the table has \textit{m} = 2\textsuperscript{16} = 65 536 slots.
+\item The matrix needs 16 \ensuremath{\cdot} 32 = 512 bits = 64 bytes, and it is one of 2\textsuperscript{512} possible functions.
+\item The naive loop does 512 AND-and-XOR steps per key; the mask form needs 16 parities of 32-bit words.
+\item Check: a matrix is predictable if it is public, and the family is linear, so many practical schemes compress \textit{M} or generate it from a short seed (slide 49).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The output bit order is a convention. The slide-48 program puts row 0 in the lowest bit; reading the same two output bits as \textit{y}\textsubscript{1}\textit{y}\textsubscript{2} would give 10 and a wrong integer.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} “Add the hashes” is not integer addition: 01 + 01 = 10 as numbers, but 01 \ensuremath{\oplus} 01 = 00 in GF(2), and 00 is the true hash of the XOR of the keys. The all-zero key always hashes to 0, which a mixer should avoid (§18.6).\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.2}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item How many functions are in the family of all \textit{b} \ensuremath{\times} \textit{u} binary matrices, and which table sizes does it serve?
+\item For \textit{b} = 3, what is the probability that a random matrix collides two given different keys?
+\item What are the two hardware-friendly operations the hash uses?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.2 The matrix method over GF(2)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{18.3 The polynomial method (Carter–Wegman)}
+
+\Needspace{7\baselineskip}
+Working in the integers modulo a prime turns “two keys collide” into a pair of linear equations that can be counted exactly, giving a universal family from two small numbers (slides 51–65).
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Pick a slope \textit{a} and an offset \textit{b}, draw the line \textit{y} = \textit{a}\textit{x} + \textit{b} on a clock of \textit{p} hours (wrapping at the prime \textit{p}), read off the value at the key, and then wrap once more to fit the table. A line is fixed by two of its points, and that is what makes collisions countable.\end{plainbox}
+
+\begin{equationcard}{Carter–Wegman hash}
+\[ \begin{gathered} {h}_{{a},{b}}({x})\, =\, (({a}\, \cdot \, {x}\, +\, {b})\, \text{mod}\, {p})\, \text{mod}\, {m} \end{gathered} \]
+{\small \emph{Read it as: “multiply by \textit{a}, add \textit{b}, reduce modulo the prime, then reduce to the table range”.}\par  \textit{p} is prime with \textit{p} \ensuremath{\geq} |\textit{U}|, \textit{m} \ensuremath{\leq} \textit{p}, \textit{a} \ensuremath{\in} \{1, …, \textit{p} \ensuremath{-} 1\} and \textit{b} \ensuremath{\in} \{0, …, \textit{p} \ensuremath{-} 1\}; keys are taken as distinct elements of Z\textsubscript{\textit{p}} = \{0, …, \textit{p} \ensuremath{-} 1\} (slides 51–54).}
+\end{equationcard}
+
+\begin{equationcard}{Collision count in the prime field}
+\[ \begin{gathered} \text{fixed}\, {x}\, ≠\, {y},\, \text{fixed}\, {u}\, ≠\, {v}\, \text{in}\, \mathrm{Z}_{{p}}:\, \text{exactly}\, \text{one}\, ({a},\, {b})\, \text{has}\, {a}{x}\, +\, {b}\, =\, {u}\, \text{and}\, {a}{y}\, +\, {b}\, =\, {v} \\ \text{Pr}[{h}_{{a},{b}}({x})\, =\, {h}_{{a},{b}}({y})]\, =\, \dfrac{{N}}{{p}({p}\, -\, 1)} \\ {N}\, =\, \text{number}\, \text{of}\, \text{ordered}\, \text{pairs}\, ({u},\, {v})\, \text{with}\, {u}\, ≠\, {v}\, \text{and}\, {u}\, =\, {v}\, (\text{mod}\, {m}) \\ \text{Pr}[{h}_{{a},{b}}({x})\, =\, {h}_{{a},{b}}({y})]\, \leq \, \dfrac{\text{ceil}\left(\dfrac{{p}}{{m}}\right)\, -\, 1}{{p}\, -\, 1}\, \leq \, \dfrac{1}{{m}} \end{gathered} \]
+{\small ceil(\textit{x}) is \textit{x} rounded up to a whole number. Replace the lecture’s Step 2 by this count (see the slips list): \textit{u} \ensuremath{\neq} \textit{v} because \textit{a} \ensuremath{\neq} 0 makes \textit{a}(\textit{x} \ensuremath{-} \textit{y}) non-zero.}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Why a prime, and the line picture}
+
+\Needspace{16\baselineskip}
+Modulo a prime \textit{p} every non-zero number has an inverse, so a linear equation \textit{a}\textit{x} + \textit{b} = \textit{c} with \textit{a} \ensuremath{\neq} 0 has exactly one solution (slide 52). Modulo a composite number this fails: in Z\textsubscript{6} the products 2\textit{x} are 0, 2, 4, 0, 2, 4 for \textit{x} = 0, …, 5, so 2\textit{x} = 3 has no solution and 2\textit{x} = 2 has two (\textit{x} = 1 and 4). The analysis needs unique solutions of small linear systems, which is why the modulus must be prime (slide 53). Slide 55 uses the picture of a random line through Z\textsubscript{\textit{p}}: it is fixed by two points, and the final mod \textit{m} only groups the heights into buckets.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} a line is fixed by two points (own example)}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item In Z\textsubscript{7} let a line pass through (\textit{x}, \textit{y}) = (1, 3) and (2, 5). Subtracting the equations: \textit{a} = (5 \ensuremath{-} 3) \ensuremath{\cdot} (2 \ensuremath{-} 1)\textsuperscript{\ensuremath{-}1} = 2 \ensuremath{\cdot} 1 = 2.
+\item Then \textit{b} = 3 \ensuremath{-} 2 \ensuremath{\cdot} 1 = 1, and the line is \textit{y} = 2\textit{x} + 1.
+\item Check: 2 \ensuremath{\cdot} 1 + 1 = 3 and 2 \ensuremath{\cdot} 2 + 1 = 5 (mod 7). No other pair (\textit{a}, \textit{b}) passes through both points.
+\item If the two heights were equal (3 and 3 at \textit{x} = 1 and 2) the unique line would have \textit{a} = 0, which is excluded from the family. So a line from the family never gives two different keys the same height.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\subsection{The proof of 2-universality, corrected}
+
+\Needspace{19\baselineskip}
+Slides 58–60 prove the bound in three steps. Step 1 (slide 58) is right: for fixed \textit{x} \ensuremath{\neq} \textit{y} and fixed \textit{u}, \textit{v} the two equations have a unique solution (\textit{a}, \textit{b}). Step 2 (slide 59) then claims exactly one pair with \textit{g}(\textit{x}) = \textit{g}(\textit{y}) = \textit{u} and so Pr = {\small\ensuremath{\dfrac{1}{{p}}}}; that is wrong. Subtracting the equations gives \textit{a}(\textit{x} \ensuremath{-} \textit{y}) = 0, hence \textit{a} = 0, which the family excludes, so \textit{g}\textsubscript{\textit{a},\textit{b}}(\textit{x}) \ensuremath{\neq} \textit{g}\textsubscript{\textit{a},\textit{b}}(\textit{y}) for every member and the probability is 0. Collisions of \textit{h} come only from the final mod \textit{m}: pairs (\textit{u}, \textit{v}) with \textit{u} \ensuremath{\neq} \textit{v} that fall in the same class modulo \textit{m}. Each such ordered pair is hit by exactly one (\textit{a}, \textit{b}) with \textit{a} \ensuremath{\neq} 0, and a class of size \textit{s} supplies \textit{s}(\textit{s} \ensuremath{-} 1) ordered pairs, at most (ceil({\small\ensuremath{\dfrac{{p}}{{m}}}}) \ensuremath{-} 1) per value \textit{u}. So the number of colliding functions is at most \textit{p}(ceil({\small\ensuremath{\dfrac{{p}}{{m}}}}) \ensuremath{-} 1) of \textit{p}(\textit{p} \ensuremath{-} 1), and since ceil({\small\ensuremath{\dfrac{{p}}{{m}}}}) \ensuremath{\leq} {\small\ensuremath{\dfrac{{p}\, +\, {m}\, -\, 1}{{m}}}} this is at most {\small\ensuremath{\dfrac{{p}\, -\, 1}{{m}}}} over \textit{p} \ensuremath{-} 1, which is {\small\ensuremath{\dfrac{1}{{m}}}}.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the corrected count for \textit{p} = 7, \textit{m} = 3}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The residues 0–6 fall in three classes modulo 3: \{0, 3, 6\} of size 3, \{1, 4\} and \{2, 5\} of size 2.
+\item Ordered pairs (\textit{u}, \textit{v}) with \textit{u} \ensuremath{\neq} \textit{v} in one class: 3 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} 1 + 2 \ensuremath{\cdot} 1 = 10.
+\item Each pair has exactly one (\textit{a}, \textit{b}), so 10 of the 42 functions collide any fixed pair: {\small\ensuremath{\dfrac{10}{42}}} = {\small\ensuremath{\dfrac{5}{21}}}, matching the enumeration of §18.1.
+\item Check against the bound: the proof allows at most 7 \ensuremath{\cdot} (ceil({\small\ensuremath{\dfrac{7}{3}}}) \ensuremath{-} 1) = 14 colliding functions, {\small\ensuremath{\dfrac{14}{42}}} = {\small\ensuremath{\dfrac{1}{3}}} = {\small\ensuremath{\dfrac{1}{{m}}}}. The exact count 10 is below it, and every pair \textit{x} \ensuremath{\neq} \textit{y} in Z\textsubscript{7} has the same count.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{The lecture’s numbers, edge cases and comparison}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} slides 9 and 63}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Use \textit{p} = 10\textsuperscript{9} + 7 = 1 000 000 007, \textit{m} = 10\textsuperscript{6}, \textit{a} = 123 456 789, \textit{b} = 987 654 321 and \textit{x} = 42.
+\item \textit{a}\textit{x} + \textit{b} = 123 456 789 \ensuremath{\cdot} 42 + 987 654 321 = 5 185 185 138 + 987 654 321 = 6 172 839 459.
+\item Reduce modulo \textit{p}: 6 172 839 459 \ensuremath{-} 6 \ensuremath{\cdot} 1 000 000 007 = 6 172 839 459 \ensuremath{-} 6 000 000 042 = 172 839 417.
+\item Reduce modulo \textit{m}: 172 839 417 mod 1 000 000 = 839 417. The bucket is 839 417, in the range 0 to 999 999.
+\item Check: reducing 6 172 839 459 by 10\textsuperscript{6} first gives 839 459, a different number; the order “mod \textit{p}, then mod \textit{m}” matters.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} small numbers, \texttt{x mod m} against Carter–Wegman (own example)}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item With \textit{p} = 101, \textit{m} = 10, \textit{a} = 7, \textit{b} = 4 and \textit{x} = 9: 7 \ensuremath{\cdot} 9 + 4 = 67, 67 mod 101 = 67, 67 mod 10 = 7.
+\item The multiples of ten 10, 20, 30, 40, 50, 60 all go to bucket 0 under \texttt{x mod m}, a chain of 6.
+\item Under \textit{h}\textsubscript{7,4} they give the field values 74, 43, 12, 82, 51, 20 and the buckets 4, 3, 2, 2, 1, 0: only 30 and 40 collide.
+\item Check: the plain \texttt{x mod m} is deterministic, so an adversary can aim at it. The random pair (\textit{a}, \textit{b}) is drawn after the keys are fixed (slide 64), provided the adversary cannot see it.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{13\baselineskip}
+Edge cases (slide 63): keys must satisfy 0 \ensuremath{\leq} \textit{x} \ensuremath{<} \textit{p}, otherwise reduce or re-encode them; \textit{m} need not be prime, although a very small \textit{m} raises the absolute collision rate; and \textit{a} = 0 is excluded, because then \textit{h} is the constant (\textit{b} mod \textit{p}) mod \textit{m} for every key. The code on slide 28 reduces \textit{a} with \texttt{a \% p} and comments “1 \ensuremath{\leq} \textit{a} \ensuremath{\leq} \textit{p} \ensuremath{-} 1”, which fails when \textit{a} is a multiple of \textit{p}; \texttt{random\_universal\_hash} on slide 30 draws \textit{a} from 1 to \textit{p} \ensuremath{-} 1 so this does not arise there. Trade-offs (slide 65): strong guarantee, simple code and a useful building block, against needing a large prime, a good random source for (\textit{a}, \textit{b}), and giving only a pairwise guarantee, not full randomness. “Pairwise” here means the collision bound; the family is not pairwise independent, because {\small\ensuremath{\dfrac{5}{21}}} is not {\small\ensuremath{\dfrac{1}{{m}}}} (see the slips list).
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not reduce modulo \textit{m} before modulo \textit{p}. (\textit{a}\textit{x} + \textit{b}) mod \textit{m} is not the same number as ((\textit{a}\textit{x} + \textit{b}) mod \textit{p}) mod \textit{m}, and only the second is the family analysed in §18.3.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A composite “p” such as 9 looks like it works, but for \textit{a} = 3 the keys 0 and 3 give the same value \textit{b} for every \textit{b}, so two different keys collide with certainty. Nothing like that happens with a prime.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.3}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Why must \textit{p} be prime in the analysis?
+\item What happens to the keys if \textit{a} = 0?
+\item For \textit{p} = 101, \textit{m} = 10, \textit{a} = 3, \textit{b} = 5 and \textit{x} = 20, which bucket results?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.3 The polynomial method (Carter–Wegman)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.4 Robin Hood hashing}
+
+\Needspace{8\baselineskip}
+Linear probing leaves some keys far from home and others close; Robin Hood keeps linear probing but changes who gets which slot, so the probe distances even out (slides 67–83).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A key’s \textbf{probe sequence length} (PSL) is how many steps it sits from its home bucket. When a new key arrives at a slot whose resident is closer to home than the newcomer is, the newcomer takes the slot (“take from the rich, give to the poor”) and the resident moves on. The long walks are shared out instead of piling onto the unluckiest key.\end{plainbox}
+
+\begin{equationcard}{PSL and the swap rule}
+\[ \begin{gathered} \text{PSL}({k})\, =\, ({i}\, -\, \text{home}({k})\, +\, {m})\, \text{mod}\, {m},\, \text{home}({k})\, =\, {h}({k})\, \text{mod}\, {m} \\ \text{swap}\, \text{when}\, {d}_{\text{new}}\, >\, {d}_{\text{resident}} \end{gathered} \]
+{\small \emph{Read it as: “the key stored at index \textit{i} has gone from its home forward, wrapping at the end of the table; the incoming key takes the slot only if it has gone farther than the resident”.}\par  The incoming key’s distance \textit{d} grows by 1 per bucket; after a swap the displaced resident continues with its own PSL (slides 69, 71, 74).}
+\end{equationcard}
+
+\begin{equationcard}{Search with early exit}
+\[ \begin{gathered} \text{stop},\, \text{key}\, \text{absent},\, \text{when}\, \text{PSL}(\text{resident})\, <\, {d} \end{gathered} \]
+{\small The search starts at the home bucket with \textit{d} = 0 and adds 1 per bucket. It stops at the key, at an empty bucket, at a resident with smaller PSL than \textit{d}, or after \textit{m} buckets (slides 79–80).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{One swap, and the full insertion}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the swap of slides 72 and 73}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item In a table of \textit{m} = 6 buckets, resident A has home 2 and sits in bucket 3, so PSL(A) = (3 \ensuremath{-} 2 + 6) mod 6 = 1.
+\item Incoming B has home 1 and has reached bucket 3 after two steps, so its distance is (3 \ensuremath{-} 1 + 6) mod 6 = 2.
+\item Since 2 \ensuremath{>} 1, B takes bucket 3 with PSL 2. A continues to bucket 4, where its distance is (4 \ensuremath{-} 2 + 6) mod 6 = 2.
+\item Check: the slide text says B stays in bucket 3 and A moves to bucket 4, while the figure on slide 73 draws the same swap one bucket earlier (A in 2, then 3). The rule and the PSLs are identical; only the bucket numbers differ (see the slips list).
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.540,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {PSL 0};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {X};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-0.252) {3};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-0.252) {4};
+\filldraw[draw=black!50,fill=Paperblue] (3.816,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.284,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (4.752,-0.360) rectangle (5.688,-0.900);
+\node[,inner sep=1pt,font=\small] at (5.220,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-1.188) {empty};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Before.} Incoming B (home 1) has taken two steps and reaches bucket 3, where A has PSL 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.540,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {PSL 0};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {X};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-0.252) {3};
+\filldraw[draw=black!50,fill=FAUblue!25] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {B};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-0.252) {4};
+\filldraw[draw=black!50,fill=FAUblue!25] (3.816,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.284,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (4.752,-0.360) rectangle (5.688,-0.900);
+\node[,inner sep=1pt,font=\small] at (5.220,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-1.188) {empty};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After.} B has taken bucket 3 and A has been pushed on to bucket 4 with PSL 2.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} five insertions, Robin Hood against linear probing (own example)}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Insert A, B, C (home 2), D (home 4) and E (home 3) in this order into \textit{m} = 8 buckets. A, B and C fill buckets 2, 3, 4 with PSL 0, 1, 2. D wants bucket 4, finds C (PSL 2 \ensuremath{>} 0), moves on and sits in bucket 5 with PSL 1.
+\item E starts at its home, bucket 3: B has PSL 1 and E has 0, no swap; bucket 4: C has PSL 2 against 1, no swap; bucket 5: D has PSL 1 and E now has 2, and 2 \ensuremath{>} 1, so E takes bucket 5 with PSL 2.
+\item D continues with PSL 1 + 1 = 2 to the empty bucket 6. Final table: A0, B1, C2, E2, D2 in buckets 2–6.
+\item Linear probing puts E in the first free bucket after 3, which is 6 (PSL 3), leaving D in 5: A0, B1, C2, D1, E3.
+\item Check: both tables occupy buckets 2–6, and the PSLs sum to 7 in each (0 + 1 + 2 + 2 + 2 and 0 + 1 + 2 + 1 + 3). Robin Hood did not shorten the total walk; it moved the largest PSL from 3 to 2, which lowers the spread.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.540,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {PSL 0};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-0.252) {3};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {B};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-0.252) {4};
+\filldraw[draw=black!50,fill=Paperblue] (3.816,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.284,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-0.252) {5};
+\filldraw[draw=black!50,fill=FAUblue!25] (4.752,-0.360) rectangle (5.688,-0.900);
+\node[,inner sep=1pt,font=\small] at (5.220,-0.630) {E};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (6.156,-0.252) {6};
+\filldraw[draw=black!50,fill=FAUblue!25] (5.688,-0.360) rectangle (6.624,-0.900);
+\node[,inner sep=1pt,font=\small] at (6.156,-0.630) {D};
+\node[,inner sep=1pt,font=\scriptsize] at (6.156,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (7.092,-0.252) {7};
+\filldraw[draw=black!50,fill=Paperblue] (6.624,-0.360) rectangle (7.560,-0.900);
+\node[,inner sep=1pt,font=\small] at (7.092,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (7.092,-1.188) {empty};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Robin Hood.} E took bucket 5 from D, which moved to bucket 6.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.540,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.540,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {empty};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {PSL 0};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-0.252) {3};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {B};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-0.252) {4};
+\filldraw[draw=black!50,fill=Paperblue] (3.816,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.284,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (4.284,-1.188) {PSL 2};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (4.752,-0.360) rectangle (5.688,-0.900);
+\node[,inner sep=1pt,font=\small] at (5.220,-0.630) {D};
+\node[,inner sep=1pt,font=\scriptsize] at (5.220,-1.188) {PSL 1};
+\node[,inner sep=1pt,font=\scriptsize] at (6.156,-0.252) {6};
+\filldraw[draw=black!50,fill=FAUblue!25] (5.688,-0.360) rectangle (6.624,-0.900);
+\node[,inner sep=1pt,font=\small] at (6.156,-0.630) {E};
+\node[,inner sep=1pt,font=\scriptsize] at (6.156,-1.188) {PSL 3};
+\node[,inner sep=1pt,font=\scriptsize] at (7.092,-0.252) {7};
+\filldraw[draw=black!50,fill=Paperblue] (6.624,-0.360) rectangle (7.560,-0.900);
+\node[,inner sep=1pt,font=\small] at (7.092,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (7.092,-1.188) {empty};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Linear probing.} E walks past D and ends in bucket 6 with PSL 3, the largest PSL of either table.\par}\end{minipage}
+\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\subsection{Search with early exit}
+
+\Needspace{18\baselineskip}
+A search follows the same walk. Every key that is stored stands behind residents whose PSL was at least as large as the distance it travelled, otherwise it would have swapped. So if the search reaches a resident with PSL smaller than the current distance \textit{d}, the key cannot be further on (slide 79). The lecture’s sentence “PSLs are non-decreasing along a probe sequence” is not true and is not needed (see the slips list): what the rule uses is the comparison of the resident’s PSL with the distance travelled, and PSLs can drop from one bucket to the next.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} searching the table above}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Search for E (home 3). Bucket 3 holds B (not E, PSL 1 \ensuremath{\geq} 0), bucket 4 holds C (PSL 2 \ensuremath{\geq} 1), bucket 5 holds E: found after 3 buckets. Linear probing finds E in bucket 6 after 4 buckets.
+\item Search for an absent key Z with home 3. Bucket 3: B, PSL 1 \ensuremath{\geq} 0. Bucket 4: C, PSL 2 \ensuremath{\geq} 1. Bucket 5: E, PSL 2 \ensuremath{\geq} 2. Bucket 6: D has PSL 2, and 2 \ensuremath{<} 3. Stop: Z is absent after 4 buckets.
+\item Linear probing keeps going: buckets 3, 4, 5, 6 are full and bucket 7 is empty, so it needs 5 reads.
+\item Check: the early exit saved one read here. Near the end of a long run it can save many; the lecture says unsuccessful searches are often cheaper than with classic linear probing (slide 80).
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Comparison with linear probing}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{} & \textbf{Linear probing} & \textbf{Robin Hood} \\ \midrule
+Insertion rule & first empty bucket, no reordering & may swap with the resident; the displaced key continues \\
+PSL spread & some keys very far, primary clusters & smaller variance, shorter tail of long probes \\
+Insertion cost & simpler, fewer swaps & swaps add a slightly higher constant \\
+Lookup cost & variable, long tails & more predictable, smaller worst-case probe counts \\
+Metadata & none beyond the key & usually a stored PSL in each bucket \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+The code on slides 74–78 stores (key, value, psl) per bucket, updates an existing key in place, grows the table before it is full (slide 78 note) and raises an error when the distance reaches \textit{m}. Its home index \texttt{hash(key) \% self.m} uses Python’s string hash, which differs between runs, so the slide’s tables cannot be reproduced exactly from the code alone.
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not compare indexes, compare distances. The resident’s bucket number and the newcomer’s home say nothing; what matters is PSL(resident) against the steps the newcomer has already taken. And use circular distance: a key with home 6 stored in bucket 1 of 8 has PSL (1 \ensuremath{-} 6 + 8) mod 8 = 3, not \ensuremath{-}5.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} Equal PSLs do not swap. If the newcomer has taken 1 step and the resident has PSL 1, the newcomer moves on; the rule is “\ensuremath{>}”, as the code \texttt{table[i].psl \ensuremath{<} d} shows (slides 71, 74).\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.4}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What is the PSL of a key stored in its home bucket?
+\item With \textit{m} = 8, what is the PSL of a key with home 6 stored in bucket 1?
+\item When may an unsuccessful search stop before it reaches an empty bucket?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.4 Robin Hood hashing” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.5 Hopscotch hashing}
+
+\Needspace{8\baselineskip}
+Robin Hood evens out the walks; Hopscotch caps them: every key must live within a fixed neighbourhood of its home, so a lookup reads a bounded number of nearby buckets (slides 85–102).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Every home bucket owns the next \textit{H} buckets, its \textbf{neighbourhood}. A key may only be stored there. A small bitmap kept with each home says which of its \textit{H} buckets currently hold its keys, so a lookup checks only the marked ones. When no free bucket is left in the neighbourhood, nearby keys hop forward to make room.\end{plainbox}
+
+\begin{equationcard}{Neighbourhood and hop bitmap}
+\[ \begin{gathered} \text{Nbr}({i})\, =\, \{{i},\, {i}\, +\, 1,\, …,\, {i}\, +\, {H}\, -\, 1\}\, (\text{mod}\, {m}) \\ \text{bit}\, {j}\, -\, {i}\, \text{of}\, \text{hop}-\text{info}({i})\, =\, 1\, \Leftrightarrow \, \mathrm{a}\, \text{key}\, \text{with}\, \text{home}\, {i}\, \text{is}\, \text{stored}\, \text{in}\, \text{bucket}\, {j} \end{gathered} \]
+{\small \emph{Read it as: “the keys of home \textit{i} are stored within \textit{H} consecutive buckets from \textit{i}, and the bitmap of \textit{i} marks which of them”.}\par  The lecture writes the bitmap as \textit{H}\textsubscript{\textit{i}} and the size as \textit{H}; here the bitmap is called hop-info(\textit{i}) to avoid the clash. Offset 0 is the right-most bit (slides 86–88, 97).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{Lookup}
+
+\Needspace{15\baselineskip}
+To look up \textit{k}: compute \textit{i} = \textit{h}(\textit{k}) mod \textit{m}, read hop-info(\textit{i}), and for each set bit \textit{b} compare the key in bucket (\textit{i} + \textit{b}) mod \textit{m} with \textit{k}. At most \textit{H} buckets are read, so lookup is O(1) in the worst case for a fixed \textit{H} (slides 89–90). The Python \texttt{contains} on slide 97 does exactly this, shifting the bitmap right and testing the lowest bit.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} neighbourhood and bitmap, including wrap-around (slides 87–89)}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Slide 87: home bucket 1, \textit{H} = 4, \textit{m} = 6. The neighbourhood is (1 + 0) mod 6 to (1 + 3) mod 6: buckets 1, 2, 3, 4.
+\item A key of home 1 stored in bucket 3 has offset 3 \ensuremath{-} 1 = 2, so bit 2 of hop-info(1) is set: 0100.
+\item Wrap-around: home 6, \textit{H} = 4, \textit{m} = 8 gives buckets 6, 7, 0, 1. With the bitmap 1011 (offset 0 on the right) the set bits are offsets 0, 1 and 3, the buckets are 6, 7 and (6 + 3) mod 8 = 1, and the lookup reads 3 buckets.
+\item Check: reading the same four digits from the left would give offsets 0, 2 and 3, a different set. The bit order must be fixed first.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {\ensuremath{\cdot}};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-0.252) {1};
+\filldraw[draw=black!50,fill=FAUblue!25] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {\ensuremath{\cdot}};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {home};
+\node[,inner sep=1pt,font=\scriptsize] at (1.242,-0.252) {2};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.476,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.242,-0.630) {\ensuremath{\cdot}};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-0.252) {3};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.476,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.710,-0.630) {\ensuremath{\cdot}};
+\node[,inner sep=1pt,font=\scriptsize] at (2.178,-0.252) {4};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.944,-0.360) rectangle (2.412,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.178,-0.630) {\ensuremath{\cdot}};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (2.412,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {\ensuremath{\cdot}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Slide 87.} Home 1 with \textit{H} = 4: the neighbourhood (highlighted) is buckets 1 to 4 of 6; the labels above are bucket numbers.\par}\end{minipage}
+\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{24\baselineskip}
+\subsection{Insertion: hopping an empty bucket back}
+
+\Needspace{21\baselineskip}
+To insert \textit{k} with home \textit{i} (slides 91–95): scan forward for the first empty bucket \textit{f}. If \textit{f} is within the neighbourhood, place \textit{k} there and set its bit. Otherwise repeat: look at the \textit{H} \ensuremath{-} 1 buckets just before \textit{f}, starting with the farthest; find a key whose own home is close enough that bucket \textit{f} is still within its neighbourhood, move that key forward into \textit{f}, update its bitmap, and let the bucket it left become the new \textit{f}. The empty bucket moves backward toward \textit{i}. If no key can hop, or no empty bucket exists nearby, the table resizes and rehashes. No hop ever breaks a key’s own neighbourhood.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} an insertion that needs a hop (own example, \textit{m} = 10, \textit{H} = 4)}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Insert A (home 3), B (home 4), C (home 5) and D (home 6). Each lands in its home bucket: buckets 3, 4, 5, 6 hold A, B, C, D and the bitmaps of 3, 4, 5, 6 are all 0001.
+\item Insert E (home 3). The neighbourhood of 3 is buckets 3–6, all full. The first empty bucket is \textit{f} = 7, and 7 \ensuremath{-} 3 = 4 \ensuremath{\geq} \textit{H}, so it is too far.
+\item Look at buckets \textit{f} \ensuremath{-} 3 = 4, 5, 6. Bucket 4 holds B with home 4: bucket 7 is within 4 + 3, so B may move. B hops from bucket 4 to bucket 7, its offset changing from 0 to 3, and hop-info(4) becomes 1000.
+\item The empty bucket is now 4, inside the neighbourhood of 3. E goes there at offset 1, and hop-info(3) becomes 0011.
+\item Check: every key is still inside its neighbourhood (B at offset 3 of 4, E at offset 1 of 3), and a lookup of E reads bitmap 0011: bucket 3 (A, no) and bucket 4 (E, yes), 2 buckets. A lookup of B reads bitmap 1000 of home 4 and goes straight to bucket 7: 1 bucket.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.242,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.476,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.242,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-0.252) {3};
+\filldraw[draw=black!50,fill=Paperblue] (1.476,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.710,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-1.188) {h3};
+\node[,inner sep=1pt,font=\scriptsize] at (2.178,-0.252) {4};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.412,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.178,-0.630) {B};
+\node[,inner sep=1pt,font=\scriptsize] at (2.178,-1.188) {h4};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (2.412,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {h5};
+\node[,inner sep=1pt,font=\scriptsize] at (3.114,-0.252) {6};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.114,-0.630) {D};
+\node[,inner sep=1pt,font=\scriptsize] at (3.114,-1.188) {h6};
+\node[,inner sep=1pt,font=\scriptsize] at (3.582,-0.252) {7};
+\filldraw[draw=black!50,fill=Paperblue] (3.348,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.582,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (4.050,-0.252) {8};
+\filldraw[draw=black!50,fill=Paperblue] (3.816,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.050,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (4.518,-0.252) {9};
+\filldraw[draw=black!50,fill=Paperblue] (4.284,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.518,-0.630) {.};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Before E.} (h3 means home 3.) The neighbourhood of 3 (buckets 3 to 6) is full; the first empty bucket is 7.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-0.252) {0};
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-0.252) {1};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.242,-0.252) {2};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.476,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.242,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-0.252) {3};
+\filldraw[draw=black!50,fill=Paperblue] (1.476,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.710,-0.630) {A};
+\node[,inner sep=1pt,font=\scriptsize] at (1.710,-1.188) {h3};
+\node[,inner sep=1pt,font=\scriptsize] at (2.178,-0.252) {4};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.944,-0.360) rectangle (2.412,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.178,-0.630) {E};
+\node[,inner sep=1pt,font=\scriptsize] at (2.178,-1.188) {h3};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-0.252) {5};
+\filldraw[draw=black!50,fill=Paperblue] (2.412,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {C};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {h5};
+\node[,inner sep=1pt,font=\scriptsize] at (3.114,-0.252) {6};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.114,-0.630) {D};
+\node[,inner sep=1pt,font=\scriptsize] at (3.114,-1.188) {h6};
+\node[,inner sep=1pt,font=\scriptsize] at (3.582,-0.252) {7};
+\filldraw[draw=black!50,fill=FAUblue!25] (3.348,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.582,-0.630) {B};
+\node[,inner sep=1pt,font=\scriptsize] at (3.582,-1.188) {h4};
+\node[,inner sep=1pt,font=\scriptsize] at (4.050,-0.252) {8};
+\filldraw[draw=black!50,fill=Paperblue] (3.816,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.050,-0.630) {.};
+\node[,inner sep=1pt,font=\scriptsize] at (4.518,-0.252) {9};
+\filldraw[draw=black!50,fill=Paperblue] (4.284,-0.360) rectangle (4.752,-0.900);
+\node[,inner sep=1pt,font=\small] at (4.518,-0.630) {.};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After E.} B hopped from 4 to 7, so E fits in bucket 4; both highlighted keys are still inside their neighbourhoods.\par}\end{minipage}
+\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{Choosing \textit{H} and comparing schemes}
+
+\Needspace{16\baselineskip}
+A larger \textit{H} makes it easier to find room but costs more bitmap bits and more probes; a smaller \textit{H} gives a tighter probe bound and better cache fit but triggers more rehashing (slide 101). The lecture’s example \textit{H} = 32 is said to fit one cache line on many systems (slide 96); that is true of the 32-bit bitmap, while 32 buckets of keys and values may span several lines, so check the bucket size before relying on it (see the slips list).
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Scheme} & \textbf{Strength} & \textbf{Weakness} \\ \midrule
+Linear probing & very simple, good locality & primary clustering, long probes \\
+Cuckoo hashing & worst-case O(1) lookups, a few probes & inserts can trigger long relocation chains or a rehash, harder under concurrency \\
+Hopscotch & probe distance at most \textit{H}, keys near home, fits fine-grained concurrent updates & more complex insertion (hops, bitmaps), sensitive to load factor and \textit{H} \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{9\baselineskip}
+Insertion is usually a small number of hops, but a resize costs O(\textit{m}) and is amortised over many inserts (slide 95). The slide-93 pseudocode uses plain indexes \textit{i} … \textit{i} + \texttt{MAX\_DIST} without the “mod \textit{m}” of the definition, and \texttt{MAX\_DIST} is never defined; this guide uses circular distances throughout (see the slips list).
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} \textit{H} bounds the buckets a lookup reads, not the number of keys in the table, and a set bit means “compare this bucket”, not “the key is here”. Two keys of the same home share the neighbourhood and the bitmap.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A free bucket 7 positions after the home is “close” for linear probing but invalid for \textit{H} = 4: placing the key there would break the invariant. The key must hop others back or the table must resize.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.5}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item With home 6, \textit{H} = 4 and \textit{m} = 8, which bucket does offset 3 name?
+\item What is the worst-case number of buckets a lookup reads?
+\item What does insertion do when the nearest empty bucket is outside the neighbourhood?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.5 Hopscotch hashing” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{18.6 Criteria for non-cryptographic hashing}
+
+\Needspace{10\baselineskip}
+A hash for tables is judged by speed, by how well it scrambles similar keys and by how well the processor can overlap its work, not by the security properties of a cryptographic hash (slides 104–117).
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A table hash should be fast on short and long keys, should turn a tiny change in the key into a big, unpredictable change in the result (the \textbf{avalanche} effect), and should give the processor several independent steps to run at once (\textbf{instruction-level parallelism}, ILP). A cryptographic hash such as SHA-256 adds protection against forging inputs, which a table does not need and pays for in time.\end{plainbox}
+
+\begin{equationcard}{Avalanche criterion}
+\[ \begin{gathered} \text{Pr}[{H}({x})_{{i}}\, ≠\, {H}({x}\, ⊕\, 2^{{j}})_{{i}}]\, \approx \, 0.5\, \text{for}\, \text{all}\, \text{output}\, \text{bits}\, {i}\, \text{and}\, \text{input}\, \text{bits}\, {j} \end{gathered} \]
+{\small \emph{Read it as: “flip one input bit and each output bit changes about half the time”.}\par  So about half of the output bits change, 16 of 32 on average; the chance is over keys \textit{x} (slides 104, 108).}
+\end{equationcard}
+
+\begin{equationcard}{Cryptographic properties, for contrast}
+\[ \begin{gathered} \text{pre}-\text{image}:\, \text{given}\, {y},\, \text{hard}\, \text{to}\, \text{find}\, {x}\, \text{with}\, {H}({x})\, =\, {y} \\ \text{second}\, \text{pre}-\text{image}:\, \text{given}\, {x},\, \text{hard}\, \text{to}\, \text{find}\, {x}'\, ≠\, {x}\, \text{with}\, {H}({x}')\, =\, {H}({x}) \\ \text{collision}:\, \text{hard}\, \text{to}\, \text{find}\, \text{any}\, {x}\, ≠\, {x}'\, \text{with}\, {H}({x})\, =\, {H}({x}') \end{gathered} \]
+{\small A table hash gives these up for uniform distribution, speed, avalanche and an ILP-friendly structure (slide 105).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Speed: throughput and latency}
+
+\Needspace{17\baselineskip}
+For an \textit{n}-byte key a good hash is O(\textit{n}) with a small constant (slide 106). \textbf{Throughput} is how many bytes per second it hashes on large inputs; it matters for bulk data and for building big tables. \textbf{Latency} is how many cycles one small key costs, a few dozen at most for 8–16 byte keys, with few branches and memory accesses. The lecture’s qualitative table puts non-cryptographic hashes at low latency and GB/s throughput and SHA-256 at high latency and “hundreds of MB/s” (slide 107); the exact figures depend on the CPU, so compare hashes on your own machine.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} throughput against latency, with assumed numbers}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Assume (these figures are mine, not the lecture’s) a hash runs at 2 GB/s on large blocks and takes 40 cycles on a short key at 4 GHz.
+\item Hashing a 1 GB file takes 1 GB ÷ 2 GB/s = 0.5 s: throughput decides.
+\item Hashing one 8-byte key takes 40 cycles ÷ 4 GHz = 10 ns, and the 8 bytes alone at 2 GB/s would take only 4 ns: for tiny keys the fixed latency dominates, not the throughput.
+\item Check: a million separate 8-byte keys cost about 10 ms by the latency figure, while the byte-rate alone would suggest 4 ms.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Avalanche and ILP in code}
+
+\Needspace{17\baselineskip}
+The 32-bit mixer on slides 110–111 alternates xor-shifts with multiplications by odd constants, and its slide-111 note claims about 50\% of the output bits flip when one input bit does. The counts below are computed in this guide (own numbers).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} \texttt{hash32} on the keys 0 and 1}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item For \textit{x} = 0 every step keeps 0: 0 \ensuremath{\oplus} (0 \ensuremath{\gg} 16) = 0 and 0 times any constant is 0. So \texttt{hash32(0)} = 0, which is why the slide’s “all-zero input” never shows avalanche.
+\item For \textit{x} = 1: after \texttt{x \textasciicircum{}= x \ensuremath{>}\ensuremath{>} 16} it is still 1; times 0x7feb352d it is 2 146 121 005 (0x7feb352d); then \texttt{x \textasciicircum{}= x \ensuremath{>}\ensuremath{>} 15} gives 0x7febcafb = 2 146 159 355; times 0x846ca68b modulo 2\textsuperscript{32} gives 0x6889f849 = 1 753 872 457; the last xor-shift gives 0x688990c0 = 1 753 845 952.
+\item So the keys 0 and 1, which differ in one input bit, hash to 0 and 1 753 845 952, which differ in 10 of the 32 output bits.
+\item Check: ten is not sixteen, and that is fine, because the criterion is about the average over many keys. Flipping bit 3 of 42 gives 34 and the hashes 388 445 122 and 2 571 818 442 differ in 15 bits. Over 20 000 random keys each of the 32 \ensuremath{\times} 32 flip probabilities lies between 0.488 and 0.512 in this guide’s run.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{21\baselineskip}
+\textbf{ILP.} Superscalar and out-of-order CPUs run independent instructions together, so a hash should have independent mixing steps and few long dependency chains (slide 109). The slides then call \texttt{hash32} structured for ILP and say its stages “can partially overlap” (slides 110, 111, 115), but every step of \texttt{hash32} uses the result of the previous one: a chain of five operations for one key. The overlap comes from hashing several keys at once, not from inside one call. The same holds for the update of \texttt{h} in \texttt{hash\_bytes}: only the loads and loop control overlap with the multiply (see the slips list). The statement that equal-complexity functions “can differ 2–5\ensuremath{\times}” (slide 109) is an unsourced, machine-dependent figure; keep the direction (dependencies cost time), not the number.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} \texttt{hash\_bytes} on short inputs (slides 112–114)}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The loop reads 8-byte chunks; the remaining 0–7 bytes are packed into \texttt{tail} with the first leftover byte in the lowest bits, then mixed once.
+\item \texttt{hash\_bytes(b"")}, \texttt{hash\_bytes(b"\textbackslash{}x00")} and \texttt{hash\_bytes(b"\textbackslash{}x00\textbackslash{}x00")} all return 0x90f8749fc00eac80: a zero byte adds 0 to \texttt{tail}, and the length is never mixed in. Likewise \texttt{b"a"} and \texttt{b"a\textbackslash{}x00"} both give 0x99af79eb2cf2f569.
+\item \texttt{hash\_bytes(b"aaaaaaaa")} = 0xe6828c3030854684 and \texttt{hash\_bytes(b"aaaaaaab")} = 0xba637a1e13f5bd93 differ in 35 of 64 bits, which supports the slide-114 comment about a mixed result.
+\item Check: the claim that the tail code “ensures even very short inputs are hashed” fails for trailing zero bytes. A fix is to mix the length into the seed, \texttt{h \textasciicircum{}= n}.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} O(\textit{n}) says how time grows with the key length, not how fast the hash is. Dependencies, constants and memory behaviour still decide, and a hash with a long dependency chain can be slower than another with the same complexity.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} “It flips 10 bits for 0 and 1, so it has poor avalanche” and “it flips 15 for 42 and 34, so it passes” are both unsound: avalanche is an average over many keys and bit positions, so one pair proves nothing either way (§18.7).\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.6}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item What does an avalanche probability near 0.5 mean for one input-bit flip?
+\item How do throughput and latency differ?
+\item Why does \texttt{hash32} map 0 to 0?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.6 Criteria for non-cryptographic hashing” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{18.7 SMHasher and quality metrics}
+
+\Needspace{8\baselineskip}
+Avalanche and uniformity are goals; SMHasher turns them into finite, repeatable tests, so “this hash is good” can be backed by evidence (slides 119–130).
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A good hash behaves like a random function on the inputs that matter: it spreads keys evenly, gives unrelated outputs for related inputs and survives awkward key patterns such as mostly-zero keys. \textbf{SMHasher}, written by Austin Appleby, is a suite that throws such patterns at a hash and reports weaknesses. A pass is evidence, not a proof.\end{plainbox}
+
+\begin{equationcard}{Quality metrics}
+\[ \begin{gathered} \text{uniformity}:\, \text{Pr}[{h}({x})\, =\, {y}]\, \approx \, \dfrac{1}{2^{{b}}}\, \text{for}\, \text{every}\, \text{output}\, \text{value}\, {y} \\ \text{avalanche}:\, \text{Pr}[{h}({x})_{{j}}\, ≠\, {h}({x}\, ⊕\, 2^{{i}})_{{j}}]\, \approx \, \dfrac{1}{2} \\ {M}_{{i},{j}}\, =\, \dfrac{{c}_{{i},{j}}}{{s}} \\ {c}_{{i},{j}}\, =\, \text{samples}\, \text{where}\, \text{flipping}\, \text{input}\, \text{bit}\, {i}\, \text{flipped}\, \text{output}\, \text{bit}\, {j},\, {s}\, =\, \text{number}\, \text{of}\, \text{samples} \end{gathered} \]
+{\small The matrix \textit{M}\textsubscript{\textit{i},\textit{j}} of slide 126 is the bit-flip correlation matrix; an ideal hash has every entry near 0.5. A fixed deterministic \textit{h} and a fixed \textit{x} give one value, so the probabilities are over random keys or a random seed (slides 120, 126).}
+\end{equationcard}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\subsection{The metrics and the three test families}
+
+\Needspace{19\baselineskip}
+Slides 120 and 121 list four properties: \textbf{uniformity} (no hot output values), \textbf{independence and low correlation} for similar inputs such as 0, 1, 2, 3, \textbf{avalanche}, and \textbf{robustness to structured inputs} (sparse keys, permutations, aligned pointers). SMHasher runs sparse-input, permutation and avalanche tests, plus others the lecture only names: distribution over buckets, TwoBytes and Cyclic (slide 122). New hashes are expected to pass it before serious use, and popular production hashes publish their results (slide 122). Passing is necessary but not always sufficient, and it is no proof against adversarial attack (slide 129).
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} sparse inputs and permutations (slides 123–125)}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item A sparse test fixes the key length, say 32 bits, and uses keys with exactly \textit{k} bits set. For \textit{k} = 1 there are 32 keys, for \textit{k} = 2 there are C(32, 2) = 32 \ensuremath{\cdot} 31 ÷ 2 = 496 keys, and for \textit{k} = 3 there are 4960.
+\item A weak hash can leave such keys sparse in the output (the slide’s “Fail” picture); a strong one should make them look random, with no preferred bucket.
+\item The permutation test hashes every ordering of a short list. For [0, 1, 2, 3] that is 4! = 24 inputs; for 8 values it is 8! = 40 320. The cost is O(\textit{k}! \ensuremath{\cdot} \textit{T}\textsubscript{hash}), which is why \textit{k} stays between about 4 and 8.
+\item Check: two orderings with the same hash are reported as a collision, which in a tiny domain of 24 or 40 320 inputs is a red flag.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{The bit-flip correlation matrix}
+
+\Needspace{17\baselineskip}
+The code on slides 127–128 estimates \textit{M}\textsubscript{\textit{i},\textit{j}} by sampling. For each random key it hashes the key once and then once more for every flipped input bit, counting which output bits changed. The slide quotes the cost as O(\texttt{samples} \ensuremath{\cdot} \texttt{num\_bits}\textsuperscript{2} \ensuremath{\cdot} \textit{T}\textsubscript{hash}), but the hash is called only \texttt{num\_bits} + 1 times per sample; the inner loop over output bits is a cheap bit test.
+
+\begin{workedbox}{Worked example \ensuremath{\cdot} the toy hash of slide 128 and the cost of the test}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Cost: for \texttt{num\_bits} = 32 and \texttt{samples} = 5000 the hash is evaluated 5000 \ensuremath{\cdot} (32 + 1) = 165 000 times, and the inner bit test runs 5000 \ensuremath{\cdot} 32 \ensuremath{\cdot} 32 = 5 120 000 times.
+\item The slide’s example \texttt{toy\_hash(x)} = (\textit{x} \ensuremath{\cdot} 0x9E3779B1) \& 0xFFFFFFFF is a single multiplication modulo 2\textsuperscript{32}. A product carries only upwards, so flipping input bit \textit{i} cannot change any output bit below \textit{i}.
+\item So \textit{M}\textsubscript{\textit{i},\textit{j}} = 0 for every \textit{j} \ensuremath{<} \textit{i}. In this guide’s run (5000 samples) \textit{M}\textsubscript{0,0} = 1.00, \textit{M}\textsubscript{5,0} = 0, \textit{M}\textsubscript{5,5} = 1 and \textit{M}\textsubscript{5,6} \ensuremath{\approx} 0.50: a clear departure from 0.5 everywhere.
+\item Check: the lecture’s \texttt{hash32} mixer gives entries between 0.488 and 0.512 in the same experiment. Starting from the key 5 and flipping bit 8 over 2000 consecutive keys, the toy hash never changed any of the output bits 0–7, and the mixer changes about 16 bits on average.
+\end{enumerate}
+\end{workedbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Reading the results}
+
+\Needspace{12\baselineskip}
+SMHasher gives comparative evidence (“hash A passed everything, hash B failed the sparse-avalanche test”) and catches many real flaws: bad behaviour on sparse keys, weak avalanche, and collisions in tiny domains. Its limits (slide 129): it is empirical and tests many but not all patterns, it is no cryptographic proof, and its sample counts and key lengths are finite and tunable. More samples and patterns raise confidence and run time. Slide 130 summarises: quality is multidimensional, the properties must hold for structured as well as random inputs, and the results should be read against your workload and performance needs.
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not call a hash “good” from its output on random keys alone. Sparse, permuted or aligned keys are where weak mixers fail, and a linear or multiply-only hash can look fine on random data.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} Passing SMHasher does not make a hash secure: an attacker who knows the function can still aim at it. For that, either a cryptographic hash or a universal family with a secret random choice (§18.3) is needed.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{recallbox}{Recall \ensuremath{\cdot} 18.7}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item How many inputs does the permutation test use for the list [0, 1, 2, 3, 4]?
+\item What does the entry \textit{M}\textsubscript{\textit{i},\textit{j}} of the bit-flip correlation matrix estimate?
+\item Why is “passed SMHasher” not a security claim?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “18.7 SMHasher and quality metrics” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Formula map and checks}
+
+\begin{equationcard}{Relations to retain}
+\[ \begin{gathered} \text{Universal}:\, \text{Pr}_{{h}\in {H}}[{h}({x})\, =\, {h}({y})]\, \leq \, \dfrac{1}{{m}}\, \text{for}\, {x}\, ≠\, {y} \\ {E}[\text{collisions}\, \text{of}\, \text{one}\, \text{key}]\, \leq \, \dfrac{{n}\, -\, 1}{{m}}\, \leq \, α \\ \text{Matrix}:\, {h}_{{M}}({x})\, =\, {M}{x}\, (\text{mod}\, 2),\, {m}\, =\, 2^{{b}},\, \text{family}\, \text{size}\, 2^{{bu}},\, \text{Pr}[\text{collision}]\, =\, \dfrac{1}{2^{{b}}} \\ \text{Carter}–\text{Wegman}:\, (({a}\, \cdot \, {x}\, +\, {b})\, \text{mod}\, {p})\, \text{mod}\, {m},\, {p}({p}\, -\, 1)\, \text{functions} \\ \text{Carter}–\text{Wegman}\, \text{collision}\, \text{count}\, \text{for}\, \mathrm{a}\, \text{pair}\, \leq \, {p}\left(\text{ceil}\left(\dfrac{{p}}{{m}}\right)\, -\, 1\right) \\ \text{PSL}({k})\, =\, ({i}\, -\, \text{home}({k})\, +\, {m})\, \text{mod}\, {m};\, \text{swap}\, \text{if}\, {d}_{\text{new}}\, >\, {d}_{\text{resident}};\, \text{stop}\, \mathrm{a}\, \text{search}\, \text{if}\, \text{PSL}(\text{resident})\, <\, {d} \\ \text{Hopscotch}\, \text{bucket}\, =\, ({i}\, +\, {d})\, \text{mod}\, {m},\, 0\, \leq \, {d}\, <\, {H};\, \mathrm{a}\, \text{lookup}\, \text{reads}\, \text{at}\, \text{most}\, {H}\, \text{buckets} \\ \text{Avalanche}:\, \text{Pr}[\text{output}\, \text{bit}\, {j}\, \text{flips}\, \text{when}\, \text{input}\, \text{bit}\, {i}\, \text{flips}]\, \approx \, \dfrac{1}{2};\, \text{test}\, \text{calls}\, =\, \text{samples}\, \cdot \, (\text{bits}\, +\, 1) \\ \text{Sparse}\, \text{keys}\, \text{with}\, {k}\, \text{bits}\, \text{set}:\, \mathrm{C}({u},\, {k});\, \text{permutations}\, \text{of}\, {k}\, \text{values}:\, {k}! \end{gathered} \]
+{\small Use the corrected collision count of §18.3, not slide 59.}
+\end{equationcard}
+
+\textbf{Check every answer:} keep modular values in range and reduce modulo \textit{p} before \textit{m}; label the output-bit order; use circular distances at the wrap of the table; compare PSLs strictly; state whether a quality result is a theorem or an empirical test.
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\section{Derive it cold}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Indicator variables and linearity for \textit{E}[\textit{C}\textsubscript{\textit{x}}] \ensuremath{\leq} {\small\ensuremath{\dfrac{{n}}{{m}}}}, with no independence assumption. \hfill{\small\color{FAUblue}§18.1}
+\item Why a random non-zero GF(2) vector has zero dot product with a random row with probability {\small\ensuremath{\dfrac{1}{2}}}, and so Pr[\textit{M}\textit{z} = 0] = 2\textsuperscript{\ensuremath{-}\textit{b}}. \hfill{\small\color{FAUblue}§18.2}
+\item That the Carter–Wegman collision count is at most \textit{p}(ceil({\small\ensuremath{\dfrac{{p}}{{m}}}}) \ensuremath{-} 1), by counting ordered pairs (\textit{u}, \textit{v}) of one residue class. \hfill{\small\color{FAUblue}§18.3}
+\item PSL update through a Robin Hood swap, and the early-exit search rule. \hfill{\small\color{FAUblue}§18.4}
+\item Hop bitmap offsets, the circular neighbourhood, and why a hop never breaks another key’s neighbourhood. \hfill{\small\color{FAUblue}§18.5}
+\item Why a multiply-only hash never changes output bits below the flipped input bit. \hfill{\small\color{FAUblue}§18.6–18.7}
+\item Permutation, sparse-key and avalanche-call counts. \hfill{\small\color{FAUblue}§18.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Explain it}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why does universal hashing make no assumption about the input distribution?
+\item When does matrix hashing suit hardware particularly well?
+\item Why does a prime modulus matter to the polynomial proof, and where does the lecture’s count go wrong?
+\item Why can a Robin Hood search stop before an empty bucket?
+\item Why does Hopscotch trade more insertion work for a bounded lookup?
+\item Why is passing SMHasher not a security guarantee?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 26 questions in mixed order before opening the answers. Most are numeric; the sections are interleaved on purpose.
+
+\begin{enumerate}
+\item With \textit{p} = 97, \textit{m} = 10, \textit{a} = 5, \textit{b} = 12 and \textit{x} = 40, compute \textit{h}\textsubscript{\textit{a},\textit{b}}(\textit{x}).
+\item Home bucket 6, \textit{H} = 4, \textit{m} = 8 and hop bitmap 0110 (offset 0 on the right). Which buckets hold keys of this home?
+\item Rows (1 1 0 0) and (0 1 1 0), key \textit{x} = 0b1011 (\textit{x}\textsubscript{4}\textit{x}\textsubscript{3}\textit{x}\textsubscript{2}\textit{x}\textsubscript{1}). Compute \textit{y}\textsubscript{2}\textit{y}\textsubscript{1} and the integer hash.
+\item A table stores \textit{n} = 21 keys in \textit{m} = 30 slots under a universal family. Bound the expected number of other keys that share one fixed key’s slot, and give the slide’s looser value.
+\item With \textit{m} = 10, a key with home 8 is stored in bucket 2. What is its PSL?
+\item \texttt{hash32} maps 0 and 1 to 0 and 1 753 845 952. How many output bits differ, and why is one pair not an avalanche test?
+\item How many 32-bit keys have exactly three bits set?
+\item In Z\textsubscript{7}, find the line \textit{a}, \textit{b} through (1, 3) and (3, 2).
+\item How many functions are in the family of all 3 \ensuremath{\times} 6 binary matrices, what is the pair collision probability, and for which table size?
+\item Robin Hood, \textit{m} = 6: insert P (home 2), Q (home 2), R (home 3) and S (home 2) in this order. Give the final table with PSLs and compare with linear probing.
+\item Hopscotch with \textit{m} = 8, \textit{H} = 3: can a key of home 5 sit in bucket 1? List its neighbourhood.
+\item Two tables are O(1). Table A reads 1 cache line per lookup and table B reads 3. A cache miss costs 80 ns and the other work 20 ns. Compare the times.
+\item With \textit{p} = 101, \textit{m} = 10, \textit{a} = 0 and \textit{b} = 44, where do the keys 9 and 31 go?
+\item For the slide matrix (rows 1010 and 0111), do the keys 0111 and 1010 collide? What does \textit{z} = \textit{x} \ensuremath{\oplus} \textit{y} show?
+\item An avalanche test uses 2000 samples on a 16-bit hash. How many hash calls does it make?
+\item In the table of problem 10, search for an absent key Z with home 2 under Robin Hood and under linear probing. How many buckets does each read?
+\item Hopscotch \textit{m} = 8, \textit{H} = 3: insert A, B, C with home 2 and D with home 3, then E with home 2. Where does each go, and what happens to E?
+\item For \textit{p} = 11, \textit{m} = 4 and the keys 2 and 9, how many of the 110 functions collide them, and how does that compare with {\small\ensuremath{\dfrac{1}{{m}}}}?
+\item With 1000 trials and true collision probability {\small\ensuremath{\dfrac{1}{20}}}, what are the mean and standard deviation of the number of collisions the estimator counts?
+\item Does \texttt{hash\_bytes} give the same value for \texttt{b""} and \texttt{b"\textbackslash{}x00\textbackslash{}x00\textbackslash{}x00"}? Name the fault and a fix.
+\item With the sum-of-codes hash and 7 buckets, find the bucket of “bat” and one other string with the same bucket.
+\item \textit{m} = 8: an incoming key with home 6 has reached bucket 1, where a resident of home 0 sits. Is there a swap, and what PSL does the resident have next?
+\item Over all 8 matrices with \textit{u} = 3 and \textit{b} = 1, how many collide the keys 001 and 110?
+\item A permutation test hashes every ordering of 6 values and one call takes 100 ns. How many calls and how much time?
+\item A hash runs at 4 GB/s on large blocks. How long does it take for a 2 MB message (1 MB = 10\textsuperscript{6} bytes)?
+\item Four avalanche runs on a 32-bit hash flip 14, 17, 15 and 16 output bits. Is 15.5 on average evidence of failure?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Problem 1 \ensuremath{\cdot} Carter–Wegman hashing \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{12\baselineskip}
+Take the family \textit{h}\textsubscript{\textit{a},\textit{b}}(\textit{x}) = ((\textit{a}\textit{x} + \textit{b}) mod 13) mod 5, so \textit{p} = 13 and \textit{m} = 5, with \textit{a} \ensuremath{\in} \{1, …, 12\} and \textit{b} \ensuremath{\in} \{0, …, 12\}. A chained table stores \textit{n} = 6 keys, among them 2 and 9.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Bound the expected number of other keys in the chain of one fixed key.
+\item For (\textit{a}, \textit{b}) = (4, 7), give the buckets of the keys 2 and 9.
+\item How many of the 12 \ensuremath{\cdot} 13 functions put 2 and 9 in the same bucket? Compare with {\small\ensuremath{\dfrac{1}{{m}}}}.
+\item Show that the two field values of part 2 determine (\textit{a}, \textit{b}) uniquely and say why no other function of the family has the same field values.
+\item What would happen to the keys 2 and 9 if \textit{a} = 0 were allowed with \textit{b} = 7?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Problem 2 \ensuremath{\cdot} Robin Hood against Hopscotch \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{13\baselineskip}
+A table of \textit{m} = 8 buckets receives the keys K1 (home 5), K2 (home 5), K3 (home 6), K4 (home 5) and K5 (home 7) in this order.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Insert them with Robin Hood hashing and give the final table with PSLs and the swap that happens.
+\item Insert them with linear probing and compare the total and the largest PSL.
+\item Search for an absent key Z with home 6 in both tables. How many buckets does each read?
+\item Insert the same keys with Hopscotch hashing, \textit{H} = 3. Give the final table, the hop that occurs and the hop bitmaps.
+\item Which keys does a lookup of K4 touch in Hopscotch?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{Problem 3 \ensuremath{\cdot} matrix hashing and quality testing \ensuremath{\cdot} about 20 minutes}
+
+\Needspace{12\baselineskip}
+A matrix hash has \textit{u} = 4 and \textit{b} = 3 with the rows (written \textit{x}\textsubscript{1} to \textit{x}\textsubscript{4} from the left) 1001, 0110 and 1111. Keys are written \textit{x}\textsubscript{4}\textit{x}\textsubscript{3}\textit{x}\textsubscript{2}\textit{x}\textsubscript{1}; the output is \textit{y}\textsubscript{3}\textit{y}\textsubscript{2}\textit{y}\textsubscript{1}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item How many such matrices exist, and what is the collision probability of two given keys?
+\item Compute the hash of \textit{x} = 1011 and of \textit{y} = 0110 as integers.
+\item Do they collide? Verify with \textit{z} = \textit{x} \ensuremath{\oplus} \textit{y}.
+\item List every key that collides with 0000 under this matrix.
+\item An SMHasher bit-flip test on a 32-bit hash uses 4000 samples. How many hash calls does it make, how many 32-bit keys have exactly two bits set, and does a pass prove the hash secure?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Slips in the notes}
+
+\begin{itemize}
+\item \textbf{Error \ensuremath{\cdot} slide 48:} the program’s output comment says “0b10 or 0b01 depending on bit order”. The program fixes the bit order itself (row 0 is the lowest output bit) and prints \texttt{0b1} (the integer 1, output bits \textit{y}\textsubscript{2}\textit{y}\textsubscript{1} = 01).
+\item \textbf{Error \ensuremath{\cdot} slides 59–60:} for fixed \textit{x} \ensuremath{\neq} \textit{y}, \textit{g}(\textit{x}) = \textit{g}(\textit{y}) in Z\textsubscript{\textit{p}} would need \textit{a}(\textit{x} \ensuremath{-} \textit{y}) = 0, so \textit{a} = 0, which the family excludes. Slide 59’s “exactly one (\textit{a}, \textit{b})” and Pr = {\small\ensuremath{\dfrac{1}{{p}}}} are therefore wrong; collisions of \textit{h} come only from the final mod \textit{m}. The final bound {\small\ensuremath{\dfrac{1}{{m}}}} is still true, with the count of §18.3.
+\item \textbf{Error \ensuremath{\cdot} slide 79:} “PSLs are non-decreasing along a probe sequence” is false (A, B, C with home 2 and X with home 4 in 8 buckets give PSLs 0, 1, 2, 1). The early-exit rule is still correct; it compares the resident’s PSL with the distance travelled.
+\item \textbf{Notation clash \ensuremath{\cdot} slide 73:} the text of slides 72 and 73 uses buckets 3 and 4 for the swap, the figure on slide 73 draws it with buckets 2 and 3.
+\item \textbf{Notation clash \ensuremath{\cdot} slide 88:} \textit{H} is the family of hash functions earlier, the neighbourhood size here and the bitmap \textit{H}\textsubscript{\textit{i}} of home bucket \textit{i}. This guide calls the bitmap hop-info(\textit{i}).
+\item \textbf{Qualification \ensuremath{\cdot} slides 93–94:} the pseudocode uses plain indexes \textit{i} … \textit{i} + \texttt{MAX\_DIST} with no circular distance, and \texttt{MAX\_DIST} is never defined; neighbourhoods that wrap past bucket \textit{m} \ensuremath{-} 1 are not covered.
+\item \textbf{Qualification \ensuremath{\cdot} slide 91:} “the key can be moved closer” reads as if the key moves toward home. The key moves forward into the empty bucket; the empty bucket is what moves closer to home.
+\item \textbf{Qualification \ensuremath{\cdot} slide 96:} “\textit{H} = 32 fits in one cache line” holds for the 32-bit bitmap; 32 buckets of keys and values need not.
+\item \textbf{Qualification \ensuremath{\cdot} slide 65:} “only pairwise (2-wise) independence” overstates: the family is universal, which is weaker. It is not pairwise independent, since for \textit{p} = 7, \textit{m} = 3 the collision probability of two fixed keys is {\small\ensuremath{\dfrac{5}{21}}}, not {\small\ensuremath{\dfrac{1}{3}}}.
+\item \textbf{Qualification \ensuremath{\cdot} slide 28:} \texttt{a \% p} with the comment “ensure 1 \ensuremath{\leq} \textit{a} \ensuremath{\leq} \textit{p} \ensuremath{-} 1” gives 0 when \textit{a} is a multiple of \textit{p}.
+\item \textbf{Qualification \ensuremath{\cdot} slide 16:} \texttt{find\_slot} loops forever when the table has no empty bucket and does not hold the key.
+\item \textbf{Qualification \ensuremath{\cdot} slide 109:} the 2–5\ensuremath{\times} performance difference is presented as caused by ILP, a machine-dependent number with no source. The same holds for “several times slower” (slide 105) and “hundreds of MB/s” (slide 107).
+\item \textbf{Qualification \ensuremath{\cdot} slides 110, 111, 113, 115:} \texttt{hash32} is a chain of five dependent steps, and the comment “independent of later multiplies” (slide 110) is not true as a statement about a single call; ILP shows up across several keys, not inside one.
+\item \textbf{Qualification \ensuremath{\cdot} slides 113–114:} \texttt{hash\_bytes} ignores the input length, so the empty input and inputs of zero bytes all hash alike, contrary to “ensures that even very short inputs are hashed”.
+\item \textbf{Qualification \ensuremath{\cdot} slide 120:} “for any fixed input \textit{x}, Pr[\textit{h}(\textit{x}) = \textit{y}] \ensuremath{\approx} {\small\ensuremath{\dfrac{1}{2^{{b}}}}}” has no probability for a fixed deterministic \textit{h}; read it over random keys or a random seed.
+\item \textbf{Qualification \ensuremath{\cdot} slides 127–128:} the cost O(\texttt{samples} \ensuremath{\cdot} \texttt{num\_bits}\textsuperscript{2} \ensuremath{\cdot} \textit{T}\textsubscript{hash}) counts the cheap inner loop as hash calls; the hash is called samples \ensuremath{\cdot} (\texttt{num\_bits} + 1) times. The toy hash of slide 128 would also fail the 0.5 check the slide asks for.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-check}
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\  I can name the three eras and show why equal O(1) tables differ in time (practice 12, 21).
+\item $\mdlgwhtsquare$\  I can apply the pair bound and the expected-collision bound (practice 4, 19).
+\item $\mdlgwhtsquare$\  I can compute a matrix hash and count the family and its collisions (practice 3, 9, 14, 23; exam 3).
+\item $\mdlgwhtsquare$\  I can evaluate a Carter–Wegman hash and say why \textit{a} = 0 is excluded (practice 1, 13; exam 1).
+\item $\mdlgwhtsquare$\  I can find a line through two points and count colliding functions exactly (practice 8, 18; exam 1).
+\item $\mdlgwhtsquare$\  I can compute circular PSLs and apply the strict swap rule (practice 5, 22).
+\item $\mdlgwhtsquare$\  I can trace Robin Hood against linear probing and search with early exit (practice 10, 16; exam 2).
+\item $\mdlgwhtsquare$\  I can list circular neighbourhoods and decode a hop bitmap (practice 2, 11).
+\item $\mdlgwhtsquare$\  I can insert into a Hopscotch table, hop, and recognise a failed insertion (practice 17; exam 2).
+\item $\mdlgwhtsquare$\  I can compute throughput, latency and avalanche numbers and judge small samples (practice 6, 25, 26).
+\item $\mdlgwhtsquare$\  I can find the fault in \texttt{hash\_bytes} and in the sum-of-codes hash (practice 20, 21).
+\item $\mdlgwhtsquare$\  I can count sparse keys, permutations and test calls and state what a pass means (practice 7, 15, 24; exam 3).
+\item $\mdlgwhtsquare$\  I can rebuild the derivations above.
+\item $\mdlgwhtsquare$\  I can solve all three exam-style problems.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item The function: the algorithm picks \textit{h} at random from a family, and the keys may be anything. \hfill{\small\color{FAUblue}§18.1}
+\item It multiplies the key by the matrix over GF(2): each output bit is the parity (XOR) of the key bits that one row selects. \hfill{\small\color{FAUblue}§18.2}
+\item When the incoming key’s probe sequence length (PSL) is strictly greater than the resident’s. \hfill{\small\color{FAUblue}§18.4}
+\item For each home bucket it marks the offsets, within the neighbourhood of \textit{H} buckets, that hold keys of that home; a lookup compares at most \textit{H} buckets. \hfill{\small\color{FAUblue}§18.5}
+\item Speed, avalanche and instruction-level parallelism are the three the lecture names; SMHasher runs sparse-input, permutation and avalanche tests. \hfill{\small\color{FAUblue}§18.6–18.7}
+\item The constant factor hides how many cache lines an operation touches and how well the CPU overlaps its work. \hfill{\small\color{FAUblue}§18.0}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.0 Introduction and historical context}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The randomness: the algorithm picks the hash function at random, so a formal bound holds whatever the keys are. \hfill{\small\color{FAUblue}§18.0}
+\item 312 mod 10 = 2; “act” or “tac”, because anagrams have equal sums. \hfill{\small\color{FAUblue}§18.0}
+\item They can touch different numbers of cache lines and use locality and SIMD differently, so the constant behind O(1) differs. \hfill{\small\color{FAUblue}§18.0}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.1 2-Universality}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The uniformly random choice of the function \textit{h} from \textit{H}; the two keys are fixed. \hfill{\small\color{FAUblue}§18.1}
+\item There are 8 other keys, so at most {\small\ensuremath{\dfrac{8}{12}}} = {\small\ensuremath{\dfrac{2}{3}}} \ensuremath{\approx} 0.667; the looser bound is {\small\ensuremath{\dfrac{9}{12}}} = {\small\ensuremath{\dfrac{3}{4}}} = 0.75. \hfill{\small\color{FAUblue}§18.1}
+\item Describing it needs Θ(|\textit{U}| log \textit{m}) space, while a universal family member is two small numbers. \hfill{\small\color{FAUblue}§18.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.2 The matrix method over GF(2)}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item 2\textsuperscript{\textit{bu}} functions, one per choice of the \textit{bu} entries, for tables with \textit{m} = 2\textsuperscript{\textit{b}} slots. \hfill{\small\color{FAUblue}§18.2}
+\item ({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{3} = {\small\ensuremath{\dfrac{1}{8}}} = {\small\ensuremath{\dfrac{1}{{m}}}}. \hfill{\small\color{FAUblue}§18.2}
+\item AND (to select bits) and XOR (to add), as a fixed XOR-gate network. \hfill{\small\color{FAUblue}§18.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.3 The polynomial method (Carter–Wegman)}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Non-zero elements then have inverses, so small linear systems have unique solutions; modulo a composite they may have none or several. \hfill{\small\color{FAUblue}§18.3}
+\item Every key maps to (\textit{b} mod \textit{p}) mod \textit{m}, one bucket. \hfill{\small\color{FAUblue}§18.3}
+\item 3 \ensuremath{\cdot} 20 + 5 = 65, 65 mod 101 = 65, 65 mod 10 = 5. \hfill{\small\color{FAUblue}§18.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.4 Robin Hood hashing}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Zero. \hfill{\small\color{FAUblue}§18.4}
+\item (1 \ensuremath{-} 6 + 8) mod 8 = 3. \hfill{\small\color{FAUblue}§18.4}
+\item When the resident’s PSL is smaller than the distance travelled so far; the key would otherwise have taken that slot. \hfill{\small\color{FAUblue}§18.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.5 Hopscotch hashing}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item (6 + 3) mod 8 = 1. \hfill{\small\color{FAUblue}§18.5}
+\item At most \textit{H}, because only set bitmap bits are read. \hfill{\small\color{FAUblue}§18.5}
+\item It hops eligible keys forward into the empty bucket so the empty slot moves back toward the home, and resizes if it cannot. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.6 Criteria for non-cryptographic hashing}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Each output bit flips about half the time, so about half of the output bits change. \hfill{\small\color{FAUblue}§18.6}
+\item Throughput is bulk bytes per second on large inputs; latency is the time or cycles for one small key. \hfill{\small\color{FAUblue}§18.6}
+\item Xor-shifts and multiplications by a constant all keep an all-zero word at zero. \hfill{\small\color{FAUblue}§18.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{18.7 SMHasher and quality metrics}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item 5! = 120. \hfill{\small\color{FAUblue}§18.7}
+\item The fraction of samples in which flipping input bit \textit{i} flips output bit \textit{j}; ideally about 0.5. \hfill{\small\color{FAUblue}§18.7}
+\item The suite is a finite statistical test of patterns; it does not prove resistance to a deliberate attacker. \hfill{\small\color{FAUblue}§18.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item The randomness is the choice of function after the keys are fixed, so the bound holds for every pair of keys. \hfill{\small\color{FAUblue}§18.1}
+\item Output bits are XOR and AND of key bits, a fixed network of simple gates with no multiplication or division. \hfill{\small\color{FAUblue}§18.2}
+\item Non-zero elements have inverses, so two points fix one line. The lecture’s step that one (\textit{a}, \textit{b}) gives \textit{g}(\textit{x}) = \textit{g}(\textit{y}) is wrong because it needs \textit{a} = 0; the right count runs over pairs of residues in one class mod \textit{m}. \hfill{\small\color{FAUblue}§18.3}
+\item A resident with a smaller PSL than the distance travelled shows the key would have displaced it, so the key cannot be further on. \hfill{\small\color{FAUblue}§18.4}
+\item Keys are kept near home, so a lookup reads at most \textit{H} buckets, and insertion hops other keys to make room. \hfill{\small\color{FAUblue}§18.5}
+\item It is a finite set of tests, not a proof against every input or against an attacker who knows the function. \hfill{\small\color{FAUblue}§18.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item 5 \ensuremath{\cdot} 40 + 12 = 212; 212 mod 97 = 212 \ensuremath{-} 194 = 18; 18 mod 10 = 8. \hfill{\small\color{FAUblue}§18.3}
+\item The set bits are offsets 1 and 2, so the buckets are (6 + 1) mod 8 = 7 and (6 + 2) mod 8 = 0. \hfill{\small\color{FAUblue}§18.5}
+\item \textit{x}\textsubscript{1} = 1, \textit{x}\textsubscript{2} = 1, \textit{x}\textsubscript{3} = 0, \textit{x}\textsubscript{4} = 1. \textit{y}\textsubscript{1} = \textit{x}\textsubscript{1} \ensuremath{\oplus} \textit{x}\textsubscript{2} = 0 and \textit{y}\textsubscript{2} = \textit{x}\textsubscript{2} \ensuremath{\oplus} \textit{x}\textsubscript{3} = 1, so \textit{y}\textsubscript{2}\textit{y}\textsubscript{1} = 10, integer 2. \hfill{\small\color{FAUblue}§18.2}
+\item 20 other keys, so at most {\small\ensuremath{\dfrac{20}{30}}} = {\small\ensuremath{\dfrac{2}{3}}} \ensuremath{\approx} 0.667; the looser bound is {\small\ensuremath{\dfrac{21}{30}}} = 0.7. \hfill{\small\color{FAUblue}§18.1}
+\item (2 \ensuremath{-} 8 + 10) mod 10 = 4. \hfill{\small\color{FAUblue}§18.4}
+\item 10 bits. One pair proves nothing: the criterion is an average over many keys and bit positions, and 0 is a special input that \texttt{hash32} maps to 0. \hfill{\small\color{FAUblue}§18.6}
+\item C(32, 3) = 32 \ensuremath{\cdot} 31 \ensuremath{\cdot} 30 ÷ 6 = 4960. \hfill{\small\color{FAUblue}§18.7}
+\item \textit{a} = (2 \ensuremath{-} 3) \ensuremath{\cdot} (3 \ensuremath{-} 1)\textsuperscript{\ensuremath{-}1} = \ensuremath{-}1 \ensuremath{\cdot} 4 = \ensuremath{-}4 = 3 (mod 7), because 2 \ensuremath{\cdot} 4 = 8 = 1 (mod 7); \textit{b} = 3 \ensuremath{-} 3 \ensuremath{\cdot} 1 = 0. Check: 3 \ensuremath{\cdot} 3 mod 7 = 2. \hfill{\small\color{FAUblue}§18.3}
+\item 2\textsuperscript{3\ensuremath{\cdot}6} = 2\textsuperscript{18} = 262 144 matrices; {\small\ensuremath{\dfrac{1}{2^{3}}}} = {\small\ensuremath{\dfrac{1}{8}}}; for \textit{m} = 8. \hfill{\small\color{FAUblue}§18.2}
+\item P goes to bucket 2 (PSL 0), Q to 3 (PSL 1), R to 4 (PSL 1). S passes P (0 vs 0) and Q (1 vs 1) and meets R at distance 2 \ensuremath{>} 1: S takes bucket 4 with PSL 2, and R moves to bucket 5 with PSL 2. Table: P0, Q1, S2, R2 (total 5, max 2). Linear probing: P0, Q1, R1, S3 (total 5, max 3). \hfill{\small\color{FAUblue}§18.4}
+\item The neighbourhood is buckets 5, 6, 7, 0. Bucket 1 has offset (1 \ensuremath{-} 5 + 8) mod 8 = 4 \ensuremath{\geq} 3, so it is outside it. \hfill{\small\color{FAUblue}§18.5}
+\item Table A: 80 + 20 = 100 ns. Table B: 3 \ensuremath{\cdot} 80 + 20 = 260 ns, 2.6 times slower, with the same O(1). \hfill{\small\color{FAUblue}§18.0}
+\item Both give (44 mod 101) mod 10 = 4: they collide, so \textit{a} = 0 is excluded. \hfill{\small\color{FAUblue}§18.3}
+\item 0111 gives (\textit{y}\textsubscript{1}, \textit{y}\textsubscript{2}) = (1 \ensuremath{\oplus} 1, 1 \ensuremath{\oplus} 1 \ensuremath{\oplus} 0) = (0, 0), and 1010 gives (0 \ensuremath{\oplus} 0, 1 \ensuremath{\oplus} 0 \ensuremath{\oplus} 1) = (0, 0): both hash to 00, so they collide. Their XOR 0111 \ensuremath{\oplus} 1010 = 1101 maps to 00 as well, as linearity says. \hfill{\small\color{FAUblue}§18.2}
+\item 2000 \ensuremath{\cdot} (16 + 1) = 34 000 calls. \hfill{\small\color{FAUblue}§18.7}
+\item Robin Hood: bucket 2 (P, PSL 0 against 0), bucket 3 (Q, 1 against 1), bucket 4 (S, 2 against 2), bucket 5 (R, PSL 2 against 3, smaller): stop after 4 reads. Linear probing keeps going through buckets 2–5 and stops at the empty bucket 0 after 5 reads. \hfill{\small\color{FAUblue}§18.4}
+\item A, B, C go to buckets 2, 3, 4 (offsets 0, 1, 2) and D to bucket 5. E’s first empty bucket is 6, and 6 \ensuremath{-} 2 = 4 \ensuremath{\geq} 3. The candidates are bucket 4 (C, home 2: 6 \ensuremath{-} 2 = 4 \ensuremath{\geq} 3) and bucket 5 (D, home 3: 6 \ensuremath{-} 3 = 3 \ensuremath{\geq} 3). Neither can hop, so the insertion fails and the table must resize. \hfill{\small\color{FAUblue}§18.5}
+\item The residues mod 4 form classes of sizes 3, 3, 3, 2 (\{0, 4, 8\}, \{1, 5, 9\}, \{2, 6, 10\}, \{3, 7\}); ordered pairs: 3 \ensuremath{\cdot} 6 + 2 = 20, and 20 of 110 = {\small\ensuremath{\dfrac{2}{11}}} \ensuremath{\approx} 0.182, below {\small\ensuremath{\dfrac{1}{4}}}. \hfill{\small\color{FAUblue}§18.3}
+\item Mean 1000 \ensuremath{\cdot} 0.05 = 50, standard deviation \ensuremath{\sqrt{1000\, \cdot \, 0.05\, \cdot \, 0.95}} \ensuremath{\approx} 6.9, so about 0.0069 for the estimate. \hfill{\small\color{FAUblue}§18.1}
+\item Yes, both give 0x90f8749fc00eac80: zero bytes add nothing to the packed tail and the length is never mixed in. Mix the length into the seed, for instance \texttt{h \textasciicircum{}= n}. \hfill{\small\color{FAUblue}§18.6}
+\item “bat” sums to 98 + 97 + 116 = 311, and 311 mod 7 = 3. “tab” has the same sum, so it is in bucket 3 too. \hfill{\small\color{FAUblue}§18.0}
+\item The incoming key has distance (1 \ensuremath{-} 6 + 8) mod 8 = 3 and the resident has PSL (1 \ensuremath{-} 0 + 8) mod 8 = 1. 3 \ensuremath{>} 1, so it swaps; the resident then continues to bucket 2 with PSL 2. \hfill{\small\color{FAUblue}§18.4}
+\item \textit{z} = 111 and \textit{r} \ensuremath{\cdot} \textit{z} = 0 means \textit{r} has an even number of ones: 000, 011, 101, 110. That is 4 of 8, probability {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{1}{2^{1}}}}. \hfill{\small\color{FAUblue}§18.2}
+\item 6! = 720 calls, 720 \ensuremath{\cdot} 100 ns = 72 000 ns = 72 µs. \hfill{\small\color{FAUblue}§18.7}
+\item 2 \ensuremath{\cdot} 10\textsuperscript{6} ÷ 4 \ensuremath{\cdot} 10\textsuperscript{9} = 0.5 ms. Latency is not included: it matters for small keys. \hfill{\small\color{FAUblue}§18.6}
+\item No. One run flips a Binomial(32, \ensuremath{\tfrac12}) number of bits, standard deviation \ensuremath{\sqrt{8}} \ensuremath{\approx} 2.83; the mean of four has standard deviation about 1.41, and 15.5 is only 0.5 below 16, about 0.35 standard deviations. Four runs are far too few to conclude. \hfill{\small\color{FAUblue}§18.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item There are 5 other keys, each colliding with probability at most {\small\ensuremath{\dfrac{1}{5}}}, so at most {\small\ensuremath{\dfrac{5}{5}}} = 1. \hfill{\small\color{FAUblue}§18.1}
+\item 4 \ensuremath{\cdot} 2 + 7 = 15, 15 mod 13 = 2, 2 mod 5 = 2. 4 \ensuremath{\cdot} 9 + 7 = 43, 43 mod 13 = 4, 4 mod 5 = 4. The buckets are 2 and 4: no collision. \hfill{\small\color{FAUblue}§18.3}
+\item The residues 0–12 fall in classes mod 5 of sizes 3, 3, 3, 2, 2. Ordered pairs of different residues in one class: 3 \ensuremath{\cdot} 6 + 2 \ensuremath{\cdot} 2 = 22. Each pair is hit by exactly one (\textit{a}, \textit{b}), so 22 of 156 functions collide: {\small\ensuremath{\dfrac{22}{156}}} = {\small\ensuremath{\dfrac{11}{78}}} \ensuremath{\approx} 0.141, below {\small\ensuremath{\dfrac{1}{5}}} = 0.2 (the proof’s bound is 13 \ensuremath{\cdot} (ceil({\small\ensuremath{\dfrac{13}{5}}}) \ensuremath{-} 1) = 26 functions, {\small\ensuremath{\dfrac{26}{156}}} = {\small\ensuremath{\dfrac{1}{6}}}). \hfill{\small\color{FAUblue}§18.3}
+\item The field values are 2 and 4. Subtracting: \textit{a} \ensuremath{\cdot} (9 \ensuremath{-} 2) = 4 \ensuremath{-} 2, so 7\textit{a} = 2 (mod 13). Since 7 \ensuremath{\cdot} 2 = 14 = 1 (mod 13), 7\textsuperscript{\ensuremath{-}1} = 2 and \textit{a} = 4. Then \textit{b} = 2 \ensuremath{-} 4 \ensuremath{\cdot} 2 = \ensuremath{-}6 = 7 (mod 13). Two points fix one line, so no other (\textit{a}, \textit{b}) gives the same values; two different functions can still share a bucket only through the final mod 5. \hfill{\small\color{FAUblue}§18.3}
+\item Every key would give 7 mod 13 = 7, 7 mod 5 = 2, so 2 and 9 would collide with certainty: the constant function. \hfill{\small\color{FAUblue}§18.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{24\baselineskip}
+\begin{enumerate}
+\item K1 goes to bucket 5 (PSL 0), K2 to 6 (PSL 1), K3 meets K2 (1 against 0, no swap) and goes to bucket 7 (PSL 1). K4 (home 5) passes K1 (0 against 0) and K2 (1 against 1, a tie, no swap), and meets K3 at distance 2 \ensuremath{>} 1 in bucket 7: K4 takes bucket 7 with PSL 2 and K3 moves on, wrapping to bucket 0 with PSL 2. K5 (home 7) meets K4 (2 against 0) and K3 in bucket 0 (2 against 1) and goes to the empty bucket 1 with PSL 2. Table: 0 = K3 (2), 1 = K5 (2), 5 = K1 (0), 6 = K2 (1), 7 = K4 (2). \hfill{\small\color{FAUblue}§18.4}
+\item Linear probing: K1 in 5, K2 in 6, K3 in 7, K4 wraps to bucket 0 (PSL 3), K5 meets 7 and 0 and goes to bucket 1 (PSL 2). The totals are 0 + 1 + 1 + 3 + 2 = 7 and for Robin Hood 0 + 1 + 2 + 2 + 2 = 7, equal; the largest PSL is 3 against 2. \hfill{\small\color{FAUblue}§18.4}
+\item Robin Hood: bucket 6 (K2, PSL 1 against 0), bucket 7 (K4, 2 against 1), bucket 0 (K3, 2 against 2), bucket 1 (K5, PSL 2 against 3, smaller): stop after 4 reads. Linear probing reads buckets 6, 7, 0, 1 and then the empty bucket 2: 5 reads. \hfill{\small\color{FAUblue}§18.4}
+\item K1, K2 and K3 go to buckets 5, 6, 7. For K4 (home 5) the neighbourhood is buckets 5, 6, 7, all full; the first empty bucket is 0 at circular distance (0 \ensuremath{-} 5 + 8) mod 8 = 3 \ensuremath{\geq} 3, too far. Of buckets 6 and 7 (the two before 0), K2 (home 5) cannot move to 0, which is at distance 3 from its home, but K3 has home 6 and 0 is at distance 2 \ensuremath{<} 3, so K3 hops from bucket 7 to bucket 0, and K4 takes bucket 7. K5 (home 7) has the neighbourhood 7, 0, 1; the first empty bucket is 1 at distance 2: it goes there. Table: 0 = K3, 1 = K5, 5 = K1, 6 = K2, 7 = K4. Bitmaps: home 5 has offsets 0, 1, 2 (111); home 6 has K3 at offset 2 (100); home 7 has K5 at offset 2 (100). \hfill{\small\color{FAUblue}§18.5}
+\item The bitmap of home 5 is 111, so K1, K2 and K4 are compared in turn: K4 is found at offset 2 after 3 buckets. Never more than \textit{H} = 3. \hfill{\small\color{FAUblue}§18.5}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item 2\textsuperscript{3\ensuremath{\cdot}4} = 4096 matrices; ({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{3} = {\small\ensuremath{\dfrac{1}{8}}}, since \textit{m} = 2\textsuperscript{3} = 8. \hfill{\small\color{FAUblue}§18.2}
+\item For 1011: \textit{x}\textsubscript{1} = 1, \textit{x}\textsubscript{2} = 1, \textit{x}\textsubscript{3} = 0, \textit{x}\textsubscript{4} = 1; \textit{y}\textsubscript{1} = \textit{x}\textsubscript{1} \ensuremath{\oplus} \textit{x}\textsubscript{4} = 0, \textit{y}\textsubscript{2} = \textit{x}\textsubscript{2} \ensuremath{\oplus} \textit{x}\textsubscript{3} = 1, \textit{y}\textsubscript{3} = 1 \ensuremath{\oplus} 1 \ensuremath{\oplus} 0 \ensuremath{\oplus} 1 = 1: output 110, integer 6. For 0110: \textit{x}\textsubscript{1} = 0, \textit{x}\textsubscript{2} = 1, \textit{x}\textsubscript{3} = 1, \textit{x}\textsubscript{4} = 0, so \textit{y}\textsubscript{1} = 0, \textit{y}\textsubscript{2} = 0, \textit{y}\textsubscript{3} = 0: output 000, integer 0. \hfill{\small\color{FAUblue}§18.2}
+\item No, 6 \ensuremath{\neq} 0. Check: \textit{z} = 1011 \ensuremath{\oplus} 0110 = 1101, so \textit{z}\textsubscript{1} = 1, \textit{z}\textsubscript{2} = 0, \textit{z}\textsubscript{3} = 1, \textit{z}\textsubscript{4} = 1, giving (0, 1, 1) = 110 = \textit{h}(\textit{x}) \ensuremath{\oplus} \textit{h}(\textit{y}) = 110 \ensuremath{\oplus} 000. It is non-zero, so no collision. \hfill{\small\color{FAUblue}§18.2}
+\item \textit{M}\textit{z} = 0 needs \textit{z}\textsubscript{1} = \textit{z}\textsubscript{4}, \textit{z}\textsubscript{2} = \textit{z}\textsubscript{3} and an even total (which then holds): 0000, 0110, 1001, 1111. The keys colliding with 0000 are 0110, 1001 and 1111. \hfill{\small\color{FAUblue}§18.2}
+\item 4000 \ensuremath{\cdot} (32 + 1) = 132 000 calls; C(32, 2) = 496 keys; no, a pass is a finite empirical test and no security proof. \hfill{\small\color{FAUblue}§18.7}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small Personal study guide based on APDR Lecture 18a, written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
