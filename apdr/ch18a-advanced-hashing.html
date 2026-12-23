@@ -1,0 +1,691 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04316A"><meta name="description" content="APDR Lecture 18a study guide: universal hashing, matrix and polynomial families, Robin Hood and Hopscotch hashing, non-cryptographic hash criteria and SMHasher."><title>Hashing Advanced · APDR Chapter 18a</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="From Fundamentals to AI Apocalypse"><meta property="og:title" content="Hashing Advanced · APDR Chapter 18a"><meta property="og:description" content="APDR Lecture 18a study guide: universal hashing, matrix and polynomial families, Robin Hood and Hopscotch hashing, non-cryptographic hash criteria and SMHasher."><meta property="og:url" content="https://unknown-x0.github.io/Autonomy-Technologies/apdr/ch18a-advanced-hashing.html"><meta property="og:image" content="https://unknown-x0.github.io/Autonomy-Technologies/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="From Fundamentals to AI Apocalypse study materials"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="../css/system.css"><script src="../js/settings.js"></script><script src="../js/progress.js"></script><link rel="stylesheet" href="../css/guide.css"><script src="../js/concept-map.js"></script></head><body class="s-apdr-1" data-key="apdr1-ch18a"><div class="wrap"><nav class="toc" aria-label="Guide contents"><a class="brand" href="../index.html"><span>From Fundamentals to AI Apocalypse</span></a><a class="home" href="../index.html">All semesters</a><nav class="chapter-switch" aria-label="Chapter 18a"><a aria-current="page" href="ch18a-advanced-hashing.html">Guide</a><a href="ch18a-advanced-hashing-lab.html">Lab</a></nav><details class="mobile-toc"><summary>Jump to a section</summary><ol><li><a href="#plan">Study plan</a></li><li><a href="#sec-180">18.0 History</a></li><li><a href="#sec-181">18.1 Universality</a></li><li><a href="#sec-182">18.2 Matrix method</a></li><li><a href="#sec-183">18.3 Polynomial method</a></li><li><a href="#sec-184">18.4 Robin Hood</a></li><li><a href="#sec-185">18.5 Hopscotch</a></li><li><a href="#sec-186">18.6 Non-cryptographic criteria</a></li><li><a href="#sec-187">18.7 SMHasher</a></li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></details><ol><li><a href="#plan">Study plan</a></li><li class="toc-group" aria-hidden="true">Topics</li><li><a href="#sec-180">18.0 History</a></li><li><a href="#sec-181">18.1 Universality</a></li><li><a href="#sec-182">18.2 Matrix method</a></li><li><a href="#sec-183">18.3 Polynomial method</a></li><li><a href="#sec-184">18.4 Robin Hood</a></li><li><a href="#sec-185">18.5 Hopscotch</a></li><li><a href="#sec-186">18.6 Non-cryptographic criteria</a></li><li><a href="#sec-187">18.7 SMHasher</a></li><li class="toc-group" aria-hidden="true">Practise</li><li><a href="#formula-map">Summary</a></li><li><a href="#derivations">Derive cold</a></li><li><a href="#explain">Explain</a></li><li><a href="#practice">Practice</a></li><li><a href="#exam">Exam</a></li><li><a href="#slips">Slips</a></li><li><a href="#checklist">Self-check</a></li></ol></nav><main>
+<header class="sign"><span class="code">APDR</span><h1>Hashing Advanced</h1><p class="course">Algorithms, Programming, and Data Representation · Module 92313 · Chapter 18a</p><p class="meta" id="guide-meta"></p></header>
+<p class="standfirst">Lecture 18a builds on Lecture 18’s hash maps: it adds pairwise collision guarantees, hardware-aware open addressing, and ways to test practical hash quality. <a href="ch18a-advanced-hashing-lab.html">Open the companion lab</a>; get the <a href="ch18a-advanced-hashing.pdf">PDF</a> or <a href="ch18a-advanced-hashing.tex">LaTeX source</a>.</p>
+<section class="cold-start" id="cold-start">
+<h2>Start from memory</h2>
+<p>Try these before reading. Wrong answers are fine; they show where to look first.</p>
+<ol>
+<li>What exactly does a universal family randomise: the keys or the function?</li>
+<li>How does a random binary matrix turn a bit-vector key into a hash value?</li>
+<li>When does a Robin Hood insertion swap two keys?</li>
+<li>What does a Hopscotch hop bitmap record, and what bounds a lookup?</li>
+<li>Name two goals of a hash function for tables and one test family SMHasher runs.</li>
+<li>Why can two hash tables that are both O(1) differ a lot in measured speed?</li></ol>
+<details class="answers"><summary>Check your answers</summary>
+<ol>
+<li>The function: the algorithm picks <var>h</var> at random from a family, and the keys may be anything. <span class="sec-ref">§18.1</span></li>
+<li>It multiplies the key by the matrix over GF(2): each output bit is the parity (XOR) of the key bits that one row selects. <span class="sec-ref">§18.2</span></li>
+<li>When the incoming key’s probe sequence length (PSL) is strictly greater than the resident’s. <span class="sec-ref">§18.4</span></li>
+<li>For each home bucket it marks the offsets, within the neighbourhood of <var>H</var> buckets, that hold keys of that home; a lookup compares at most <var>H</var> buckets. <span class="sec-ref">§18.5</span></li>
+<li>Speed, avalanche and instruction-level parallelism are the three the lecture names; SMHasher runs sparse-input, permutation and avalanche tests. <span class="sec-ref">§18.6–18.7</span></li>
+<li>The constant factor hides how many cache lines an operation touches and how well the CPU overlaps its work. <span class="sec-ref">§18.0</span></li></ol></details></section>
+
+<section id="plan">
+<h2>How to use this guide</h2>
+<ol>
+<li><strong>Day 0:</strong> read §§18.0–18.7 once, answering the recall checks aloud, and trace the slide-48 matrix, the slide-72 swap and the Hopscotch hop by hand.</li>
+<li><strong>Day 1:</strong> recall §§18.1–18.3 from memory; do mixed practice 1–9 and the Carter–Wegman and matrix lab experiments.</li>
+<li><strong>Day 3:</strong> rebuild the Robin Hood and Hopscotch traces on blank paper; do practice 10–18 and both table experiments.</li>
+<li><strong>About day 7:</strong> explain the criteria and the SMHasher tests aloud and run the avalanche experiment; do practice 19–26.</li>
+<li><strong>About day 14:</strong> attempt the three exam-style problems, 20 minutes each, then check the slips list against the slides.</li>
+<li><strong>Before the exam:</strong> rebuild the derivations from memory and redo the practice problems you got wrong.</li></ol>
+<p><strong>When stuck:</strong> name the guarantee or invariant first (universality, PSL order, neighbourhood), then compute the specific collision, output bit, PSL or count.</p>
+<p>Slide citations use the printed numbers; the PDF page number equals the printed number, and PDF pages 1–2 are the title and contents. The guide covers all of slides 1–130. The slips list records where the slides are wrong; this guide follows the corrected statement and says so.</p></section>
+
+<section id="route">
+<h2>How the chapter fits together</h2>
+<div class="cmap" data-cmap>
+<div class="cm-col">
+<p class="cm-head"><strong>Measured</strong></p>
+<ul>
+<li class="cm-node" data-id="hist" data-deps="" data-sec="18.0">
+<p class="cm-title"><strong>Three eras</strong> <span class="sec-ref">§18.0</span></p>
+<p class="cm-formula">heuristics → theory → hardware</p>
+<p class="cm-why">Rests on: the need to reason beyond average-case O(1).</p></li>
+<li class="cm-node" data-id="quality" data-deps="hist" data-sec="18.6">
+<p class="cm-title"><strong>Hash quality</strong> <span class="sec-ref">§18.6</span></p>
+<p class="cm-formula">speed · avalanche · ILP</p>
+<p class="cm-why">Rests on: real hardware costs and the key patterns a table sees.</p></li>
+<li class="cm-node" data-id="sm" data-deps="quality" data-sec="18.7">
+<p class="cm-title"><strong>SMHasher evidence</strong> <span class="sec-ref">§18.7</span></p>
+<p class="cm-formula">sparse · permutations · bit flips</p>
+<p class="cm-why">Rests on: quality criteria turned into finite empirical tests.</p></li></ul></div>
+<div class="cm-col">
+<p class="cm-head"><strong>Defined</strong></p>
+<ul>
+<li class="cm-node" data-id="uni" data-deps="hist" data-sec="18.1">
+<p class="cm-title"><strong>Universality</strong> <span class="sec-ref">§18.1</span></p>
+<p class="cm-formula">Pr[<var>h</var>(<var>x</var>) = <var>h</var>(<var>y</var>)] ≤ <span class="frac"><span>1</span><span><var>m</var></span></span></p>
+<p class="cm-why">Rests on: a random choice from a family and a pairwise collision bound.</p></li>
+<li class="cm-node" data-id="matrix" data-deps="uni" data-sec="18.2">
+<p class="cm-title"><strong>GF(2) matrix</strong> <span class="sec-ref">§18.2</span></p>
+<p class="cm-formula"><var>h</var><sub><var>M</var></sub>(<var>x</var>) = <var>M</var><var>x</var> (mod 2)</p>
+<p class="cm-why">Rests on: XOR addition and independently sampled matrix rows.</p></li>
+<li class="cm-node" data-id="poly" data-deps="uni" data-sec="18.3">
+<p class="cm-title"><strong>Carter–Wegman</strong> <span class="sec-ref">§18.3</span></p>
+<p class="cm-formula">((<var>a</var> · <var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var></p>
+<p class="cm-why">Rests on: arithmetic in the prime field and the bucket compression.</p></li></ul></div>
+<div class="cm-col">
+<p class="cm-head"><strong>Derived</strong></p>
+<ul>
+<li class="cm-node" data-id="rh" data-deps="quality" data-sec="18.4">
+<p class="cm-title"><strong>Robin Hood</strong> <span class="sec-ref">§18.4</span></p>
+<p class="cm-formula">swap when <var>d</var><sub>new</sub> &gt; <var>d</var><sub>resident</sub></p>
+<p class="cm-why">Rests on: linear probing and the PSL as the distance from home.</p></li>
+<li class="cm-node" data-id="hop" data-deps="quality" data-sec="18.5">
+<p class="cm-title"><strong>Hopscotch</strong> <span class="sec-ref">§18.5</span></p>
+<p class="cm-formula">key within <var>H</var> buckets of its home</p>
+<p class="cm-why">Rests on: a bounded neighbourhood and its hop bitmap.</p></li></ul></div></div>
+<div class="tw">
+<table><thead>
+<tr><th>Question</th><th>Tool</th></tr></thead><tbody>
+<tr><td>How likely is a fixed pair of keys to collide?</td><td>The universal bound <span class="frac"><span>1</span><span><var>m</var></span></span>, proved by counting functions <span class="sec-ref">§18.1, §18.3</span></td></tr>
+<tr><td>What are the output bits of a matrix hash?</td><td>One row parity per output bit <span class="sec-ref">§18.2</span></td></tr>
+<tr><td>Which bucket does a Carter–Wegman key get?</td><td>Reduce modulo <var>p</var>, then modulo <var>m</var> <span class="sec-ref">§18.3</span></td></tr>
+<tr><td>Does an incoming key take a Robin Hood slot?</td><td>Compare the two PSLs, strictly greater <span class="sec-ref">§18.4</span></td></tr>
+<tr><td>Where can a Hopscotch key be, and how many buckets does a lookup read?</td><td>The offsets set in the home bitmap, at most <var>H</var> <span class="sec-ref">§18.5</span></td></tr>
+<tr><td>Does a mixer spread similar keys?</td><td>Avalanche: bits flipped by one input-bit flip <span class="sec-ref">§18.6</span></td></tr>
+<tr><td>How is a quality claim backed?</td><td>Sparse, permutation and avalanche tests <span class="sec-ref">§18.7</span></td></tr></tbody></table></div></section>
+
+<section id="sec-180">
+<h2>18.0 Introduction and historical context</h2>
+<p class="why">Lecture 18 built hash maps that are O(1) on average; this section asks what guarantee that average rests on and what the hidden constant costs (slides 3–20).</p>
+<p class="plain"><strong>In plain words:</strong> Early hash functions were <strong>heuristics</strong>: tricks tuned to the keys people expected. <strong>Universal hashing</strong> moved the randomness out of the keys and into the choice of function, so a bad input cannot be planned. Today the question is also <strong>hardware</strong>: two tables that are both O(1) can differ a lot, because memory is slower than the processor.</p>
+<div class="eq"><strong>Three eras</strong><span class="formula">Heuristic era: rules of thumb, average case O(1) if the keys look random</span><span class="formula">Theoretical era: a random function from a universal family, expected O(1) for every input</span><span class="formula">Hardware-aware era: caches, SIMD and memory hierarchies, constant factors engineered</span><span class="eq-note">Asymptotic O(1) is a starting point, not a performance claim for real hardware (slides 3, 11, 20).</span></div>
+<div class="eq"><strong>The two integer or string hashes of the section</strong><span class="formula"><code>heuristic_hash</code>(<var>key</var>) = (∑ of the character codes of <var>key</var>) mod <var>table_size</var></span><span class="formula"><var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = ((<var>a</var> · <var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var></span><span class="eq-note"><span class="say">Read it as: “add up the letters and wrap, against: multiply by a random <var>a</var>, add a random <var>b</var>, wrap by the prime <var>p</var>, then by the table size”.</span> <var>p</var> is prime and larger than every key, <var>a</var> is drawn from 1 to <var>p</var> − 1 and <var>b</var> from 0 to <var>p</var> − 1 once, and the same pair is used for the whole table (slides 8–10).</span></div>
+<h3>Heuristics and their limits</h3>
+<p>The heuristic era treated hashing as a practical trick for symbol tables and dictionaries: map keys to array indexes and expect O(1) lookup, insert and delete on average (slide 4). The design advice was “mix the bits”, “use a prime table size”, “take the remainder by a large prime”, all justified by how real keys looked. The limit (slide 5) is that the speed depended on nice inputs. With no worst-case guarantee, carefully chosen bad keys can force Θ(<var>n</var>) per operation, and nobody could reason formally about every workload.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the sum-of-codes hash on slide 8</p>
+<ol>
+<li>The character codes are c = 99, a = 97, t = 116, so “cat” sums to 99 + 97 + 116 = 312. With <code>table_size</code> 10 the bucket is 312 mod 10 = 2.</li>
+<li>“act” and “tac” contain the same letters, so they also sum to 312 and land in bucket 2. “dog” is 100 + 111 + 103 = 314, bucket 4.</li>
+<li>All 3! = 6 orderings of “abc” sum to 97 + 98 + 99 = 294, so they share bucket 294 mod 10 = 4: a chain of 6 in a table that holds only those 6 keys.</li>
+<li>Check: for any set of <var>n</var> anagrams the sum is the same, so all <var>n</var> keys share one bucket and each lookup costs Θ(<var>n</var>). That is the slide-5 failure, produced by a pattern in the keys rather than by bad luck.</li></ol></div>
+<h3>Universality moves the randomness</h3>
+<p>Carter and Wegman (1979) changed the question: instead of hoping the keys are random, choose the hash function at random from a family <var>H</var> (slide 6). The definition on slide 7 asks, for every pair of different keys, that a random member of the family collides them with probability at most <span class="frac"><span>1</span><span><var>m</var></span></span>; that is §18.1. The Python class on slides 9 and 10 draws <var>a</var> and <var>b</var> once and then evaluates ((<var>a</var> · <var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var> for every key, in O(1) time with chaining expected O(1) per operation. The lecture’s heuristic code costs O(<code>len(key)</code>) per call because it loops over the characters (slide 8).</p>
+<h3>Hardware-aware hashing</h3>
+<p>Slides 11 and 12 say modern processors are fast and memory, above all DRAM, is slow. For a hash table the cost is then how many cache lines an operation touches and whether SIMD can compare several buckets at once. Robin Hood hashing, Hopscotch hashing and Google’s SwissTable are named as designs that shorten probe sequences, pack metadata for SIMD and control the constant hidden in O(1). The chart on slide 14 shows two curves, both O(1): the cache-friendly design with the small constant and the scattered-probe design with the larger one. The lecture gives no nanosecond figures, so no speed-up factor can be read off it.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the probe of slides 15–17, with wrap-around (own table)</p>
+<ol>
+<li>Take <var>m</var> = 8 and a precomputed hash value 13. The first probe index is 13 mod 8 = 5, with <code>dist</code> = 0.</li>
+<li>Bucket 5 holds the key <code>a</code>, bucket 6 holds <code>b</code>, bucket 7 is empty. Looking for <code>k</code>: bucket 5 has another key, so <code>idx</code> becomes 6 and <code>dist</code> 1; bucket 6 also; at bucket 7 the slot is <code>EMPTY</code> and the function returns 7 after reading 3 consecutive buckets.</li>
+<li>Now take the hash value 15 with bucket 7 occupied by <code>c</code> and bucket 0 empty. The first index is 15 mod 8 = 7; the next is (7 + 1) mod 8 = 0, which is empty, so the function returns 0 with <code>dist</code> = 1.</li>
+<li>Check: the probes visit neighbouring buckets, which is why the lecture calls the scheme cache-friendly, and the index never leaves 0 to <var>m</var> − 1 because of the final mod.</li></ol></div>
+<p class="method"><strong>Trap:</strong> O(1) is silent about cache lines. The lecture’s own caveat (slide 17) is that the expected O(1) holds only with a good hash function and a controlled load factor. The function on slide 16 also loops forever if the table is completely full and the key is absent, because it only stops at <code>EMPTY</code> or at the key (see the slips list).</p>
+<div class="tw">
+<table><thead>
+<tr><th>Era</th><th>Randomness</th><th>Guarantee</th><th>Hardware</th></tr></thead><tbody>
+<tr><td>Heuristic</td><td>assumed in the input keys</td><td>empirical “usually fast”</td><td>largely ignored</td></tr>
+<tr><td>Theoretical</td><td>injected by choosing <var>h</var> from <var>H</var></td><td>expected O(1) for every input</td><td>abstract RAM, unit-cost memory</td></tr>
+<tr><td>Hardware-aware</td><td>still algorithmic; universal or <var>k</var>-independent families</td><td>O(1) plus bounds on probe lengths and cache misses</td><td>caches, prefetchers, SIMD, TLB, tuned to the machine</td></tr></tbody></table></div>
+<p class="method"><strong>Near miss:</strong> “The keys are random, so the hash is fine” is the heuristic-era assumption. Universal hashing makes no such assumption: the keys may be adversarial, and the randomness comes from the function drawn after they are fixed. Evaluating an implementation with both Big-O and microbenchmarks (slide 20) is the third part of the modern recipe, not a replacement for either.</p>
+<div class="recall">
+<p class="recall-title">Recall · 18.0</p>
+<ol>
+<li>What did Carter and Wegman move out of the input data?</li>
+<li>Give the bucket of “cat” under the sum-of-codes hash with 10 buckets, and one other word with the same bucket.</li>
+<li>Why can two O(1) tables differ in measured time?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>The randomness: the algorithm picks the hash function at random, so a formal bound holds whatever the keys are. <span class="sec-ref">§18.0</span></li>
+<li>312 mod 10 = 2; “act” or “tac”, because anagrams have equal sums. <span class="sec-ref">§18.0</span></li>
+<li>They can touch different numbers of cache lines and use locality and SIMD differently, so the constant behind O(1) differs. <span class="sec-ref">§18.0</span></li></ol></details></div></section>
+
+<section id="sec-181">
+<h2>18.1 2-Universality</h2>
+<p class="why">A bound on the collision chance of every pair of keys is enough to prove expected O(1) chaining without assuming anything about the keys (slides 22–34).</p>
+<p class="plain"><strong>In plain words:</strong> A <strong>universal family</strong> is a bag of hash functions from which one is drawn at random. Pick any two different keys: a drawn function may send them to the same slot, but no more often than a perfectly random function would. Then each key meets few others in its slot on average.</p>
+<div class="eq"><strong>Universal (2-universal) family</strong><span class="formula">∀ <var>x</var> ≠ <var>y</var> ∈ <var>U</var>:  Pr<sub><var>h</var>∈<var>H</var></sub>[<var>h</var>(<var>x</var>) = <var>h</var>(<var>y</var>)] ≤ <span class="frac"><span>1</span><span><var>m</var></span></span></span><span class="eq-note"><span class="say">Read it as: “for every pair of different keys, a randomly drawn function puts them in the same slot with probability at most one over the table size”.</span> The probability is over the uniform choice of <var>h</var> from <var>H</var>, not over keys; the keys are fixed (slides 7, 23).</span></div>
+<div class="eq"><strong>Expected collisions of one key</strong><span class="formula"><var>E</var>[<var>C</var><sub><var>x</var></sub>] = ∑<sub><var>i</var>=1</sub><sup><var>n</var>−1</sup> <var>E</var>[<var>I</var><sub><var>i</var></sub>] ≤ (<var>n</var> − 1) · <span class="frac"><span>1</span><span><var>m</var></span></span> ≤ <span class="frac"><span><var>n</var></span><span><var>m</var></span></span> = α</span><span class="eq-note"><span class="say">Read it as: “the expected number of other keys sharing <var>x</var>’s slot is at most the number of other keys times one over <var>m</var>”.</span> <var>I</var><sub><var>i</var></sub> is 1 if the <var>i</var>th other stored key collides with <var>x</var> and 0 otherwise; linearity of expectation needs no independence between the indicators. α = <span class="frac"><span><var>n</var></span><span><var>m</var></span></span> is the load factor (slides 25, 26, 32).</span></div>
+<h3>The definition and the ideal</h3>
+<p>A truly random function gives every key an independent, uniform value in {0, …, <var>m</var> − 1}, so two different keys collide with probability exactly <span class="frac"><span>1</span><span><var>m</var></span></span> (slide 24). A universal family promises only the upper bound, no worse than that ideal. Why not use the ideal? Storing a fully random function <var>h</var> : <var>U</var> → {0, …, <var>m</var> − 1} takes Θ(|<var>U</var>| log <var>m</var>) space, while a member of the simple family below is described by two numbers (slides 24, 27).</p>
+<div class="worked">
+<p class="worked-title">Worked example · what a truly random function would cost to store</p>
+<ol>
+<li>Let |<var>U</var>| = 2<sup>32</sup> keys and <var>m</var> = 2<sup>10</sup> = 1024 buckets. Each of the 2<sup>32</sup> values needs 10 bits.</li>
+<li>The table of <var>h</var> is 2<sup>32</sup> · 10 bits = 5 · 2<sup>30</sup> bytes = 5 GiB.</li>
+<li>For the family <var>h</var><sub><var>a</var>,<var>b</var></sub> the prime must exceed every key: the least prime above 2<sup>32</sup> is 4 294 967 311, which has 33 bits. So <var>a</var> and <var>b</var> take about 33 bits each, 66 bits in all, about 9 bytes plus <var>p</var> and <var>m</var> (slide 27 states O(log <var>p</var>) bits).</li>
+<li>Check: 5 GiB against 9 bytes is the whole point of “a compact description”.</li></ol></div>
+<h3>Expected collisions and the load factor</h3>
+<p>Fix a stored key <var>x</var> and let <var>y</var><sub>1</sub>, …, <var>y</var><sub><var>n</var>−1</sub> be the others. Universality bounds each indicator’s expectation, and the sum of expectations is the expectation of the sum whatever the dependence between collisions, so <var>E</var>[<var>C</var><sub><var>x</var></sub>] ≤ <span class="frac"><span><var>n</var> − 1</span><span><var>m</var></span></span> ≤ α (slides 25–26). With separate chaining the expected chain length for <var>x</var> is then O(1 + α), and if α = O(1) lookup, insert and delete are expected O(1) (slides 32–34).</p>
+<div class="worked">
+<p class="worked-title">Worked example · the bound, and the table-size trade-off</p>
+<ol>
+<li>Store <var>n</var> = 8 keys in <var>m</var> = 10 slots and fix one stored key <var>x</var>. The other 7 keys each collide with <var>x</var> with probability at most <span class="frac"><span>1</span><span>10</span></span>, so <var>E</var>[<var>C</var><sub><var>x</var></sub>] ≤ <span class="frac"><span>7</span><span>10</span></span> = 0.7; the slide’s looser <span class="frac"><span><var>n</var></span><span><var>m</var></span></span> is 0.8.</li>
+<li>Now keep <var>n</var> = 1000 and vary <var>m</var>: for <var>m</var> = 500, 1000, 2000 the load factor is α = 2, 1 and 0.5, so a key shares its slot with at most 2, 1 and 0.5 others in expectation.</li>
+<li>Doubling <var>m</var> halves both α and the collision chance and costs twice the slots; halving it doubles both and saves memory but may slow operations (slides 32–33).</li>
+<li>Check: <var>E</var>[<var>C</var><sub><var>x</var></sub>] ≤ 0.7 is an average over the random function, not a promise for one draw of <var>h</var>.</li></ol></div>
+<h3>A concrete family and an exact count</h3>
+<p>The standard construction on slide 27 takes a prime <var>p</var> ≥ |<var>U</var>| with <var>m</var> ≤ <var>p</var> and the functions <var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = ((<var>a</var><var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var> with <var>a</var> ∈ {1, …, <var>p</var> − 1} and <var>b</var> ∈ {0, …, <var>p</var> − 1}. For a small prime you can check the definition by counting every function.</p>
+<div class="worked">
+<p class="worked-title">Worked example · universality checked by counting all 42 functions (own example)</p>
+<ol>
+<li>Take <var>p</var> = 7, <var>m</var> = 3 and the keys <var>x</var> = 1 and <var>y</var> = 2. There are 6 · 7 = 42 functions (<var>a</var>, <var>b</var>).</li>
+<li>For each (<var>a</var>, <var>b</var>) compare (<var>a</var> + <var>b</var>) mod 7 with (2<var>a</var> + <var>b</var>) mod 7 after reducing both by 3. Exactly ten pairs agree: (<var>a</var>, <var>b</var>) = (1, 5), (3, 0), (3, 4), (3, 5), (3, 6), (4, 0), (4, 1), (4, 2), (4, 6), (6, 1).</li>
+<li>So Pr[<var>h</var>(1) = <var>h</var>(2)] = <span class="frac"><span>10</span><span>42</span></span> = <span class="frac"><span>5</span><span>21</span></span> ≈ 0.238, below <span class="frac"><span>1</span><span><var>m</var></span></span> = <span class="frac"><span>1</span><span>3</span></span> ≈ 0.333.</li>
+<li>Check: the other residues also never agree before the final mod: (<var>a</var> + <var>b</var>) mod 7 ≠ (2<var>a</var> + <var>b</var>) mod 7 because <var>a</var> ≠ 0. The collisions come only from the final mod 3 (see §18.3).</li></ol></div>
+<h3>Estimating the collision probability by experiment</h3>
+<p>The code on slides 30 and 31 draws <code>trials</code> random pairs and a fresh random function each time and counts how often they collide; the result should be near <span class="frac"><span>1</span><span><var>m</var></span></span> (slide 31 note). The estimate is itself random. With <var>m</var> = 10 and 1000 trials the count has mean 100 and standard deviation <span class="sqrt"><span class="root">√</span><span class="rad">1000 · 0.1 · 0.9</span></span> ≈ 9.5, so an estimate between about 0.081 and 0.119 is within two standard deviations of 0.1 (own statistics, not the lecture’s).</p>
+<p class="method"><strong>Trap:</strong> “Universal” does not mean “collision-free”: pairs still collide with probability up to <span class="frac"><span>1</span><span><var>m</var></span></span>, exactly as often as for a random function. It also says nothing about a single draw of <var>h</var>; it is a statement about the average over the draw.</p>
+<p class="method"><strong>Near miss:</strong> The estimator on slide 30 averages over random pairs and random functions together, but the definition is per pair: every pair, including the worst, must satisfy the bound. A family in which one pair always collides and most pairs never do can still average <span class="frac"><span>1</span><span><var>m</var></span></span> and fails the definition.</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-universal">Count the colliding functions for your own prime and keys →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.1</p>
+<ol>
+<li>Over what is the probability in the definition taken?</li>
+<li>For <var>n</var> = 9 stored keys and <var>m</var> = 12 slots, what is the bound on the expected number of other keys sharing one fixed key’s slot, and what is the slide’s looser <span class="frac"><span><var>n</var></span><span><var>m</var></span></span>?</li>
+<li>Why is a fully random function not used in practice?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>The uniformly random choice of the function <var>h</var> from <var>H</var>; the two keys are fixed. <span class="sec-ref">§18.1</span></li>
+<li>There are 8 other keys, so at most <span class="frac"><span>8</span><span>12</span></span> = <span class="frac"><span>2</span><span>3</span></span> ≈ 0.667; the looser bound is <span class="frac"><span>9</span><span>12</span></span> = <span class="frac"><span>3</span><span>4</span></span> = 0.75. <span class="sec-ref">§18.1</span></li>
+<li>Describing it needs Θ(|<var>U</var>| log <var>m</var>) space, while a universal family member is two small numbers. <span class="sec-ref">§18.1</span></li></ol></details></div></section>
+
+<section id="sec-182">
+<h2>18.2 The matrix method over GF(2)</h2>
+<p class="why">Linear algebra over two elements gives a universal family built only from AND and XOR, the cheapest operations in hardware (slides 36–49).</p>
+<p class="plain"><strong>In plain words:</strong> Write a key as a row of bits. A hash function is a grid of 0s and 1s: each row says which key bits to look at, and the output bit for that row is whether an odd number of those bits are 1. Choosing the grid at random is choosing the hash function at random.</p>
+<div class="eq"><strong>Matrix hash</strong><span class="formula"><var>h</var><sub><var>M</var></sub>(<var>x</var>) = <var>M</var><var>x</var> (mod 2),  <var>M</var> ∈ {0, 1}<sup><var>b</var>×<var>u</var></sup>,  <var>x</var> ∈ {0, 1}<sup><var>u</var></sup>,  <var>m</var> = 2<sup><var>b</var></sup></span><span class="eq-note"><span class="say">Read it as: “multiply the <var>b</var> by <var>u</var> bit matrix with the key vector, adding with XOR”.</span> In GF(2) = {0, 1}: 1 + 1 = 0 (XOR) and 1 · 1 = 1 (AND). Output bit <var>i</var> is (<var>h</var><sub><var>M</var></sub>(<var>x</var>))<sub><var>i</var></sub> = <var>r</var><sub><var>i</var></sub> · <var>x</var> (mod 2), where <var>r</var><sub><var>i</var></sub> is row <var>i</var>. The family has 2<sup><var>bu</var></sup> members (slides 36–39).</span></div>
+<div class="eq"><strong>Universality of the matrix family</strong><span class="formula">Pr<sub><var>M</var></sub>[<var>M</var><var>z</var> = 0] = (<span class="frac"><span>1</span><span>2</span></span>)<sup><var>b</var></sup> = <span class="frac"><span>1</span><span>2<sup><var>b</var></sup></span></span> = <span class="frac"><span>1</span><span><var>m</var></span></span>  for every <var>z</var> ≠ 0</span><span class="eq-note"><span class="say">Read it as: “a random matrix sends a fixed non-zero vector to zero with probability one half for each row, and the rows are independent”.</span> A collision <var>h</var><sub><var>M</var></sub>(<var>x</var>) = <var>h</var><sub><var>M</var></sub>(<var>y</var>) means <var>M</var>(<var>x</var> − <var>y</var>) = 0, and over GF(2) the difference is <var>z</var> = <var>x</var> ⊕ <var>y</var>, which is non-zero when <var>x</var> ≠ <var>y</var> (slides 41–43).</span></div>
+<h3>Keys as vectors, hashes as matrices</h3>
+<p>A key is a vector <var>x</var> = (<var>x</var><sub>1</sub>, …, <var>x</var><sub><var>u</var></sub>) of <var>u</var> bits, and vector addition is bitwise XOR (slide 37). The table has <var>m</var> = 2<sup><var>b</var></sup> slots, so the family only fits power-of-two table sizes. Because XOR is the only operation, the hash is a fixed network of XOR gates, which suits hardware (slides 38–39).</p>
+<div class="worked">
+<p class="worked-title">Worked example · the slide-40 matrix on the key of slide 48</p>
+<ol>
+<li>The matrix has rows (1 0 1 0) and (0 1 1 1), so <var>y</var><sub>1</sub> = <var>x</var><sub>1</sub> ⊕ <var>x</var><sub>3</sub> and <var>y</var><sub>2</sub> = <var>x</var><sub>2</sub> ⊕ <var>x</var><sub>3</sub> ⊕ <var>x</var><sub>4</sub>.</li>
+<li>The code on slide 48 stores each printed row reversed, so that the lowest bit is <var>x</var><sub>1</sub>: <code>rows = [0b0101, 0b1110]</code>. It writes <var>x</var> = <code>0b1011</code> and says “<var>x</var><sub>4</sub> <var>x</var><sub>3</sub> <var>x</var><sub>2</sub> <var>x</var><sub>1</sub> = 1 0 1 1”, so <var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 1, <var>x</var><sub>3</sub> = 0, <var>x</var><sub>4</sub> = 1.</li>
+<li><var>y</var><sub>1</sub> = 1 ⊕ 0 = 1 and <var>y</var><sub>2</sub> = 1 ⊕ 0 ⊕ 1 = 0.</li>
+<li>The program stores output bit <var>i</var> as bit <var>i</var> of <var>h</var> (<code>h |= bit_i &lt;&lt; i</code>), so <var>y</var><sub>1</sub> is the lowest bit and <var>h</var> = 0b01 = 1. <code>print(bin(h))</code> prints <code>0b1</code>, not “0b10 or 0b01” as the slide comment says (see the slips list).</li></ol></div>
+<div class="figs">
+<figure class="viz" data-kind="bits" data-cells="1||1|x4;*0||1|x3;1||1|x2;*1||1|x1"><figcaption><strong>Row 1.</strong> Row 1 selects <var>x</var><sub>1</sub> and <var>x</var><sub>3</sub> (highlighted): 1 ⊕ 0 = 1, so <var>y</var><sub>1</sub> = 1.</figcaption></figure>
+<figure class="viz" data-kind="bits" data-cells="*1||1|x4;*0||1|x3;*1||1|x2;1||1|x1"><figcaption><strong>Row 2.</strong> Row 2 selects <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub> and <var>x</var><sub>4</sub>: 1 ⊕ 0 ⊕ 1 = 0, so <var>y</var><sub>2</sub> = 0.</figcaption></figure></div>
+<div class="worked">
+<p class="worked-title">Worked example · when two keys collide, and linearity (own example)</p>
+<ol>
+<li>Apply the same matrix to all 16 four-bit keys, writing the output as <var>y</var><sub>2</sub><var>y</var><sub>1</sub>. Four keys give 00 (0000, 0111, 1010, 1101), four give 01, four give 10 and four give 11.</li>
+<li>Take <var>x</var> = 1011 (output 01) and <var>y</var> = 0110: <var>y</var><sub>1</sub> = 0 ⊕ 1 = 1 and <var>y</var><sub>2</sub> = 1 ⊕ 1 ⊕ 0 = 0, also 01. They collide.</li>
+<li>Their XOR is <var>z</var> = 1011 ⊕ 0110 = 1101, and <var>M</var><var>z</var> = (1 ⊕ 1, 0 ⊕ 1 ⊕ 1) = (0, 0): <var>z</var> is one of the four keys that map to 00.</li>
+<li>Check: <var>h</var>(<var>x</var>) ⊕ <var>h</var>(<var>y</var>) = 01 ⊕ 01 = 00 = <var>h</var>(<var>x</var> ⊕ <var>y</var>). The hash is linear, so two keys collide exactly when their XOR is in the null set of <var>M</var>.</li></ol></div>
+<h3>Why the collision probability is exactly <span class="frac"><span>1</span><span><var>m</var></span></span></h3>
+<p>Fix <var>z</var> ≠ 0. The equation <var>M</var><var>z</var> = 0 means every row satisfies <var>r</var><sub><var>i</var></sub> · <var>z</var> = 0 (mod 2). As the row ranges over all <var>u</var>-bit vectors, <var>r</var><sub><var>i</var></sub> · <var>z</var> is 0 for exactly half of them, because <var>z</var> has at least one 1 and flipping the matching bit of <var>r</var><sub><var>i</var></sub> flips the dot product. The <var>b</var> rows are chosen independently, so the probability is (<span class="frac"><span>1</span><span>2</span></span>)<sup><var>b</var></sup> = <span class="frac"><span>1</span><span><var>m</var></span></span> (slide 43). Unlike most universal families this is an equality, not just a bound.</p>
+<div class="worked">
+<p class="worked-title">Worked example · counting all 64 matrices for <var>u</var> = 3, <var>b</var> = 2 (own example)</p>
+<ol>
+<li>A matrix has 2 · 3 = 6 bits, so there are 2<sup>6</sup> = 64 matrices.</li>
+<li>Take the keys 001 and 010. Then <var>z</var> = 011 selects bits <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub>, and a row <var>r</var> satisfies <var>r</var> · <var>z</var> = 0 exactly when <var>r</var><sub>1</sub> = <var>r</var><sub>2</sub>: 4 of the 8 possible rows.</li>
+<li>Both rows must satisfy it: 4 · 4 = 16 matrices, and <span class="frac"><span>16</span><span>64</span></span> = <span class="frac"><span>1</span><span>4</span></span> = <span class="frac"><span>1</span><span>2<sup>2</sup></span></span>.</li>
+<li>Check: enumerating all 64 matrices for all 28 pairs of 3-bit keys gives exactly 16 collisions every time.</li></ol></div>
+<h3>Cost and trade-offs</h3>
+<p>The nested loops on slides 44–45 do <var>b</var> · <var>u</var> AND-and-XOR steps, O(<var>bu</var>) time and O(<var>bu</var>) bits for <var>M</var>. The bit-mask version on slides 46–48 keeps each row in one integer, takes the parity of <code>row &amp; x</code> and sets output bit <var>i</var>; its cost is O(<var>b</var> · popcount(<code>row &amp; x</code>)), at worst O(<var>bu</var>), with O(<var>b</var>) words of memory. Edge cases: the key must fit in <var>u</var> bits, rows must have no bit above position <var>u</var> − 1, and <var>x</var> = 0 always hashes to 0 (slide 45).</p>
+<div class="worked">
+<p class="worked-title">Worked example · storing a 32-bit to 16-bit matrix</p>
+<ol>
+<li>For <var>u</var> = 32 key bits and <var>b</var> = 16 output bits the table has <var>m</var> = 2<sup>16</sup> = 65 536 slots.</li>
+<li>The matrix needs 16 · 32 = 512 bits = 64 bytes, and it is one of 2<sup>512</sup> possible functions.</li>
+<li>The naive loop does 512 AND-and-XOR steps per key; the mask form needs 16 parities of 32-bit words.</li>
+<li>Check: a matrix is predictable if it is public, and the family is linear, so many practical schemes compress <var>M</var> or generate it from a short seed (slide 49).</li></ol></div>
+<p class="method"><strong>Trap:</strong> The output bit order is a convention. The slide-48 program puts row 0 in the lowest bit; reading the same two output bits as <var>y</var><sub>1</sub><var>y</var><sub>2</sub> would give 10 and a wrong integer.</p>
+<p class="method"><strong>Near miss:</strong> “Add the hashes” is not integer addition: 01 + 01 = 10 as numbers, but 01 ⊕ 01 = 00 in GF(2), and 00 is the true hash of the XOR of the keys. The all-zero key always hashes to 0, which a mixer should avoid (§18.6).</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-matrix">Try your own matrix and two keys →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.2</p>
+<ol>
+<li>How many functions are in the family of all <var>b</var> × <var>u</var> binary matrices, and which table sizes does it serve?</li>
+<li>For <var>b</var> = 3, what is the probability that a random matrix collides two given different keys?</li>
+<li>What are the two hardware-friendly operations the hash uses?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>2<sup><var>bu</var></sup> functions, one per choice of the <var>bu</var> entries, for tables with <var>m</var> = 2<sup><var>b</var></sup> slots. <span class="sec-ref">§18.2</span></li>
+<li>(<span class="frac"><span>1</span><span>2</span></span>)<sup>3</sup> = <span class="frac"><span>1</span><span>8</span></span> = <span class="frac"><span>1</span><span><var>m</var></span></span>. <span class="sec-ref">§18.2</span></li>
+<li>AND (to select bits) and XOR (to add), as a fixed XOR-gate network. <span class="sec-ref">§18.2</span></li></ol></details></div></section>
+
+<section id="sec-183">
+<h2>18.3 The polynomial method (Carter–Wegman)</h2>
+<p class="why">Working in the integers modulo a prime turns “two keys collide” into a pair of linear equations that can be counted exactly, giving a universal family from two small numbers (slides 51–65).</p>
+<p class="plain"><strong>In plain words:</strong> Pick a slope <var>a</var> and an offset <var>b</var>, draw the line <var>y</var> = <var>a</var><var>x</var> + <var>b</var> on a clock of <var>p</var> hours (wrapping at the prime <var>p</var>), read off the value at the key, and then wrap once more to fit the table. A line is fixed by two of its points, and that is what makes collisions countable.</p>
+<div class="eq"><strong>Carter–Wegman hash</strong><span class="formula"><var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = ((<var>a</var> · <var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var></span><span class="eq-note"><span class="say">Read it as: “multiply by <var>a</var>, add <var>b</var>, reduce modulo the prime, then reduce to the table range”.</span> <var>p</var> is prime with <var>p</var> ≥ |<var>U</var>|, <var>m</var> ≤ <var>p</var>, <var>a</var> ∈ {1, …, <var>p</var> − 1} and <var>b</var> ∈ {0, …, <var>p</var> − 1}; keys are taken as distinct elements of Z<sub><var>p</var></sub> = {0, …, <var>p</var> − 1} (slides 51–54).</span></div>
+<div class="eq"><strong>Collision count in the prime field</strong><span class="formula">fixed <var>x</var> ≠ <var>y</var>, fixed <var>u</var> ≠ <var>v</var> in Z<sub><var>p</var></sub>: exactly one (<var>a</var>, <var>b</var>) has <var>a</var><var>x</var> + <var>b</var> = <var>u</var> and <var>a</var><var>y</var> + <var>b</var> = <var>v</var></span><span class="formula">Pr[<var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = <var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>y</var>)] = <span class="frac"><span><var>N</var></span><span><var>p</var>(<var>p</var> − 1)</span></span></span><span class="formula"><var>N</var> = number of ordered pairs (<var>u</var>, <var>v</var>) with <var>u</var> ≠ <var>v</var> and <var>u</var> = <var>v</var> (mod <var>m</var>)</span><span class="formula">Pr[<var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = <var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>y</var>)] ≤ <span class="frac"><span>ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) − 1</span><span><var>p</var> − 1</span></span> ≤ <span class="frac"><span>1</span><span><var>m</var></span></span></span><span class="eq-note">ceil(<var>x</var>) is <var>x</var> rounded up to a whole number. Replace the lecture’s Step 2 by this count (see the slips list): <var>u</var> ≠ <var>v</var> because <var>a</var> ≠ 0 makes <var>a</var>(<var>x</var> − <var>y</var>) non-zero.</span></div>
+<h3>Why a prime, and the line picture</h3>
+<p>Modulo a prime <var>p</var> every non-zero number has an inverse, so a linear equation <var>a</var><var>x</var> + <var>b</var> = <var>c</var> with <var>a</var> ≠ 0 has exactly one solution (slide 52). Modulo a composite number this fails: in Z<sub>6</sub> the products 2<var>x</var> are 0, 2, 4, 0, 2, 4 for <var>x</var> = 0, …, 5, so 2<var>x</var> = 3 has no solution and 2<var>x</var> = 2 has two (<var>x</var> = 1 and 4). The analysis needs unique solutions of small linear systems, which is why the modulus must be prime (slide 53). Slide 55 uses the picture of a random line through Z<sub><var>p</var></sub>: it is fixed by two points, and the final mod <var>m</var> only groups the heights into buckets.</p>
+<div class="worked">
+<p class="worked-title">Worked example · a line is fixed by two points (own example)</p>
+<ol>
+<li>In Z<sub>7</sub> let a line pass through (<var>x</var>, <var>y</var>) = (1, 3) and (2, 5). Subtracting the equations: <var>a</var> = (5 − 3) · (2 − 1)<sup>−1</sup> = 2 · 1 = 2.</li>
+<li>Then <var>b</var> = 3 − 2 · 1 = 1, and the line is <var>y</var> = 2<var>x</var> + 1.</li>
+<li>Check: 2 · 1 + 1 = 3 and 2 · 2 + 1 = 5 (mod 7). No other pair (<var>a</var>, <var>b</var>) passes through both points.</li>
+<li>If the two heights were equal (3 and 3 at <var>x</var> = 1 and 2) the unique line would have <var>a</var> = 0, which is excluded from the family. So a line from the family never gives two different keys the same height.</li></ol></div>
+<h3>The proof of 2-universality, corrected</h3>
+<p>Slides 58–60 prove the bound in three steps. Step 1 (slide 58) is right: for fixed <var>x</var> ≠ <var>y</var> and fixed <var>u</var>, <var>v</var> the two equations have a unique solution (<var>a</var>, <var>b</var>). Step 2 (slide 59) then claims exactly one pair with <var>g</var>(<var>x</var>) = <var>g</var>(<var>y</var>) = <var>u</var> and so Pr = <span class="frac"><span>1</span><span><var>p</var></span></span>; that is wrong. Subtracting the equations gives <var>a</var>(<var>x</var> − <var>y</var>) = 0, hence <var>a</var> = 0, which the family excludes, so <var>g</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) ≠ <var>g</var><sub><var>a</var>,<var>b</var></sub>(<var>y</var>) for every member and the probability is 0. Collisions of <var>h</var> come only from the final mod <var>m</var>: pairs (<var>u</var>, <var>v</var>) with <var>u</var> ≠ <var>v</var> that fall in the same class modulo <var>m</var>. Each such ordered pair is hit by exactly one (<var>a</var>, <var>b</var>) with <var>a</var> ≠ 0, and a class of size <var>s</var> supplies <var>s</var>(<var>s</var> − 1) ordered pairs, at most (ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) − 1) per value <var>u</var>. So the number of colliding functions is at most <var>p</var>(ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) − 1) of <var>p</var>(<var>p</var> − 1), and since ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) ≤ <span class="frac"><span><var>p</var> + <var>m</var> − 1</span><span><var>m</var></span></span> this is at most <span class="frac"><span><var>p</var> − 1</span><span><var>m</var></span></span> over <var>p</var> − 1, which is <span class="frac"><span>1</span><span><var>m</var></span></span>.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the corrected count for <var>p</var> = 7, <var>m</var> = 3</p>
+<ol>
+<li>The residues 0–6 fall in three classes modulo 3: {0, 3, 6} of size 3, {1, 4} and {2, 5} of size 2.</li>
+<li>Ordered pairs (<var>u</var>, <var>v</var>) with <var>u</var> ≠ <var>v</var> in one class: 3 · 2 + 2 · 1 + 2 · 1 = 10.</li>
+<li>Each pair has exactly one (<var>a</var>, <var>b</var>), so 10 of the 42 functions collide any fixed pair: <span class="frac"><span>10</span><span>42</span></span> = <span class="frac"><span>5</span><span>21</span></span>, matching the enumeration of §18.1.</li>
+<li>Check against the bound: the proof allows at most 7 · (ceil(<span class="frac"><span>7</span><span>3</span></span>) − 1) = 14 colliding functions, <span class="frac"><span>14</span><span>42</span></span> = <span class="frac"><span>1</span><span>3</span></span> = <span class="frac"><span>1</span><span><var>m</var></span></span>. The exact count 10 is below it, and every pair <var>x</var> ≠ <var>y</var> in Z<sub>7</sub> has the same count.</li></ol></div>
+<h3>The lecture’s numbers, edge cases and comparison</h3>
+<div class="worked">
+<p class="worked-title">Worked example · slides 9 and 63</p>
+<ol>
+<li>Use <var>p</var> = 10<sup>9</sup> + 7 = 1 000 000 007, <var>m</var> = 10<sup>6</sup>, <var>a</var> = 123 456 789, <var>b</var> = 987 654 321 and <var>x</var> = 42.</li>
+<li><var>a</var><var>x</var> + <var>b</var> = 123 456 789 · 42 + 987 654 321 = 5 185 185 138 + 987 654 321 = 6 172 839 459.</li>
+<li>Reduce modulo <var>p</var>: 6 172 839 459 − 6 · 1 000 000 007 = 6 172 839 459 − 6 000 000 042 = 172 839 417.</li>
+<li>Reduce modulo <var>m</var>: 172 839 417 mod 1 000 000 = 839 417. The bucket is 839 417, in the range 0 to 999 999.</li>
+<li>Check: reducing 6 172 839 459 by 10<sup>6</sup> first gives 839 459, a different number; the order “mod <var>p</var>, then mod <var>m</var>” matters.</li></ol></div>
+<div class="worked">
+<p class="worked-title">Worked example · small numbers, <code>x mod m</code> against Carter–Wegman (own example)</p>
+<ol>
+<li>With <var>p</var> = 101, <var>m</var> = 10, <var>a</var> = 7, <var>b</var> = 4 and <var>x</var> = 9: 7 · 9 + 4 = 67, 67 mod 101 = 67, 67 mod 10 = 7.</li>
+<li>The multiples of ten 10, 20, 30, 40, 50, 60 all go to bucket 0 under <code>x mod m</code>, a chain of 6.</li>
+<li>Under <var>h</var><sub>7,4</sub> they give the field values 74, 43, 12, 82, 51, 20 and the buckets 4, 3, 2, 2, 1, 0: only 30 and 40 collide.</li>
+<li>Check: the plain <code>x mod m</code> is deterministic, so an adversary can aim at it. The random pair (<var>a</var>, <var>b</var>) is drawn after the keys are fixed (slide 64), provided the adversary cannot see it.</li></ol></div>
+<p>Edge cases (slide 63): keys must satisfy 0 ≤ <var>x</var> &lt; <var>p</var>, otherwise reduce or re-encode them; <var>m</var> need not be prime, although a very small <var>m</var> raises the absolute collision rate; and <var>a</var> = 0 is excluded, because then <var>h</var> is the constant (<var>b</var> mod <var>p</var>) mod <var>m</var> for every key. The code on slide 28 reduces <var>a</var> with <code>a % p</code> and comments “1 ≤ <var>a</var> ≤ <var>p</var> − 1”, which fails when <var>a</var> is a multiple of <var>p</var>; <code>random_universal_hash</code> on slide 30 draws <var>a</var> from 1 to <var>p</var> − 1 so this does not arise there. Trade-offs (slide 65): strong guarantee, simple code and a useful building block, against needing a large prime, a good random source for (<var>a</var>, <var>b</var>), and giving only a pairwise guarantee, not full randomness. “Pairwise” here means the collision bound; the family is not pairwise independent, because <span class="frac"><span>5</span><span>21</span></span> is not <span class="frac"><span>1</span><span><var>m</var></span></span> (see the slips list).</p>
+<p class="method"><strong>Trap:</strong> Do not reduce modulo <var>m</var> before modulo <var>p</var>. (<var>a</var><var>x</var> + <var>b</var>) mod <var>m</var> is not the same number as ((<var>a</var><var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var>, and only the second is the family analysed in §18.3.</p>
+<p class="method"><strong>Near miss:</strong> A composite “p” such as 9 looks like it works, but for <var>a</var> = 3 the keys 0 and 3 give the same value <var>b</var> for every <var>b</var>, so two different keys collide with certainty. Nothing like that happens with a prime.</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-universal">Hash two keys with your own <var>a</var>, <var>b</var>, <var>p</var> and <var>m</var> →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.3</p>
+<ol>
+<li>Why must <var>p</var> be prime in the analysis?</li>
+<li>What happens to the keys if <var>a</var> = 0?</li>
+<li>For <var>p</var> = 101, <var>m</var> = 10, <var>a</var> = 3, <var>b</var> = 5 and <var>x</var> = 20, which bucket results?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>Non-zero elements then have inverses, so small linear systems have unique solutions; modulo a composite they may have none or several. <span class="sec-ref">§18.3</span></li>
+<li>Every key maps to (<var>b</var> mod <var>p</var>) mod <var>m</var>, one bucket. <span class="sec-ref">§18.3</span></li>
+<li>3 · 20 + 5 = 65, 65 mod 101 = 65, 65 mod 10 = 5. <span class="sec-ref">§18.3</span></li></ol></details></div></section>
+
+<section id="sec-184">
+<h2>18.4 Robin Hood hashing</h2>
+<p class="why">Linear probing leaves some keys far from home and others close; Robin Hood keeps linear probing but changes who gets which slot, so the probe distances even out (slides 67–83).</p>
+<p class="plain"><strong>In plain words:</strong> A key’s <strong>probe sequence length</strong> (PSL) is how many steps it sits from its home bucket. When a new key arrives at a slot whose resident is closer to home than the newcomer is, the newcomer takes the slot (“take from the rich, give to the poor”) and the resident moves on. The long walks are shared out instead of piling onto the unluckiest key.</p>
+<div class="eq"><strong>PSL and the swap rule</strong><span class="formula">PSL(<var>k</var>) = (<var>i</var> − home(<var>k</var>) + <var>m</var>) mod <var>m</var>,  home(<var>k</var>) = <var>h</var>(<var>k</var>) mod <var>m</var></span><span class="formula">swap when <var>d</var><sub>new</sub> &gt; <var>d</var><sub>resident</sub></span><span class="eq-note"><span class="say">Read it as: “the key stored at index <var>i</var> has gone from its home forward, wrapping at the end of the table; the incoming key takes the slot only if it has gone farther than the resident”.</span> The incoming key’s distance <var>d</var> grows by 1 per bucket; after a swap the displaced resident continues with its own PSL (slides 69, 71, 74).</span></div>
+<div class="eq"><strong>Search with early exit</strong><span class="formula">stop, key absent, when PSL(resident) &lt; <var>d</var></span><span class="eq-note">The search starts at the home bucket with <var>d</var> = 0 and adds 1 per bucket. It stops at the key, at an empty bucket, at a resident with smaller PSL than <var>d</var>, or after <var>m</var> buckets (slides 79–80).</span></div>
+<h3>One swap, and the full insertion</h3>
+<div class="worked">
+<p class="worked-title">Worked example · the swap of slides 72 and 73</p>
+<ol>
+<li>In a table of <var>m</var> = 6 buckets, resident A has home 2 and sits in bucket 3, so PSL(A) = (3 − 2 + 6) mod 6 = 1.</li>
+<li>Incoming B has home 1 and has reached bucket 3 after two steps, so its distance is (3 − 1 + 6) mod 6 = 2.</li>
+<li>Since 2 &gt; 1, B takes bucket 3 with PSL 2. A continues to bucket 4, where its distance is (4 − 2 + 6) mod 6 = 2.</li>
+<li>Check: the slide text says B stays in bucket 3 and A moves to bucket 4, while the figure on slide 73 draws the same swap one bucket earlier (A in 2, then 3). The rule and the PSLs are identical; only the bucket numbers differ (see the slips list).</li></ol></div>
+<div class="figs">
+<figure class="viz" data-kind="bits" data-cells=".|empty|2|0;C|PSL 0|2|1;X|PSL 1|2|2;A|PSL 1|2|3;.|empty|2|4;.|empty|2|5"><figcaption><strong>Before.</strong> Incoming B (home 1) has taken two steps and reaches bucket 3, where A has PSL 1.</figcaption></figure>
+<figure class="viz" data-kind="bits" data-cells=".|empty|2|0;C|PSL 0|2|1;X|PSL 1|2|2;*B|PSL 2|2|3;*A|PSL 2|2|4;.|empty|2|5"><figcaption><strong>After.</strong> B has taken bucket 3 and A has been pushed on to bucket 4 with PSL 2.</figcaption></figure></div>
+<div class="worked">
+<p class="worked-title">Worked example · five insertions, Robin Hood against linear probing (own example)</p>
+<ol>
+<li>Insert A, B, C (home 2), D (home 4) and E (home 3) in this order into <var>m</var> = 8 buckets. A, B and C fill buckets 2, 3, 4 with PSL 0, 1, 2. D wants bucket 4, finds C (PSL 2 &gt; 0), moves on and sits in bucket 5 with PSL 1.</li>
+<li>E starts at its home, bucket 3: B has PSL 1 and E has 0, no swap; bucket 4: C has PSL 2 against 1, no swap; bucket 5: D has PSL 1 and E now has 2, and 2 &gt; 1, so E takes bucket 5 with PSL 2.</li>
+<li>D continues with PSL 1 + 1 = 2 to the empty bucket 6. Final table: A0, B1, C2, E2, D2 in buckets 2–6.</li>
+<li>Linear probing puts E in the first free bucket after 3, which is 6 (PSL 3), leaving D in 5: A0, B1, C2, D1, E3.</li>
+<li>Check: both tables occupy buckets 2–6, and the PSLs sum to 7 in each (0 + 1 + 2 + 2 + 2 and 0 + 1 + 2 + 1 + 3). Robin Hood did not shorten the total walk; it moved the largest PSL from 3 to 2, which lowers the spread.</li></ol></div>
+<div class="figs">
+<figure class="viz" data-kind="bits" data-cells=".|empty|2|0;.|empty|2|1;A|PSL 0|2|2;B|PSL 1|2|3;C|PSL 2|2|4;*E|PSL 2|2|5;*D|PSL 2|2|6;.|empty|2|7"><figcaption><strong>Robin Hood.</strong> E took bucket 5 from D, which moved to bucket 6.</figcaption></figure>
+<figure class="viz" data-kind="bits" data-cells=".|empty|2|0;.|empty|2|1;A|PSL 0|2|2;B|PSL 1|2|3;C|PSL 2|2|4;D|PSL 1|2|5;*E|PSL 3|2|6;.|empty|2|7"><figcaption><strong>Linear probing.</strong> E walks past D and ends in bucket 6 with PSL 3, the largest PSL of either table.</figcaption></figure></div>
+<h3>Search with early exit</h3>
+<p>A search follows the same walk. Every key that is stored stands behind residents whose PSL was at least as large as the distance it travelled, otherwise it would have swapped. So if the search reaches a resident with PSL smaller than the current distance <var>d</var>, the key cannot be further on (slide 79). The lecture’s sentence “PSLs are non-decreasing along a probe sequence” is not true and is not needed (see the slips list): what the rule uses is the comparison of the resident’s PSL with the distance travelled, and PSLs can drop from one bucket to the next.</p>
+<div class="worked">
+<p class="worked-title">Worked example · searching the table above</p>
+<ol>
+<li>Search for E (home 3). Bucket 3 holds B (not E, PSL 1 ≥ 0), bucket 4 holds C (PSL 2 ≥ 1), bucket 5 holds E: found after 3 buckets. Linear probing finds E in bucket 6 after 4 buckets.</li>
+<li>Search for an absent key Z with home 3. Bucket 3: B, PSL 1 ≥ 0. Bucket 4: C, PSL 2 ≥ 1. Bucket 5: E, PSL 2 ≥ 2. Bucket 6: D has PSL 2, and 2 &lt; 3. Stop: Z is absent after 4 buckets.</li>
+<li>Linear probing keeps going: buckets 3, 4, 5, 6 are full and bucket 7 is empty, so it needs 5 reads.</li>
+<li>Check: the early exit saved one read here. Near the end of a long run it can save many; the lecture says unsuccessful searches are often cheaper than with classic linear probing (slide 80).</li></ol></div>
+<h3>Comparison with linear probing</h3>
+<div class="tw">
+<table><thead>
+<tr><th></th><th>Linear probing</th><th>Robin Hood</th></tr></thead><tbody>
+<tr><td>Insertion rule</td><td>first empty bucket, no reordering</td><td>may swap with the resident; the displaced key continues</td></tr>
+<tr><td>PSL spread</td><td>some keys very far, primary clusters</td><td>smaller variance, shorter tail of long probes</td></tr>
+<tr><td>Insertion cost</td><td>simpler, fewer swaps</td><td>swaps add a slightly higher constant</td></tr>
+<tr><td>Lookup cost</td><td>variable, long tails</td><td>more predictable, smaller worst-case probe counts</td></tr>
+<tr><td>Metadata</td><td>none beyond the key</td><td>usually a stored PSL in each bucket</td></tr></tbody></table></div>
+<p>The code on slides 74–78 stores (key, value, psl) per bucket, updates an existing key in place, grows the table before it is full (slide 78 note) and raises an error when the distance reaches <var>m</var>. Its home index <code>hash(key) % self.m</code> uses Python’s string hash, which differs between runs, so the slide’s tables cannot be reproduced exactly from the code alone.</p>
+<p class="method"><strong>Trap:</strong> Do not compare indexes, compare distances. The resident’s bucket number and the newcomer’s home say nothing; what matters is PSL(resident) against the steps the newcomer has already taken. And use circular distance: a key with home 6 stored in bucket 1 of 8 has PSL (1 − 6 + 8) mod 8 = 3, not −5.</p>
+<p class="method"><strong>Near miss:</strong> Equal PSLs do not swap. If the newcomer has taken 1 step and the resident has PSL 1, the newcomer moves on; the rule is “&gt;”, as the code <code>table[i].psl &lt; d</code> shows (slides 71, 74).</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-robin">Insert your own keys with both rules and search →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.4</p>
+<ol>
+<li>What is the PSL of a key stored in its home bucket?</li>
+<li>With <var>m</var> = 8, what is the PSL of a key with home 6 stored in bucket 1?</li>
+<li>When may an unsuccessful search stop before it reaches an empty bucket?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>Zero. <span class="sec-ref">§18.4</span></li>
+<li>(1 − 6 + 8) mod 8 = 3. <span class="sec-ref">§18.4</span></li>
+<li>When the resident’s PSL is smaller than the distance travelled so far; the key would otherwise have taken that slot. <span class="sec-ref">§18.4</span></li></ol></details></div></section>
+
+<section id="sec-185">
+<h2>18.5 Hopscotch hashing</h2>
+<p class="why">Robin Hood evens out the walks; Hopscotch caps them: every key must live within a fixed neighbourhood of its home, so a lookup reads a bounded number of nearby buckets (slides 85–102).</p>
+<p class="plain"><strong>In plain words:</strong> Every home bucket owns the next <var>H</var> buckets, its <strong>neighbourhood</strong>. A key may only be stored there. A small bitmap kept with each home says which of its <var>H</var> buckets currently hold its keys, so a lookup checks only the marked ones. When no free bucket is left in the neighbourhood, nearby keys hop forward to make room.</p>
+<div class="eq"><strong>Neighbourhood and hop bitmap</strong><span class="formula">Nbr(<var>i</var>) = {<var>i</var>, <var>i</var> + 1, …, <var>i</var> + <var>H</var> − 1} (mod <var>m</var>)</span><span class="formula">bit <var>j</var> − <var>i</var> of hop-info(<var>i</var>) = 1 ⇔ a key with home <var>i</var> is stored in bucket <var>j</var></span><span class="eq-note"><span class="say">Read it as: “the keys of home <var>i</var> are stored within <var>H</var> consecutive buckets from <var>i</var>, and the bitmap of <var>i</var> marks which of them”.</span> The lecture writes the bitmap as <var>H</var><sub><var>i</var></sub> and the size as <var>H</var>; here the bitmap is called hop-info(<var>i</var>) to avoid the clash. Offset 0 is the right-most bit (slides 86–88, 97).</span></div>
+<h3>Lookup</h3>
+<p>To look up <var>k</var>: compute <var>i</var> = <var>h</var>(<var>k</var>) mod <var>m</var>, read hop-info(<var>i</var>), and for each set bit <var>b</var> compare the key in bucket (<var>i</var> + <var>b</var>) mod <var>m</var> with <var>k</var>. At most <var>H</var> buckets are read, so lookup is O(1) in the worst case for a fixed <var>H</var> (slides 89–90). The Python <code>contains</code> on slide 97 does exactly this, shifting the bitmap right and testing the lowest bit.</p>
+<div class="worked">
+<p class="worked-title">Worked example · neighbourhood and bitmap, including wrap-around (slides 87–89)</p>
+<ol>
+<li>Slide 87: home bucket 1, <var>H</var> = 4, <var>m</var> = 6. The neighbourhood is (1 + 0) mod 6 to (1 + 3) mod 6: buckets 1, 2, 3, 4.</li>
+<li>A key of home 1 stored in bucket 3 has offset 3 − 1 = 2, so bit 2 of hop-info(1) is set: 0100.</li>
+<li>Wrap-around: home 6, <var>H</var> = 4, <var>m</var> = 8 gives buckets 6, 7, 0, 1. With the bitmap 1011 (offset 0 on the right) the set bits are offsets 0, 1 and 3, the buckets are 6, 7 and (6 + 3) mod 8 = 1, and the lookup reads 3 buckets.</li>
+<li>Check: reading the same four digits from the left would give offsets 0, 2 and 3, a different set. The bit order must be fixed first.</li></ol></div>
+<div class="figs">
+<figure class="viz" data-kind="bits" data-cells="·||1|0;*·|home|1|1;*·||1|2;*·||1|3;*·||1|4;·||1|5"><figcaption><strong>Slide 87.</strong> Home 1 with <var>H</var> = 4: the neighbourhood (highlighted) is buckets 1 to 4 of 6; the labels above are bucket numbers.</figcaption></figure></div>
+<h3>Insertion: hopping an empty bucket back</h3>
+<p>To insert <var>k</var> with home <var>i</var> (slides 91–95): scan forward for the first empty bucket <var>f</var>. If <var>f</var> is within the neighbourhood, place <var>k</var> there and set its bit. Otherwise repeat: look at the <var>H</var> − 1 buckets just before <var>f</var>, starting with the farthest; find a key whose own home is close enough that bucket <var>f</var> is still within its neighbourhood, move that key forward into <var>f</var>, update its bitmap, and let the bucket it left become the new <var>f</var>. The empty bucket moves backward toward <var>i</var>. If no key can hop, or no empty bucket exists nearby, the table resizes and rehashes. No hop ever breaks a key’s own neighbourhood.</p>
+<div class="worked">
+<p class="worked-title">Worked example · an insertion that needs a hop (own example, <var>m</var> = 10, <var>H</var> = 4)</p>
+<ol>
+<li>Insert A (home 3), B (home 4), C (home 5) and D (home 6). Each lands in its home bucket: buckets 3, 4, 5, 6 hold A, B, C, D and the bitmaps of 3, 4, 5, 6 are all 0001.</li>
+<li>Insert E (home 3). The neighbourhood of 3 is buckets 3–6, all full. The first empty bucket is <var>f</var> = 7, and 7 − 3 = 4 ≥ <var>H</var>, so it is too far.</li>
+<li>Look at buckets <var>f</var> − 3 = 4, 5, 6. Bucket 4 holds B with home 4: bucket 7 is within 4 + 3, so B may move. B hops from bucket 4 to bucket 7, its offset changing from 0 to 3, and hop-info(4) becomes 1000.</li>
+<li>The empty bucket is now 4, inside the neighbourhood of 3. E goes there at offset 1, and hop-info(3) becomes 0011.</li>
+<li>Check: every key is still inside its neighbourhood (B at offset 3 of 4, E at offset 1 of 3), and a lookup of E reads bitmap 0011: bucket 3 (A, no) and bucket 4 (E, yes), 2 buckets. A lookup of B reads bitmap 1000 of home 4 and goes straight to bucket 7: 1 bucket.</li></ol></div>
+<div class="figs">
+<figure class="viz" data-kind="bits" data-cells=".||1|0;.||1|1;.||1|2;A|h3|1|3;B|h4|1|4;C|h5|1|5;D|h6|1|6;.||1|7;.||1|8;.||1|9"><figcaption><strong>Before E.</strong> (h3 means home 3.) The neighbourhood of 3 (buckets 3 to 6) is full; the first empty bucket is 7.</figcaption></figure>
+<figure class="viz" data-kind="bits" data-cells=".||1|0;.||1|1;.||1|2;A|h3|1|3;*E|h3|1|4;C|h5|1|5;D|h6|1|6;*B|h4|1|7;.||1|8;.||1|9"><figcaption><strong>After E.</strong> B hopped from 4 to 7, so E fits in bucket 4; both highlighted keys are still inside their neighbourhoods.</figcaption></figure></div>
+<h3>Choosing <var>H</var> and comparing schemes</h3>
+<p>A larger <var>H</var> makes it easier to find room but costs more bitmap bits and more probes; a smaller <var>H</var> gives a tighter probe bound and better cache fit but triggers more rehashing (slide 101). The lecture’s example <var>H</var> = 32 is said to fit one cache line on many systems (slide 96); that is true of the 32-bit bitmap, while 32 buckets of keys and values may span several lines, so check the bucket size before relying on it (see the slips list).</p>
+<div class="tw">
+<table><thead>
+<tr><th>Scheme</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Linear probing</td><td>very simple, good locality</td><td>primary clustering, long probes</td></tr>
+<tr><td>Cuckoo hashing</td><td>worst-case O(1) lookups, a few probes</td><td>inserts can trigger long relocation chains or a rehash, harder under concurrency</td></tr>
+<tr><td>Hopscotch</td><td>probe distance at most <var>H</var>, keys near home, fits fine-grained concurrent updates</td><td>more complex insertion (hops, bitmaps), sensitive to load factor and <var>H</var></td></tr></tbody></table></div>
+<p>Insertion is usually a small number of hops, but a resize costs O(<var>m</var>) and is amortised over many inserts (slide 95). The slide-93 pseudocode uses plain indexes <var>i</var> … <var>i</var> + <code>MAX_DIST</code> without the “mod <var>m</var>” of the definition, and <code>MAX_DIST</code> is never defined; this guide uses circular distances throughout (see the slips list).</p>
+<p class="method"><strong>Trap:</strong> <var>H</var> bounds the buckets a lookup reads, not the number of keys in the table, and a set bit means “compare this bucket”, not “the key is here”. Two keys of the same home share the neighbourhood and the bitmap.</p>
+<p class="method"><strong>Near miss:</strong> A free bucket 7 positions after the home is “close” for linear probing but invalid for <var>H</var> = 4: placing the key there would break the invariant. The key must hop others back or the table must resize.</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-hop">Insert your own keys and watch the hops →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.5</p>
+<ol>
+<li>With home 6, <var>H</var> = 4 and <var>m</var> = 8, which bucket does offset 3 name?</li>
+<li>What is the worst-case number of buckets a lookup reads?</li>
+<li>What does insertion do when the nearest empty bucket is outside the neighbourhood?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>(6 + 3) mod 8 = 1. <span class="sec-ref">§18.5</span></li>
+<li>At most <var>H</var>, because only set bitmap bits are read. <span class="sec-ref">§18.5</span></li>
+<li>It hops eligible keys forward into the empty bucket so the empty slot moves back toward the home, and resizes if it cannot. <span class="sec-ref">§18.5</span></li></ol></details></div></section>
+
+<section id="sec-186">
+<h2>18.6 Criteria for non-cryptographic hashing</h2>
+<p class="why">A hash for tables is judged by speed, by how well it scrambles similar keys and by how well the processor can overlap its work, not by the security properties of a cryptographic hash (slides 104–117).</p>
+<p class="plain"><strong>In plain words:</strong> A table hash should be fast on short and long keys, should turn a tiny change in the key into a big, unpredictable change in the result (the <strong>avalanche</strong> effect), and should give the processor several independent steps to run at once (<strong>instruction-level parallelism</strong>, ILP). A cryptographic hash such as SHA-256 adds protection against forging inputs, which a table does not need and pays for in time.</p>
+<div class="eq"><strong>Avalanche criterion</strong><span class="formula">Pr[<var>H</var>(<var>x</var>)<sub><var>i</var></sub> ≠ <var>H</var>(<var>x</var> ⊕ 2<sup><var>j</var></sup>)<sub><var>i</var></sub>] ≈ 0.5  for all output bits <var>i</var> and input bits <var>j</var></span><span class="eq-note"><span class="say">Read it as: “flip one input bit and each output bit changes about half the time”.</span> So about half of the output bits change, 16 of 32 on average; the chance is over keys <var>x</var> (slides 104, 108).</span></div>
+<div class="eq"><strong>Cryptographic properties, for contrast</strong><span class="formula">pre-image: given <var>y</var>, hard to find <var>x</var> with <var>H</var>(<var>x</var>) = <var>y</var></span><span class="formula">second pre-image: given <var>x</var>, hard to find <var>x</var>′ ≠ <var>x</var> with <var>H</var>(<var>x</var>′) = <var>H</var>(<var>x</var>)</span><span class="formula">collision: hard to find any <var>x</var> ≠ <var>x</var>′ with <var>H</var>(<var>x</var>) = <var>H</var>(<var>x</var>′)</span><span class="eq-note">A table hash gives these up for uniform distribution, speed, avalanche and an ILP-friendly structure (slide 105).</span></div>
+<h3>Speed: throughput and latency</h3>
+<p>For an <var>n</var>-byte key a good hash is O(<var>n</var>) with a small constant (slide 106). <strong>Throughput</strong> is how many bytes per second it hashes on large inputs; it matters for bulk data and for building big tables. <strong>Latency</strong> is how many cycles one small key costs, a few dozen at most for 8–16 byte keys, with few branches and memory accesses. The lecture’s qualitative table puts non-cryptographic hashes at low latency and GB/s throughput and SHA-256 at high latency and “hundreds of MB/s” (slide 107); the exact figures depend on the CPU, so compare hashes on your own machine.</p>
+<div class="worked">
+<p class="worked-title">Worked example · throughput against latency, with assumed numbers</p>
+<ol>
+<li>Assume (these figures are mine, not the lecture’s) a hash runs at 2 GB/s on large blocks and takes 40 cycles on a short key at 4 GHz.</li>
+<li>Hashing a 1 GB file takes 1 GB ÷ 2 GB/s = 0.5 s: throughput decides.</li>
+<li>Hashing one 8-byte key takes 40 cycles ÷ 4 GHz = 10 ns, and the 8 bytes alone at 2 GB/s would take only 4 ns: for tiny keys the fixed latency dominates, not the throughput.</li>
+<li>Check: a million separate 8-byte keys cost about 10 ms by the latency figure, while the byte-rate alone would suggest 4 ms.</li></ol></div>
+<h3>Avalanche and ILP in code</h3>
+<p>The 32-bit mixer on slides 110–111 alternates xor-shifts with multiplications by odd constants, and its slide-111 note claims about 50% of the output bits flip when one input bit does. The counts below are computed in this guide (own numbers).</p>
+<div class="worked">
+<p class="worked-title">Worked example · <code>hash32</code> on the keys 0 and 1</p>
+<ol>
+<li>For <var>x</var> = 0 every step keeps 0: 0 ⊕ (0 ≫ 16) = 0 and 0 times any constant is 0. So <code>hash32(0)</code> = 0, which is why the slide’s “all-zero input” never shows avalanche.</li>
+<li>For <var>x</var> = 1: after <code>x ^= x &gt;&gt; 16</code> it is still 1; times 0x7feb352d it is 2 146 121 005 (0x7feb352d); then <code>x ^= x &gt;&gt; 15</code> gives 0x7febcafb = 2 146 159 355; times 0x846ca68b modulo 2<sup>32</sup> gives 0x6889f849 = 1 753 872 457; the last xor-shift gives 0x688990c0 = 1 753 845 952.</li>
+<li>So the keys 0 and 1, which differ in one input bit, hash to 0 and 1 753 845 952, which differ in 10 of the 32 output bits.</li>
+<li>Check: ten is not sixteen, and that is fine, because the criterion is about the average over many keys. Flipping bit 3 of 42 gives 34 and the hashes 388 445 122 and 2 571 818 442 differ in 15 bits. Over 20 000 random keys each of the 32 × 32 flip probabilities lies between 0.488 and 0.512 in this guide’s run.</li></ol></div>
+<p><strong>ILP.</strong> Superscalar and out-of-order CPUs run independent instructions together, so a hash should have independent mixing steps and few long dependency chains (slide 109). The slides then call <code>hash32</code> structured for ILP and say its stages “can partially overlap” (slides 110, 111, 115), but every step of <code>hash32</code> uses the result of the previous one: a chain of five operations for one key. The overlap comes from hashing several keys at once, not from inside one call. The same holds for the update of <code>h</code> in <code>hash_bytes</code>: only the loads and loop control overlap with the multiply (see the slips list). The statement that equal-complexity functions “can differ 2–5×” (slide 109) is an unsourced, machine-dependent figure; keep the direction (dependencies cost time), not the number.</p>
+<div class="worked">
+<p class="worked-title">Worked example · <code>hash_bytes</code> on short inputs (slides 112–114)</p>
+<ol>
+<li>The loop reads 8-byte chunks; the remaining 0–7 bytes are packed into <code>tail</code> with the first leftover byte in the lowest bits, then mixed once.</li>
+<li><code>hash_bytes(b"")</code>, <code>hash_bytes(b"\x00")</code> and <code>hash_bytes(b"\x00\x00")</code> all return 0x90f8749fc00eac80: a zero byte adds 0 to <code>tail</code>, and the length is never mixed in. Likewise <code>b"a"</code> and <code>b"a\x00"</code> both give 0x99af79eb2cf2f569.</li>
+<li><code>hash_bytes(b"aaaaaaaa")</code> = 0xe6828c3030854684 and <code>hash_bytes(b"aaaaaaab")</code> = 0xba637a1e13f5bd93 differ in 35 of 64 bits, which supports the slide-114 comment about a mixed result.</li>
+<li>Check: the claim that the tail code “ensures even very short inputs are hashed” fails for trailing zero bytes. A fix is to mix the length into the seed, <code>h ^= n</code>.</li></ol></div>
+<p class="method"><strong>Trap:</strong> O(<var>n</var>) says how time grows with the key length, not how fast the hash is. Dependencies, constants and memory behaviour still decide, and a hash with a long dependency chain can be slower than another with the same complexity.</p>
+<p class="method"><strong>Near miss:</strong> “It flips 10 bits for 0 and 1, so it has poor avalanche” and “it flips 15 for 42 and 34, so it passes” are both unsound: avalanche is an average over many keys and bit positions, so one pair proves nothing either way (§18.7).</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-quality">Flip a bit and count the changed output bits →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.6</p>
+<ol>
+<li>What does an avalanche probability near 0.5 mean for one input-bit flip?</li>
+<li>How do throughput and latency differ?</li>
+<li>Why does <code>hash32</code> map 0 to 0?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>Each output bit flips about half the time, so about half of the output bits change. <span class="sec-ref">§18.6</span></li>
+<li>Throughput is bulk bytes per second on large inputs; latency is the time or cycles for one small key. <span class="sec-ref">§18.6</span></li>
+<li>Xor-shifts and multiplications by a constant all keep an all-zero word at zero. <span class="sec-ref">§18.6</span></li></ol></details></div></section>
+
+<section id="sec-187">
+<h2>18.7 SMHasher and quality metrics</h2>
+<p class="why">Avalanche and uniformity are goals; SMHasher turns them into finite, repeatable tests, so “this hash is good” can be backed by evidence (slides 119–130).</p>
+<p class="plain"><strong>In plain words:</strong> A good hash behaves like a random function on the inputs that matter: it spreads keys evenly, gives unrelated outputs for related inputs and survives awkward key patterns such as mostly-zero keys. <strong>SMHasher</strong>, written by Austin Appleby, is a suite that throws such patterns at a hash and reports weaknesses. A pass is evidence, not a proof.</p>
+<div class="eq"><strong>Quality metrics</strong><span class="formula">uniformity: Pr[<var>h</var>(<var>x</var>) = <var>y</var>] ≈ <span class="frac"><span>1</span><span>2<sup><var>b</var></sup></span></span> for every output value <var>y</var></span><span class="formula">avalanche: Pr[<var>h</var>(<var>x</var>)<sub><var>j</var></sub> ≠ <var>h</var>(<var>x</var> ⊕ 2<sup><var>i</var></sup>)<sub><var>j</var></sub>] ≈ <span class="frac"><span>1</span><span>2</span></span></span><span class="formula"><var>M</var><sub><var>i</var>,<var>j</var></sub> = <span class="frac"><span><var>c</var><sub><var>i</var>,<var>j</var></sub></span><span><var>s</var></span></span></span><span class="formula"><var>c</var><sub><var>i</var>,<var>j</var></sub> = samples where flipping input bit <var>i</var> flipped output bit <var>j</var>,  <var>s</var> = number of samples</span><span class="eq-note">The matrix <var>M</var><sub><var>i</var>,<var>j</var></sub> of slide 126 is the bit-flip correlation matrix; an ideal hash has every entry near 0.5. A fixed deterministic <var>h</var> and a fixed <var>x</var> give one value, so the probabilities are over random keys or a random seed (slides 120, 126).</span></div>
+<h3>The metrics and the three test families</h3>
+<p>Slides 120 and 121 list four properties: <strong>uniformity</strong> (no hot output values), <strong>independence and low correlation</strong> for similar inputs such as 0, 1, 2, 3, <strong>avalanche</strong>, and <strong>robustness to structured inputs</strong> (sparse keys, permutations, aligned pointers). SMHasher runs sparse-input, permutation and avalanche tests, plus others the lecture only names: distribution over buckets, TwoBytes and Cyclic (slide 122). New hashes are expected to pass it before serious use, and popular production hashes publish their results (slide 122). Passing is necessary but not always sufficient, and it is no proof against adversarial attack (slide 129).</p>
+<div class="worked">
+<p class="worked-title">Worked example · sparse inputs and permutations (slides 123–125)</p>
+<ol>
+<li>A sparse test fixes the key length, say 32 bits, and uses keys with exactly <var>k</var> bits set. For <var>k</var> = 1 there are 32 keys, for <var>k</var> = 2 there are C(32, 2) = 32 · 31 ÷ 2 = 496 keys, and for <var>k</var> = 3 there are 4960.</li>
+<li>A weak hash can leave such keys sparse in the output (the slide’s “Fail” picture); a strong one should make them look random, with no preferred bucket.</li>
+<li>The permutation test hashes every ordering of a short list. For [0, 1, 2, 3] that is 4! = 24 inputs; for 8 values it is 8! = 40 320. The cost is O(<var>k</var>! · <var>T</var><sub>hash</sub>), which is why <var>k</var> stays between about 4 and 8.</li>
+<li>Check: two orderings with the same hash are reported as a collision, which in a tiny domain of 24 or 40 320 inputs is a red flag.</li></ol></div>
+<h3>The bit-flip correlation matrix</h3>
+<p>The code on slides 127–128 estimates <var>M</var><sub><var>i</var>,<var>j</var></sub> by sampling. For each random key it hashes the key once and then once more for every flipped input bit, counting which output bits changed. The slide quotes the cost as O(<code>samples</code> · <code>num_bits</code><sup>2</sup> · <var>T</var><sub>hash</sub>), but the hash is called only <code>num_bits</code> + 1 times per sample; the inner loop over output bits is a cheap bit test.</p>
+<div class="worked">
+<p class="worked-title">Worked example · the toy hash of slide 128 and the cost of the test</p>
+<ol>
+<li>Cost: for <code>num_bits</code> = 32 and <code>samples</code> = 5000 the hash is evaluated 5000 · (32 + 1) = 165 000 times, and the inner bit test runs 5000 · 32 · 32 = 5 120 000 times.</li>
+<li>The slide’s example <code>toy_hash(x)</code> = (<var>x</var> · 0x9E3779B1) &amp; 0xFFFFFFFF is a single multiplication modulo 2<sup>32</sup>. A product carries only upwards, so flipping input bit <var>i</var> cannot change any output bit below <var>i</var>.</li>
+<li>So <var>M</var><sub><var>i</var>,<var>j</var></sub> = 0 for every <var>j</var> &lt; <var>i</var>. In this guide’s run (5000 samples) <var>M</var><sub>0,0</sub> = 1.00, <var>M</var><sub>5,0</sub> = 0, <var>M</var><sub>5,5</sub> = 1 and <var>M</var><sub>5,6</sub> ≈ 0.50: a clear departure from 0.5 everywhere.</li>
+<li>Check: the lecture’s <code>hash32</code> mixer gives entries between 0.488 and 0.512 in the same experiment. Starting from the key 5 and flipping bit 8 over 2000 consecutive keys, the toy hash never changed any of the output bits 0–7, and the mixer changes about 16 bits on average.</li></ol></div>
+<h3>Reading the results</h3>
+<p>SMHasher gives comparative evidence (“hash A passed everything, hash B failed the sparse-avalanche test”) and catches many real flaws: bad behaviour on sparse keys, weak avalanche, and collisions in tiny domains. Its limits (slide 129): it is empirical and tests many but not all patterns, it is no cryptographic proof, and its sample counts and key lengths are finite and tunable. More samples and patterns raise confidence and run time. Slide 130 summarises: quality is multidimensional, the properties must hold for structured as well as random inputs, and the results should be read against your workload and performance needs.</p>
+<p class="method"><strong>Trap:</strong> Do not call a hash “good” from its output on random keys alone. Sparse, permuted or aligned keys are where weak mixers fail, and a linear or multiply-only hash can look fine on random data.</p>
+<p class="method"><strong>Near miss:</strong> Passing SMHasher does not make a hash secure: an attacker who knows the function can still aim at it. For that, either a cryptographic hash or a universal family with a secret random choice (§18.3) is needed.</p>
+<p class="lab-link"><a href="ch18a-advanced-hashing-lab.html#exp-quality">Compare the mixer and the toy multiply →</a></p>
+<div class="recall">
+<p class="recall-title">Recall · 18.7</p>
+<ol>
+<li>How many inputs does the permutation test use for the list [0, 1, 2, 3, 4]?</li>
+<li>What does the entry <var>M</var><sub><var>i</var>,<var>j</var></sub> of the bit-flip correlation matrix estimate?</li>
+<li>Why is “passed SMHasher” not a security claim?</li></ol>
+<details class="answers"><summary>Check</summary>
+<ol>
+<li>5! = 120. <span class="sec-ref">§18.7</span></li>
+<li>The fraction of samples in which flipping input bit <var>i</var> flips output bit <var>j</var>; ideally about 0.5. <span class="sec-ref">§18.7</span></li>
+<li>The suite is a finite statistical test of patterns; it does not prove resistance to a deliberate attacker. <span class="sec-ref">§18.7</span></li></ol></details></div></section>
+
+<section id="formula-map">
+<h2>Formula map and checks</h2>
+<div class="eq"><strong>Relations to retain</strong>
+<span class="formula">Universal: Pr<sub><var>h</var>∈<var>H</var></sub>[<var>h</var>(<var>x</var>) = <var>h</var>(<var>y</var>)] ≤ <span class="frac"><span>1</span><span><var>m</var></span></span> for <var>x</var> ≠ <var>y</var></span>
+<span class="formula"><var>E</var>[collisions of one key] ≤ <span class="frac"><span><var>n</var> − 1</span><span><var>m</var></span></span> ≤ α</span>
+<span class="formula">Matrix: <var>h</var><sub><var>M</var></sub>(<var>x</var>) = <var>M</var><var>x</var> (mod 2), <var>m</var> = 2<sup><var>b</var></sup>, family size 2<sup><var>bu</var></sup>, Pr[collision] = <span class="frac"><span>1</span><span>2<sup><var>b</var></sup></span></span></span>
+<span class="formula">Carter–Wegman: ((<var>a</var> · <var>x</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var>, <var>p</var>(<var>p</var> − 1) functions</span>
+<span class="formula">Carter–Wegman collision count for a pair ≤ <var>p</var>(ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) − 1)</span>
+<span class="formula">PSL(<var>k</var>) = (<var>i</var> − home(<var>k</var>) + <var>m</var>) mod <var>m</var>; swap if <var>d</var><sub>new</sub> &gt; <var>d</var><sub>resident</sub>; stop a search if PSL(resident) &lt; <var>d</var></span>
+<span class="formula">Hopscotch bucket = (<var>i</var> + <var>d</var>) mod <var>m</var>, 0 ≤ <var>d</var> &lt; <var>H</var>; a lookup reads at most <var>H</var> buckets</span>
+<span class="formula">Avalanche: Pr[output bit <var>j</var> flips when input bit <var>i</var> flips] ≈ <span class="frac"><span>1</span><span>2</span></span>;  test calls = samples · (bits + 1)</span>
+<span class="formula">Sparse keys with <var>k</var> bits set: C(<var>u</var>, <var>k</var>); permutations of <var>k</var> values: <var>k</var>!</span>
+<span class="eq-note">Use the corrected collision count of §18.3, not slide 59.</span></div>
+<p><strong>Check every answer:</strong> keep modular values in range and reduce modulo <var>p</var> before <var>m</var>; label the output-bit order; use circular distances at the wrap of the table; compare PSLs strictly; state whether a quality result is a theorem or an empirical test.</p></section>
+
+<section id="derivations">
+<h2>Derive it cold</h2>
+<ol>
+<li>Indicator variables and linearity for <var>E</var>[<var>C</var><sub><var>x</var></sub>] ≤ <span class="frac"><span><var>n</var></span><span><var>m</var></span></span>, with no independence assumption. <span class="sec-ref">§18.1</span></li>
+<li>Why a random non-zero GF(2) vector has zero dot product with a random row with probability <span class="frac"><span>1</span><span>2</span></span>, and so Pr[<var>M</var><var>z</var> = 0] = 2<sup>−<var>b</var></sup>. <span class="sec-ref">§18.2</span></li>
+<li>That the Carter–Wegman collision count is at most <var>p</var>(ceil(<span class="frac"><span><var>p</var></span><span><var>m</var></span></span>) − 1), by counting ordered pairs (<var>u</var>, <var>v</var>) of one residue class. <span class="sec-ref">§18.3</span></li>
+<li>PSL update through a Robin Hood swap, and the early-exit search rule. <span class="sec-ref">§18.4</span></li>
+<li>Hop bitmap offsets, the circular neighbourhood, and why a hop never breaks another key’s neighbourhood. <span class="sec-ref">§18.5</span></li>
+<li>Why a multiply-only hash never changes output bits below the flipped input bit. <span class="sec-ref">§18.6–18.7</span></li>
+<li>Permutation, sparse-key and avalanche-call counts. <span class="sec-ref">§18.7</span></li></ol></section>
+
+<section id="explain">
+<h2>Explain it</h2>
+<ol>
+<li>Why does universal hashing make no assumption about the input distribution?</li>
+<li>When does matrix hashing suit hardware particularly well?</li>
+<li>Why does a prime modulus matter to the polynomial proof, and where does the lecture’s count go wrong?</li>
+<li>Why can a Robin Hood search stop before an empty bucket?</li>
+<li>Why does Hopscotch trade more insertion work for a bounded lookup?</li>
+<li>Why is passing SMHasher not a security guarantee?</li></ol>
+<details class="answers"><summary>Model answers</summary>
+<ol>
+<li>The randomness is the choice of function after the keys are fixed, so the bound holds for every pair of keys. <span class="sec-ref">§18.1</span></li>
+<li>Output bits are XOR and AND of key bits, a fixed network of simple gates with no multiplication or division. <span class="sec-ref">§18.2</span></li>
+<li>Non-zero elements have inverses, so two points fix one line. The lecture’s step that one (<var>a</var>, <var>b</var>) gives <var>g</var>(<var>x</var>) = <var>g</var>(<var>y</var>) is wrong because it needs <var>a</var> = 0; the right count runs over pairs of residues in one class mod <var>m</var>. <span class="sec-ref">§18.3</span></li>
+<li>A resident with a smaller PSL than the distance travelled shows the key would have displaced it, so the key cannot be further on. <span class="sec-ref">§18.4</span></li>
+<li>Keys are kept near home, so a lookup reads at most <var>H</var> buckets, and insertion hops other keys to make room. <span class="sec-ref">§18.5</span></li>
+<li>It is a finite set of tests, not a proof against every input or against an attacker who knows the function. <span class="sec-ref">§18.7</span></li></ol></details></section>
+
+<section id="practice">
+<h2>Mixed practice</h2>
+<p>Try these 26 questions in mixed order before opening the answers. Most are numeric; the sections are interleaved on purpose.</p>
+<ol class="problems">
+<li>With <var>p</var> = 97, <var>m</var> = 10, <var>a</var> = 5, <var>b</var> = 12 and <var>x</var> = 40, compute <var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>).</li>
+<li>Home bucket 6, <var>H</var> = 4, <var>m</var> = 8 and hop bitmap 0110 (offset 0 on the right). Which buckets hold keys of this home?</li>
+<li>Rows (1 1 0 0) and (0 1 1 0), key <var>x</var> = 0b1011 (<var>x</var><sub>4</sub><var>x</var><sub>3</sub><var>x</var><sub>2</sub><var>x</var><sub>1</sub>). Compute <var>y</var><sub>2</sub><var>y</var><sub>1</sub> and the integer hash.</li>
+<li>A table stores <var>n</var> = 21 keys in <var>m</var> = 30 slots under a universal family. Bound the expected number of other keys that share one fixed key’s slot, and give the slide’s looser value.</li>
+<li>With <var>m</var> = 10, a key with home 8 is stored in bucket 2. What is its PSL?</li>
+<li><code>hash32</code> maps 0 and 1 to 0 and 1 753 845 952. How many output bits differ, and why is one pair not an avalanche test?</li>
+<li>How many 32-bit keys have exactly three bits set?</li>
+<li>In Z<sub>7</sub>, find the line <var>a</var>, <var>b</var> through (1, 3) and (3, 2).</li>
+<li>How many functions are in the family of all 3 × 6 binary matrices, what is the pair collision probability, and for which table size?</li>
+<li>Robin Hood, <var>m</var> = 6: insert P (home 2), Q (home 2), R (home 3) and S (home 2) in this order. Give the final table with PSLs and compare with linear probing.</li>
+<li>Hopscotch with <var>m</var> = 8, <var>H</var> = 3: can a key of home 5 sit in bucket 1? List its neighbourhood.</li>
+<li>Two tables are O(1). Table A reads 1 cache line per lookup and table B reads 3. A cache miss costs 80 ns and the other work 20 ns. Compare the times.</li>
+<li>With <var>p</var> = 101, <var>m</var> = 10, <var>a</var> = 0 and <var>b</var> = 44, where do the keys 9 and 31 go?</li>
+<li>For the slide matrix (rows 1010 and 0111), do the keys 0111 and 1010 collide? What does <var>z</var> = <var>x</var> ⊕ <var>y</var> show?</li>
+<li>An avalanche test uses 2000 samples on a 16-bit hash. How many hash calls does it make?</li>
+<li>In the table of problem 10, search for an absent key Z with home 2 under Robin Hood and under linear probing. How many buckets does each read?</li>
+<li>Hopscotch <var>m</var> = 8, <var>H</var> = 3: insert A, B, C with home 2 and D with home 3, then E with home 2. Where does each go, and what happens to E?</li>
+<li>For <var>p</var> = 11, <var>m</var> = 4 and the keys 2 and 9, how many of the 110 functions collide them, and how does that compare with <span class="frac"><span>1</span><span><var>m</var></span></span>?</li>
+<li>With 1000 trials and true collision probability <span class="frac"><span>1</span><span>20</span></span>, what are the mean and standard deviation of the number of collisions the estimator counts?</li>
+<li>Does <code>hash_bytes</code> give the same value for <code>b""</code> and <code>b"\x00\x00\x00"</code>? Name the fault and a fix.</li>
+<li>With the sum-of-codes hash and 7 buckets, find the bucket of “bat” and one other string with the same bucket.</li>
+<li><var>m</var> = 8: an incoming key with home 6 has reached bucket 1, where a resident of home 0 sits. Is there a swap, and what PSL does the resident have next?</li>
+<li>Over all 8 matrices with <var>u</var> = 3 and <var>b</var> = 1, how many collide the keys 001 and 110?</li>
+<li>A permutation test hashes every ordering of 6 values and one call takes 100 ns. How many calls and how much time?</li>
+<li>A hash runs at 4 GB/s on large blocks. How long does it take for a 2 MB message (1 MB = 10<sup>6</sup> bytes)?</li>
+<li>Four avalanche runs on a 32-bit hash flip 14, 17, 15 and 16 output bits. Is 15.5 on average evidence of failure?</li></ol>
+<details class="answers"><summary>Worked answers</summary>
+<ol>
+<li>5 · 40 + 12 = 212; 212 mod 97 = 212 − 194 = 18; 18 mod 10 = 8. <span class="sec-ref">§18.3</span></li>
+<li>The set bits are offsets 1 and 2, so the buckets are (6 + 1) mod 8 = 7 and (6 + 2) mod 8 = 0. <span class="sec-ref">§18.5</span></li>
+<li><var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 1, <var>x</var><sub>3</sub> = 0, <var>x</var><sub>4</sub> = 1. <var>y</var><sub>1</sub> = <var>x</var><sub>1</sub> ⊕ <var>x</var><sub>2</sub> = 0 and <var>y</var><sub>2</sub> = <var>x</var><sub>2</sub> ⊕ <var>x</var><sub>3</sub> = 1, so <var>y</var><sub>2</sub><var>y</var><sub>1</sub> = 10, integer 2. <span class="sec-ref">§18.2</span></li>
+<li>20 other keys, so at most <span class="frac"><span>20</span><span>30</span></span> = <span class="frac"><span>2</span><span>3</span></span> ≈ 0.667; the looser bound is <span class="frac"><span>21</span><span>30</span></span> = 0.7. <span class="sec-ref">§18.1</span></li>
+<li>(2 − 8 + 10) mod 10 = 4. <span class="sec-ref">§18.4</span></li>
+<li>10 bits. One pair proves nothing: the criterion is an average over many keys and bit positions, and 0 is a special input that <code>hash32</code> maps to 0. <span class="sec-ref">§18.6</span></li>
+<li>C(32, 3) = 32 · 31 · 30 ÷ 6 = 4960. <span class="sec-ref">§18.7</span></li>
+<li><var>a</var> = (2 − 3) · (3 − 1)<sup>−1</sup> = −1 · 4 = −4 = 3 (mod 7), because 2 · 4 = 8 = 1 (mod 7); <var>b</var> = 3 − 3 · 1 = 0. Check: 3 · 3 mod 7 = 2. <span class="sec-ref">§18.3</span></li>
+<li>2<sup>3·6</sup> = 2<sup>18</sup> = 262 144 matrices; <span class="frac"><span>1</span><span>2<sup>3</sup></span></span> = <span class="frac"><span>1</span><span>8</span></span>; for <var>m</var> = 8. <span class="sec-ref">§18.2</span></li>
+<li>P goes to bucket 2 (PSL 0), Q to 3 (PSL 1), R to 4 (PSL 1). S passes P (0 vs 0) and Q (1 vs 1) and meets R at distance 2 &gt; 1: S takes bucket 4 with PSL 2, and R moves to bucket 5 with PSL 2. Table: P0, Q1, S2, R2 (total 5, max 2). Linear probing: P0, Q1, R1, S3 (total 5, max 3). <span class="sec-ref">§18.4</span></li>
+<li>The neighbourhood is buckets 5, 6, 7, 0. Bucket 1 has offset (1 − 5 + 8) mod 8 = 4 ≥ 3, so it is outside it. <span class="sec-ref">§18.5</span></li>
+<li>Table A: 80 + 20 = 100 ns. Table B: 3 · 80 + 20 = 260 ns, 2.6 times slower, with the same O(1). <span class="sec-ref">§18.0</span></li>
+<li>Both give (44 mod 101) mod 10 = 4: they collide, so <var>a</var> = 0 is excluded. <span class="sec-ref">§18.3</span></li>
+<li>0111 gives (<var>y</var><sub>1</sub>, <var>y</var><sub>2</sub>) = (1 ⊕ 1, 1 ⊕ 1 ⊕ 0) = (0, 0), and 1010 gives (0 ⊕ 0, 1 ⊕ 0 ⊕ 1) = (0, 0): both hash to 00, so they collide. Their XOR 0111 ⊕ 1010 = 1101 maps to 00 as well, as linearity says. <span class="sec-ref">§18.2</span></li>
+<li>2000 · (16 + 1) = 34 000 calls. <span class="sec-ref">§18.7</span></li>
+<li>Robin Hood: bucket 2 (P, PSL 0 against 0), bucket 3 (Q, 1 against 1), bucket 4 (S, 2 against 2), bucket 5 (R, PSL 2 against 3, smaller): stop after 4 reads. Linear probing keeps going through buckets 2–5 and stops at the empty bucket 0 after 5 reads. <span class="sec-ref">§18.4</span></li>
+<li>A, B, C go to buckets 2, 3, 4 (offsets 0, 1, 2) and D to bucket 5. E’s first empty bucket is 6, and 6 − 2 = 4 ≥ 3. The candidates are bucket 4 (C, home 2: 6 − 2 = 4 ≥ 3) and bucket 5 (D, home 3: 6 − 3 = 3 ≥ 3). Neither can hop, so the insertion fails and the table must resize. <span class="sec-ref">§18.5</span></li>
+<li>The residues mod 4 form classes of sizes 3, 3, 3, 2 ({0, 4, 8}, {1, 5, 9}, {2, 6, 10}, {3, 7}); ordered pairs: 3 · 6 + 2 = 20, and 20 of 110 = <span class="frac"><span>2</span><span>11</span></span> ≈ 0.182, below <span class="frac"><span>1</span><span>4</span></span>. <span class="sec-ref">§18.3</span></li>
+<li>Mean 1000 · 0.05 = 50, standard deviation <span class="sqrt"><span class="root">√</span><span class="rad">1000 · 0.05 · 0.95</span></span> ≈ 6.9, so about 0.0069 for the estimate. <span class="sec-ref">§18.1</span></li>
+<li>Yes, both give 0x90f8749fc00eac80: zero bytes add nothing to the packed tail and the length is never mixed in. Mix the length into the seed, for instance <code>h ^= n</code>. <span class="sec-ref">§18.6</span></li>
+<li>“bat” sums to 98 + 97 + 116 = 311, and 311 mod 7 = 3. “tab” has the same sum, so it is in bucket 3 too. <span class="sec-ref">§18.0</span></li>
+<li>The incoming key has distance (1 − 6 + 8) mod 8 = 3 and the resident has PSL (1 − 0 + 8) mod 8 = 1. 3 &gt; 1, so it swaps; the resident then continues to bucket 2 with PSL 2. <span class="sec-ref">§18.4</span></li>
+<li><var>z</var> = 111 and <var>r</var> · <var>z</var> = 0 means <var>r</var> has an even number of ones: 000, 011, 101, 110. That is 4 of 8, probability <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>1</span><span>2<sup>1</sup></span></span>. <span class="sec-ref">§18.2</span></li>
+<li>6! = 720 calls, 720 · 100 ns = 72 000 ns = 72 µs. <span class="sec-ref">§18.7</span></li>
+<li>2 · 10<sup>6</sup> ÷ 4 · 10<sup>9</sup> = 0.5 ms. Latency is not included: it matters for small keys. <span class="sec-ref">§18.6</span></li>
+<li>No. One run flips a Binomial(32, ½) number of bits, standard deviation <span class="sqrt"><span class="root">√</span><span class="rad">8</span></span> ≈ 2.83; the mean of four has standard deviation about 1.41, and 15.5 is only 0.5 below 16, about 0.35 standard deviations. Four runs are far too few to conclude. <span class="sec-ref">§18.6</span></li></ol></details></section>
+
+<section id="exam">
+<h2>Exam-style problems</h2>
+<h3>Problem 1 · Carter–Wegman hashing · about 20 minutes</h3>
+<p>Take the family <var>h</var><sub><var>a</var>,<var>b</var></sub>(<var>x</var>) = ((<var>a</var><var>x</var> + <var>b</var>) mod 13) mod 5, so <var>p</var> = 13 and <var>m</var> = 5, with <var>a</var> ∈ {1, …, 12} and <var>b</var> ∈ {0, …, 12}. A chained table stores <var>n</var> = 6 keys, among them 2 and 9.</p>
+<ol>
+<li>Bound the expected number of other keys in the chain of one fixed key.</li>
+<li>For (<var>a</var>, <var>b</var>) = (4, 7), give the buckets of the keys 2 and 9.</li>
+<li>How many of the 12 · 13 functions put 2 and 9 in the same bucket? Compare with <span class="frac"><span>1</span><span><var>m</var></span></span>.</li>
+<li>Show that the two field values of part 2 determine (<var>a</var>, <var>b</var>) uniquely and say why no other function of the family has the same field values.</li>
+<li>What would happen to the keys 2 and 9 if <var>a</var> = 0 were allowed with <var>b</var> = 7?</li></ol>
+<details class="answers"><summary>Worked answer</summary>
+<ol>
+<li>There are 5 other keys, each colliding with probability at most <span class="frac"><span>1</span><span>5</span></span>, so at most <span class="frac"><span>5</span><span>5</span></span> = 1. <span class="sec-ref">§18.1</span></li>
+<li>4 · 2 + 7 = 15, 15 mod 13 = 2, 2 mod 5 = 2. 4 · 9 + 7 = 43, 43 mod 13 = 4, 4 mod 5 = 4. The buckets are 2 and 4: no collision. <span class="sec-ref">§18.3</span></li>
+<li>The residues 0–12 fall in classes mod 5 of sizes 3, 3, 3, 2, 2. Ordered pairs of different residues in one class: 3 · 6 + 2 · 2 = 22. Each pair is hit by exactly one (<var>a</var>, <var>b</var>), so 22 of 156 functions collide: <span class="frac"><span>22</span><span>156</span></span> = <span class="frac"><span>11</span><span>78</span></span> ≈ 0.141, below <span class="frac"><span>1</span><span>5</span></span> = 0.2 (the proof’s bound is 13 · (ceil(<span class="frac"><span>13</span><span>5</span></span>) − 1) = 26 functions, <span class="frac"><span>26</span><span>156</span></span> = <span class="frac"><span>1</span><span>6</span></span>). <span class="sec-ref">§18.3</span></li>
+<li>The field values are 2 and 4. Subtracting: <var>a</var> · (9 − 2) = 4 − 2, so 7<var>a</var> = 2 (mod 13). Since 7 · 2 = 14 = 1 (mod 13), 7<sup>−1</sup> = 2 and <var>a</var> = 4. Then <var>b</var> = 2 − 4 · 2 = −6 = 7 (mod 13). Two points fix one line, so no other (<var>a</var>, <var>b</var>) gives the same values; two different functions can still share a bucket only through the final mod 5. <span class="sec-ref">§18.3</span></li>
+<li>Every key would give 7 mod 13 = 7, 7 mod 5 = 2, so 2 and 9 would collide with certainty: the constant function. <span class="sec-ref">§18.3</span></li></ol></details>
+<h3>Problem 2 · Robin Hood against Hopscotch · about 20 minutes</h3>
+<p>A table of <var>m</var> = 8 buckets receives the keys K1 (home 5), K2 (home 5), K3 (home 6), K4 (home 5) and K5 (home 7) in this order.</p>
+<ol>
+<li>Insert them with Robin Hood hashing and give the final table with PSLs and the swap that happens.</li>
+<li>Insert them with linear probing and compare the total and the largest PSL.</li>
+<li>Search for an absent key Z with home 6 in both tables. How many buckets does each read?</li>
+<li>Insert the same keys with Hopscotch hashing, <var>H</var> = 3. Give the final table, the hop that occurs and the hop bitmaps.</li>
+<li>Which keys does a lookup of K4 touch in Hopscotch?</li></ol>
+<details class="answers"><summary>Worked answer</summary>
+<ol>
+<li>K1 goes to bucket 5 (PSL 0), K2 to 6 (PSL 1), K3 meets K2 (1 against 0, no swap) and goes to bucket 7 (PSL 1). K4 (home 5) passes K1 (0 against 0) and K2 (1 against 1, a tie, no swap), and meets K3 at distance 2 &gt; 1 in bucket 7: K4 takes bucket 7 with PSL 2 and K3 moves on, wrapping to bucket 0 with PSL 2. K5 (home 7) meets K4 (2 against 0) and K3 in bucket 0 (2 against 1) and goes to the empty bucket 1 with PSL 2. Table: 0 = K3 (2), 1 = K5 (2), 5 = K1 (0), 6 = K2 (1), 7 = K4 (2). <span class="sec-ref">§18.4</span></li>
+<li>Linear probing: K1 in 5, K2 in 6, K3 in 7, K4 wraps to bucket 0 (PSL 3), K5 meets 7 and 0 and goes to bucket 1 (PSL 2). The totals are 0 + 1 + 1 + 3 + 2 = 7 and for Robin Hood 0 + 1 + 2 + 2 + 2 = 7, equal; the largest PSL is 3 against 2. <span class="sec-ref">§18.4</span></li>
+<li>Robin Hood: bucket 6 (K2, PSL 1 against 0), bucket 7 (K4, 2 against 1), bucket 0 (K3, 2 against 2), bucket 1 (K5, PSL 2 against 3, smaller): stop after 4 reads. Linear probing reads buckets 6, 7, 0, 1 and then the empty bucket 2: 5 reads. <span class="sec-ref">§18.4</span></li>
+<li>K1, K2 and K3 go to buckets 5, 6, 7. For K4 (home 5) the neighbourhood is buckets 5, 6, 7, all full; the first empty bucket is 0 at circular distance (0 − 5 + 8) mod 8 = 3 ≥ 3, too far. Of buckets 6 and 7 (the two before 0), K2 (home 5) cannot move to 0, which is at distance 3 from its home, but K3 has home 6 and 0 is at distance 2 &lt; 3, so K3 hops from bucket 7 to bucket 0, and K4 takes bucket 7. K5 (home 7) has the neighbourhood 7, 0, 1; the first empty bucket is 1 at distance 2: it goes there. Table: 0 = K3, 1 = K5, 5 = K1, 6 = K2, 7 = K4. Bitmaps: home 5 has offsets 0, 1, 2 (111); home 6 has K3 at offset 2 (100); home 7 has K5 at offset 2 (100). <span class="sec-ref">§18.5</span></li>
+<li>The bitmap of home 5 is 111, so K1, K2 and K4 are compared in turn: K4 is found at offset 2 after 3 buckets. Never more than <var>H</var> = 3. <span class="sec-ref">§18.5</span></li></ol></details>
+<h3>Problem 3 · matrix hashing and quality testing · about 20 minutes</h3>
+<p>A matrix hash has <var>u</var> = 4 and <var>b</var> = 3 with the rows (written <var>x</var><sub>1</sub> to <var>x</var><sub>4</sub> from the left) 1001, 0110 and 1111. Keys are written <var>x</var><sub>4</sub><var>x</var><sub>3</sub><var>x</var><sub>2</sub><var>x</var><sub>1</sub>; the output is <var>y</var><sub>3</sub><var>y</var><sub>2</sub><var>y</var><sub>1</sub>.</p>
+<ol>
+<li>How many such matrices exist, and what is the collision probability of two given keys?</li>
+<li>Compute the hash of <var>x</var> = 1011 and of <var>y</var> = 0110 as integers.</li>
+<li>Do they collide? Verify with <var>z</var> = <var>x</var> ⊕ <var>y</var>.</li>
+<li>List every key that collides with 0000 under this matrix.</li>
+<li>An SMHasher bit-flip test on a 32-bit hash uses 4000 samples. How many hash calls does it make, how many 32-bit keys have exactly two bits set, and does a pass prove the hash secure?</li></ol>
+<details class="answers"><summary>Worked answer</summary>
+<ol>
+<li>2<sup>3·4</sup> = 4096 matrices; (<span class="frac"><span>1</span><span>2</span></span>)<sup>3</sup> = <span class="frac"><span>1</span><span>8</span></span>, since <var>m</var> = 2<sup>3</sup> = 8. <span class="sec-ref">§18.2</span></li>
+<li>For 1011: <var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 1, <var>x</var><sub>3</sub> = 0, <var>x</var><sub>4</sub> = 1; <var>y</var><sub>1</sub> = <var>x</var><sub>1</sub> ⊕ <var>x</var><sub>4</sub> = 0, <var>y</var><sub>2</sub> = <var>x</var><sub>2</sub> ⊕ <var>x</var><sub>3</sub> = 1, <var>y</var><sub>3</sub> = 1 ⊕ 1 ⊕ 0 ⊕ 1 = 1: output 110, integer 6. For 0110: <var>x</var><sub>1</sub> = 0, <var>x</var><sub>2</sub> = 1, <var>x</var><sub>3</sub> = 1, <var>x</var><sub>4</sub> = 0, so <var>y</var><sub>1</sub> = 0, <var>y</var><sub>2</sub> = 0, <var>y</var><sub>3</sub> = 0: output 000, integer 0. <span class="sec-ref">§18.2</span></li>
+<li>No, 6 ≠ 0. Check: <var>z</var> = 1011 ⊕ 0110 = 1101, so <var>z</var><sub>1</sub> = 1, <var>z</var><sub>2</sub> = 0, <var>z</var><sub>3</sub> = 1, <var>z</var><sub>4</sub> = 1, giving (0, 1, 1) = 110 = <var>h</var>(<var>x</var>) ⊕ <var>h</var>(<var>y</var>) = 110 ⊕ 000. It is non-zero, so no collision. <span class="sec-ref">§18.2</span></li>
+<li><var>M</var><var>z</var> = 0 needs <var>z</var><sub>1</sub> = <var>z</var><sub>4</sub>, <var>z</var><sub>2</sub> = <var>z</var><sub>3</sub> and an even total (which then holds): 0000, 0110, 1001, 1111. The keys colliding with 0000 are 0110, 1001 and 1111. <span class="sec-ref">§18.2</span></li>
+<li>4000 · (32 + 1) = 132 000 calls; C(32, 2) = 496 keys; no, a pass is a finite empirical test and no security proof. <span class="sec-ref">§18.7</span></li></ol></details></section>
+
+<section id="slips">
+<h2>Slips in the notes</h2>
+<ul>
+<li><strong>Error · slide 48:</strong> the program’s output comment says “0b10 or 0b01 depending on bit order”. The program fixes the bit order itself (row 0 is the lowest output bit) and prints <code>0b1</code> (the integer 1, output bits <var>y</var><sub>2</sub><var>y</var><sub>1</sub> = 01).</li>
+<li><strong>Error · slides 59–60:</strong> for fixed <var>x</var> ≠ <var>y</var>, <var>g</var>(<var>x</var>) = <var>g</var>(<var>y</var>) in Z<sub><var>p</var></sub> would need <var>a</var>(<var>x</var> − <var>y</var>) = 0, so <var>a</var> = 0, which the family excludes. Slide 59’s “exactly one (<var>a</var>, <var>b</var>)” and Pr = <span class="frac"><span>1</span><span><var>p</var></span></span> are therefore wrong; collisions of <var>h</var> come only from the final mod <var>m</var>. The final bound <span class="frac"><span>1</span><span><var>m</var></span></span> is still true, with the count of §18.3.</li>
+<li><strong>Error · slide 79:</strong> “PSLs are non-decreasing along a probe sequence” is false (A, B, C with home 2 and X with home 4 in 8 buckets give PSLs 0, 1, 2, 1). The early-exit rule is still correct; it compares the resident’s PSL with the distance travelled.</li>
+<li><strong>Notation clash · slide 73:</strong> the text of slides 72 and 73 uses buckets 3 and 4 for the swap, the figure on slide 73 draws it with buckets 2 and 3.</li>
+<li><strong>Notation clash · slide 88:</strong> <var>H</var> is the family of hash functions earlier, the neighbourhood size here and the bitmap <var>H</var><sub><var>i</var></sub> of home bucket <var>i</var>. This guide calls the bitmap hop-info(<var>i</var>).</li>
+<li><strong>Qualification · slides 93–94:</strong> the pseudocode uses plain indexes <var>i</var> … <var>i</var> + <code>MAX_DIST</code> with no circular distance, and <code>MAX_DIST</code> is never defined; neighbourhoods that wrap past bucket <var>m</var> − 1 are not covered.</li>
+<li><strong>Qualification · slide 91:</strong> “the key can be moved closer” reads as if the key moves toward home. The key moves forward into the empty bucket; the empty bucket is what moves closer to home.</li>
+<li><strong>Qualification · slide 96:</strong> “<var>H</var> = 32 fits in one cache line” holds for the 32-bit bitmap; 32 buckets of keys and values need not.</li>
+<li><strong>Qualification · slide 65:</strong> “only pairwise (2-wise) independence” overstates: the family is universal, which is weaker. It is not pairwise independent, since for <var>p</var> = 7, <var>m</var> = 3 the collision probability of two fixed keys is <span class="frac"><span>5</span><span>21</span></span>, not <span class="frac"><span>1</span><span>3</span></span>.</li>
+<li><strong>Qualification · slide 28:</strong> <code>a % p</code> with the comment “ensure 1 ≤ <var>a</var> ≤ <var>p</var> − 1” gives 0 when <var>a</var> is a multiple of <var>p</var>.</li>
+<li><strong>Qualification · slide 16:</strong> <code>find_slot</code> loops forever when the table has no empty bucket and does not hold the key.</li>
+<li><strong>Qualification · slide 109:</strong> the 2–5× performance difference is presented as caused by ILP, a machine-dependent number with no source. The same holds for “several times slower” (slide 105) and “hundreds of MB/s” (slide 107).</li>
+<li><strong>Qualification · slides 110, 111, 113, 115:</strong> <code>hash32</code> is a chain of five dependent steps, and the comment “independent of later multiplies” (slide 110) is not true as a statement about a single call; ILP shows up across several keys, not inside one.</li>
+<li><strong>Qualification · slides 113–114:</strong> <code>hash_bytes</code> ignores the input length, so the empty input and inputs of zero bytes all hash alike, contrary to “ensures that even very short inputs are hashed”.</li>
+<li><strong>Qualification · slide 120:</strong> “for any fixed input <var>x</var>, Pr[<var>h</var>(<var>x</var>) = <var>y</var>] ≈ <span class="frac"><span>1</span><span>2<sup><var>b</var></sup></span></span>” has no probability for a fixed deterministic <var>h</var>; read it over random keys or a random seed.</li>
+<li><strong>Qualification · slides 127–128:</strong> the cost O(<code>samples</code> · <code>num_bits</code><sup>2</sup> · <var>T</var><sub>hash</sub>) counts the cheap inner loop as hash calls; the hash is called samples · (<code>num_bits</code> + 1) times. The toy hash of slide 128 would also fail the 0.5 check the slide asks for.</li></ul></section>
+
+<section id="checklist">
+<h2>Self-check</h2>
+<ul class="checklist">
+<li class="check"><label><input type="checkbox" data-k="hist"> I can name the three eras and show why equal O(1) tables differ in time (practice 12, 21).</label></li>
+<li class="check"><label><input type="checkbox" data-k="uni"> I can apply the pair bound and the expected-collision bound (practice 4, 19).</label></li>
+<li class="check"><label><input type="checkbox" data-k="matrix"> I can compute a matrix hash and count the family and its collisions (practice 3, 9, 14, 23; exam 3).</label></li>
+<li class="check"><label><input type="checkbox" data-k="cw"> I can evaluate a Carter–Wegman hash and say why <var>a</var> = 0 is excluded (practice 1, 13; exam 1).</label></li>
+<li class="check"><label><input type="checkbox" data-k="cwproof"> I can find a line through two points and count colliding functions exactly (practice 8, 18; exam 1).</label></li>
+<li class="check"><label><input type="checkbox" data-k="psl"> I can compute circular PSLs and apply the strict swap rule (practice 5, 22).</label></li>
+<li class="check"><label><input type="checkbox" data-k="rh"> I can trace Robin Hood against linear probing and search with early exit (practice 10, 16; exam 2).</label></li>
+<li class="check"><label><input type="checkbox" data-k="hopn"> I can list circular neighbourhoods and decode a hop bitmap (practice 2, 11).</label></li>
+<li class="check"><label><input type="checkbox" data-k="hopi"> I can insert into a Hopscotch table, hop, and recognise a failed insertion (practice 17; exam 2).</label></li>
+<li class="check"><label><input type="checkbox" data-k="criteria"> I can compute throughput, latency and avalanche numbers and judge small samples (practice 6, 25, 26).</label></li>
+<li class="check"><label><input type="checkbox" data-k="bytes"> I can find the fault in <code>hash_bytes</code> and in the sum-of-codes hash (practice 20, 21).</label></li>
+<li class="check"><label><input type="checkbox" data-k="sm"> I can count sparse keys, permutations and test calls and state what a pass means (practice 7, 15, 24; exam 3).</label></li>
+<li class="check"><label><input type="checkbox" data-k="derive"> I can rebuild the derivations above.</label></li>
+<li class="check"><label><input type="checkbox" data-k="exam"> I can solve all three exam-style problems.</label></li></ul></section>
+<p class="source-note">Personal study guide based on APDR Lecture 18a, written in my own words; no lecture pages or figures are reproduced. Not an official FAU publication; check course details against the current notes. Made by <strong>Thanate Amornjiraporn (Focus)</strong>.</p>
+</main></div><script src="../js/guide.js"></script><script src="../js/tooltip.js"></script><script src="../js/nav.js"></script></body></html>
