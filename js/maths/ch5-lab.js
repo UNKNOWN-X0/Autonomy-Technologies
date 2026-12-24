@@ -259,6 +259,18 @@
       ctx.fillStyle = o.col || c.ink;
       ctx.fillText(str, q[0] + (o.dx || 0), q[1] + (o.dy || 0));
     };
+    // A line of text at a fixed place under the prediction lines, for a result that belongs to the whole picture.
+    g.caption = function (str, o) {
+      ctx.font = "800 12.5px " + c.font;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = c.paper;
+      ctx.strokeText(str, 12, 58);
+      ctx.fillStyle = (o && o.col) || c.ink;
+      ctx.fillText(str, 12, 58);
+    };
     // A name just beyond the tip of an arrow, pushed away from its start.
     g.tag = function (str, from, tip, o) {
       o = o || {};
@@ -343,7 +355,7 @@
         g.line([0, 0, e.z[0]], [0, 0, e.z[1]], { col: c.muted, w: 1.5 });
         g.text("x", [e.x[1], 0, 0], { dx: -9, dy: 9, size: 11, col: c.muted, weight: 700 });
         g.text("y", [0, e.y[1], 0], { dx: 9, dy: 9, size: 11, col: c.muted, weight: 700 });
-        g.text("z", [0, 0, e.z[1]], { dx: 10, dy: 3, size: 11, col: c.muted, weight: 700 });
+        g.text("z", [0, 0, e.z[1]], { dx: -10, dy: 6, size: 11, col: c.muted, weight: 700 });
       }
     };
     return g;
@@ -493,15 +505,29 @@
       ctx.textAlign = "left";
       ctx.font = "700 12px " + colours.font;
       ctx.fillStyle = colours.muted;
-      if (st.guess) ctx.fillText(fit("Your guess: " + st.guess.text, view.w - 24), 12, 16);
-      if (st.result && st.t >= 1) {
+      var shown = st.guess ? fit("Your guess: " + st.guess.text, view.w - 24) : "",
+        res = st.result && st.t >= 1 ? fit(st.result, view.w - 24) : "";
+      if (shown) {
+        // a paper backing keeps the lines readable over grid lines that run to the edge of the stage
+        var wide = ctx.measureText(shown).width;
+        ctx.font = "800 12.5px " + colours.font;
+        wide = Math.max(wide, res ? ctx.measureText(res).width : 0);
+        ctx.fillStyle = colours.paper;
+        ctx.globalAlpha = 0.88;
+        ctx.fillRect(6, 3, wide + 12, res ? 38 : 20);
+        ctx.globalAlpha = 1;
+        ctx.font = "700 12px " + colours.font;
+        ctx.fillStyle = colours.muted;
+        ctx.fillText(shown, 12, 16);
+      }
+      if (res) {
         ctx.fillStyle = colours.ink;
         ctx.font = "800 12.5px " + colours.font;
-        ctx.fillText(fit(st.result, view.w - 24), 12, 33);
+        ctx.fillText(res, 12, 33);
       }
       placeHandles();
       showRows();
-      if (note) note.textContent = st.locked ? "Predict first, then press Reveal" : noteText;
+      if (note) note.textContent = st.locked ? (st.guess && st.t >= 1 ? "Dashed grey: your guess. Dark: the answer." : "Predict first, then press Reveal") : noteText;
     }
     function fit(str, width) {
       if (ctx.measureText(str).width <= width) return str;
@@ -526,7 +552,8 @@
         g.text("your guess", gh.p, { dy: -17, size: 11, col: c.muted, weight: 700 });
       } else if (gh.k === "ring" && gh.r <= reach * 1.4) {
         g.ring(gh.r, { col: c.muted, dash: [6, 4], w: 2 });
-        g.text("your guess", [0, gh.r, 0], { dy: -10, size: 11, col: c.muted, weight: 700 });
+        // low on the right, where the top-left lines of text and the axis labels are not
+        g.text("your guess", [gh.r * Math.cos(-0.7), gh.r * Math.sin(-0.7), 0], { dx: -26, dy: 14, size: 11, col: c.muted, weight: 700 });
       } else if (gh.k === "turn") {
         // a guessed angle between u and v: a ray turned that far from u, on the side v is on
         var side = P.cross(st.u, st.v)[2] >= 0 ? 1 : -1, base = Math.atan2(st.u[1], st.u[0]), ang = base + side * gh.a, tip2 = [reach * 0.95 * Math.cos(ang), reach * 0.95 * Math.sin(ang), 0];
@@ -1615,7 +1642,7 @@
         g.tag("u", O, u, { col: c.blue });
         g.tag("v", O, v, { col: c.green });
         g.tag("w", O, w, { col: c.ink });
-        if (f3 > 0) g.text(flat ? "box product 0: the box is flat" : "box product " + n2(bx) + ": the box has volume", P.scale(0.5, P.add(u, P.add(v, w))), { dy: 28, size: 12, col: c.ink, weight: 800 });
+        if (f3 > 0) g.caption(flat ? "box product 0: the box is flat" : "box product " + n2(bx) + ": the box has volume", { col: c.ink });
         return;
       }
       var a = st.a, b = st.b, flatPair = Math.abs(P.det2(a, b)) < 1e-9;

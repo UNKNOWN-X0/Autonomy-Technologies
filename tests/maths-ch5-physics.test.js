@@ -465,6 +465,9 @@ test("the guide links every section to its experiment, the lab links back, and t
 
 test("stage CSS is scoped to this chapter", () => {
   const css = fs.readFileSync(path.join(ROOT, "css/lab.css"), "utf8");
+  // one missing "}" makes the browser drop every rule after it, the chapter blocks included
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.strictEqual(bare.split("{").length, bare.split("}").length, "css/lab.css has unbalanced braces");
   const start = css.indexOf("Mathematics Chapter 5 stages");
   assert.ok(start > 0);
   const block = css.slice(start);
