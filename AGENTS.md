@@ -20,6 +20,7 @@ not a separate workflow guide.
 - **Browser checks:** the workspace smoke suite finds every page under `apdr/` and `eei/` on disk; `page-check.sh` runs the probe for one page, and `npm run labs` in `BrowserTests` plays every lab (about 40 minutes; run after a lab change). Probe scripts and screenshots go in the session scratchpad, never in the repository.
 - **Shared working tree:** another agent session may be editing this repository at the same time. Before committing, read `git diff` hunk by hunk and stage only your own changes, and say what you left out.
 - **Releases:** a change students can see adds an entry at the top of `about/version-log.html`; `about/how-to-use.html` describes the current features.
+- **Source clearance:** follow the [Source clearance standard](STANDARDS.md#source-clearance) and register published paths in `docs/SOURCES.json`.
 
 ## Agents
 

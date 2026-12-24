@@ -60,6 +60,10 @@ In this order, for the parts a change touches:
 4. **Graph:** `scripts/refresh-graph.sh --changed` from the workspace after code changes; then the Graph section above.
 5. **Hub or shared code** (`js/`, `css/`): probe `index.html` and one guide, one lab and one worked page, because every page shares them.
 
+## Source clearance
+
+New subject material starts private. Publish it only when it is original, covered by a compatible licence, or supported by written permission. Register each published path in [docs/SOURCES.json](docs/SOURCES.json) before it reaches the Pages build. The register's `enforce` setting is `warn` while existing course material is audited; change it to `block` after those audits, so any uncleared published file fails the quick checks.
+
 ## Definition of done
 
 - The invariants hold and the change meets the workspace Code change standard; an interface change also meets the Interface change standard.
