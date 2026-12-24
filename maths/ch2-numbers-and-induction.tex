@@ -1,0 +1,1595 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 2}
+\fancyhead[R]{\small\sffamily Numbers and Induction}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Numbers and Induction}
+\author{Mathematics \ensuremath{\cdot} Chapter 2\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large Real numbers, distances, sums and powers all rest on a few definitions. This chapter names the kinds of number, and then proves results about every whole number at once.}
+
+
+\Needspace{8\baselineskip}
+\textbf{20-minute path:} §2.1 (3 min) \ensuremath{\to} §2.2 (3 min) \ensuremath{\to} §2.3 (3 min) \ensuremath{\to} §2.4 (4 min) \ensuremath{\to} §2.5 (4 min) \ensuremath{\to} §2.6 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Before reading, answer these six prompts without notes. A wrong guess is useful: it tells you what to look for while you read.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Write 0.6 as a fraction of two whole numbers.
+\item Which is larger, \ensuremath{-}5 or \ensuremath{-}2? Which of the two is farther from 0?
+\item Expand (\textit{x} + 3)².
+\item Add 1 + 2 + 3 + 4 + 5. Guess a shortcut for adding 1 up to 100.
+\item Guess before you read: test \textit{n}² \ensuremath{>} \textit{n} for \textit{n} = 2, 3, 4. Does testing three cases prove it for every \textit{n} \ensuremath{\geq} 2?
+\item Guess before you read: a long row of dominoes stands upright. Which two facts make every domino fall?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above, then read the six sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–12 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 7:} mixed practice 13–24, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{Day 14 and the day before the exam:} do the two exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} name the definition you need and write it out. For a claim about every whole number, test the smallest case first, then write what the step must show. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why. The three on the left are taken as given and the rest follow.
+
+\Needspace{10\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Number sets} \hfill{\small\color{FAUblue}§2.1}
+
+\Needspace{4\baselineskip}
+natural, integer, rational and real numbers
+
+\emph{Rests on:} nothing new: counting, negatives and fractions that you know already.
+\item \Needspace{4\baselineskip}
+\textbf{Order rules} \hfill{\small\color{FAUblue}§2.2}
+
+\Needspace{4\baselineskip}
+adding keeps order; times a negative flips it
+
+\emph{Rests on:} nothing here: the usual rules for comparing numbers, taken as known.
+\item \Needspace{4\baselineskip}
+\textbf{Principle of induction} \hfill{\small\color{FAUblue}§2.4}
+
+\Needspace{4\baselineskip}
+a first case and a link to the next
+
+\emph{Rests on:} nothing here: the whole numbers can be reached one step at a time, taken as given.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Definitions} \ensuremath{\cdot} built on those
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Absolute value} \hfill{\small\color{FAUblue}§2.2}
+
+\Needspace{4\baselineskip}
+distance from 0, by cases
+
+\emph{Rests on:} Order rules. A number is itself or its negative, whichever is not below 0.
+\item \Needspace{4\baselineskip}
+\textbf{Sum and product notation} \hfill{\small\color{FAUblue}§2.3}
+
+\Needspace{4\baselineskip}
+an index running from a first to a last value
+
+\emph{Rests on:} Number sets. The index counts through whole numbers and the terms are real numbers.
+\item \Needspace{4\baselineskip}
+\textbf{Binomial coefficient} \hfill{\small\color{FAUblue}§2.5}
+
+\Needspace{4\baselineskip}
+ways to choose k items from n
+
+\emph{Rests on:} Sum and product notation. It is written with factorials, which are products.
+\end{itemize}
+
+\Needspace{23\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{21\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Square root of 2 is irrational} \hfill{\small\color{FAUblue}§2.1}
+
+\Needspace{4\baselineskip}
+no fraction squares to 2
+
+\emph{Rests on:} Number sets. A proof by contradiction with the odd-square case.
+\item \Needspace{4\baselineskip}
+\textbf{Triangle inequality} \hfill{\small\color{FAUblue}§2.2}
+
+\Needspace{4\baselineskip}
+one step is never longer than two
+
+\emph{Rests on:} Absolute value, Order rules. Add the sign bounds for the two numbers.
+\item \Needspace{4\baselineskip}
+\textbf{Sum rules} \hfill{\small\color{FAUblue}§2.3}
+
+\Needspace{4\baselineskip}
+constant multiple, sum of terms, split, shift
+
+\emph{Rests on:} Sum and product notation. Regrouping a long addition keeps its total.
+\item \Needspace{4\baselineskip}
+\textbf{Induction proofs} \hfill{\small\color{FAUblue}§2.4}
+
+\Needspace{4\baselineskip}
+prove a formula for every n
+
+\emph{Rests on:} Principle of induction, Sum rules. Add the next term and reshape the total.
+\item \Needspace{4\baselineskip}
+\textbf{Pascal’s identity} \hfill{\small\color{FAUblue}§2.5}
+
+\Needspace{4\baselineskip}
+each entry adds the two above
+
+\emph{Rests on:} Binomial coefficient. Factorial algebra over a common bottom.
+\item \Needspace{4\baselineskip}
+\textbf{Binomial theorem} \hfill{\small\color{FAUblue}§2.5}
+
+\Needspace{4\baselineskip}
+expand a power of a sum
+
+\emph{Rests on:} Pascal’s identity, Induction proofs, Sum rules. The step uses a shifted index.
+\item \Needspace{4\baselineskip}
+\textbf{Strong induction} \hfill{\small\color{FAUblue}§2.6}
+
+\Needspace{4\baselineskip}
+use every earlier case
+
+\emph{Rests on:} Induction proofs. The step may reach back more than one case.
+\item \Needspace{4\baselineskip}
+\textbf{Bernoulli’s inequality} \hfill{\small\color{FAUblue}§2.6}
+
+\Needspace{4\baselineskip}
+a power is at least a straight-line estimate
+
+\emph{Rests on:} Induction proofs, Order rules. Multiply by a positive number and drop a square.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+which kind of number a value is & the number sets and their inclusions \\
+whether a number is a fraction of whole numbers & proof by contradiction, as for the square root of 2 \\
+how far apart two numbers are, or a condition on a distance & absolute value: the close-to and far-from rules \\
+a long sum or product & sum and product notation, then the sum rules \\
+a claim for every whole number & induction; strong induction when the step needs several earlier cases \\
+the expansion of a power of a sum & the binomial theorem and the row of Pascal’s triangle \\
+a quick lower bound for a power & Bernoulli’s inequality, after checking \textit{x} \ensuremath{>} \ensuremath{-}1 \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{2.1 Number systems and the square root of 2}
+
+\Needspace{8\baselineskip}
+Every tool in this chapter works on numbers, so we first name the kinds of number and meet one proof method.
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Natural numbers}, the counting numbers, come first. The \textbf{integers} add zero and the negatives, and a \textbf{rational number}, a fraction of two integers, fills the gaps. The \textbf{real numbers}, every point on the number line, fill the rest. So 4 is natural, an integer, rational and real.\end{plainbox}
+
+\begin{equationcard}{Number sets}
+\[ \begin{gathered} \text{(1) Inclusion:}\quad \mathbb{N}\, ⊆\, \mathbb{Z}\, ⊆\, \mathbb{Q}\, ⊆\, \mathbb{R} \\ \text{(2) Rational:}\quad \mathbb{Q}\, =\, \{\, \dfrac{{m}}{{n}}\, :\, {m},\, {n}\, \in \, \mathbb{Z},\, {n}\, ≠\, 0\, \} \\ \text{(3) Irrational:}\quad {x}\, \in \, \mathbb{R}\, \text{and}\, {x}\, \notin \, \mathbb{Q} \end{gathered} \]
+{\small \emph{Read it as: natural numbers lie inside the integers, inside the rationals, inside the reals; a rational is m over n with n not zero; an irrational is real but not rational}\par  Here \ensuremath{\mathbb{N}} = \{1, 2, 3, …\}; some books start at 0, and the \textbf{whole numbers} are 0, 1, 2, …. In \ensuremath{\mathbb{Q}} the colon reads “such that”. A fraction is \textbf{in lowest terms} when its top and bottom share no factor above 1. A decimal that stops or repeats is rational.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[FAUblue,line width=1.6pt] (1.032,-2.832) -- (4.332,-2.832);
+\draw[FAUblue,line width=1.6pt] (4.332,-2.832) -- (4.332,-2.082);
+\draw[FAUblue,line width=1.6pt] (4.332,-2.082) -- (1.032,-2.082);
+\draw[FAUblue,line width=1.6pt] (1.032,-2.082) -- (1.032,-2.832);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.308,-2.457) {\textit{\ensuremath{\mathbb{N}} 1, 2, 3}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The natural numbers 1, 2, 3 form the innermost set.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (1.032,-2.832) rectangle (4.332,-2.082);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.308,-2.457) {\textit{\ensuremath{\mathbb{N}} 1, 2, 3}};
+\draw[FAUblue,line width=1.6pt] (0.832,-3.032) -- (4.532,-3.032);
+\draw[FAUblue,line width=1.6pt] (4.532,-3.032) -- (4.532,-1.532);
+\draw[FAUblue,line width=1.6pt] (4.532,-1.532) -- (0.832,-1.532);
+\draw[FAUblue,line width=1.6pt] (0.832,-1.532) -- (0.832,-3.032);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.108,-1.807) {\textit{\ensuremath{\mathbb{Z}} 0, \ensuremath{-}4}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Adding 0 and the negatives gives the integers.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (1.032,-2.832) rectangle (4.332,-2.082);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.308,-2.457) {\textit{\ensuremath{\mathbb{N}} 1, 2, 3}};
+\filldraw[draw=black!80,fill=none] (0.832,-3.032) rectangle (4.532,-1.532);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.108,-1.807) {\textit{\ensuremath{\mathbb{Z}} 0, \ensuremath{-}4}};
+\draw[FAUblue,line width=1.6pt] (0.632,-3.232) -- (4.732,-3.232);
+\draw[FAUblue,line width=1.6pt] (4.732,-3.232) -- (4.732,-0.982);
+\draw[FAUblue,line width=1.6pt] (4.732,-0.982) -- (0.632,-0.982);
+\draw[FAUblue,line width=1.6pt] (0.632,-0.982) -- (0.632,-3.232);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.908,-1.257) {\textit{\ensuremath{\mathbb{Q}} 0.75, \ensuremath{-}1.5}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Adding fractions such as 0.75 gives the rational numbers.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (1.032,-2.832) rectangle (4.332,-2.082);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.308,-2.457) {\textit{\ensuremath{\mathbb{N}} 1, 2, 3}};
+\filldraw[draw=black!80,fill=none] (0.832,-3.032) rectangle (4.532,-1.532);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.108,-1.807) {\textit{\ensuremath{\mathbb{Z}} 0, \ensuremath{-}4}};
+\filldraw[draw=black!80,fill=none] (0.632,-3.232) rectangle (4.732,-0.982);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.908,-1.257) {\textit{\ensuremath{\mathbb{Q}} 0.75, \ensuremath{-}1.5}};
+\draw[FAUblue,line width=1.6pt] (0.432,-3.432) -- (4.932,-3.432);
+\draw[FAUblue,line width=1.6pt] (4.932,-3.432) -- (4.932,-0.432);
+\draw[FAUblue,line width=1.6pt] (4.932,-0.432) -- (0.432,-0.432);
+\draw[FAUblue,line width=1.6pt] (0.432,-0.432) -- (0.432,-3.432);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.708,-0.707) {\textit{\ensuremath{\mathbb{R}} \ensuremath{\surd}2, π}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Adding numbers such as \ensuremath{\surd}2 and π fills the line: the real numbers.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Each set sits inside the next.} Step through and watch which numbers enter as the set grows.\par}
+\end{center}
+
+\Needspace{6\baselineskip}
+To show that a number is irrational, assume it is rational and reach a contradiction. This is \textbf{proof by contradiction}: if the opposite of a claim leads to something impossible, the claim stands. The proof for \ensuremath{\sqrt{2}} below also needs the fact that the square of an odd number is odd, which you prove by taking the two cases, even and odd.
+
+\begin{notebox}\textbf{Why it works (optional): the square root of 2 is irrational}
+Claim: no rational number \textit{r} has \textit{r}² = 2.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Suppose \textit{r} = {\small\ensuremath{\dfrac{{a}}{{b}}}} with \textit{a} and \textit{b} integers, \textit{b} \ensuremath{>} 0, in lowest terms.
+\item Square both sides and multiply by \textit{b}²: \textit{a}² = 2\textit{b}². So \textit{a}² is even.
+\item Cases: if \textit{a} were odd, \textit{a} = 2\textit{q} + 1 and \textit{a}² = 2(2\textit{q}² + 2\textit{q}) + 1 is odd. So \textit{a} is even, \textit{a} = 2\textit{c}.
+\item Put \textit{a} = 2\textit{c} into step 2: 4\textit{c}² = 2\textit{b}², so \textit{b}² = 2\textit{c}². Now \textit{b}² is even, so \textit{b} is even by step 3.
+\item Both \textit{a} and \textit{b} are even, so 2 divides both. That contradicts lowest terms, so no such \textit{r} exists.
+\end{enumerate}
+
+Hence \ensuremath{\sqrt{2}} is irrational.
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Which of \ensuremath{\mathbb{N}}, \ensuremath{\mathbb{Z}}, \ensuremath{\mathbb{Q}} and \ensuremath{\mathbb{R}} contain 0.35?
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write the decimal as a fraction: 0.35 = {\small\ensuremath{\dfrac{35}{100}}} = {\small\ensuremath{\dfrac{7}{20}}}, a ratio of two integers.
+\item A ratio of integers is rational, so 0.35 \ensuremath{\in} \ensuremath{\mathbb{Q}}. It is real too, because \ensuremath{\mathbb{Q}} \ensuremath{\subseteq} \ensuremath{\mathbb{R}}.
+\item No integer lies strictly between 0 and 1, and 0.35 does, so 0.35 \ensuremath{\notin} \ensuremath{\mathbb{Z}} and 0.35 \ensuremath{\notin} \ensuremath{\mathbb{N}}.
+\item Check: 0.35 times 100 is 35, a whole number, which agrees with the fraction in step 1.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Which sets contain \ensuremath{-}1.2?
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write \ensuremath{-}1.2 = \ensuremath{-}{\small\ensuremath{\dfrac{12}{10}}} = \ensuremath{-}{\small\ensuremath{\dfrac{6}{5}}}.
+\item Your turn: name the sets that contain it.
+\nopagebreak[4]{\small\itshape Answers: see “2.1 Number systems and the square root of 2” under Answers at the end.}
+\item Your turn: check the fraction by dividing 6 by 5.
+\nopagebreak[4]{\small\itshape Answers: see “2.1 Number systems and the square root of 2” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Knowing that \textit{a}² is even is not enough to say \textit{a} is even; the odd case in step 3 is what proves it.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} The decimal 0.272727… never stops, yet it is rational: it equals {\small\ensuremath{\dfrac{3}{11}}}. Only a decimal that neither stops nor repeats is irrational.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which method shows that a number is irrational, and why does it start by assuming the opposite?
+\item Why is every integer a rational number?
+\item In the proof for \ensuremath{\sqrt{2}}, which step produces the contradiction?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.1 Number systems and the square root of 2” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{2.2 Absolute value and inequalities}
+
+\Needspace{7\baselineskip}
+Real numbers sit on a line, so we can ask how far apart two of them are and which lie between two others.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} The \textbf{absolute value} of a number is its distance from 0, so the sign is dropped. Two numbers are as far apart as the absolute value of their difference. A condition such as “within 3 of 5” therefore describes the numbers from 2 to 8.\end{plainbox}
+
+\begin{equationcard}{Absolute value and distance}
+\[ \begin{gathered} \text{(1) Definition:}\quad |{x}|\, =\, {x}\, \text{if}\, {x}\, \geq \, 0,\, \text{and}\, |{x}|\, =\, -{x}\, \text{if}\, {x}\, <\, 0 \\ \text{(2) Close to:}\quad |{X}|\, <\, {r}\, \Leftrightarrow \, -{r}\, <\, {X}\, <\, {r} \\ \text{(3) Far from:}\quad |{X}|\, >\, {r}\, \Leftrightarrow \, {X}\, <\, -{r}\, \text{or}\, {X}\, >\, {r} \end{gathered} \]
+{\small \emph{Read it as: the absolute value of x is x when x is not negative and minus x when it is negative; the absolute value of X is below r exactly when X lies between minus r and r; it is above r exactly when X is under minus r or over r}\par  Here \textit{X} is any expression and \textit{r} \ensuremath{>} 0. With \textit{X} = \textit{x} \ensuremath{-} \textit{a}, rule (2) says |\textit{x} \ensuremath{-} \textit{a}| \ensuremath{<} \textit{r} means \textit{a} \ensuremath{-} \textit{r} \ensuremath{<} \textit{x} \ensuremath{<} \textit{a} + \textit{r}: the numbers within \textit{r} of \textit{a}. With \ensuremath{\leq} or \ensuremath{\geq} the ends are included.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.180,-0.612) -- (4.896,-0.612);
+\draw[black!80] (0.432,-0.522) -- (0.432,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (0.432,-1.008) {\ensuremath{-}5};
+\draw[black!80] (1.128,-0.522) -- (1.128,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.128,-1.008) {\ensuremath{-}3};
+\draw[black!80] (1.824,-0.522) -- (1.824,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.824,-1.008) {\ensuremath{-}1};
+\draw[black!80] (2.520,-0.522) -- (2.520,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (2.520,-1.008) {1};
+\draw[black!80] (3.216,-0.522) -- (3.216,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.216,-1.008) {3};
+\draw[black!80] (3.912,-0.522) -- (3.912,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.912,-1.008) {5};
+\draw[black!80] (4.608,-0.522) -- (4.608,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (4.608,-1.008) {7};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (2.520,-0.396) {a = 1};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Mark the centre a = 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.180,-0.612) -- (4.896,-0.612);
+\draw[black!80] (0.432,-0.522) -- (0.432,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (0.432,-1.008) {\ensuremath{-}5};
+\draw[black!80] (1.128,-0.522) -- (1.128,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.128,-1.008) {\ensuremath{-}3};
+\draw[black!80] (1.824,-0.522) -- (1.824,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.824,-1.008) {\ensuremath{-}1};
+\draw[black!80] (2.520,-0.522) -- (2.520,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (2.520,-1.008) {1};
+\draw[black!80] (3.216,-0.522) -- (3.216,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.216,-1.008) {3};
+\draw[black!80] (3.912,-0.522) -- (3.912,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.912,-1.008) {5};
+\draw[black!80] (4.608,-0.522) -- (4.608,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (4.608,-1.008) {7};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (2.520,-0.396) {a = 1};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (1.128,-0.396) {a \ensuremath{-} r};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Step the radius r = 4 to the left: a \ensuremath{-} r = \ensuremath{-}3.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.180,-0.612) -- (4.896,-0.612);
+\draw[black!80] (0.432,-0.522) -- (0.432,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (0.432,-1.008) {\ensuremath{-}5};
+\draw[black!80] (1.128,-0.522) -- (1.128,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.128,-1.008) {\ensuremath{-}3};
+\draw[black!80] (1.824,-0.522) -- (1.824,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.824,-1.008) {\ensuremath{-}1};
+\draw[black!80] (2.520,-0.522) -- (2.520,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (2.520,-1.008) {1};
+\draw[black!80] (3.216,-0.522) -- (3.216,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.216,-1.008) {3};
+\draw[black!80] (3.912,-0.522) -- (3.912,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.912,-1.008) {5};
+\draw[black!80] (4.608,-0.522) -- (4.608,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (4.608,-1.008) {7};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (2.520,-0.396) {a = 1};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (1.128,-0.396) {a \ensuremath{-} r};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (3.912,-0.396) {a + r};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Step 4 to the right: a + r = 5.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.180,-0.612) -- (4.896,-0.612);
+\draw[black!80] (0.432,-0.522) -- (0.432,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (0.432,-1.008) {\ensuremath{-}5};
+\draw[black!80] (1.128,-0.522) -- (1.128,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.128,-1.008) {\ensuremath{-}3};
+\draw[black!80] (1.824,-0.522) -- (1.824,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (1.824,-1.008) {\ensuremath{-}1};
+\draw[black!80] (2.520,-0.522) -- (2.520,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (2.520,-1.008) {1};
+\draw[black!80] (3.216,-0.522) -- (3.216,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.216,-1.008) {3};
+\draw[black!80] (3.912,-0.522) -- (3.912,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (3.912,-1.008) {5};
+\draw[black!80] (4.608,-0.522) -- (4.608,-0.702);
+\node[,inner sep=1pt,font=\footnotesize] at (4.608,-1.008) {7};
+\draw[FAUblue,line width=2.2pt] (1.128,-0.612) -- (3.912,-0.612);
+\filldraw[draw=FAUblue,fill=white,line width=1pt] (1.128,-0.612) circle (0.090);
+\filldraw[draw=FAUblue,fill=white,line width=1pt] (3.912,-0.612) circle (0.090);
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (2.520,-0.396) {a = 1};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (1.128,-0.396) {a \ensuremath{-} r};
+\node[text=FAUblue,inner sep=1pt,font=\footnotesize] at (3.912,-0.396) {a + r};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Every number strictly between \ensuremath{-}3 and 5 is within 4 of 1; the open ends are left out.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The solutions of |x \ensuremath{-} 1| \ensuremath{<} 4 form an interval.} Follow the two steps of length 4 away from the centre.\par}
+\end{center}
+
+\Needspace{14\baselineskip}
+Four rules reshape absolute values. The product rule and the sign bounds come straight from the definition by cases; the triangle inequality and its reverse follow from them.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Product & |\textit{a}\textit{b}| = |\textit{a}||\textit{b}| & splitting or merging an absolute value of a product \\
+(2) Sign bounds & \ensuremath{-}|\textit{x}| \ensuremath{\leq} \textit{x} \ensuremath{\leq} |\textit{x}| & trapping \textit{x} between \ensuremath{-}|\textit{x}| and |\textit{x}|; true by cases on the sign of \textit{x} \\
+(3) Triangle inequality & |\textit{x} + \textit{y}| \ensuremath{\leq} |\textit{x}| + |\textit{y}| & bounding a sum; equality needs \textit{x} and \textit{y} of the same sign or one of them 0 \\
+(4) Reverse triangle & | |\textit{x}| \ensuremath{-} |\textit{y}| | \ensuremath{\leq} |\textit{x} \ensuremath{-} \textit{y}| & bounding how far two distances can differ \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): the triangle inequality}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Use the sign bounds, table rule (2), for \textit{x} and for \textit{y}: \ensuremath{-}|\textit{x}| \ensuremath{\leq} \textit{x} \ensuremath{\leq} |\textit{x}| and \ensuremath{-}|\textit{y}| \ensuremath{\leq} \textit{y} \ensuremath{\leq} |\textit{y}|. They hold because |\textit{x}| equals \textit{x} or \ensuremath{-}\textit{x}.
+\item Add the two lines: \ensuremath{-}(|\textit{x}| + |\textit{y}|) \ensuremath{\leq} \textit{x} + \textit{y} \ensuremath{\leq} |\textit{x}| + |\textit{y}|.
+\item Read the close-to rule of the first card, formula (2), with \ensuremath{\leq}: |\textit{X}| \ensuremath{\leq} \textit{c} \ensuremath{\Leftrightarrow} \ensuremath{-}\textit{c} \ensuremath{\leq} \textit{X} \ensuremath{\leq} \textit{c}. With \textit{X} = \textit{x} + \textit{y} and \textit{c} = |\textit{x}| + |\textit{y}| it gives |\textit{x} + \textit{y}| \ensuremath{\leq} |\textit{x}| + |\textit{y}|.
+\item For table rule (4), write \textit{x} = (\textit{x} \ensuremath{-} \textit{y}) + \textit{y} and apply rule (3): |\textit{x}| \ensuremath{\leq} |\textit{x} \ensuremath{-} \textit{y}| + |\textit{y}|. Swapping \textit{x} and \textit{y} gives |\textit{y}| \ensuremath{-} |\textit{x}| \ensuremath{\leq} |\textit{x} \ensuremath{-} \textit{y}|. Together, \ensuremath{-}|\textit{x} \ensuremath{-} \textit{y}| \ensuremath{\leq} |\textit{x}| \ensuremath{-} |\textit{y}| \ensuremath{\leq} |\textit{x} \ensuremath{-} \textit{y}|, which is rule (4).
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Solve |5 \ensuremath{-} 2\textit{x}| \ensuremath{<} 9.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Use (2) of the first card with \textit{X} = 5 \ensuremath{-} 2\textit{x} and \textit{r} = 9: \ensuremath{-}9 \ensuremath{<} 5 \ensuremath{-} 2\textit{x} \ensuremath{<} 9.
+\item Subtract 5 from every part: \ensuremath{-}14 \ensuremath{<} \ensuremath{-}2\textit{x} \ensuremath{<} 4.
+\item Divide every part by \ensuremath{-}2. A negative divisor reverses each inequality: 7 \ensuremath{>} \textit{x} \ensuremath{>} \ensuremath{-}2, that is, \ensuremath{-}2 \ensuremath{<} \textit{x} \ensuremath{<} 7.
+\item Check: \textit{x} = 0 gives |5| = 5 \ensuremath{<} 9, but \textit{x} = 7 gives |\ensuremath{-}9| = 9, which is not below 9, so 7 is left out.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve |\textit{x} + 3| \ensuremath{\geq} 6.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Use (3) of the first card: \textit{x} + 3 \ensuremath{\leq} \ensuremath{-}6 or \textit{x} + 3 \ensuremath{\geq} 6.
+\item Your turn: subtract 3 in both pieces.
+\nopagebreak[4]{\small\itshape Answers: see “2.2 Absolute value and inequalities” under Answers at the end.}
+\item Your turn: check one endpoint.
+\nopagebreak[4]{\small\itshape Answers: see “2.2 Absolute value and inequalities” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not write |\textit{x} + \textit{y}| = |\textit{x}| + |\textit{y}|. With \textit{x} = 2.5 and \textit{y} = \ensuremath{-}6 the left side is 3.5 and the right side is 8.5.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} The condition \textit{x} \ensuremath{<} 4 alone is not |\textit{x}| \ensuremath{<} 4: \textit{x} = \ensuremath{-}10 satisfies \textit{x} \ensuremath{<} 4, but |\ensuremath{-}10| = 10. You need \ensuremath{-}4 \ensuremath{<} \textit{x} as well.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule turns |5 \ensuremath{-} 2\textit{x}| \ensuremath{<} 9 into two inequalities, and why may \textit{X} be a whole expression?
+\item What does |\textit{x} \ensuremath{-} 7| mean on the number line?
+\item Which step of the triangle-inequality proof needs the definition by cases?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.2 Absolute value and inequalities” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{2.3 Sums and products}
+
+\Needspace{7\baselineskip}
+Intervals described sets of values; now we pack a long addition or multiplication into one line and learn how to reshape it.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{sum} is a long addition written once, and a \textbf{product} is a long multiplication written once. A \textbf{running index}, a counter that steps through whole numbers, says which term comes next. “Add 2 + 3 + 4” says: let the index run from 2 to 4 and add.\end{plainbox}
+
+\begin{equationcard}{Sum, product and factorial}
+\[ \begin{gathered} \text{(1) Sum:}\quad \sum_{{k}={m}}^{{n}} \, {a}_{{k}}\, =\, {a}_{{m}}\, +\, {a}_{{m}+1}\, +\, …\, +\, {a}_{{n}} \\ \text{(2) Product:}\quad \prod_{{k}={m}}^{{n}} \, {a}_{{k}}\, =\, {a}_{{m}}\, \cdot \, {a}_{{m}+1}\, \cdot \, …\, \cdot \, {a}_{{n}} \\ \text{(3) Factorial:}\quad {n}!\, =\, \prod_{{k}=1}^{{n}} \, {k},\, \text{and}\, 0!\, =\, 1 \end{gathered} \]
+{\small \emph{Read it as: the sum of a sub k for k from m to n, and the product of the same terms; n factorial is 1 times 2 times up to n}\par  Both ends of the index are included, so the sum has \textit{n} \ensuremath{-} \textit{m} + 1 terms. The capital pi for a product is defined here by analogy with the sum. The \textbf{factorial} \textit{n}!, the product of the whole numbers from 1 to \textit{n}, is used in §2.5.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.539,-0.732) rectangle (0.753,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.646,-0.298) {\textit{2}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.753,-0.930) {\textit{total 2}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the term for k = 2, which is 2: total 2.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.539,-0.732) rectangle (0.753,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.646,-0.298) {\textit{2}};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.753,-0.732) rectangle (1.289,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.021,-0.298) {\textit{5}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.289,-0.930) {\textit{total 7}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Add the term for k = 3, which is 5: total 7.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.539,-0.732) rectangle (0.753,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.646,-0.298) {\textit{2}};
+\filldraw[draw=black!40,fill=Paperblue] (0.753,-0.732) rectangle (1.289,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.021,-0.298) {\textit{5}};
+\filldraw[draw=black!40,fill=Paperblue] (1.289,-0.732) rectangle (2.146,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.718,-0.298) {\textit{8}};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.146,-0.732) rectangle (3.325,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.736,-0.298) {\textit{11}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.325,-0.930) {\textit{total 26}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Add the term for k = 5, which is 11: total 26.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!40,fill=Paperblue] (0.539,-0.732) rectangle (0.753,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.646,-0.298) {\textit{2}};
+\filldraw[draw=black!40,fill=Paperblue] (0.753,-0.732) rectangle (1.289,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.021,-0.298) {\textit{5}};
+\filldraw[draw=black!40,fill=Paperblue] (1.289,-0.732) rectangle (2.146,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.718,-0.298) {\textit{8}};
+\filldraw[draw=black!40,fill=Paperblue] (2.146,-0.732) rectangle (3.325,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.736,-0.298) {\textit{11}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.325,-0.732) rectangle (4.825,-0.496);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.075,-0.298) {\textit{14}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.825,-0.930) {\textit{total 40}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ Add the term for k = 6, which is 14: total 40.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A finite sum grows one term at a time.} Each block is one term; the label below the newest block is the running total.\par}
+\end{center}
+
+\Needspace{14\baselineskip}
+Four rules reshape a sum. Each one holds because adding in a different order or grouping gives the same total.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Constant multiple & $\sum_{{k}={m}}^{{n}} $ \textit{c}\textit{a}\textsubscript{\textit{k}} = \textit{c} $\sum_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}} & a number \textit{c} that does not depend on \textit{k} stands in front \\
+(2) Sum of terms & $\sum_{{k}={m}}^{{n}} $ (\textit{a}\textsubscript{\textit{k}} + \textit{b}\textsubscript{\textit{k}}) = $\sum_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}} + $\sum_{{k}={m}}^{{n}} $ \textit{b}\textsubscript{\textit{k}} & a sum of two kinds of term splits into two sums \\
+(3) Split & $\sum_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}} = $\sum_{{k}={m}}^{{j}} $ \textit{a}\textsubscript{\textit{k}} + $\sum_{{k}={j}+1}^{{n}} $ \textit{a}\textsubscript{\textit{k}} & cutting the range at \textit{j}, where \textit{m} \ensuremath{\leq} \textit{j} \ensuremath{<} \textit{n} \\
+(4) Shift & $\sum_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}} = $\sum_{{k}={m}+{r}}^{{n}+{r}} $ \textit{a}\textsubscript{\textit{k}\ensuremath{-}\textit{r}} & moving the start of the index by \textit{r} without changing the total \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): the shift rule}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Write out the left side: \textit{a}\textsubscript{\textit{m}} + \textit{a}\textsubscript{\textit{m}+1} + … + \textit{a}\textsubscript{\textit{n}}.
+\item On the right, the index \textit{k} runs from \textit{m} + \textit{r} to \textit{n} + \textit{r}, and the term is \textit{a}\textsubscript{\textit{k}\ensuremath{-}\textit{r}}. The first term is \textit{a}\textsubscript{\textit{m}} and the last is \textit{a}\textsubscript{\textit{n}}.
+\item The two sides list the same terms in the same order, so they are equal.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Compute $\sum_{{k}=2}^{6} $ (3\textit{k} \ensuremath{-} 4).
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Use (2) to split the sum: $\sum_{{k}=2}^{6} $ 3\textit{k} + $\sum_{{k}=2}^{6} $ (\ensuremath{-}4).
+\item Use (1) on the first sum: 3 $\sum_{{k}=2}^{6} $ \textit{k}. The second sum has 5 terms (6 \ensuremath{-} 2 + 1), each \ensuremath{-}4, so it is \ensuremath{-}20.
+\item Add the integers from 2 to 6: 2 + 3 + 4 + 5 + 6 = 20.
+\item Put the pieces together: 3 \ensuremath{\cdot} 20 \ensuremath{-} 20 = 40.
+\item Check: list the terms 2, 5, 8, 11, 14. Their sum is 40.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute $\prod_{{k}=1}^{4} $ (\textit{k} + 1).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write the four factors, one for each \textit{k} from 1 to 4: (1 + 1)(2 + 1)(3 + 1)(4 + 1) = 2 \ensuremath{\cdot} 3 \ensuremath{\cdot} 4 \ensuremath{\cdot} 5.
+\item Your turn: multiply.
+\nopagebreak[4]{\small\itshape Answers: see “2.3 Sums and products” under Answers at the end.}
+\item Your turn: compare with the factorial 5! from the card.
+\nopagebreak[4]{\small\itshape Answers: see “2.3 Sums and products” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Memory hook:} \ensuremath{\textstyle\sum} adds and \ensuremath{\textstyle\prod} multiplies. The numbers under and over the sign are the first and last index, both included.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} $\sum_{{k}=1}^{4} $ 7 is 7 + 7 + 7 + 7 = 28, not 7: the term does not depend on \textit{k}, but there are still four terms.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Trap:} A sum of products is not a product of sums. With \textit{a}\textsubscript{1} = \textit{b}\textsubscript{1} = 1 and \textit{a}\textsubscript{2} = \textit{b}\textsubscript{2} = 2, $\sum_{{k}=1}^{2} $ \textit{a}\textsubscript{\textit{k}}\textit{b}\textsubscript{\textit{k}} = 1 + 4 = 5, but (1 + 2)(1 + 2) = 9.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule moves the 3 in front of the sum in $\sum_{{k}=2}^{6} $ 3\textit{k}, and why is that allowed?
+\item Expand $\sum_{{j}=0}^{2} $ (\textit{j} + 5).
+\item How many terms has $\sum_{{k}=4}^{9} $ \textit{a}\textsubscript{\textit{k}}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.3 Sums and products” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{2.4 Mathematical induction}
+
+\Needspace{7\baselineskip}
+Sums can be written for any length \textit{n}; induction is how we prove a formula for every \textit{n} at once.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Induction} is a proof method for a claim about every counting number from some starting value. It needs two checks. The claim must hold at the starting value, and whenever it holds for one number it must also hold for the next. Think of toppling dominoes: the first one has to go, and each one has to reach its neighbour.\end{plainbox}
+
+\begin{equationcard}{Principle of induction}
+\[ \begin{gathered} \text{(1) Base case:}\quad {P}({n}_{0})\, \text{is}\, \text{true} \\ \text{(2) Step:}\quad {P}({k})\, \Rightarrow \, {P}({k}\, +\, 1)\, \text{for}\, \text{every}\, {k}\, \geq \, {n}_{0} \end{gathered} \]
+{\small \emph{Read it as: check the first case; then show that if case k holds, case k plus 1 holds}\par  Here \textit{P}(\textit{n}) is a statement about the whole number \textit{n}, and \textit{n}\textsubscript{0} is the first value, often 1. In the step you assume \textit{P}(\textit{k}), the \textbf{induction hypothesis}, and prove \textit{P}(\textit{k} + 1). Together the two parts give \textit{P}(\textit{n}) for every whole number \textit{n} \ensuremath{\geq} \textit{n}\textsubscript{0}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.882,-1.582) rectangle (1.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.032,-1.780) {\textit{1}};
+\filldraw[draw=black!40,fill=Paperblue] (1.632,-1.582) rectangle (1.932,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.782,-1.780) {\textit{2}};
+\filldraw[draw=black!40,fill=Paperblue] (2.382,-1.582) rectangle (2.682,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.532,-1.780) {\textit{3}};
+\filldraw[draw=black!40,fill=Paperblue] (3.132,-1.582) rectangle (3.432,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.282,-1.780) {\textit{k}};
+\filldraw[draw=black!40,fill=Paperblue] (3.882,-1.582) rectangle (4.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-1.780) {\textit{k + 1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.532,-1.182) {\textit{…}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Base case: domino 1 falls.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.882,-1.582) rectangle (1.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.032,-1.780) {\textit{1}};
+\filldraw[draw=black!40,fill=Paperblue] (1.632,-1.582) rectangle (1.932,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.782,-1.780) {\textit{2}};
+\filldraw[draw=black!40,fill=Paperblue] (2.382,-1.582) rectangle (2.682,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.532,-1.780) {\textit{3}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.132,-1.582) rectangle (3.432,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.282,-1.780) {\textit{k}};
+\filldraw[draw=black!40,fill=Paperblue] (3.882,-1.582) rectangle (4.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-1.780) {\textit{k + 1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.532,-1.182) {\textit{…}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Assume the step has reached domino k: it has fallen.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.882,-1.582) rectangle (1.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.032,-1.780) {\textit{1}};
+\filldraw[draw=black!40,fill=Paperblue] (1.632,-1.582) rectangle (1.932,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.782,-1.780) {\textit{2}};
+\filldraw[draw=black!40,fill=Paperblue] (2.382,-1.582) rectangle (2.682,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.532,-1.780) {\textit{3}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.132,-1.582) rectangle (3.432,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.282,-1.780) {\textit{k}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.882,-1.582) rectangle (4.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-1.780) {\textit{k + 1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.532,-1.182) {\textit{…}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.482,-1.182) -- (3.832,-1.182);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Step: the fall of domino k tips domino k + 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.882,-1.582) rectangle (1.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.032,-1.780) {\textit{1}};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.632,-1.582) rectangle (1.932,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.782,-1.780) {\textit{2}};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.382,-1.582) rectangle (2.682,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.532,-1.780) {\textit{3}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.132,-1.582) rectangle (3.432,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.282,-1.780) {\textit{k}};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.882,-1.582) rectangle (4.182,-0.782);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-1.780) {\textit{k + 1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.532,-1.182) {\textit{…}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.232,-1.182) -- (1.582,-1.182);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.982,-1.182) -- (2.332,-1.182);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.732,-1.182) -- (3.082,-1.182);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.482,-1.182) -- (3.832,-1.182);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Base case and step together: every domino falls.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Induction links neighbouring cases.} Both parts are needed: the first fall, and the link from each domino to the next.\par}
+\end{center}
+
+\Needspace{13\baselineskip}
+The step must work for an arbitrary \textit{k}, meaning any \textit{k} \ensuremath{\geq} \textit{n}\textsubscript{0} you might pick, not one chosen value. Below, the two parts are used on a sum.
+
+\begin{workedbox}{Worked example}
+Prove that 1 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} 3 + … + \textit{n}(\textit{n} + 1) = {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)({n}\, +\, 2)}{3}}} for every \textit{n} \ensuremath{\geq} 1.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Base case, \textit{n} = 1: the left side is 1 \ensuremath{\cdot} 2 = 2, and the right side is {\small\ensuremath{\dfrac{1\, \cdot \, 2\, \cdot \, 3}{3}}} = 2. They agree.
+\item Induction hypothesis: assume the sum up to \textit{k} equals {\small\ensuremath{\dfrac{{k}({k}\, +\, 1)({k}\, +\, 2)}{3}}}.
+\item Add the next term, (\textit{k} + 1)(\textit{k} + 2), to both sides: the left side is now the sum up to \textit{k} + 1.
+\item Factor out (\textit{k} + 1)(\textit{k} + 2) on the right: {\small\ensuremath{\dfrac{{k}({k}\, +\, 1)({k}\, +\, 2)}{3}}} + (\textit{k} + 1)(\textit{k} + 2) = (\textit{k} + 1)(\textit{k} + 2) ({\small\ensuremath{\dfrac{{k}}{3}}} + 1).
+\item Combine {\small\ensuremath{\dfrac{{k}}{3}}} + 1 = {\small\ensuremath{\dfrac{{k}\, +\, 3}{3}}}. The right side is {\small\ensuremath{\dfrac{({k}\, +\, 1)({k}\, +\, 2)({k}\, +\, 3)}{3}}}, which is the formula with \textit{n} = \textit{k} + 1.
+\item By induction the formula holds for every \textit{n} \ensuremath{\geq} 1. Check: for \textit{n} = 3 the sum is 2 + 6 + 12 = 20 and {\small\ensuremath{\dfrac{3\, \cdot \, 4\, \cdot \, 5}{3}}} = 20.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Prove that 1 + 2 + 4 + … + 2\textsuperscript{\textit{n}\ensuremath{-}1} = 2\textsuperscript{\textit{n}} \ensuremath{-} 1 for every \textit{n} \ensuremath{\geq} 1.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Base case, \textit{n} = 1: the left side is 1, and the right side is 2 \ensuremath{-} 1 = 1. They agree.
+\item Induction hypothesis: assume the sum up to the term 2\textsuperscript{\textit{k}\ensuremath{-}1} equals 2\textsuperscript{\textit{k}} \ensuremath{-} 1. Add the next term, 2\textsuperscript{\textit{k}}.
+\item Your turn: simplify (2\textsuperscript{\textit{k}} \ensuremath{-} 1) + 2\textsuperscript{\textit{k}}.
+\nopagebreak[4]{\small\itshape Answers: see “2.4 Mathematical induction” under Answers at the end.}
+\item Your turn: say why this finishes the proof.
+\nopagebreak[4]{\small\itshape Answers: see “2.4 Mathematical induction” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{notebox}\textbf{Why it works (optional): why the dominoes always fall}
+Suppose \textit{P}(\textit{n}) failed for some \textit{n} \ensuremath{\geq} \textit{n}\textsubscript{0}, and take the smallest such \textit{n}. It is not \textit{n}\textsubscript{0}, because the base case holds. So \textit{P}(\textit{n} \ensuremath{-} 1) is true, and the step then gives \textit{P}(\textit{n}), a contradiction. Hence no \textit{n} fails.
+\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not start from the conclusion. In the step you may use \textit{P}(\textit{k}), never \textit{P}(\textit{k} + 1). Testing \textit{n} = 1, 2, 3 is also not a proof.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Near miss:} Let \textit{P}(\textit{n}) say that \textit{n}² + 5\textit{n} + 6 is odd. The step works: going from \textit{k} to \textit{k} + 1 changes \textit{n}² + 5\textit{n} + 6 by 2\textit{k} + 6, an even number, so an odd value stays odd. But \textit{P}(1) is false, because 12 is even, so the claim fails for every \textit{n}. A true step does not replace the base case.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which two parts must every induction proof contain, and why is each needed?
+\item In the step, what do you assume and what do you prove?
+\item In the near miss, which part fails and which holds?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.4 Mathematical induction” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{2.5 Binomial coefficients and the binomial theorem}
+
+\Needspace{7\baselineskip}
+Induction and sums now prove a pattern for every power: the expansion of (\textit{a} + \textit{b})\textsuperscript{\textit{n}}.
+
+\Needspace{15\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{binomial} is a sum of two terms, such as a + b. Its expansion gives each term a \textbf{binomial coefficient}, a count of ways to choose items from a group. Pascal’s triangle lists these numbers: each inner entry adds the two above it. For example, the row 1, 2, 1 gives a² + 2ab + b².\end{plainbox}
+
+\begin{equationcard}{Binomial coefficient}
+\[ \begin{gathered} \text{(1) Definition:}\quad \mathrm{C}({n},\, {k})\, =\, \dfrac{{n}!}{{k}!({n}\, -\, {k})!} \\ \text{(2) Symmetry:}\quad \mathrm{C}({n},\, {k})\, =\, \mathrm{C}({n},\, {n}\, -\, {k}) \\ \text{(3) Pascal’s identity:}\quad \mathrm{C}({n},\, {k}\, -\, 1)\, +\, \mathrm{C}({n},\, {k})\, =\, \mathrm{C}({n}\, +\, 1,\, {k}) \end{gathered} \]
+{\small \emph{Read it as: n choose k is n factorial over k factorial times n minus k factorial; choosing k to take is the same as choosing n minus k to leave; two neighbours in a row add to the entry below them}\par  Here 0 \ensuremath{\leq} \textit{k} \ensuremath{\leq} \textit{n}, and for Pascal’s identity 1 \ensuremath{\leq} \textit{k} \ensuremath{\leq} \textit{n}. C(\textit{n}, \textit{k}) is the number of ways to choose \textit{k} items from \textit{n} when order does not matter, also read “\textit{n} choose \textit{k}”. For instance, for a committee of 4 from 9 people, cancel the factor 5! in {\small\ensuremath{\dfrac{9!}{4!\, 5!}}} to get C(9, 4) = {\small\ensuremath{\dfrac{9\, \cdot \, 8\, \cdot \, 7\, \cdot \, 6}{4\, \cdot \, 3\, \cdot \, 2\, \cdot \, 1}}} = 126.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-0.769) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-1.276) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-1.782) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-1.782) {\textit{2}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-1.782) {\textit{1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Rows 0 to 2: each end is 1 and the middle of row 2 is 1 + 1 = 2.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-0.769) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-1.782) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-1.782) {\textit{2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-1.782) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.288) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-2.288) {\textit{3}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-2.288) {\textit{3}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.526,-2.288) {\textit{1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Row 3 is 1, 3, 3, 1: each middle entry adds the two entries above it.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-0.769) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-1.782) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-1.782) {\textit{2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-1.782) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.288) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-2.288) {\textit{3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-2.288) {\textit{3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.526,-2.288) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-2.794) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-2.794) {\textit{4}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-2.794) {\textit{6}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-2.794) {\textit{4}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.807,-2.794) {\textit{1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Row 4 is 1, 4, 6, 4, 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-0.769) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-1.276) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-1.782) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-1.782) {\textit{2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-1.782) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.288) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-2.288) {\textit{3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-2.288) {\textit{3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.526,-2.288) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-2.794) {\textit{1}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.119,-2.794) {\textit{4}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-2.794) {\textit{6}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-2.794) {\textit{4}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.807,-2.794) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.276,-3.301) {\textit{1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-3.301) {\textit{5}};
+\node[text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.401,-3.301) {\textit{10}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.963,-3.301) {\textit{10}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.526,-3.301) {\textit{5}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.088,-3.301) {\textit{1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Row 5: the first 10 is 4 + 6, the two entries above it (shown in colour).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Pascal’s triangle adds neighbours.} In the last step, find the two numbers that feed the first 10.\par}
+\end{center}
+
+\begin{equationcard}{Binomial theorem}
+\[ \begin{gathered} ({a}\, +\, {b})^{{n}}\, =\, \sum_{{k}=0}^{{n}} \, \mathrm{C}({n},\, {k})\, {a}^{{n}-{k}}\, {b}^{{k}} \end{gathered} \]
+{\small \emph{Read it as: a plus b to the n is the sum, for k from 0 to n, of n choose k times a to the n minus k times b to the k}\par  It holds for real \textit{a} and \textit{b} and every whole number \textit{n} \ensuremath{\geq} 1. It has \textit{n} + 1 terms, and in every term the exponents of \textit{a} and \textit{b} add up to \textit{n}. The coefficients are row \textit{n} of Pascal’s triangle. Setting \textit{a} = \textit{b} = 1 shows the coefficients in row \textit{n} add up to 2\textsuperscript{\textit{n}}.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): Pascal’s identity}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write both terms with factorials: {\small\ensuremath{\dfrac{{n}!}{({k}\, -\, 1)!({n}\, -\, {k}\, +\, 1)!}}} + {\small\ensuremath{\dfrac{{n}!}{{k}!({n}\, -\, {k})!}}}.
+\item Use the common bottom \textit{k}!(\textit{n} \ensuremath{-} \textit{k} + 1)!. The first top becomes \textit{n}! \ensuremath{\cdot} \textit{k} and the second \textit{n}!(\textit{n} \ensuremath{-} \textit{k} + 1).
+\item Add the tops: \textit{n}!(\textit{k} + \textit{n} \ensuremath{-} \textit{k} + 1) = \textit{n}!(\textit{n} + 1) = (\textit{n} + 1)!.
+\item So the sum is {\small\ensuremath{\dfrac{({n}\, +\, 1)!}{{k}!({n}\, +\, 1\, -\, {k})!}}} = C(\textit{n} + 1, \textit{k}).
+\end{enumerate}
+\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional): the binomial theorem, by induction on n}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Base case \textit{n} = 1: C(1, 0)\textit{a} + C(1, 1)\textit{b} = \textit{a} + \textit{b}.
+\item Assume the formula for \textit{n} = \textit{k}. Multiply both sides by (\textit{a} + \textit{b}). The left side becomes (\textit{a} + \textit{b})\textsuperscript{\textit{k}+1}; distributing on the right gives $\sum_{{j}=0}^{{k}} $ C(\textit{k}, \textit{j}) \textit{a}\textsuperscript{\textit{k}+1\ensuremath{-}\textit{j}} \textit{b}\textsuperscript{\textit{j}} + $\sum_{{j}=0}^{{k}} $ C(\textit{k}, \textit{j}) \textit{a}\textsuperscript{\textit{k}\ensuremath{-}\textit{j}} \textit{b}\textsuperscript{\textit{j}+1}.
+\item In the second sum put \textit{i} = \textit{j} + 1 (the shift rule): $\sum_{{i}=1}^{{k}+1} $ C(\textit{k}, \textit{i} \ensuremath{-} 1) \textit{a}\textsuperscript{\textit{k}+1\ensuremath{-}\textit{i}} \textit{b}\textsuperscript{\textit{i}}.
+\item For 1 \ensuremath{\leq} \textit{i} \ensuremath{\leq} \textit{k} the two sums have the same power \textit{a}\textsuperscript{\textit{k}+1\ensuremath{-}\textit{i}}\textit{b}\textsuperscript{\textit{i}}. Pascal’s identity adds their coefficients to C(\textit{k} + 1, \textit{i}).
+\item The lone terms are \textit{a}\textsuperscript{\textit{k}+1} = C(\textit{k} + 1, 0)\textit{a}\textsuperscript{\textit{k}+1} and \textit{b}\textsuperscript{\textit{k}+1} = C(\textit{k} + 1, \textit{k} + 1)\textit{b}\textsuperscript{\textit{k}+1}. Together this is the formula for \textit{n} = \textit{k} + 1.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Expand (3\textit{x} \ensuremath{-} 1)\textsuperscript{4}.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Take \textit{a} = 3\textit{x}, \textit{b} = \ensuremath{-}1 and \textit{n} = 4. By the theorem the coefficients are C(4, 0), …, C(4, 4), which is row 4 of the triangle: 1, 4, 6, 4, 1.
+\item Write the five terms, \textit{a} falling from 4 to 0 and \textit{b} rising: (3\textit{x})\textsuperscript{4}, 4(3\textit{x})\textsuperscript{3}(\ensuremath{-}1), 6(3\textit{x})²(\ensuremath{-}1)², 4(3\textit{x})(\ensuremath{-}1)\textsuperscript{3}, (\ensuremath{-}1)\textsuperscript{4}.
+\item Evaluate each power: 81\textit{x}\textsuperscript{4}, \ensuremath{-}108\textit{x}\textsuperscript{3}, 54\textit{x}², \ensuremath{-}12\textit{x}, 1.
+\item Add them: 81\textit{x}\textsuperscript{4} \ensuremath{-} 108\textit{x}\textsuperscript{3} + 54\textit{x}² \ensuremath{-} 12\textit{x} + 1.
+\item Check: at \textit{x} = 1 the left side is 2\textsuperscript{4} = 16 and the right side is 81 \ensuremath{-} 108 + 54 \ensuremath{-} 12 + 1 = 16.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the coefficient of \textit{x}\textsuperscript{3} in (2\textit{x} + 5)\textsuperscript{6}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The general term is C(6, \textit{k})(2\textit{x})\textsuperscript{6\ensuremath{-}\textit{k}} 5\textsuperscript{\textit{k}}. It contains \textit{x}\textsuperscript{3} when 6 \ensuremath{-} \textit{k} = 3, so \textit{k} = 3.
+\item Your turn: write the term for \textit{k} = 3 and multiply the numbers.
+\nopagebreak[4]{\small\itshape Answers: see “2.5 Binomial coefficients and the binomial theorem” under Answers at the end.}
+\item Your turn: state the coefficient.
+\nopagebreak[4]{\small\itshape Answers: see “2.5 Binomial coefficients and the binomial theorem” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The exponent of \textit{a} falls as the exponent of \textit{b} rises. Check that the two exponents in each term add up to \textit{n}.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} The sign belongs to \textit{b}. In (1 \ensuremath{-} 2\textit{x})\textsuperscript{3} the signs alternate: 1 \ensuremath{-} 6\textit{x} + 12\textit{x}² \ensuremath{-} 8\textit{x}\textsuperscript{3}. Dropping them gives 1 + 6\textit{x} + 12\textit{x}² + 8\textit{x}\textsuperscript{3}, which is (1 + 2\textit{x})\textsuperscript{3}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which identity builds each inner entry of Pascal’s triangle, and why does it hold?
+\item What is the coefficient of \textit{a}\textsuperscript{4}\textit{b}² in (\textit{a} + \textit{b})\textsuperscript{6}?
+\item How many terms does (\textit{a} + \textit{b})\textsuperscript{\textit{n}} have?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.5 Binomial coefficients and the binomial theorem” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{2.6 Strong induction and Bernoulli’s inequality}
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Ordinary induction leans on the one case before. \textbf{Strong induction}, induction that may use every earlier case, helps when a case rests on several smaller ones. \textbf{Bernoulli’s inequality}, a lower bound for a power, says compounding growth stays above a straight-line estimate. For example, 1.1 multiplied by itself three times is at least 1.3.\end{plainbox}
+
+\begin{equationcard}{Strong induction}
+\[ \begin{gathered} \text{(1) Base cases:}\quad {P}({n}_{0}),\, …,\, {P}({n}_{0}\, +\, {s}\, -\, 1)\, \text{are}\, \text{true} \\ \text{(2) Step:}\quad {P}({n}_{0}),\, …,\, {P}({k})\, \text{all}\, \text{true}\, \Rightarrow \, {P}({k}\, +\, 1) \end{gathered} \]
+{\small \emph{Read it as: check the first s cases; then show that if every case up to k holds, case k plus 1 holds}\par  The number \textit{s} of base cases is how far back the step reaches. The \textbf{induction hypothesis} now lists all the earlier cases, and you may use any of them.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.594,-1.512) -- (5.724,-1.512);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.814,-1.692) {\textit{n}};
+\draw[black!80] (0.972,-1.440) -- (0.972,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.972,-1.710) {12};
+\fill[FAUblue] (0.972,-1.512) circle (0.063);
+\draw[black!80] (1.512,-1.440) -- (1.512,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.512,-1.710) {13};
+\fill[FAUblue] (1.512,-1.512) circle (0.063);
+\draw[black!80] (2.052,-1.440) -- (2.052,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.052,-1.710) {14};
+\fill[FAUblue] (2.052,-1.512) circle (0.063);
+\draw[black!80] (2.592,-1.440) -- (2.592,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-1.710) {15};
+\fill[FAUblue] (2.592,-1.512) circle (0.063);
+\draw[black!80] (3.132,-1.440) -- (3.132,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-1.710) {16};
+\draw[draw=black!70,fill=white] (3.132,-1.512) circle (0.076);
+\draw[black!80] (3.672,-1.440) -- (3.672,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.672,-1.710) {17};
+\draw[draw=black!70,fill=white] (3.672,-1.512) circle (0.076);
+\draw[black!80] (4.212,-1.440) -- (4.212,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.212,-1.710) {18};
+\draw[draw=black!70,fill=white] (4.212,-1.512) circle (0.076);
+\draw[black!80] (4.752,-1.440) -- (4.752,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.752,-1.710) {19};
+\draw[draw=black!70,fill=white] (4.752,-1.512) circle (0.076);
+\draw[black!80] (5.292,-1.440) -- (5.292,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.292,-1.710) {20};
+\draw[draw=black!70,fill=white] (5.292,-1.512) circle (0.076);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The four base cases 12, 13, 14 and 15 are settled.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.594,-1.512) -- (5.724,-1.512);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.814,-1.692) {\textit{n}};
+\draw[black!80] (0.972,-1.440) -- (0.972,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.972,-1.710) {12};
+\fill[FAUblue] (0.972,-1.512) circle (0.063);
+\draw[black!80] (1.512,-1.440) -- (1.512,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.512,-1.710) {13};
+\fill[FAUblue] (1.512,-1.512) circle (0.063);
+\draw[black!80] (2.052,-1.440) -- (2.052,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.052,-1.710) {14};
+\fill[FAUblue] (2.052,-1.512) circle (0.063);
+\draw[black!80] (2.592,-1.440) -- (2.592,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-1.710) {15};
+\fill[FAUblue] (2.592,-1.512) circle (0.063);
+\draw[black!80] (3.132,-1.440) -- (3.132,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-1.710) {16};
+\fill[FAUblue] (3.132,-1.512) circle (0.063);
+\draw[black!80] (3.672,-1.440) -- (3.672,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.672,-1.710) {17};
+\draw[draw=black!70,fill=white] (3.672,-1.512) circle (0.076);
+\draw[black!80] (4.212,-1.440) -- (4.212,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.212,-1.710) {18};
+\draw[draw=black!70,fill=white] (4.212,-1.512) circle (0.076);
+\draw[black!80] (4.752,-1.440) -- (4.752,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.752,-1.710) {19};
+\draw[draw=black!70,fill=white] (4.752,-1.512) circle (0.076);
+\draw[black!80] (5.292,-1.440) -- (5.292,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.292,-1.710) {20};
+\draw[draw=black!70,fill=white] (5.292,-1.512) circle (0.076);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.026,-1.242) -- (3.078,-1.242);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ 16 is 12 plus one 4-cent stamp, so 16 is settled.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.594,-1.512) -- (5.724,-1.512);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.814,-1.692) {\textit{n}};
+\draw[black!80] (0.972,-1.440) -- (0.972,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.972,-1.710) {12};
+\fill[FAUblue] (0.972,-1.512) circle (0.063);
+\draw[black!80] (1.512,-1.440) -- (1.512,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.512,-1.710) {13};
+\fill[FAUblue] (1.512,-1.512) circle (0.063);
+\draw[black!80] (2.052,-1.440) -- (2.052,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.052,-1.710) {14};
+\fill[FAUblue] (2.052,-1.512) circle (0.063);
+\draw[black!80] (2.592,-1.440) -- (2.592,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-1.710) {15};
+\fill[FAUblue] (2.592,-1.512) circle (0.063);
+\draw[black!80] (3.132,-1.440) -- (3.132,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-1.710) {16};
+\fill[FAUblue] (3.132,-1.512) circle (0.063);
+\draw[black!80] (3.672,-1.440) -- (3.672,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.672,-1.710) {17};
+\fill[FAUblue] (3.672,-1.512) circle (0.063);
+\draw[black!80] (4.212,-1.440) -- (4.212,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.212,-1.710) {18};
+\draw[draw=black!70,fill=white] (4.212,-1.512) circle (0.076);
+\draw[black!80] (4.752,-1.440) -- (4.752,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.752,-1.710) {19};
+\draw[draw=black!70,fill=white] (4.752,-1.512) circle (0.076);
+\draw[black!80] (5.292,-1.440) -- (5.292,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.292,-1.710) {20};
+\draw[draw=black!70,fill=white] (5.292,-1.512) circle (0.076);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.026,-1.242) -- (3.078,-1.242);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.566,-1.026) -- (3.618,-1.026);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ 17 is 13 plus one 4-cent stamp, so 17 is settled.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.594,-1.512) -- (5.724,-1.512);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.814,-1.692) {\textit{n}};
+\draw[black!80] (0.972,-1.440) -- (0.972,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.972,-1.710) {12};
+\fill[FAUblue] (0.972,-1.512) circle (0.063);
+\draw[black!80] (1.512,-1.440) -- (1.512,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.512,-1.710) {13};
+\fill[FAUblue] (1.512,-1.512) circle (0.063);
+\draw[black!80] (2.052,-1.440) -- (2.052,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.052,-1.710) {14};
+\fill[FAUblue] (2.052,-1.512) circle (0.063);
+\draw[black!80] (2.592,-1.440) -- (2.592,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-1.710) {15};
+\fill[FAUblue] (2.592,-1.512) circle (0.063);
+\draw[black!80] (3.132,-1.440) -- (3.132,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-1.710) {16};
+\fill[FAUblue] (3.132,-1.512) circle (0.063);
+\draw[black!80] (3.672,-1.440) -- (3.672,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.672,-1.710) {17};
+\fill[FAUblue] (3.672,-1.512) circle (0.063);
+\draw[black!80] (4.212,-1.440) -- (4.212,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.212,-1.710) {18};
+\fill[FAUblue] (4.212,-1.512) circle (0.063);
+\draw[black!80] (4.752,-1.440) -- (4.752,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.752,-1.710) {19};
+\draw[draw=black!70,fill=white] (4.752,-1.512) circle (0.076);
+\draw[black!80] (5.292,-1.440) -- (5.292,-1.584);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.292,-1.710) {20};
+\draw[draw=black!70,fill=white] (5.292,-1.512) circle (0.076);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.026,-1.242) -- (3.078,-1.242);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.566,-1.026) -- (3.618,-1.026);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.106,-0.810) -- (4.158,-0.810);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Each new case reaches back four steps: 18 comes from 14.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A strong induction step reaches back several cases.} Follow each arrow from the earlier case that the new case rests on.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Show that every whole number \textit{n} \ensuremath{\geq} 12 can be written as 4\textit{a} + 5\textit{b} with whole numbers \textit{a}, \textit{b} \ensuremath{\geq} 0.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Let \textit{P}(\textit{n}) say \textit{n} = 4\textit{a} + 5\textit{b} for some whole numbers \textit{a} and \textit{b}.
+\item Base cases, four of them because the step below reaches back four: 12 = 4 \ensuremath{\cdot} 3, 13 = 4 \ensuremath{\cdot} 2 + 5, 14 = 4 + 5 \ensuremath{\cdot} 2, 15 = 5 \ensuremath{\cdot} 3.
+\item Induction hypothesis: let \textit{k} \ensuremath{\geq} 15 and assume \textit{P}(\textit{m}) for every \textit{m} with 12 \ensuremath{\leq} \textit{m} \ensuremath{\leq} \textit{k}.
+\item Since \textit{k} + 1 \ensuremath{\geq} 16, the number \textit{k} \ensuremath{-} 3 is at least 12 and at most \textit{k}, so \textit{P}(\textit{k} \ensuremath{-} 3) holds: \textit{k} \ensuremath{-} 3 = 4\textit{a} + 5\textit{b}.
+\item Add 4: \textit{k} + 1 = 4(\textit{a} + 1) + 5\textit{b}, which proves \textit{P}(\textit{k} + 1).
+\item Check: 17 = 13 + 4 = (4 \ensuremath{\cdot} 2 + 5) + 4 = 4 \ensuremath{\cdot} 3 + 5.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Show that every whole number \textit{n} \ensuremath{\geq} 12 can be written as 3\textit{a} + 7\textit{b} with whole numbers \textit{a}, \textit{b} \ensuremath{\geq} 0.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Let \textit{P}(\textit{n}) say \textit{n} = 3\textit{a} + 7\textit{b}. The step will use \textit{P}(\textit{k} \ensuremath{-} 2), reaching back three cases, so there are three base cases.
+\item Your turn: write the base cases for 12, 13 and 14.
+\nopagebreak[4]{\small\itshape Answers: see “2.6 Strong induction and Bernoulli’s inequality” under Answers at the end.}
+\item Your turn: for \textit{k} \ensuremath{\geq} 14, write \textit{k} + 1 using \textit{P}(\textit{k} \ensuremath{-} 2).
+\nopagebreak[4]{\small\itshape Answers: see “2.6 Strong induction and Bernoulli’s inequality” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{equationcard}{Bernoulli’s inequality}
+\[ \begin{gathered} (1\, +\, {x})^{{n}}\, \geq \, 1\, +\, {n}{x} \end{gathered} \]
+{\small \emph{Read it as: one plus x to the n is at least one plus n times x}\par  For \textit{x} \ensuremath{>} \ensuremath{-}1 and every whole number \textit{n} \ensuremath{\geq} 1. If \textit{x} \ensuremath{>} 0 and \textit{n} \ensuremath{\geq} 2 the inequality is strict: start at \textit{n} = 2, where 1 + 2\textit{x} + \textit{x}² \ensuremath{>} 1 + 2\textit{x}, and the dropped term \textit{k}\textit{x}² stays positive. The inequality may fail for \textit{x} \ensuremath{<} \ensuremath{-}1; see the near miss.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example}
+Prove Bernoulli’s inequality for \textit{x} \ensuremath{>} \ensuremath{-}1 by induction on \textit{n}.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Base case, \textit{n} = 1: (1 + \textit{x})\textsuperscript{1} = 1 + 1 \ensuremath{\cdot} \textit{x}. The two sides are equal, so “\ensuremath{\geq}” holds.
+\item Induction hypothesis: assume (1 + \textit{x})\textsuperscript{\textit{k}} \ensuremath{\geq} 1 + \textit{k}\textit{x}.
+\item Since \textit{x} \ensuremath{>} \ensuremath{-}1, the number 1 + \textit{x} is positive, so multiplying both sides by 1 + \textit{x} keeps the direction: (1 + \textit{x})\textsuperscript{\textit{k}+1} \ensuremath{\geq} (1 + \textit{k}\textit{x})(1 + \textit{x}).
+\item Expand the right side: (1 + \textit{k}\textit{x})(1 + \textit{x}) = 1 + (\textit{k} + 1)\textit{x} + \textit{k}\textit{x}².
+\item Since \textit{k}\textit{x}² \ensuremath{\geq} 0, the right side is at least 1 + (\textit{k} + 1)\textit{x}, so (1 + \textit{x})\textsuperscript{\textit{k}+1} \ensuremath{\geq} 1 + (\textit{k} + 1)\textit{x}.
+\item Check: at \textit{x} = \ensuremath{-}0.5 and \textit{n} = 2 the left side is 0.25 and the bound is 1 \ensuremath{-} 1 = 0, and 0.25 \ensuremath{\geq} 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example}
+Use Bernoulli to bound (1.04)\textsuperscript{10} from below.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Write 1.04 = 1 + 0.04, so \textit{x} = 0.04 and \textit{n} = 10, and \textit{x} \ensuremath{>} \ensuremath{-}1.
+\item The inequality gives (1.04)\textsuperscript{10} \ensuremath{\geq} 1 + 10 \ensuremath{\cdot} 0.04 = 1.4.
+\item Check: a calculator gives (1.04)\textsuperscript{10} \ensuremath{\approx} 1.4802, which is above 1.4.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Count the base cases from how far back the step reaches. If the step uses \textit{P}(\textit{k} \ensuremath{-} 3) but you check only \textit{n} = 12, the step cannot start: 13 would need \textit{P}(9), which lies outside the claim.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Near miss:} The condition \textit{x} \ensuremath{>} \ensuremath{-}1 matters. For \textit{x} = \ensuremath{-}4 and \textit{n} = 3, (1 + \textit{x})\textsuperscript{3} = \ensuremath{-}27, but 1 + \textit{n}\textit{x} = \ensuremath{-}11, and \ensuremath{-}27 \ensuremath{\geq} \ensuremath{-}11 is false. The step fails because 1 + \textit{x} = \ensuremath{-}3 is negative, which reverses the inequality when you multiply.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which extra information can strong induction use, and when do you need it?
+\item Why does the Bernoulli step need 1 + \textit{x} \ensuremath{>} 0?
+\item How many base cases does a step that uses \textit{P}(\textit{k} \ensuremath{-} 1) and \textit{P}(\textit{k}) need?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “2.6 Strong induction and Bernoulli’s inequality” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{31\baselineskip}
+\section{Formula map}
+
+\Needspace{28\baselineskip}
+Close the page and rebuild this table from memory before you check it. These are pure numbers, so no unit appears.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Number sets & \ensuremath{\mathbb{N}} \ensuremath{\subseteq} \ensuremath{\mathbb{Z}} \ensuremath{\subseteq} \ensuremath{\mathbb{Q}} \ensuremath{\subseteq} \ensuremath{\mathbb{R}} & classifying a number; an irrational number is real but not rational \\
+Contradiction & assume the opposite, reach something impossible & showing that a number is irrational \\
+Close to, far from & |\textit{X}| \ensuremath{<} \textit{r} \ensuremath{\Leftrightarrow} \ensuremath{-}\textit{r} \ensuremath{<} \textit{X} \ensuremath{<} \textit{r}; |\textit{X}| \ensuremath{>} \textit{r} \ensuremath{\Leftrightarrow} \textit{X} \ensuremath{<} \ensuremath{-}\textit{r} or \textit{X} \ensuremath{>} \textit{r} & solving an absolute-value inequality; flip the signs when you divide by a negative \\
+Triangle inequality & |\textit{x} + \textit{y}| \ensuremath{\leq} |\textit{x}| + |\textit{y}| & bounding a sum of distances \\
+Sum, product, factorial & $\sum_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}}, $\prod_{{k}={m}}^{{n}} $ \textit{a}\textsubscript{\textit{k}}, \textit{n}! = $\prod_{{k}=1}^{{n}} $ \textit{k} & writing a long sum or product; count \textit{n} \ensuremath{-} \textit{m} + 1 terms \\
+Sum rules & constant multiple, sum of terms, split, shift & reshaping a sum; check the first and last term \\
+Induction & \textit{P}(\textit{n}\textsubscript{0}) true and \textit{P}(\textit{k}) \ensuremath{\Rightarrow} \textit{P}(\textit{k} + 1) & proving a claim for every whole number \textit{n} \ensuremath{\geq} \textit{n}\textsubscript{0} \\
+Binomial coefficient & C(\textit{n}, \textit{k}) = {\small\ensuremath{\dfrac{{n}!}{{k}!({n}\, -\, {k})!}}} & counting selections; 0 \ensuremath{\leq} \textit{k} \ensuremath{\leq} \textit{n} \\
+Pascal’s identity & C(\textit{n}, \textit{k} \ensuremath{-} 1) + C(\textit{n}, \textit{k}) = C(\textit{n} + 1, \textit{k}) & building the triangle; proving the theorem \\
+Binomial theorem & (\textit{a} + \textit{b})\textsuperscript{\textit{n}} = $\sum_{{k}=0}^{{n}} $ C(\textit{n}, \textit{k}) \textit{a}\textsuperscript{\textit{n}\ensuremath{-}\textit{k}} \textit{b}\textsuperscript{\textit{k}} & expanding a power; \textit{n} + 1 terms, exponents add to \textit{n} \\
+Strong induction & \textit{P}(\textit{n}\textsubscript{0}), …, \textit{P}(\textit{k}) \ensuremath{\Rightarrow} \textit{P}(\textit{k} + 1) & a case rests on several earlier cases; enough base cases \\
+Bernoulli & (1 + \textit{x})\textsuperscript{\textit{n}} \ensuremath{\geq} 1 + \textit{n}\textit{x} & \textit{x} \ensuremath{>} \ensuremath{-}1 and \textit{n} \ensuremath{\geq} 1; a quick lower bound for a power \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} put in a small value; ask whether each end of an interval belongs; reverse an inequality whenever you multiply or divide by a negative number; count the terms from the first index to the last; for an induction proof, confirm the base case and write the step for any \textit{k}.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{Derive it cold}
+
+\Needspace{16\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking. The section number tells you where to check.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Prove that \ensuremath{\sqrt{2}} is irrational, including the odd-square case. \hfill{\small\color{FAUblue}§2.1}
+\item Show that |\textit{X}| \ensuremath{<} \textit{r} means \ensuremath{-}\textit{r} \ensuremath{<} \textit{X} \ensuremath{<} \textit{r}, starting from the definition by cases. \hfill{\small\color{FAUblue}§2.2}
+\item Prove the triangle inequality from \ensuremath{-}|\textit{x}| \ensuremath{\leq} \textit{x} \ensuremath{\leq} |\textit{x}|. \hfill{\small\color{FAUblue}§2.2}
+\item Prove 1 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} 3 + … + \textit{n}(\textit{n} + 1) = {\small\ensuremath{\dfrac{{n}({n}\, +\, 1)({n}\, +\, 2)}{3}}} by induction. \hfill{\small\color{FAUblue}§2.4}
+\item Prove Pascal’s identity from the factorial formula. \hfill{\small\color{FAUblue}§2.5}
+\item Prove the binomial theorem by induction on \textit{n}. \hfill{\small\color{FAUblue}§2.5}
+\item Show by strong induction that every \textit{n} \ensuremath{\geq} 12 is 4\textit{a} + 5\textit{b} with \textit{a} and \textit{b} whole numbers. \hfill{\small\color{FAUblue}§2.6}
+\item Prove Bernoulli’s inequality for \textit{x} \ensuremath{>} \ensuremath{-}1. \hfill{\small\color{FAUblue}§2.6}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Explain it}
+
+\Needspace{15\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why does the proof that \ensuremath{\sqrt{2}} is irrational start by assuming the opposite?
+\item Why must you flip an inequality when you multiply or divide by a negative number?
+\item Why is the set of \textit{x} with |\textit{x} \ensuremath{-} \textit{a}| \ensuremath{<} \textit{r} an interval centred at \textit{a}?
+\item Why is $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}}\textit{b}\textsubscript{\textit{k}} not the same as ($\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}})($\sum_{{k}=1}^{{n}} $ \textit{b}\textsubscript{\textit{k}})?
+\item Why does Pascal’s triangle contain the binomial coefficients?
+\item What goes wrong with an induction step if there is no base case?
+\item When do you need strong induction instead of ordinary induction?
+\item When does Bernoulli’s inequality fail, and why?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+The 24 problems are shuffled across sections, so first decide which idea a problem needs, then solve it. Each answer names the section to revisit.
+
+\begin{enumerate}
+\item Which of \ensuremath{\mathbb{N}}, \ensuremath{\mathbb{Z}}, \ensuremath{\mathbb{Q}} and \ensuremath{\mathbb{R}} contain \ensuremath{-}{\small\ensuremath{\dfrac{3}{12}}}?
+\item Solve |4\textit{x} \ensuremath{-} 3| \ensuremath{\leq} 5.
+\item Evaluate $\sum_{{k}=1}^{6} $ (2\textit{k} + 3).
+\item Prove by induction that 1 + 4 + 7 + … + (3\textit{n} \ensuremath{-} 2) = {\small\ensuremath{\dfrac{{n}(3{n}\, -\, 1)}{2}}} for every \textit{n} \ensuremath{\geq} 1.
+\item Find the coefficient of \textit{x}\textsuperscript{4} in (3 \ensuremath{-} 2\textit{x})\textsuperscript{6}.
+\item Use Bernoulli’s inequality to give a lower bound for (1.003)\textsuperscript{100}.
+\item Show that |\textit{x} \ensuremath{-} 3| + |\textit{x} + 3| \ensuremath{\geq} 6 for every real \textit{x}.
+\item Given that \ensuremath{\sqrt{2}} is irrational, show that 2 + \ensuremath{\sqrt{2}} is irrational.
+\item Prove by induction that 2\textsuperscript{\textit{n}} \ensuremath{>} \textit{n}² for every whole number \textit{n} \ensuremath{\geq} 5.
+\item Evaluate $\prod_{{k}=2}^{5} $ 2\textit{k}.
+\item Show by strong induction that every whole number \textit{n} \ensuremath{\geq} 28 can be written as 5\textit{a} + 8\textit{b} with \textit{a} and \textit{b} whole numbers.
+\item How many different committees of 3 can be chosen from 10 people?
+\item Which of 0.25, {\small\ensuremath{\dfrac{22}{7}}}, \ensuremath{-}\ensuremath{\sqrt{2}} and \ensuremath{\sqrt{\dfrac{81}{4}}} are rational?
+\item Solve |3 \ensuremath{-} \textit{x}| \ensuremath{\geq} 2.
+\item Given $\sum_{{k}=1}^{10} $ \textit{a}\textsubscript{\textit{k}} = 37 and $\sum_{{k}=1}^{4} $ \textit{a}\textsubscript{\textit{k}} = 11, find $\sum_{{k}=5}^{10} $ \textit{a}\textsubscript{\textit{k}}.
+\item Prove by induction that \textit{n}! \ensuremath{>} 2\textsuperscript{\textit{n}} for every whole number \textit{n} \ensuremath{\geq} 4.
+\item Find the sum of all the coefficients in the expansion of (\textit{a} + \textit{b})\textsuperscript{8}.
+\item Show that Bernoulli’s inequality fails for \textit{x} = \ensuremath{-}4 and \textit{n} = 3, and say which condition is broken.
+\item Check that | |\textit{x}| \ensuremath{-} |\textit{y}| | \ensuremath{\leq} |\textit{x} \ensuremath{-} \textit{y}| for \textit{x} = \ensuremath{-}8 and \textit{y} = 3.
+\item Rewrite $\sum_{{k}=3}^{8} $ \textit{k}² so that the index starts at 1.
+\item Use the binomial theorem to compute (1.02)\textsuperscript{4} exactly.
+\item A step proves \textit{P}(\textit{k} + 1) from \textit{P}(\textit{k}) and \textit{P}(\textit{k} \ensuremath{-} 2). How many base cases are needed, and why?
+\item A student says, “A decimal that never ends is irrational.” Give a counterexample, an example that shows the claim is false.
+\item A student “proves” that 4\textsuperscript{\textit{n}} + 1 is divisible by 3 for every \textit{n} \ensuremath{\geq} 1, by showing that if 3 divides 4\textsuperscript{\textit{k}} + 1, then 3 divides 4\textsuperscript{\textit{k}+1} + 1. Which part is missing, and is the claim true?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes each, closed book. Each one chains several sections together.
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A. A distance condition and a sum}
+
+\Needspace{9\baselineskip}
+Let \textit{n} \ensuremath{\geq} 2 be a whole number. \hfill{\small\color{FAUblue}§2.2 §2.3 §2.4}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Solve |2\textit{x} \ensuremath{-} 3\textit{n}| \ensuremath{<} \textit{n} for \textit{x}.
+\item How many integers \textit{x} satisfy the inequality?
+\item Write the sum of these integers with sum notation, and evaluate it for \textit{n} = 6.
+\item Prove by induction that this sum equals {\small\ensuremath{\dfrac{3{n}({n}\, -\, 1)}{2}}} for every \textit{n} \ensuremath{\geq} 2.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{B. Expansions, a bound and a recurrence}
+
+\Needspace{11\baselineskip}
+Use the binomial theorem, Bernoulli’s inequality and strong induction. \hfill{\small\color{FAUblue}§2.5 §2.6}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Expand (1 + \textit{x})\textsuperscript{4}.
+\item Put \textit{x} = {\small\ensuremath{\dfrac{1}{3}}} to find ({\small\ensuremath{\dfrac{4}{3}}})\textsuperscript{4} exactly from your expansion.
+\item Use Bernoulli’s inequality for the same \textit{x} and \textit{n} = 4. By how much is the bound smaller than the exact value?
+\item A sequence has \textit{g}\textsubscript{1} = 1, \textit{g}\textsubscript{2} = 3 and \textit{g}\textsubscript{\textit{n}} = \textit{g}\textsubscript{\textit{n}\ensuremath{-}1} + \textit{g}\textsubscript{\textit{n}\ensuremath{-}2} for \textit{n} \ensuremath{\geq} 3. Prove by strong induction that \textit{g}\textsubscript{\textit{n}} \ensuremath{\leq} 2\textsuperscript{\textit{n}}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{34\baselineskip}
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a skill only when you have done its problems without notes on a later day than you studied it. These are chapter learning goals, not an official exam specification.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ Classify numbers as natural, integer, rational or real, and spot an irrational one. (1, 13, 23)
+\item $\mdlgwhtsquare$\ Use proof by contradiction, as in the proof that \ensuremath{\sqrt{2}} is irrational. (8)
+\item $\mdlgwhtsquare$\ Solve absolute-value inequalities and write the solution as an interval or a union. (2, 14)
+\item $\mdlgwhtsquare$\ Use the triangle inequality and its reverse form. (7, 19)
+\item $\mdlgwhtsquare$\ Read, expand and reshape sums and products. (3, 10, 15, 20)
+\item $\mdlgwhtsquare$\ Write an induction proof with a base case and a step for an arbitrary \textit{k}. (4, 9, 16, 24)
+\item $\mdlgwhtsquare$\ Compute binomial coefficients and use them to count. (12, 17)
+\item $\mdlgwhtsquare$\ Expand a binomial power and find a single coefficient. (5, 21)
+\item $\mdlgwhtsquare$\ Use strong induction and count the base cases it needs. (11, 22)
+\item $\mdlgwhtsquare$\ Apply Bernoulli’s inequality and know when it can fail. (6, 18)
+\item $\mdlgwhtsquare$\ Rebuild every derivation in Derive it cold on blank paper.
+\item $\mdlgwhtsquare$\ Solve both exam-style problems in about 20 minutes each.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item {\small\ensuremath{\dfrac{6}{10}}} = {\small\ensuremath{\dfrac{3}{5}}}.
+\item \ensuremath{-}2 is larger, because it lies to the right of \ensuremath{-}5. \ensuremath{-}5 is farther from 0: it is 5 away, and \ensuremath{-}2 is 2 away.
+\item (\textit{x} + 3)(\textit{x} + 3) = \textit{x}² + 6\textit{x} + 9: the middle term is 3\textit{x} + 3\textit{x}.
+\item 15. Pair the ends: 1 + 5 = 6 and 2 + 4 = 6 and 3 stands alone, which is 2 \ensuremath{\cdot} 6 + 3. For 1 to 100, 50 pairs of 101 give 5050.
+\item 4 \ensuremath{>} 2, 9 \ensuremath{>} 3 and 16 \ensuremath{>} 4 all hold, but three cases are not every case. A proof has to cover all \textit{n} at once, and this chapter shows how.
+\item The first domino falls, and each falling domino knocks over the next. One without the other is not enough.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.1 Number systems and the square root of 2}
+
+Rational and real. It is not an integer, because it lies between \ensuremath{-}2 and \ensuremath{-}1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.1 Number systems and the square root of 2}
+
+6 ÷ 5 = 1.2, so \ensuremath{-}{\small\ensuremath{\dfrac{6}{5}}} = \ensuremath{-}1.2 and the fraction is right.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.1 Number systems and the square root of 2}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Proof by contradiction. If assuming the number is rational leads to an impossible statement, the assumption must be false.
+\item Each integer \textit{n} equals {\small\ensuremath{\dfrac{{n}}{1}}}, a ratio of integers with a nonzero bottom.
+\item Step 5: \textit{a} and \textit{b} are both even, so they share the factor 2, against lowest terms.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.2 Absolute value and inequalities}
+
+\textit{x} \ensuremath{\leq} \ensuremath{-}9 or \textit{x} \ensuremath{\geq} 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.2 Absolute value and inequalities}
+
+At \textit{x} = 3, |3 + 3| = 6, which meets “\ensuremath{\geq} 6”, so 3 belongs to the solution.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.2 Absolute value and inequalities}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Rule (2), the “close to” rule. It states a fact about the number \textit{X}, whatever expression produces it.
+\item The distance between \textit{x} and 7.
+\item The sign bounds \ensuremath{-}|\textit{x}| \ensuremath{\leq} \textit{x} \ensuremath{\leq} |\textit{x}|: they hold because |\textit{x}| is \textit{x} when \textit{x} \ensuremath{\geq} 0 and \ensuremath{-}\textit{x} when \textit{x} \ensuremath{<} 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.3 Sums and products}
+
+2 \ensuremath{\cdot} 3 = 6, then 6 \ensuremath{\cdot} 4 = 24, then 24 \ensuremath{\cdot} 5 = 120.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.3 Sums and products}
+
+5! = 1 \ensuremath{\cdot} 2 \ensuremath{\cdot} 3 \ensuremath{\cdot} 4 \ensuremath{\cdot} 5 = 120, which matches.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.3 Sums and products}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Rule (1), constant multiple. The 3 multiplies every term, so by the distributive law it multiplies their total.
+\item 5 + 6 + 7 = 18.
+\item Six terms: 9 \ensuremath{-} 4 + 1 = 6.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.4 Mathematical induction}
+
+2 \ensuremath{\cdot} 2\textsuperscript{\textit{k}} \ensuremath{-} 1 = 2\textsuperscript{\textit{k}+1} \ensuremath{-} 1, because powers multiply: 2 \ensuremath{\cdot} 2\textsuperscript{\textit{k}} = 2\textsuperscript{\textit{k}+1}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.4 Mathematical induction}
+
+The result is the formula with \textit{n} = \textit{k} + 1, so the step is proved. With the base case, the formula holds for all \textit{n} \ensuremath{\geq} 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.4 Mathematical induction}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item A base case and a step. The base case supplies one case known to be true; the step carries truth from any case to the one after it.
+\item You assume \textit{P}(\textit{k}), the induction hypothesis, and prove \textit{P}(\textit{k} + 1).
+\item The step holds, but the base case \textit{P}(1) fails, so there is no true case for the step to build on.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.5 Binomial coefficients and the binomial theorem}
+
+C(6, 3)(2\textit{x})\textsuperscript{3} 5\textsuperscript{3} = 20 \ensuremath{\cdot} 8\textit{x}\textsuperscript{3} \ensuremath{\cdot} 125 = 20000\textit{x}\textsuperscript{3}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.5 Binomial coefficients and the binomial theorem}
+
+20000.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.5 Binomial coefficients and the binomial theorem}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Pascal’s identity, C(\textit{n}, \textit{k} \ensuremath{-} 1) + C(\textit{n}, \textit{k}) = C(\textit{n} + 1, \textit{k}). It holds because the two factorial fractions share the bottom \textit{k}!(\textit{n} + 1 \ensuremath{-} \textit{k})! and their tops add to (\textit{n} + 1)!.
+\item C(6, 2) = 15 (equal to C(6, 4) by symmetry).
+\item \textit{n} + 1 terms, for \textit{k} = 0 up to \textit{n}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.6 Strong induction and Bernoulli’s inequality}
+
+12 = 3 \ensuremath{\cdot} 4, 13 = 3 \ensuremath{\cdot} 2 + 7, 14 = 7 \ensuremath{\cdot} 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.6 Strong induction and Bernoulli’s inequality}
+
+Since \textit{k} \ensuremath{-} 2 \ensuremath{\geq} 12, \textit{P}(\textit{k} \ensuremath{-} 2) gives \textit{k} \ensuremath{-} 2 = 3\textit{a} + 7\textit{b}. Add 3: \textit{k} + 1 = 3(\textit{a} + 1) + 7\textit{b}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{2.6 Strong induction and Bernoulli’s inequality}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item It may use every earlier case, not just the last one. You need it when a case rests on several smaller cases.
+\item Multiplying an inequality by a positive number keeps its direction; a negative number would reverse it.
+\item Two: the step proves \textit{P}(\textit{k} + 1) from the two cases before it, so the first two cases must be checked directly.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{22\baselineskip}
+\begin{enumerate}
+\item If \ensuremath{\sqrt{2}} were a fraction, we could take it in lowest terms and derive a contradiction. That shows the assumption is impossible, so its opposite holds. A list of fractions to check one by one could never cover them all.
+\item Multiplying by a negative number reflects the line through 0, so left and right swap. For example 2 \ensuremath{<} 5, but \ensuremath{-}2 \ensuremath{>} \ensuremath{-}5. Dividing by a negative number does the same.
+\item The inequality says the distance from \textit{x} to \textit{a} is below \textit{r}. The points within \textit{r} of \textit{a} fill the stretch from \textit{a} \ensuremath{-} \textit{r} to \textit{a} + \textit{r}, with the two ends left out.
+\item The product of the two sums also contains cross terms such as \textit{a}\textsubscript{1}\textit{b}\textsubscript{2} and \textit{a}\textsubscript{2}\textit{b}\textsubscript{1}. With 1, 2 and 1, 2 the left side is 5 and the product of sums is 9.
+\item Each inner entry of the triangle is the sum of the two above it, and Pascal’s identity says the coefficients obey the same rule. Both start with 1 at the ends, so they agree row by row.
+\item The step only says that a true case forces the next one to be true. With no true first case there is nothing to force from, and a false claim can still have a correct step.
+\item Use it when a case depends on more than the one before it, such as adding a 4-cent stamp to a case four steps back. It lets you assume every earlier case.
+\item It fails when \textit{x} \ensuremath{<} \ensuremath{-}1. Then 1 + \textit{x} is negative, so multiplying the hypothesis by it reverses the inequality and the step breaks.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item Reduce: \ensuremath{-}{\small\ensuremath{\dfrac{3}{12}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{4}}}. It is rational and real, and it is not an integer. \hfill{\small\color{FAUblue}§2.1}
+\item Close-to rule: \ensuremath{-}5 \ensuremath{\leq} 4\textit{x} \ensuremath{-} 3 \ensuremath{\leq} 5. Add 3: \ensuremath{-}2 \ensuremath{\leq} 4\textit{x} \ensuremath{\leq} 8. Divide by 4: \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} \ensuremath{\leq} \textit{x} \ensuremath{\leq} 2. \hfill{\small\color{FAUblue}§2.2}
+\item Split by the sum rules: 2(1 + 2 + 3 + 4 + 5 + 6) + 6 \ensuremath{\cdot} 3 = 2 \ensuremath{\cdot} 21 + 18 = 60. Check the terms: 5 + 7 + 9 + 11 + 13 + 15 = 60. \hfill{\small\color{FAUblue}§2.3}
+\item Base \textit{n} = 1: 1 = {\small\ensuremath{\dfrac{1\, \cdot \, 2}{2}}}. Step: add 3(\textit{k} + 1) \ensuremath{-} 2 = 3\textit{k} + 1 to {\small\ensuremath{\dfrac{{k}(3{k}\, -\, 1)}{2}}} to get {\small\ensuremath{\dfrac{3{k}²\, -\, {k}\, +\, 6{k}\, +\, 2}{2}}} = {\small\ensuremath{\dfrac{3{k}²\, +\, 5{k}\, +\, 2}{2}}} = {\small\ensuremath{\dfrac{({k}\, +\, 1)(3{k}\, +\, 2)}{2}}}, the formula at \textit{k} + 1. \hfill{\small\color{FAUblue}§2.4}
+\item The term is C(6, 4) \ensuremath{\cdot} 3² \ensuremath{\cdot} (\ensuremath{-}2\textit{x})\textsuperscript{4} = 15 \ensuremath{\cdot} 9 \ensuremath{\cdot} 16\textit{x}\textsuperscript{4}, so the coefficient is 2160. \hfill{\small\color{FAUblue}§2.5}
+\item With \textit{x} = 0.003 and \textit{n} = 100: (1.003)\textsuperscript{100} \ensuremath{\geq} 1 + 100 \ensuremath{\cdot} 0.003 = 1.3. The true value is about 1.349. \hfill{\small\color{FAUblue}§2.6}
+\item Apply the triangle inequality to 3 \ensuremath{-} \textit{x} and \textit{x} + 3, whose sum is 6: 6 = |(3 \ensuremath{-} \textit{x}) + (\textit{x} + 3)| \ensuremath{\leq} |3 \ensuremath{-} \textit{x}| + |\textit{x} + 3| = |\textit{x} \ensuremath{-} 3| + |\textit{x} + 3|. \hfill{\small\color{FAUblue}§2.2}
+\item Suppose 2 + \ensuremath{\sqrt{2}} = \textit{q} with \textit{q} rational. Then \ensuremath{\sqrt{2}} = \textit{q} \ensuremath{-} 2, a difference of rationals, which is rational. That contradicts the given fact. \hfill{\small\color{FAUblue}§2.1}
+\item Base \textit{n} = 5: 32 \ensuremath{>} 25. Step: assume 2\textsuperscript{\textit{k}} \ensuremath{>} \textit{k}² with \textit{k} \ensuremath{\geq} 5. Then 2\textsuperscript{\textit{k}+1} = 2 \ensuremath{\cdot} 2\textsuperscript{\textit{k}} \ensuremath{>} 2\textit{k}² = \textit{k}² + \textit{k}² \ensuremath{\geq} \textit{k}² + 2\textit{k} + 1 = (\textit{k} + 1)², because \textit{k}² \ensuremath{\geq} 2\textit{k} + 1 once \textit{k} \ensuremath{\geq} 3. \hfill{\small\color{FAUblue}§2.4}
+\item The factors are 4, 6, 8 and 10, so the product is 1920. Check: 2\textsuperscript{4} \ensuremath{\cdot} (2 \ensuremath{\cdot} 3 \ensuremath{\cdot} 4 \ensuremath{\cdot} 5) = 16 \ensuremath{\cdot} 120 = 1920. \hfill{\small\color{FAUblue}§2.3}
+\item Bases: 28 = 5 \ensuremath{\cdot} 4 + 8, 29 = 5 \ensuremath{\cdot} 1 + 8 \ensuremath{\cdot} 3, 30 = 5 \ensuremath{\cdot} 6, 31 = 5 \ensuremath{\cdot} 3 + 8 \ensuremath{\cdot} 2, 32 = 8 \ensuremath{\cdot} 4. Step: for \textit{k} + 1 \ensuremath{\geq} 33, \textit{k} \ensuremath{-} 4 \ensuremath{\geq} 28 gives \textit{k} \ensuremath{-} 4 = 5\textit{a} + 8\textit{b}, so \textit{k} + 1 = 5(\textit{a} + 1) + 8\textit{b}. \hfill{\small\color{FAUblue}§2.6}
+\item C(10, 3) = {\small\ensuremath{\dfrac{10\, \cdot \, 9\, \cdot \, 8}{3\, \cdot \, 2\, \cdot \, 1}}} = 120. \hfill{\small\color{FAUblue}§2.5}
+\item Rational: 0.25 = {\small\ensuremath{\dfrac{1}{4}}}, {\small\ensuremath{\dfrac{22}{7}}}, and \ensuremath{\sqrt{\dfrac{81}{4}}} = {\small\ensuremath{\dfrac{9}{2}}}. Not rational: \ensuremath{-}\ensuremath{\sqrt{2}}, because if it were rational, \ensuremath{\sqrt{2}} = \ensuremath{-}(\ensuremath{-}\ensuremath{\sqrt{2}}) would be too. \hfill{\small\color{FAUblue}§2.1}
+\item Far-from rule: 3 \ensuremath{-} \textit{x} \ensuremath{\leq} \ensuremath{-}2 or 3 \ensuremath{-} \textit{x} \ensuremath{\geq} 2. Subtract 3 and divide by \ensuremath{-}1, which reverses each inequality: \textit{x} \ensuremath{\geq} 5 or \textit{x} \ensuremath{\leq} 1. \hfill{\small\color{FAUblue}§2.2}
+\item Split at 4: 37 = 11 + $\sum_{{k}=5}^{10} $ \textit{a}\textsubscript{\textit{k}}, so the sum is 26. \hfill{\small\color{FAUblue}§2.3}
+\item Base \textit{n} = 4: 24 \ensuremath{>} 16. Step: (\textit{k} + 1)! = (\textit{k} + 1) \ensuremath{\cdot} \textit{k}! \ensuremath{>} (\textit{k} + 1) \ensuremath{\cdot} 2\textsuperscript{\textit{k}} \ensuremath{\geq} 2 \ensuremath{\cdot} 2\textsuperscript{\textit{k}} = 2\textsuperscript{\textit{k}+1}, because \textit{k} + 1 \ensuremath{\geq} 5 \ensuremath{>} 2. \hfill{\small\color{FAUblue}§2.4}
+\item Set \textit{a} = \textit{b} = 1: the sum is 2\textsuperscript{8} = 256. \hfill{\small\color{FAUblue}§2.5}
+\item (1 \ensuremath{-} 4)\textsuperscript{3} = \ensuremath{-}27, while 1 + 3 \ensuremath{\cdot} (\ensuremath{-}4) = \ensuremath{-}11. Since \ensuremath{-}27 \ensuremath{<} \ensuremath{-}11, the inequality fails. The condition \textit{x} \ensuremath{>} \ensuremath{-}1 is broken. \hfill{\small\color{FAUblue}§2.6}
+\item The left side is |8 \ensuremath{-} 3| = 5 and the right side is |\ensuremath{-}11| = 11. Since 5 \ensuremath{\leq} 11, the reverse triangle inequality holds. \hfill{\small\color{FAUblue}§2.2}
+\item Put \textit{k} = \textit{j} + 2, which is the shift rule with \textit{r} = \ensuremath{-}2: $\sum_{{j}=1}^{6} $ (\textit{j} + 2)². \hfill{\small\color{FAUblue}§2.3}
+\item (1 + 0.02)\textsuperscript{4} = 1 + 4(0.02) + 6(0.0004) + 4(0.000008) + 0.00000016 = 1.08243216. \hfill{\small\color{FAUblue}§2.5}
+\item Three. The first case the step can prove is \textit{P}(\textit{n}\textsubscript{0} + 3), so \textit{P}(\textit{n}\textsubscript{0}), \textit{P}(\textit{n}\textsubscript{0} + 1) and \textit{P}(\textit{n}\textsubscript{0} + 2) must be checked directly. \hfill{\small\color{FAUblue}§2.6}
+\item 0.333… never ends, but it equals {\small\ensuremath{\dfrac{1}{3}}}. Only a decimal that neither stops nor repeats is irrational. \hfill{\small\color{FAUblue}§2.1}
+\item The step is valid: 4\textsuperscript{\textit{k}+1} + 1 = 4(4\textsuperscript{\textit{k}} + 1) \ensuremath{-} 3. The base case is missing, and it fails: 4 + 1 = 5 is not divisible by 3. The claim is false. \hfill{\small\color{FAUblue}§2.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Close-to rule: \ensuremath{-}\textit{n} \ensuremath{<} 2\textit{x} \ensuremath{-} 3\textit{n} \ensuremath{<} \textit{n}. Add 3\textit{n}: 2\textit{n} \ensuremath{<} 2\textit{x} \ensuremath{<} 4\textit{n}. Divide by 2: \textit{n} \ensuremath{<} \textit{x} \ensuremath{<} 2\textit{n}. \hfill{\small\color{FAUblue}§2.2}
+\item The integers are \textit{n} + 1, …, 2\textit{n} \ensuremath{-} 1, which is (2\textit{n} \ensuremath{-} 1) \ensuremath{-} (\textit{n} + 1) + 1 = \textit{n} \ensuremath{-} 1 integers. \hfill{\small\color{FAUblue}§2.2 §2.3}
+\item The sum is $\sum_{{x}={n}+1}^{2{n}-1} $ \textit{x}. For \textit{n} = 6 it is 7 + 8 + 9 + 10 + 11 = 45. \hfill{\small\color{FAUblue}§2.3}
+\item Let \textit{S}(\textit{n}) be the sum. Base \textit{n} = 2: the only integer is 3, and {\small\ensuremath{\dfrac{3\, \cdot \, 2\, \cdot \, 1}{2}}} = 3. Step: from \textit{S}(\textit{k}) to \textit{S}(\textit{k} + 1) the range loses \textit{k} + 1 and gains 2\textit{k} and 2\textit{k} + 1, so \textit{S}(\textit{k} + 1) = \textit{S}(\textit{k}) \ensuremath{-} (\textit{k} + 1) + 2\textit{k} + (2\textit{k} + 1) = \textit{S}(\textit{k}) + 3\textit{k}. By the hypothesis this is {\small\ensuremath{\dfrac{3{k}({k}\, -\, 1)}{2}}} + 3\textit{k} = {\small\ensuremath{\dfrac{3{k}({k}\, +\, 1)}{2}}}, the formula at \textit{k} + 1. Check at \textit{n} = 6: {\small\ensuremath{\dfrac{3\, \cdot \, 6\, \cdot \, 5}{2}}} = 45. \hfill{\small\color{FAUblue}§2.4 §2.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Row 4 of the triangle is 1, 4, 6, 4, 1, so (1 + \textit{x})\textsuperscript{4} = 1 + 4\textit{x} + 6\textit{x}² + 4\textit{x}\textsuperscript{3} + \textit{x}\textsuperscript{4}. \hfill{\small\color{FAUblue}§2.5}
+\item ({\small\ensuremath{\dfrac{4}{3}}})\textsuperscript{4} = 1 + {\small\ensuremath{\dfrac{4}{3}}} + {\small\ensuremath{\dfrac{6}{9}}} + {\small\ensuremath{\dfrac{4}{27}}} + {\small\ensuremath{\dfrac{1}{81}}} = {\small\ensuremath{\dfrac{81\, +\, 108\, +\, 54\, +\, 12\, +\, 1}{81}}} = {\small\ensuremath{\dfrac{256}{81}}}. \hfill{\small\color{FAUblue}§2.5}
+\item Bernoulli gives ({\small\ensuremath{\dfrac{4}{3}}})\textsuperscript{4} \ensuremath{\geq} 1 + 4 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{3}}} = {\small\ensuremath{\dfrac{7}{3}}} = {\small\ensuremath{\dfrac{189}{81}}}. The difference is {\small\ensuremath{\dfrac{256\, -\, 189}{81}}} = {\small\ensuremath{\dfrac{67}{81}}}, which equals the three dropped terms {\small\ensuremath{\dfrac{54\, +\, 12\, +\, 1}{81}}}. \hfill{\small\color{FAUblue}§2.5 §2.6}
+\item Base cases \textit{n} = 1 and \textit{n} = 2: 1 \ensuremath{\leq} 2 and 3 \ensuremath{\leq} 4. Step: let \textit{k} \ensuremath{\geq} 2 and assume \textit{g}\textsubscript{\textit{m}} \ensuremath{\leq} 2\textsuperscript{\textit{m}} for 1 \ensuremath{\leq} \textit{m} \ensuremath{\leq} \textit{k}. Then \textit{g}\textsubscript{\textit{k}+1} = \textit{g}\textsubscript{\textit{k}} + \textit{g}\textsubscript{\textit{k}\ensuremath{-}1} \ensuremath{\leq} 2\textsuperscript{\textit{k}} + 2\textsuperscript{\textit{k}\ensuremath{-}1} = 3 \ensuremath{\cdot} 2\textsuperscript{\textit{k}\ensuremath{-}1} \ensuremath{<} 4 \ensuremath{\cdot} 2\textsuperscript{\textit{k}\ensuremath{-}1} = 2\textsuperscript{\textit{k}+1}. \hfill{\small\color{FAUblue}§2.6}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Mathematical Reasoning: Writing and Proof} by Ted Sundstrom, Version 3 (SUN; CC BY-NC-SA 3.0, book), for proof by contradiction, proof by cases and induction in §§2.1, 2.2, 2.4 and 2.6; \emph{Precalculus} by Carl Stitz and Jeff Zeager, 3rd corrected edition (SZ; CC BY-NC-SA 3.0, book), for absolute value, sums and the binomial theorem in §§2.2, 2.3 and 2.5; \emph{College Algebra 2e} by Jay Abramson et al., OpenStax (OSA; CC BY-NC-SA 4.0, book), for the number sets, inequalities and binomial coefficients in §§2.1, 2.2 and 2.5; and \emph{Basic Analysis I} by Jiří Lebl, v6.3 (LEB; CC BY-NC-SA 4.0, book), for the triangle inequality and Bernoulli’s inequality in §§2.2 and 2.6. Changes: results restated, new examples, exercises, figures and layout; product notation defined by analogy with sum notation; the two induction proofs of the binomial theorem and Bernoulli’s inequality written out in full; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

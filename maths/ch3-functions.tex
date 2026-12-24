@@ -1,0 +1,1236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 3}
+\fancyhead[R]{\small\sffamily Functions}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Functions}
+\author{Mathematics \ensuremath{\cdot} Chapter 3\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large A function turns each allowed input into one output. This chapter links that rule to graphs, polynomials, exponentials, waves and a new way to name a point.}
+
+
+\Needspace{8\baselineskip}
+\textbf{20-minute path:} §3.1 (4 min) \ensuremath{\to} §3.2 (3 min) \ensuremath{\to} §3.3 (3 min) \ensuremath{\to} §3.4 (4 min) \ensuremath{\to} §3.5 (3 min) \ensuremath{\to} §3.6 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Try these six prompts before reading. A wrong guess is useful: it tells you what to look for.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Can two different inputs of a function give the same output?
+\item What does the vertical line test check on a graph?
+\item How would you undo “multiply by 3, then add 2”?
+\item Guess before you read: a full turn is 360°. About how many radians is it?
+\item Guess before you read: 2 \ensuremath{\times} 2 \ensuremath{\times} 2 \ensuremath{\times} 2 \ensuremath{\times} 2 = 32. What exponent of 2 gives 32?
+\item A point is 3 steps east and 4 steps north of you. How far away is it in a straight line?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above, then read the six sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–11 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 7:} mixed practice 12–22, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{Day 14 and the day before the exam:} do the two exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} write the definition you need, then mark the allowed inputs. Do one algebraic step at a time and check each answer by putting it back into the rule. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why. The three on the left are taken as given and the rest follow.
+
+\Needspace{10\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Function rule} \hfill{\small\color{FAUblue}§3.1}
+
+\Needspace{4\baselineskip}
+one output for each input
+
+\emph{Rests on:} nothing new: inputs, outputs and graphs that you know already.
+\item \Needspace{4\baselineskip}
+\textbf{Repeated multiplying} \hfill{\small\color{FAUblue}§3.3}
+
+\Needspace{4\baselineskip}
+powers such as 2\textsuperscript{5} = 32
+
+\emph{Rests on:} nothing here: whole-number powers, taken as known.
+\item \Needspace{4\baselineskip}
+\textbf{Turning around a circle} \hfill{\small\color{FAUblue}§3.4}
+
+\Needspace{4\baselineskip}
+a full turn is 360°
+
+\emph{Rests on:} nothing here: circles, radius and the Pythagorean theorem, taken as known.
+\end{itemize}
+
+\Needspace{13\baselineskip}
+\textbf{Definitions} \ensuremath{\cdot} built on those
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Inverse function} \hfill{\small\color{FAUblue}§3.1}
+
+\Needspace{4\baselineskip}
+swap input and output
+
+\emph{Rests on:} Function rule. Reversing is possible only when no two inputs share an output.
+\item \Needspace{4\baselineskip}
+\textbf{Polynomial and its zeros} \hfill{\small\color{FAUblue}§3.2}
+
+\Needspace{4\baselineskip}
+where the graph meets the axis
+
+\emph{Rests on:} Function rule. A zero is an input whose output is 0.
+\item \Needspace{4\baselineskip}
+\textbf{Logarithm} \hfill{\small\color{FAUblue}§3.3}
+
+\Needspace{4\baselineskip}
+the exponent that gives a value
+
+\emph{Rests on:} Repeated multiplying, Inverse function. It undoes the exponential.
+\item \Needspace{4\baselineskip}
+\textbf{Radians, cosine and sine} \hfill{\small\color{FAUblue}§3.4}
+
+\Needspace{4\baselineskip}
+the point (cos θ, sin θ) on a circle
+
+\emph{Rests on:} Turning around a circle. Radians count the turn by arc length.
+\end{itemize}
+
+\Needspace{15\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Root bound and rational domains} \hfill{\small\color{FAUblue}§3.2}
+
+\Needspace{4\baselineskip}
+at most n zeros; no output where the bottom is 0
+
+\emph{Rests on:} Polynomial and its zeros. Each zero gives one factor.
+\item \Needspace{4\baselineskip}
+\textbf{Logarithm laws} \hfill{\small\color{FAUblue}§3.3}
+
+\Needspace{4\baselineskip}
+products become sums
+
+\emph{Rests on:} Logarithm, Repeated multiplying. Multiplying powers adds exponents.
+\item \Needspace{4\baselineskip}
+\textbf{Waves} \hfill{\small\color{FAUblue}§3.4}
+
+\Needspace{4\baselineskip}
+amplitude, period, shift
+
+\emph{Rests on:} Radians, cosine and sine, Function rule. Transform the sine graph.
+\item \Needspace{4\baselineskip}
+\textbf{Sum and double-angle rules} \hfill{\small\color{FAUblue}§3.5}
+
+\Needspace{4\baselineskip}
+sin(α + β), sin 2α
+
+\emph{Rests on:} Radians, cosine and sine. Rotating the circle by one angle, then another.
+\item \Needspace{4\baselineskip}
+\textbf{Polar coordinates} \hfill{\small\color{FAUblue}§3.6}
+
+\Needspace{4\baselineskip}
+x = r cos θ, y = r sin θ
+
+\emph{Rests on:} Radians, cosine and sine. A point is a distance and an angle.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+whether a rule is a function, or how to undo it & one output for each input; swap the names and solve \\
+where a polynomial meets the horizontal axis & the quadratic formula, or the factor theorem \\
+which inputs a fraction of polynomials allows & the inputs that make the bottom 0 are excluded \\
+the exponent that gives a value & a logarithm with the same base \\
+the height, length or shift of a wave & amplitude, period and shift from the graph rule \\
+the value of an angle sum or a doubled angle & the sum and double-angle rules \\
+a point as a distance and a direction & the polar conversion rules \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.1 Functions, graphs and inverses}
+
+\Needspace{7\baselineskip}
+We begin with the rule that every later section uses: a graph can be drawn from it, and its input and output limits are visible there.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{function} is a rule that gives each allowed input exactly one output, like a vending machine with one item per code. Two codes may give the same item. An \textbf{inverse} runs the machine backwards, which works only when no two inputs share an output.\end{plainbox}
+
+\begin{equationcard}{Function and inverse}
+\[ \begin{gathered} \text{(1) Function:}\quad {f}:\, {A}\, \to \, {B},\, \text{with}\, \text{exactly}\, \text{one}\, \text{value}\, {f}({x})\, \text{in}\, {B}\, \text{for}\, \text{each}\, {x}\, \text{in}\, {A} \\ \text{(2) Inverse:}\quad {f}^{-1}({f}({x}))\, =\, {x}\, \text{for}\, \text{each}\, {x}\, \text{in}\, {A} \end{gathered} \]
+{\small \emph{Read it as: f takes each x in A to one value f of x in B; f inverse takes that value back to x.}\par  In words: the set \textit{A} of allowed inputs is the \emph{domain}, and the outputs actually reached are the \emph{range}. A function is \emph{one-to-one} (injective) when different inputs give different outputs, \emph{onto} (surjective) when every value in \textit{B} is reached, and \emph{bijective} when both hold. An inverse function exists exactly when \textit{f} is one-to-one.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[FAUblue!60] (0.00,0.3) rectangle (0.80,-1.30);
+\node[above] at (0.40,0.3) {$A$};
+\node[] at (0.40,0.00) {$1$};
+\node[] at (0.40,-0.50) {$2$};
+\node[] at (0.40,-1.00) {$3$};
+\draw[FAUblue!60] (2.10,0.3) rectangle (2.90,-1.30);
+\node[above] at (2.50,0.3) {$B$};
+\node[] at (2.50,0.00) {$a$};
+\node[] at (2.50,-0.50) {$b$};
+\node[] at (2.50,-1.00) {$c$};
+\draw[-{Stealth[length=4pt]},black!75] (0.88,0.00) -- (2.02,0.00);
+\draw[-{Stealth[length=4pt]},black!75] (0.88,-0.50) -- (2.02,-0.50);
+\draw[-{Stealth[length=4pt]},black!75] (0.88,-1.00) -- (2.02,-1.00);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{One-to-one and onto.} Each input has one arrow, no two arrows meet, and every output is reached.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[FAUblue!60] (0.00,0.3) rectangle (0.80,-1.30);
+\node[above] at (0.40,0.3) {$A$};
+\node[] at (0.40,0.00) {$1$};
+\node[] at (0.40,-0.50) {$2$};
+\node[] at (0.40,-1.00) {$3$};
+\draw[FAUblue!60] (2.10,0.3) rectangle (2.90,-1.30);
+\node[above] at (2.50,0.3) {$B$};
+\node[text=FAUblue,font=\small\bfseries] at (2.50,0.00) {$a$};
+\node[] at (2.50,-0.50) {$b$};
+\node[text=black!40] at (2.50,-1.00) {$c$};
+\draw[-{Stealth[length=4pt]},black!75] (0.88,0.00) -- (2.02,0.00);
+\draw[-{Stealth[length=4pt]},black!75] (0.88,-0.50) -- (2.02,0.00);
+\draw[-{Stealth[length=4pt]},black!75] (0.88,-1.00) -- (2.02,-0.50);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Neither one-to-one nor onto.} Inputs 1 and 2 share the output a, and c is never reached.\par}\end{minipage}
+\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.244) -- (4.572,-2.244);
+\draw[-{Stealth[length=4pt]},black!80] (2.189,-2.628) -- (2.189,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-2.244) (1.454,-1.860) (2.189,-1.476) (2.923,-1.092) (3.658,-0.708) (4.392,-0.324)};
+\fill[FAUblue] (1.454,-1.860) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.598,-2.040) {f(\ensuremath{-}1) = 1};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.532) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.045,-0.288) {\textit{f(x)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ At x = \ensuremath{-}1 the graph gives f(x) = 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.244) -- (4.572,-2.244);
+\draw[-{Stealth[length=4pt]},black!80] (2.189,-2.628) -- (2.189,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-2.244) (1.454,-1.860) (2.189,-1.476) (2.923,-1.092) (3.658,-0.708) (4.392,-0.324)};
+\fill[FAUblue] (2.923,-1.092) circle (0.063);
+\node[anchor=west,text=FAUblue,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.067,-1.272) {f(1) = 3};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.532) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.045,-0.288) {\textit{f(x)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Move to x = 1; the output is now 3.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Trace an input along its graph.} The graph is f(x) = x + 2. Use Next to move the chosen input and read its output.\par}
+\medskip
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.668) -- (4.572,-1.668);
+\draw[-{Stealth[length=4pt]},black!80] (2.250,-2.628) -- (2.250,-0.180);
+\draw[FAUblue,line width=1.6pt] (1.332,-2.436) -- (2.250,-1.284) -- (2.862,-0.516);
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.956) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.106,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The graph of f(x) = 2x + 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.668) -- (4.572,-1.668);
+\draw[-{Stealth[length=4pt]},black!80] (2.250,-2.628) -- (2.250,-0.180);
+\draw[FAUblue,line width=1.6pt] (1.332,-2.436) -- (2.250,-1.284) -- (2.862,-0.516);
+\draw[black!85,line width=1pt] (1.026,-2.244) -- (2.862,-1.668) -- (4.086,-1.284);
+\draw[black!55,dashed] (1.026,-2.436) -- (4.086,-0.516);
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.956) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.106,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Swap the coordinates of each point: the graph of the inverse.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{An inverse reflects in y = x.} The two rules exchange horizontal and vertical coordinates.\par}
+\end{center}
+
+\Needspace{10\baselineskip}
+For \textit{f}(\textit{x}) = 2\textit{x} + 1, the input 3 gives 7. To undo it, start from 7 and subtract 1, then halve: back to 3. The steps below do this for every output at once.
+
+\begin{workedbox}{Worked example}
+Find the inverse of \textit{f}(\textit{x}) = 2\textit{x} + 1.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Name the output: \textit{y} = 2\textit{x} + 1.
+\item Swap the names \textit{x} and \textit{y}, because an inverse swaps input and output: \textit{x} = 2\textit{y} + 1.
+\item Subtract 1 from both sides: \textit{x} \ensuremath{-} 1 = 2\textit{y}.
+\item Divide both sides by 2: \textit{y} = {\small\ensuremath{\dfrac{{x}\, -\, 1}{2}}}, so \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{x}) = {\small\ensuremath{\dfrac{{x}\, -\, 1}{2}}}.
+\item Check: \textit{f}(3) = 7 and \textit{f}\textsuperscript{\ensuremath{-}1}(7) = {\small\ensuremath{\dfrac{6}{2}}} = 3, which returns the starting input.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the inverse of \textit{g}(\textit{x}) = 3\textit{x} \ensuremath{-} 4.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Name the output and swap the names: \textit{x} = 3\textit{y} \ensuremath{-} 4.
+\item Your turn: solve for \textit{y}.
+\nopagebreak[4]{\small\itshape Answers: see “3.1 Functions, graphs and inverses” under Answers at the end.}
+\item Your turn: check with the input 3.
+\nopagebreak[4]{\small\itshape Answers: see “3.1 Functions, graphs and inverses” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The vertical line test asks whether a graph is a function. The horizontal line test asks whether it is one-to-one, so whether an inverse function exists.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{x}² looks as if it can be undone, but 2 and \ensuremath{-}2 both give 4, so it is not one-to-one on all real inputs. Restrict the inputs to \textit{x} \ensuremath{\geq} 0 and the inverse \textit{x} \ensuremath{\mapsto} \ensuremath{\sqrt{{x}}} works.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule decides whether a relation is a function, and why does a vertical line test it?
+\item Why does \textit{x}² need a restricted domain before it has an inverse function?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.1 Functions, graphs and inverses” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.2 Polynomials and rational functions}
+
+\Needspace{7\baselineskip}
+The function rule lets us read zeros and excluded inputs straight off a graph, instead of treating them as separate algebra.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{polynomial} adds up whole-number powers of the input, each with a fixed multiplier. A \textbf{zero} is an input whose output is 0, where the graph meets the horizontal axis. A \textbf{rational function} is one polynomial divided by another, and it has no output where the bottom is 0.\end{plainbox}
+
+\begin{equationcard}{Zeros of a polynomial}
+\[ \begin{gathered} \text{(1) Quadratic formula:}\quad {x}\, =\, \dfrac{-{b}\, \pm \, \sqrt{{b}²\, -\, 4{a}{c}}}{2{a}} \\ \text{(2) Discriminant:}\quad Δ\, =\, {b}²\, -\, 4{a}{c} \\ \text{(3) Factor theorem:}\quad {p}({r})\, =\, 0\, \Leftrightarrow \, ({x}\, -\, {r})\, \text{is}\, \mathrm{a}\, \text{factor}\, \text{of}\, {p}({x}) \end{gathered} \]
+{\small \emph{Read it as: the zeros of a x squared plus b x plus c are minus b, plus or minus the square root of delta, all over two a.}\par  Here \textit{a} \ensuremath{\neq} 0. In words: Δ \ensuremath{>} 0 gives two real zeros, Δ = 0 gives one repeated zero, and Δ \ensuremath{<} 0 gives no real zero (a complex pair, met in Chapter 4). The factor theorem links a zero \textit{r} to a factor (\textit{x} \ensuremath{-} \textit{r}).}
+\end{equationcard}
+
+\begin{equationcard}{Rational function}
+\[ \begin{gathered} \text{(1) Domain:}\quad {R}({x})\, =\, \dfrac{{p}({x})}{{q}({x})}\, \text{needs}\, {q}({x})\, ≠\, 0 \\ \text{(2) Vertical asymptote:}\quad {q}({r})\, =\, 0\, \text{and}\, {p}({r})\, ≠\, 0\, \Rightarrow \, \text{vertical}\, \text{asymptote}\, \text{at}\, {x}\, =\, {r} \\ \text{(3) Hole:}\quad ({x}\, -\, {r})\, \text{cancels}\, \text{completely}\, \Rightarrow \, \mathrm{a}\, \text{hole}\, \text{at}\, {x}\, =\, {r} \end{gathered} \]
+{\small \emph{Read it as: R of x is p of x over q of x, and it exists wherever the bottom is not zero.}\par  In words: \textit{p} and \textit{q} are polynomials. A vertical asymptote is a vertical line the graph approaches but never reaches. A hole is a single missing point, left when a factor of the bottom cancels with the top and no copy of it stays below.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.372) -- (4.572,-2.372);
+\draw[-{Stealth[length=4pt]},black!80] (2.556,-2.628) -- (2.556,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(1.332,-1.348) (1.944,-2.116) (2.556,-2.372) (3.168,-2.116) (3.780,-1.348)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.660) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.412,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with y = x².\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.372) -- (4.572,-2.372);
+\draw[-{Stealth[length=4pt]},black!80] (2.556,-2.628) -- (2.556,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(1.332,-1.092) (1.944,-1.860) (2.556,-2.116) (3.168,-1.860) (3.780,-1.092)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.660) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.412,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Shift the graph up by 1: y = x² + 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.372) -- (4.572,-2.372);
+\draw[-{Stealth[length=4pt]},black!80] (2.556,-2.628) -- (2.556,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(1.638,-0.708) (1.944,-1.348) (2.556,-1.860) (3.168,-1.348) (3.474,-0.708)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.660) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (2.412,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Stretch vertically by 2: y = 2x² + 2.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Shift and stretch a graph.} Each frame applies one change to the previous parabola.\par}
+\end{center}
+
+\Needspace{4\baselineskip}
+A polynomial of degree \textit{n} has at most \textit{n} distinct real zeros. Each zero gives its own factor by (3), and a product of more than \textit{n} linear factors would have degree above \textit{n}.
+
+\begin{notebox}\textbf{Why it works (optional): the root bound}
+Claim: a polynomial \textit{p} of degree \textit{n} has at most \textit{n} distinct zeros.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Suppose \textit{r}\textsubscript{1} is a zero. By (3), \textit{p}(\textit{x}) = (\textit{x} \ensuremath{-} \textit{r}\textsubscript{1}) \textit{p}\textsubscript{1}(\textit{x}), where \textit{p}\textsubscript{1} has degree \textit{n} \ensuremath{-} 1.
+\item Suppose \textit{r}\textsubscript{2} is another zero, different from \textit{r}\textsubscript{1}. Then (\textit{r}\textsubscript{2} \ensuremath{-} \textit{r}\textsubscript{1}) is not 0, so \textit{p}\textsubscript{1}(\textit{r}\textsubscript{2}) = 0.
+\item By (3) again, \textit{p}\textsubscript{1}(\textit{x}) = (\textit{x} \ensuremath{-} \textit{r}\textsubscript{2}) \textit{p}\textsubscript{2}(\textit{x}), with \textit{p}\textsubscript{2} of degree \textit{n} \ensuremath{-} 2.
+\item Continue. After \textit{k} distinct zeros, \textit{p} holds \textit{k} linear factors and a leftover polynomial of degree \textit{n} \ensuremath{-} \textit{k}.
+\item A degree cannot be negative, so \textit{k} \ensuremath{\leq} \textit{n}.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Solve \textit{x}² \ensuremath{-} 4\textit{x} + 3 = 0.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Match the form: \textit{a} = 1, \textit{b} = \ensuremath{-}4 and \textit{c} = 3.
+\item Compute the discriminant by (2): Δ = (\ensuremath{-}4)² \ensuremath{-} 4 \ensuremath{\cdot} 1 \ensuremath{\cdot} 3 = 4. It is positive, so there are two real zeros.
+\item Use (1): \textit{x} = {\small\ensuremath{\dfrac{4\, \pm \, 2}{2}}}.
+\item Split the \ensuremath{\pm}: \textit{x} = 3 or \textit{x} = 1.
+\item Check: (1 \ensuremath{-} 1)(1 \ensuremath{-} 3) = 0 and (3 \ensuremath{-} 1)(3 \ensuremath{-} 3) = 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve \textit{x}² + \textit{x} \ensuremath{-} 6 = 0.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Match the form: \textit{a} = 1, \textit{b} = 1 and \textit{c} = \ensuremath{-}6.
+\item Your turn: find Δ and say how many real zeros there are.
+\nopagebreak[4]{\small\itshape Answers: see “3.2 Polynomials and rational functions” under Answers at the end.}
+\item Your turn: use (1) and check one zero.
+\nopagebreak[4]{\small\itshape Answers: see “3.2 Polynomials and rational functions” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Cancelling a common factor does not make the cancelled input allowed again. The original rational function still has no output there, and its graph has a hole.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} {\small\ensuremath{\dfrac{{x}²\, -\, 1}{{x}\, -\, 1}}} equals \textit{x} + 1 for every input except 1. At \textit{x} = 1 the fraction has no output, so the two rules are different functions.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule connects a zero \textit{r} to a factor of the polynomial, and why does it limit the number of zeros?
+\item What does Δ = 0 mean for a quadratic?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.2 Polynomials and rational functions” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.3 Exponentials and logarithms}
+
+\Needspace{7\baselineskip}
+Polynomials raise the input to a fixed power. An exponential does the opposite: it puts the input in the exponent.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An \textbf{exponential} repeats one multiplier, so doubling three times turns 1 into 8. A \textbf{logarithm} is the exponent that gives a target, so it asks how many doublings reach 8. The answer is 3.\end{plainbox}
+
+\begin{equationcard}{Logarithm and its inverse}
+\[ \begin{gathered} \text{(1) Definition:}\quad \log _{{a}}\, {x}\, =\, {y}\, \Leftrightarrow \, {a}^{{y}}\, =\, {x} \\ \text{(2) Undoing:}\quad \log _{{a}}({a}^{{x}})\, =\, {x}\, \text{and}\, {a}^{\log _{{a}}\, {x}}\, =\, {x} \end{gathered} \]
+{\small \emph{Read it as: log base a of x is the power of a that gives x.}\par  Here the base \textit{a} is positive and not 1, and \textit{x} is positive. The natural logarithm ln \textit{x} means log\textsubscript{\textit{e}} \textit{x}, where \textit{e} \ensuremath{\approx} 2.718.}
+\end{equationcard}
+
+\begin{equationcard}{Logarithm laws}
+\[ \begin{gathered} \text{(1) Product:}\quad \log _{{a}}({x}{y})\, =\, \log _{{a}}\, {x}\, +\, \log _{{a}}\, {y} \\ \text{(2) Quotient:}\quad \log _{{a}}\left(\dfrac{{x}}{{y}}\right)\, =\, \log _{{a}}\, {x}\, -\, \log _{{a}}\, {y} \\ \text{(3) Power:}\quad \log _{{a}}({x}^{{p}})\, =\, {p}\, \log _{{a}}\, {x} \\ \text{(4) Change of base:}\quad \log _{{a}}\, {x}\, =\, \dfrac{\log _{{b}}\, {x}}{\log _{{b}}\, {a}} \end{gathered} \]
+{\small \emph{Read it as: the log of a product is the sum of the logs.}\par  Here \textit{a} and \textit{b} are bases (positive, not 1), and \textit{x} and \textit{y} are positive.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.970) -- (4.572,-1.970);
+\draw[-{Stealth[length=4pt]},black!80] (1.769,-2.628) -- (1.769,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-1.887) (0.982,-1.853) (1.245,-1.805) (1.507,-1.737) (1.769,-1.641) (2.031,-1.504) (2.294,-1.311) (2.556,-1.039) (2.818,-0.653) (2.987,-0.324)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.258) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (1.625,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The exponential with base 2 passes through (0, 1), (1, 2) and (2, 4).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.970) -- (4.572,-1.970);
+\draw[-{Stealth[length=4pt]},black!80] (1.769,-2.628) -- (1.769,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-1.887) (0.982,-1.853) (1.245,-1.805) (1.507,-1.737) (1.769,-1.641) (2.031,-1.504) (2.294,-1.311) (2.556,-1.039) (2.818,-0.653) (2.987,-0.324)};
+\draw[black!85,line width=1pt] plot[smooth,tension=0.5] coordinates {(1.900,-2.628) (1.955,-2.463) (2.031,-2.299) (2.140,-2.134) (2.294,-1.970) (2.511,-1.805) (2.818,-1.641) (3.253,-1.476) (3.867,-1.311) (4.392,-1.205)};
+\draw[black!55,dashed] (0.720,-2.628) -- (4.392,-0.324);
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-2.258) {\textit{x}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (1.625,-0.288) {\textit{y}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Reflect each point: the logarithm with base 2 passes through (1, 0), (2, 1) and (4, 2).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The logarithm is the exponential reflected in y = x.} The log graph exists only for positive inputs.\par}
+\end{center}
+
+\Needspace{10\baselineskip}
+The product law holds because powers with one base add their exponents: \textit{a}\textsuperscript{\textit{u}} \ensuremath{\cdot} \textit{a}\textsuperscript{\textit{v}} = \textit{a}\textsuperscript{\textit{u} + \textit{v}}. For example, log\textsubscript{2} 8 + log\textsubscript{2} 4 = 3 + 2 = 5, and log\textsubscript{2}(8 \ensuremath{\cdot} 4) = log\textsubscript{2} 32 = 5. The domain matters too: a real logarithm accepts only positive inputs.
+
+\begin{workedbox}{Worked example}
+Solve 3 \ensuremath{\cdot} 2\textsuperscript{\textit{x}} = 48.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Divide both sides by 3: 2\textsuperscript{\textit{x}} = 16.
+\item Write 16 as a power of 2: 16 = 2\textsuperscript{4}, so 2\textsuperscript{\textit{x}} = 2\textsuperscript{4}.
+\item Equal bases force equal exponents: \textit{x} = 4.
+\item Check: 3 \ensuremath{\cdot} 2\textsuperscript{4} = 3 \ensuremath{\cdot} 16 = 48.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve 5\textsuperscript{\textit{x}} = {\small\ensuremath{\dfrac{1}{25}}}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Write 25 as a power of 5: 25 = 5², so {\small\ensuremath{\dfrac{1}{25}}} = 5\textsuperscript{\ensuremath{-}2}.
+\item Your turn: compare exponents and name the answer.
+\nopagebreak[4]{\small\itshape Answers: see “3.3 Exponentials and logarithms” under Answers at the end.}
+\item Your turn: check by putting your answer back into 5\textsuperscript{\textit{x}}.
+\nopagebreak[4]{\small\itshape Answers: see “3.3 Exponentials and logarithms” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A logarithm is an exponent. That is why law (3) lets a power come down in front as a multiplier.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} log\textsubscript{\textit{a}}(\textit{x} + \textit{y}) does not split into log\textsubscript{\textit{a}} \textit{x} + log\textsubscript{\textit{a}} \textit{y}. For \textit{a} = 2, \textit{x} = 4 and \textit{y} = 4, the left side is log\textsubscript{2} 8 = 3 and the right side is 2 + 2 = 4. Law (1) applies to the product \textit{x}\textit{y} only.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule turns the logarithm of a product into a sum, and why?
+\item Why must a real logarithm’s input be positive?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.3 Exponentials and logarithms” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.4 Angles and trigonometric functions}
+
+\Needspace{7\baselineskip}
+The same graph language now describes repeating outputs, starting with a point that moves around a circle.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} An \textbf{angle} measures a turn, and a full turn is 360 degrees. A \textbf{radian} measures the same turn by the arc it cuts on a circle of radius 1, so a full turn is about 6.28 radians. A point on that circle sits some distance across, the \textbf{cosine}, and some height up, the \textbf{sine}.\end{plainbox}
+
+\begin{equationcard}{Radian measure}
+\[ \begin{gathered} \text{(1) Radians:}\quad {θ}\, =\, \dfrac{{s}}{{r}} \\ \text{(2) Degrees:}\quad 180°\, =\, π\, \text{radians} \end{gathered} \]
+{\small \emph{Read it as: the angle in radians is the arc length divided by the radius.}\par  Here \textit{s} is the arc length and \textit{r} the radius. A full turn is 2π radians, and one radian is about 57.3°. For example, 90° = {\small\ensuremath{\dfrac{π}{2}}} radians.}
+\end{equationcard}
+
+\begin{equationcard}{Unit circle and periodic waves}
+\[ \begin{gathered} \text{(1) Coordinates:}\quad (\cos \, {θ},\, \sin \, {θ}) \\ \text{(2) Period:}\quad \sin ({θ}\, +\, 2π)\, =\, \sin \, {θ} \\ \text{(3) Wave:}\quad {y}\, =\, {A}\, \sin ({B}{x}\, -\, {C})\, +\, {D} \end{gathered} \]
+{\small \emph{Read it as: the point at angle theta on a circle of radius 1 is cosine theta across and sine theta up.}\par  In words: on a circle of radius \textit{r} the point is (\textit{r} cos \textit{θ}, \textit{r} sin \textit{θ}). In (3) the amplitude is |\textit{A}|, the period is {\small\ensuremath{\dfrac{2π}{|{B}|}}}, the graph shifts {\small\ensuremath{\dfrac{{C}}{{B}}}} to the right, and the midline is \textit{y} = \textit{D}. The same reading works for cosine.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Angle \textit{θ}} & \textbf{0} & \textbf{{\small\ensuremath{\dfrac{π}{6}}} (30°)} & \textbf{{\small\ensuremath{\dfrac{π}{4}}} (45°)} & \textbf{{\small\ensuremath{\dfrac{π}{3}}} (60°)} & \textbf{{\small\ensuremath{\dfrac{π}{2}}} (90°)} \\ \midrule
+cos \textit{θ} & 1 & {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} & {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} & {\small\ensuremath{\dfrac{1}{2}}} & 0 \\
+sin \textit{θ} & 0 & {\small\ensuremath{\dfrac{1}{2}}} & {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} & {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} & 1 \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.741,-2.438) -- (4.443,-2.438);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.533,-2.618) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-4.135) -- (2.592,-0.741);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.741) {\textit{y}};
+\draw[draw=black!80] (2.592,-2.438) circle (1.543);
+\fill[FAUblue] (4.135,-2.438) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.438) -- (4.135,-2.438);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ At θ = 0, the point is (1, 0).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.741,-2.438) -- (4.443,-2.438);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.533,-2.618) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-4.135) -- (2.592,-0.741);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.741) {\textit{y}};
+\draw[draw=black!80] (2.592,-2.438) circle (1.543);
+\fill[FAUblue] (1.049,-2.438) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.438) -- (1.049,-2.438);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ At θ = π, the point is (\ensuremath{-}1, 0).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.741,-2.438) -- (4.443,-2.438);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.533,-2.618) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-4.135) -- (2.592,-0.741);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.741) {\textit{y}};
+\draw[draw=black!80] (2.592,-2.438) circle (1.543);
+\fill[FAUblue] (2.592,-3.981) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.438) -- (2.592,-3.981);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ At θ = 3π/2, the point is (0, \ensuremath{-}1).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The unit circle.} Follow the point as the angle sweeps around one turn; the cosine is its horizontal coordinate and the sine its vertical one.\par}
+\medskip
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.476) -- (4.572,-1.476);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] (0.720,-1.476);
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.764) {\textit{θ}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{sin θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ At θ = 0, the sine trace starts at 0.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.476) -- (4.572,-1.476);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] (0.720,-1.476) -- (1.170,-0.797) -- (1.621,-0.516);
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.764) {\textit{θ}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{sin θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ At θ = π/2, the trace reaches 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.476) -- (4.572,-1.476);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-1.476) (1.170,-0.797) (1.621,-0.516) (2.072,-0.797) (2.523,-1.476) (2.973,-2.155) (3.424,-2.436)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.764) {\textit{θ}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{sin θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ At θ = 3π/2, the trace reaches \ensuremath{-}1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-1.476) -- (4.572,-1.476);
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.628) -- (0.720,-0.180);
+\draw[FAUblue,line width=1.6pt] plot[smooth,tension=0.5] coordinates {(0.720,-1.476) (1.170,-0.797) (1.621,-0.516) (2.072,-0.797) (2.523,-1.476) (2.973,-2.155) (3.424,-2.436) (3.874,-2.155) (4.325,-1.476)};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (4.536,-1.764) {\textit{θ}};
+\node[anchor=east,inner sep=1pt,font=\footnotesize] at (0.576,-0.288) {\textit{sin θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ At θ = 2π, the trace returns to 0 and the turn is complete.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The circle’s height becomes the sine trace.} Each new frame adds the vertical coordinate at the current angle.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Read the wave \textit{y} = 3 sin(2\textit{x}) \ensuremath{-} 1.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Match it with (3): \textit{A} = 3, \textit{B} = 2, \textit{C} = 0 and \textit{D} = \ensuremath{-}1.
+\item The amplitude is |\textit{A}| = 3, and the period is {\small\ensuremath{\dfrac{2π}{2}}} = π.
+\item The midline is \textit{y} = \ensuremath{-}1, so the wave runs from \ensuremath{-}1 \ensuremath{-} 3 to \ensuremath{-}1 + 3: the range is [\ensuremath{-}4, 2].
+\item Check: sin(2\textit{x}) stays between \ensuremath{-}1 and 1, so 3 sin(2\textit{x}) \ensuremath{-} 1 stays between \ensuremath{-}4 and 2.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Read the wave \textit{y} = 2 cos(4\textit{x}).
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Match it: \textit{A} = 2 and \textit{B} = 4.
+\item Your turn: find the amplitude and the period.
+\nopagebreak[4]{\small\itshape Answers: see “3.4 Angles and trigonometric functions” under Answers at the end.}
+\item Your turn: give the range and check it at \textit{x} = 0.
+\nopagebreak[4]{\small\itshape Answers: see “3.4 Angles and trigonometric functions” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Sign check:} Cosine is the horizontal coordinate and sine is the vertical one. The four quarters of the plane are the quadrants, numbered I to IV counterclockwise from the top right. In quadrant II the point is left of the vertical axis and above the horizontal one, so its cosine is negative and its sine is positive.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} sin(2\textit{x}) has half the period of sin \textit{x}, not twice the period: the input turns twice as fast, so the wave repeats after π instead of 2π.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule gives the period of \textit{A} sin(\textit{B}\textit{x}), and why does a bigger \textit{B} shorten it?
+\item What coordinates does the unit circle give to the angle \textit{θ}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.4 Angles and trigonometric functions” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.5 Trigonometric identities}
+
+\Needspace{7\baselineskip}
+The circle gives sine and cosine values at one angle; identities combine angles without redrawing the circle each time.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{trigonometric identity} is an equation that is true for every angle where both sides make sense. Identities let you swap a hard expression for an easier one with the same value. Turning a point by one angle and then another is one example.\end{plainbox}
+
+\begin{equationcard}{Sum, double-angle and circle rules}
+\[ \begin{gathered} \text{(1) Cosine sum:}\quad \cos ({α}\, +\, {β})\, =\, \cos \, {α}\, \cos \, {β}\, -\, \sin \, {α}\, \sin \, {β} \\ \text{(2) Sine sum:}\quad \sin ({α}\, +\, {β})\, =\, \sin \, {α}\, \cos \, {β}\, +\, \cos \, {α}\, \sin \, {β} \\ \text{(3) Double angle:}\quad \sin (2{α})\, =\, 2\, \sin \, {α}\, \cos \, {α} \\ \text{(4) Circle identity:}\quad \sin ²{α}\, +\, \cos ²{α}\, =\, 1 \end{gathered} \]
+{\small \emph{Read it as: the sine of a sum is sine times cosine plus cosine times sine.}\par  In words: (4) says the point (cos \textit{α}, sin \textit{α}) lies on the circle of radius 1. The difference formulas follow by replacing \textit{β} with \ensuremath{-}\textit{β}, using cos(\ensuremath{-}\textit{β}) = cos \textit{β} and sin(\ensuremath{-}\textit{β}) = \ensuremath{-}sin \textit{β}.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+Set \textit{β} = \textit{α} in (2) to obtain (3). For example, sin(2\textit{x}) is not 2 sin \textit{x} for most \textit{x}: the cosine factor in (3) is needed.
+
+\begin{workedbox}{Worked example}
+Evaluate sin({\small\ensuremath{\dfrac{π}{6}}} + {\small\ensuremath{\dfrac{π}{3}}}) with the sum rule.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Take \textit{α} = {\small\ensuremath{\dfrac{π}{6}}} and \textit{β} = {\small\ensuremath{\dfrac{π}{3}}} in (2).
+\item Read the values from the table in §3.4: sin {\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{1}{2}}}, cos {\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}, sin {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} and cos {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{1}{2}}}.
+\item Substitute: {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} = {\small\ensuremath{\dfrac{1}{4}}} + {\small\ensuremath{\dfrac{3}{4}}} = 1.
+\item Check: {\small\ensuremath{\dfrac{π}{6}}} + {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{π}{2}}}, and the unit-circle height at {\small\ensuremath{\dfrac{π}{2}}} is 1.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Write cos(\textit{α} \ensuremath{-} \textit{β}) as a sum of products.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Replace \textit{β} by \ensuremath{-}\textit{β} in (1): cos(\textit{α} + (\ensuremath{-}\textit{β})) = cos \textit{α} cos(\ensuremath{-}\textit{β}) \ensuremath{-} sin \textit{α} sin(\ensuremath{-}\textit{β}).
+\item Your turn: simplify with cos(\ensuremath{-}\textit{β}) = cos \textit{β} and sin(\ensuremath{-}\textit{β}) = \ensuremath{-}sin \textit{β}.
+\nopagebreak[4]{\small\itshape Answers: see “3.5 Trigonometric identities” under Answers at the end.}
+\item Your turn: check with \textit{α} = \textit{β}.
+\nopagebreak[4]{\small\itshape Answers: see “3.5 Trigonometric identities” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Check the sign between the two products. The cosine sum has a minus; the sine sum has a plus.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} sin(\textit{α} + \textit{β}) is not sin \textit{α} + sin \textit{β}. For \textit{α} = \textit{β} = {\small\ensuremath{\dfrac{π}{2}}}, the left side is sin π = 0 and the right side is 1 + 1 = 2. Both cross-products in (2) are needed.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which substitution in the sine-sum rule gives the double-angle rule, and why?
+\item Why does the cosine difference formula have a plus between its products?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.5 Trigonometric identities” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{3.6 Polar coordinates}
+
+\Needspace{7\baselineskip}
+Sine and cosine give a point’s horizontal and vertical coordinates; polar coordinates record its distance and direction instead.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{Polar coordinates} name a point by how far it is from the centre and which way to turn to face it. Think of a lighthouse beam: a distance and a bearing. The point 2 steps away at a quarter turn is straight up.\end{plainbox}
+
+\begin{equationcard}{Polar and Cartesian conversion}
+\[ \begin{gathered} \text{(1) To Cartesian:}\quad {x}\, =\, {r}\, \cos \, {θ},\, {y}\, =\, {r}\, \sin \, {θ} \\ \text{(2) Radius:}\quad {r}²\, =\, {x}²\, +\, {y}² \\ \text{(3) Angle:}\quad \tan \, {θ}\, =\, \dfrac{{y}}{{x}},\, \text{when}\, {x}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: across is r cosine theta, and up is r sine theta.}\par  In words: \textit{r} is the distance from the centre and \textit{θ} the angle turned from the positive horizontal axis. Choose the angle’s quadrant from the signs of both \textit{x} and \textit{y}. A negative \textit{r} can be replaced by a positive one if the angle moves by π.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.605,-2.592) -- (4.579,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-2.772) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-4.579) -- (2.592,-0.605);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.605) {\textit{y}};
+\draw[draw=black!80] (2.592,-2.592) circle (1.728);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (4.320,-2.592);
+\fill[FAUblue] (4.320,-2.592) circle (0.063);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start at the centre with angle θ = 0 and radius r = 2: the point is (2, 0).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.605,-2.592) -- (4.579,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.669,-2.772) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-4.579) -- (2.592,-0.605);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.605) {\textit{y}};
+\draw[draw=black!80] (2.592,-2.592) circle (1.728);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (2.592,-0.864);
+\fill[FAUblue] (2.592,-0.864) circle (0.063);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Turn again to θ = π/2, still r = 2: the point is (0, 2).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A polar point turns on a circle.} The radius stays 2 while the angle grows, so the point moves round a circle of radius 2.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Convert the point (\ensuremath{-}1, \ensuremath{\sqrt{3}}) to polar form.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Use (2): \textit{r}² = (\ensuremath{-}1)² + (\ensuremath{\sqrt{3}})² = 4, so \textit{r} = 2.
+\item The point is left of the vertical axis and above the horizontal one: quadrant II.
+\item Its reference angle (the sharp angle to the horizontal axis) has tangent \ensuremath{\sqrt{3}} (up \ensuremath{\sqrt{3}} over across 1), so it is {\small\ensuremath{\dfrac{π}{3}}}. In quadrant II the angle is π \ensuremath{-} {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{2π}{3}}}.
+\item Check with (1): 2 cos {\small\ensuremath{\dfrac{2π}{3}}} = \ensuremath{-}1 and 2 sin {\small\ensuremath{\dfrac{2π}{3}}} = \ensuremath{\sqrt{3}}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Convert the point (0, \ensuremath{-}3) to polar form.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Use (2): \textit{r}² = 0² + (\ensuremath{-}3)² = 9, so \textit{r} = 3.
+\item Your turn: find one angle, using the point’s position on the axes.
+\nopagebreak[4]{\small\itshape Answers: see “3.6 Polar coordinates” under Answers at the end.}
+\item Your turn: check with (1).
+\nopagebreak[4]{\small\itshape Answers: see “3.6 Polar coordinates” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Sign check:} Read both signs before you pick the angle. (\ensuremath{-}1, \ensuremath{\sqrt{3}}) and (1, \ensuremath{-}\ensuremath{\sqrt{3}}) give the same ratio {\small\ensuremath{\dfrac{{y}}{{x}}}}, but they lie in opposite quadrants.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} (2, {\small\ensuremath{\dfrac{π}{3}}}) and (2, {\small\ensuremath{\dfrac{7π}{3}}}) are the same point, because angles that differ by a full turn of 2π face the same way.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rules give \textit{x} and \textit{y} from \textit{r} and \textit{θ}, and why do they use cosine and sine?
+\item Why is arctan({\small\ensuremath{\dfrac{{y}}{{x}}}}) alone not enough to find every angle?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “3.6 Polar coordinates” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{29\baselineskip}
+\section{Formula map}
+
+\Needspace{26\baselineskip}
+Close the page and rebuild this table from memory before you check it. Angles are in radians unless a degree sign is written.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Inverse & \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{f}(\textit{x})) = \textit{x} & undoing a one-to-one rule; swap the names, then solve \\
+Quadratic formula & \textit{x} = {\small\ensuremath{\dfrac{-{b}\, \pm \, \sqrt{{b}²\, -\, 4{a}{c}}}{2{a}}}} & solving \textit{a}\textit{x}² + \textit{b}\textit{x} + \textit{c} = 0; Δ = \textit{b}² \ensuremath{-} 4\textit{a}\textit{c} counts the real zeros \\
+Factor theorem & \textit{p}(\textit{r}) = 0 \ensuremath{\Leftrightarrow} (\textit{x} \ensuremath{-} \textit{r}) divides \textit{p}(\textit{x}) & turning a zero into a factor, or bounding the number of zeros \\
+Rational domain & \textit{q}(\textit{x}) \ensuremath{\neq} 0 & listing excluded inputs, even when a factor cancels \\
+Logarithm & log\textsubscript{\textit{a}} \textit{x} = \textit{y} \ensuremath{\Leftrightarrow} \textit{a}\textsuperscript{\textit{y}} = \textit{x} & finding an exponent; the input \textit{x} must be positive \\
+Log laws & log\textsubscript{\textit{a}}(\textit{x}\textit{y}) = log\textsubscript{\textit{a}} \textit{x} + log\textsubscript{\textit{a}} \textit{y}; log\textsubscript{\textit{a}}(\textit{x}\textsuperscript{\textit{p}}) = \textit{p} log\textsubscript{\textit{a}} \textit{x} & splitting a product, or bringing down a power \\
+Change of base & log\textsubscript{\textit{a}} \textit{x} = {\small\ensuremath{\dfrac{\log _{{b}}\, {x}}{\log _{{b}}\, {a}}}} & writing a logarithm in a base you can compute \\
+Radians & \textit{θ} = {\small\ensuremath{\dfrac{{s}}{{r}}}}; 180° = π & changing degrees and radians \\
+Wave & \textit{A} sin(\textit{B}\textit{x} \ensuremath{-} \textit{C}) + \textit{D} & reading amplitude |\textit{A}|, period {\small\ensuremath{\dfrac{2π}{|{B}|}}}, shift {\small\ensuremath{\dfrac{{C}}{{B}}}} and midline \textit{D} \\
+Sum and double angle & sin(\textit{α} + \textit{β}) = sin \textit{α} cos \textit{β} + cos \textit{α} sin \textit{β}; sin 2\textit{α} = 2 sin \textit{α} cos \textit{α} & finding a sine of a combined or doubled angle \\
+Polar conversion & \textit{x} = \textit{r} cos \textit{θ}, \textit{y} = \textit{r} sin \textit{θ}; \textit{r}² = \textit{x}² + \textit{y}² & changing between distance-and-direction and across-and-up \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} test the allowed inputs first; put an inverse or a zero back into the original rule; check that logarithm inputs are positive; read the signs of both coordinates before you choose an angle’s quadrant; and ask whether a wave’s range fits between its midline plus and minus the amplitude.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Derive it cold}
+
+\Needspace{13\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking. The section number tells you where to check.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Find the inverse of a linear function by swapping the names and solving. \hfill{\small\color{FAUblue}§3.1}
+\item Use the factor theorem to show that a polynomial of degree \textit{n} has at most \textit{n} distinct zeros. \hfill{\small\color{FAUblue}§3.2}
+\item Use the product law to show log\textsubscript{\textit{a}}(\textit{x}\textit{y}) = log\textsubscript{\textit{a}} \textit{x} + log\textsubscript{\textit{a}} \textit{y}, starting from powers of \textit{a}. \hfill{\small\color{FAUblue}§3.3}
+\item Derive the double-angle rule for sine from the sine-sum rule. \hfill{\small\color{FAUblue}§3.5}
+\item Derive the polar-to-Cartesian conversion from the point (cos \textit{θ}, sin \textit{θ}) on a circle of radius \textit{r}. \hfill{\small\color{FAUblue}§3.4, 3.6}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Explain it}
+
+\Needspace{12\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why can a function have two different inputs with the same output?
+\item When does an inverse relation fail to be a function?
+\item Why does a polynomial of degree \textit{n} have at most \textit{n} distinct zeros?
+\item Why do logarithms turn multiplication into addition?
+\item Why does doubling the input of a sine wave halve its period?
+\item When can two different polar pairs name the same point?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 22 problems without notes, a few from each section in turn. Angles are in radians unless a degree sign is written. Answer in exact form unless a decimal is asked for.
+
+\begin{enumerate}
+\item For \textit{f}(\textit{x}) = 4 \ensuremath{-} 2\textit{x}, find \textit{f}(3).
+\item What is the largest number of distinct real zeros a polynomial of degree 5 can have?
+\item Solve 3\textsuperscript{\textit{x}} = 27.
+\item Find the period of cos(3\textit{x}).
+\item Expand sin(\textit{α} + \textit{β}).
+\item Convert the polar point (3, π) to Cartesian coordinates.
+\item Find the inverse of \textit{f}(\textit{x}) = 5\textit{x} + 2.
+\item Solve \textit{x}² \ensuremath{-} 9 = 0.
+\item Write log\textsubscript{2}(8\textit{x}) as a sum, for \textit{x} \ensuremath{>} 0.
+\item Find the range of 4 sin \textit{x} + 2.
+\item Evaluate sin(2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{4}}}).
+\item Convert the Cartesian point (0, 2) to polar coordinates with positive radius.
+\item Is \textit{y}² = \textit{x} a function of \textit{x}? Explain.
+\item Find the inputs allowed in {\small\ensuremath{\dfrac{{x}\, +\, 1}{{x}\, -\, 4}}}.
+\item Evaluate log\textsubscript{5}({\small\ensuremath{\dfrac{1}{25}}}).
+\item Evaluate cos {\small\ensuremath{\dfrac{π}{3}}} and sin {\small\ensuremath{\dfrac{π}{3}}}.
+\item Does sin(\textit{x} + \textit{y}) = sin \textit{x} + sin \textit{y} hold for all \textit{x} and \textit{y}?
+\item Find \textit{r} for the Cartesian point (3, 4).
+\item What happens to the period of sin \textit{x} when \textit{x} is replaced by 2\textit{x}?
+\item Check whether \textit{x} = 2 is a zero of \textit{x}² \ensuremath{-} 5\textit{x} + 6.
+\item Convert 150° to radians.
+\item Write log\textsubscript{4} 8 as a fraction of two base-2 logarithms, then evaluate it.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A. A restricted quadratic and its inverse \ensuremath{\cdot} 20 minutes}
+
+\Needspace{9\baselineskip}
+Let \textit{f}(\textit{x}) = (\textit{x} \ensuremath{-} 1)² + 2, with the inputs restricted to \textit{x} \ensuremath{\geq} 1.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Find the range of \textit{f}, and explain why the restriction matters. \hfill{\small\color{FAUblue}§3.1, 3.2}
+\item Find the inverse \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{x}). \hfill{\small\color{FAUblue}§3.1}
+\item Solve \textit{f}(\textit{x}) = 11, and say which solutions are allowed. \hfill{\small\color{FAUblue}§3.2}
+\item Evaluate \textit{f}\textsuperscript{\ensuremath{-}1}(11) and compare it with part 3. \hfill{\small\color{FAUblue}§3.1, 3.2}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{B. A wave, a doubled angle and a polar point \ensuremath{\cdot} 20 minutes}
+
+\Needspace{10\baselineskip}
+Let \textit{g}(\textit{t}) = 2 cos(3\textit{t}) \ensuremath{-} 1.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Give the amplitude, period, midline and range of \textit{g}. \hfill{\small\color{FAUblue}§3.4}
+\item Evaluate \textit{g}(0) and \textit{g}({\small\ensuremath{\dfrac{π}{3}}}). \hfill{\small\color{FAUblue}§3.4}
+\item Evaluate sin {\small\ensuremath{\dfrac{2π}{3}}} with the double-angle rule. \hfill{\small\color{FAUblue}§3.5}
+\item A point has radius equal to the amplitude of \textit{g} and angle equal to the period of \textit{g}. Find its Cartesian coordinates. \hfill{\small\color{FAUblue}§3.4, 3.6}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{34\baselineskip}
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick a skill after solving its problems from memory on a later day.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ You can test a relation and evaluate a function. (1, 13)
+\item $\mdlgwhtsquare$\ You can find an inverse and say when it exists. (7)
+\item $\mdlgwhtsquare$\ You can use polynomial factors and zeros. (2, 8, 20)
+\item $\mdlgwhtsquare$\ You can state a rational function’s domain. (14)
+\item $\mdlgwhtsquare$\ You can apply exponential and logarithm laws. (3, 9, 15, 22)
+\item $\mdlgwhtsquare$\ You can change between degrees and radians. (21)
+\item $\mdlgwhtsquare$\ You can read amplitude, period and range. (4, 10, 19)
+\item $\mdlgwhtsquare$\ You can read key unit-circle coordinates. (16)
+\item $\mdlgwhtsquare$\ You can use the sum and double-angle rules. (5, 11, 17)
+\item $\mdlgwhtsquare$\ You can convert between Cartesian and polar forms. (6, 12, 18)
+\item $\mdlgwhtsquare$\ You can rebuild the five derivations on blank paper.
+\item $\mdlgwhtsquare$\ You can solve both exam-style problems with working.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Yes. A function needs one output for each input. It does not need a different output for each input.
+\item It checks whether any vertical line meets the graph more than once. If one does, the graph is not a function.
+\item Undo the steps in reverse order: subtract 2, then divide by 3.
+\item About 6.28, which is 2π. A radian is the turn that makes an arc as long as the radius.
+\item 5, because 2\textsuperscript{5} = 32. A logarithm is exactly this exponent.
+\item 5 steps, because 3² + 4² = 25 and 5² = 25.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.1 Functions, graphs and inverses}
+
+Add 4: \textit{x} + 4 = 3\textit{y}. Divide by 3: \textit{g}\textsuperscript{\ensuremath{-}1}(\textit{x}) = {\small\ensuremath{\dfrac{{x}\, +\, 4}{3}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.1 Functions, graphs and inverses}
+
+\textit{g}(3) = 5, and \textit{g}\textsuperscript{\ensuremath{-}1}(5) = {\small\ensuremath{\dfrac{9}{3}}} = 3, the starting input.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.1 Functions, graphs and inverses}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Each allowed input must have exactly one output. A vertical line meets the graph at one input, so meeting it twice means two outputs.
+\item It is not one-to-one on all real numbers, because \textit{x} and \ensuremath{-}\textit{x} give the same output. Restricting to \textit{x} \ensuremath{\geq} 0 leaves one input for each output.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.2 Polynomials and rational functions}
+
+Δ = 1² \ensuremath{-} 4 \ensuremath{\cdot} 1 \ensuremath{\cdot} (\ensuremath{-}6) = 25, which is positive, so there are two real zeros.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.2 Polynomials and rational functions}
+
+\textit{x} = {\small\ensuremath{\dfrac{-1\, \pm \, 5}{2}}}, so \textit{x} = 2 or \textit{x} = \ensuremath{-}3. Check: 2² + 2 \ensuremath{-} 6 = 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.2 Polynomials and rational functions}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The factor theorem. Each distinct zero supplies its own linear factor, and the factors together cannot exceed the degree.
+\item The quadratic has one repeated real zero: the \ensuremath{\pm} in the formula adds and subtracts 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.3 Exponentials and logarithms}
+
+5\textsuperscript{\textit{x}} = 5\textsuperscript{\ensuremath{-}2}, so \textit{x} = \ensuremath{-}2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.3 Exponentials and logarithms}
+
+5\textsuperscript{\ensuremath{-}2} = {\small\ensuremath{\dfrac{1}{5²}}} = {\small\ensuremath{\dfrac{1}{25}}}, which matches the right side.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.3 Exponentials and logarithms}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The product law, because multiplying powers of one base adds their exponents and a logarithm is that exponent.
+\item A positive base raised to any real power stays positive, so no real exponent can give 0 or a negative number.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.4 Angles and trigonometric functions}
+
+The amplitude is 2. The period is {\small\ensuremath{\dfrac{2π}{4}}} = {\small\ensuremath{\dfrac{π}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.4 Angles and trigonometric functions}
+
+The range is [\ensuremath{-}2, 2]. At \textit{x} = 0, 2 cos 0 = 2, the top of the range.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.4 Angles and trigonometric functions}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The period is {\small\ensuremath{\dfrac{2π}{|{B}|}}}. The input \textit{B}\textit{x} completes one 2π cycle when \textit{x} changes by {\small\ensuremath{\dfrac{2π}{|{B}|}}}, so a bigger \textit{B} needs less \textit{x}.
+\item (cos \textit{θ}, sin \textit{θ}): the horizontal coordinate first, then the vertical one.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.5 Trigonometric identities}
+
+cos(\textit{α} \ensuremath{-} \textit{β}) = cos \textit{α} cos \textit{β} + sin \textit{α} sin \textit{β}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.5 Trigonometric identities}
+
+The left side is cos 0 = 1. The right side is cos²\textit{α} + sin²\textit{α}, which is 1 by (4).
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.5 Trigonometric identities}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Set \textit{β} = \textit{α}. The two equal cross-products add up to 2 sin \textit{α} cos \textit{α}.
+\item Replacing \textit{β} by \ensuremath{-}\textit{β} flips the sign of sin \textit{β} and leaves cos \textit{β} alone, so the minus in the cosine sum becomes a plus.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.6 Polar coordinates}
+
+The point is straight down, three quarters of a turn from the positive horizontal axis: \textit{θ} = {\small\ensuremath{\dfrac{3π}{2}}} (or \ensuremath{-}{\small\ensuremath{\dfrac{π}{2}}}). Here \textit{x} = 0, so (3) cannot be used.
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.6 Polar coordinates}
+
+3 cos {\small\ensuremath{\dfrac{3π}{2}}} = 0 and 3 sin {\small\ensuremath{\dfrac{3π}{2}}} = \ensuremath{-}3, which is the point (0, \ensuremath{-}3).
+
+\end{keepsection}
+\begin{keepsection}\subsection{3.6 Polar coordinates}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{x} = \textit{r} cos \textit{θ} and \textit{y} = \textit{r} sin \textit{θ}. On a circle of radius \textit{r}, cosine is the horizontal share and sine the vertical share of the radius.
+\item The ratio {\small\ensuremath{\dfrac{{y}}{{x}}}} is the same in two opposite quadrants, and it is undefined when \textit{x} = 0. The signs of \textit{x} and \textit{y} pick the correct direction.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item The rule limits the outputs of each input. It does not require different inputs to give different outputs, which is the extra condition called one-to-one.
+\item When the original function is not one-to-one. Then one output comes from several inputs, so the reversed rule would give several answers for it.
+\item Each distinct zero gives its own linear factor. Linear factors add their degrees, so more than \textit{n} of them would push the degree above \textit{n}.
+\item A logarithm is an exponent, and multiplying powers of one base adds their exponents. So the logarithm of a product is the sum of the logarithms.
+\item The input then moves twice as fast through the cycle. It reaches the full 2π after half the distance, so the period halves.
+\item When their angles differ by a full turn of 2π. A negative radius together with an angle moved by π also names the same point.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item \textit{f}(3) = 4 \ensuremath{-} 6 = \ensuremath{-}2. \hfill{\small\color{FAUblue}§3.1}
+\item At most 5, because each distinct zero gives its own linear factor. \hfill{\small\color{FAUblue}§3.2}
+\item 3\textsuperscript{\textit{x}} = 3³, so \textit{x} = 3. \hfill{\small\color{FAUblue}§3.3}
+\item {\small\ensuremath{\dfrac{2π}{3}}}, from the period {\small\ensuremath{\dfrac{2π}{|{B}|}}} with \textit{B} = 3. \hfill{\small\color{FAUblue}§3.4}
+\item sin \textit{α} cos \textit{β} + cos \textit{α} sin \textit{β}. \hfill{\small\color{FAUblue}§3.5}
+\item \textit{x} = 3 cos π = \ensuremath{-}3 and \textit{y} = 3 sin π = 0, so (\ensuremath{-}3, 0). \hfill{\small\color{FAUblue}§3.6}
+\item Swap and solve: \textit{x} = 5\textit{y} + 2, so \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{x}) = {\small\ensuremath{\dfrac{{x}\, -\, 2}{5}}}. \hfill{\small\color{FAUblue}§3.1}
+\item (\textit{x} \ensuremath{-} 3)(\textit{x} + 3) = 0, so \textit{x} = 3 or \textit{x} = \ensuremath{-}3. \hfill{\small\color{FAUblue}§3.2}
+\item Product law: log\textsubscript{2} 8 + log\textsubscript{2} \textit{x} = 3 + log\textsubscript{2} \textit{x}. \hfill{\small\color{FAUblue}§3.3}
+\item Sine runs from \ensuremath{-}1 to 1, so 4 sin \textit{x} runs from \ensuremath{-}4 to 4, and adding 2 gives [\ensuremath{-}2, 6]. \hfill{\small\color{FAUblue}§3.4}
+\item 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{π}{2}}}, and sin {\small\ensuremath{\dfrac{π}{2}}} = 1. By the double-angle rule the same value is 2 sin {\small\ensuremath{\dfrac{π}{4}}} cos {\small\ensuremath{\dfrac{π}{4}}} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} = 1. \hfill{\small\color{FAUblue}§3.5}
+\item \textit{r} = 2, and the point is straight up, so \textit{θ} = {\small\ensuremath{\dfrac{π}{2}}}: (2, {\small\ensuremath{\dfrac{π}{2}}}), or any angle that differs by 2π. \hfill{\small\color{FAUblue}§3.6}
+\item No. For \textit{x} \ensuremath{>} 0 there are two outputs, \textit{y} = \ensuremath{\pm}\ensuremath{\sqrt{{x}}}, so one input has two outputs. \hfill{\small\color{FAUblue}§3.1}
+\item Every real \textit{x} except 4, because the bottom \textit{x} \ensuremath{-} 4 is 0 only at 4. \hfill{\small\color{FAUblue}§3.2}
+\item \ensuremath{-}2, because 5\textsuperscript{\ensuremath{-}2} = {\small\ensuremath{\dfrac{1}{25}}}. \hfill{\small\color{FAUblue}§3.3}
+\item cos {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{1}{2}}} and sin {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}, from the table in §3.4. \hfill{\small\color{FAUblue}§3.4}
+\item No. For \textit{x} = \textit{y} = {\small\ensuremath{\dfrac{π}{2}}} the left side is sin π = 0 and the right side is 1 + 1 = 2. \hfill{\small\color{FAUblue}§3.5}
+\item \textit{r} = \ensuremath{\sqrt{3²\, +\, 4²}} = \ensuremath{\sqrt{25}} = 5. \hfill{\small\color{FAUblue}§3.6}
+\item It halves, from 2π to π. \hfill{\small\color{FAUblue}§3.4}
+\item Yes: 2² \ensuremath{-} 5 \ensuremath{\cdot} 2 + 6 = 4 \ensuremath{-} 10 + 6 = 0. \hfill{\small\color{FAUblue}§3.2}
+\item 150° = 150 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{180}}} = {\small\ensuremath{\dfrac{5π}{6}}}. \hfill{\small\color{FAUblue}§3.4}
+\item Change of base: log\textsubscript{4} 8 = {\small\ensuremath{\dfrac{\log _{2}\, 8}{\log _{2}\, 4}}} = {\small\ensuremath{\dfrac{3}{2}}}. Check: the square root of 4 is 2, and 2³ = 8, so 4 to the power {\small\ensuremath{\dfrac{3}{2}}} is 8. \hfill{\small\color{FAUblue}§3.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item A square is never negative, so (\textit{x} \ensuremath{-} 1)² \ensuremath{\geq} 0 and \textit{f}(\textit{x}) \ensuremath{\geq} 2. The range is [2, \ensuremath{\infty}). Without the restriction, \textit{x} = 0 and \textit{x} = 2 both give 3, so \textit{f} would not be one-to-one; the restriction makes it so. \hfill{\small\color{FAUblue}§3.1, 3.2}
+\item Name the output and swap: \textit{x} = (\textit{y} \ensuremath{-} 1)² + 2. Subtract 2: \textit{x} \ensuremath{-} 2 = (\textit{y} \ensuremath{-} 1)². Take the square root, keeping the positive one because \textit{y} \ensuremath{\geq} 1: \textit{y} \ensuremath{-} 1 = \ensuremath{\sqrt{{x}\, -\, 2}}. So \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{x}) = 1 + \ensuremath{\sqrt{{x}\, -\, 2}}. \hfill{\small\color{FAUblue}§3.1}
+\item Subtract 2: (\textit{x} \ensuremath{-} 1)² = 9. Then \textit{x} \ensuremath{-} 1 = \ensuremath{\pm}3, so \textit{x} = 4 or \textit{x} = \ensuremath{-}2. Only \textit{x} = 4 satisfies \textit{x} \ensuremath{\geq} 1, and \textit{f}(4) = 9 + 2 = 11. \hfill{\small\color{FAUblue}§3.2}
+\item \textit{f}\textsuperscript{\ensuremath{-}1}(11) = 1 + \ensuremath{\sqrt{9}} = 4, which is the allowed solution from part 3. This is expected: the inverse returns the input that gave 11. \hfill{\small\color{FAUblue}§3.1, 3.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Match with \textit{A} cos(\textit{B}\textit{t}) + \textit{D}: \textit{A} = 2, \textit{B} = 3 and \textit{D} = \ensuremath{-}1. The amplitude is 2, the period is {\small\ensuremath{\dfrac{2π}{3}}}, the midline is \textit{y} = \ensuremath{-}1, and the range is [\ensuremath{-}1 \ensuremath{-} 2, \ensuremath{-}1 + 2] = [\ensuremath{-}3, 1]. \hfill{\small\color{FAUblue}§3.4}
+\item \textit{g}(0) = 2 cos 0 \ensuremath{-} 1 = 1. Since 3 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{3}}} = π, \textit{g}({\small\ensuremath{\dfrac{π}{3}}}) = 2 cos π \ensuremath{-} 1 = \ensuremath{-}3. Both values lie in the range [\ensuremath{-}3, 1]. \hfill{\small\color{FAUblue}§3.4}
+\item Write {\small\ensuremath{\dfrac{2π}{3}}} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{3}}}. Then sin {\small\ensuremath{\dfrac{2π}{3}}} = 2 sin {\small\ensuremath{\dfrac{π}{3}}} cos {\small\ensuremath{\dfrac{π}{3}}} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}. \hfill{\small\color{FAUblue}§3.5}
+\item The radius is 2 and the angle is {\small\ensuremath{\dfrac{2π}{3}}}. Then \textit{x} = 2 cos {\small\ensuremath{\dfrac{2π}{3}}} = \ensuremath{-}1, and \textit{y} = 2 sin {\small\ensuremath{\dfrac{2π}{3}}} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} = \ensuremath{\sqrt{3}}, using part 3. The point (\ensuremath{-}1, \ensuremath{\sqrt{3}}) lies in quadrant II, as an angle between {\small\ensuremath{\dfrac{π}{2}}} and π should. \hfill{\small\color{FAUblue}§3.4, 3.6}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book; §§1.1, 1.2, 1.5, 1.7, 3.2, 3.5–3.7, 4.1, 4.3, 4.5, 4.6, 5.1, 5.2, 6.1, 7.2, 7.3, 8.3); \emph{College Algebra 2e} by OpenStax (OSA; CC BY-NC-SA 4.0, §2.5) for the quadratic formula and the discriminant; and \emph{Mathematical Reasoning: Writing and Proof} by Ted Sundstrom, Version 3 (SUN; CC BY-NC-SA 3.0, §6.3) for injective, surjective and bijective function language. Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

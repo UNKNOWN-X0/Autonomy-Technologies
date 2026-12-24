@@ -75,6 +75,39 @@
     if (!staged) console.error("Lab: " + def.id + "/" + c.id + (typeof stage === "function" ? ": setup did not call c.stage()" : ": challenge has no stage()"));
   }
 
+  // c.rule = { options: [rule names], answer: name, href: "#card-id" }. The explanation is not saved and never changes the
+  // challenge score or the tick: it asks the student to name the rule, then links the guide's card for it.
+  function ruleQuestion(c) {
+    var r = c.rule,
+      box = h("div", "ch-rule"),
+      list = h("div", "ch-rule-opts"),
+      fb = h("p", "ch-rule-fb");
+    box.appendChild(h("p", "ch-rule-q", "Which rule explains this?"));
+    list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-label", "Which rule explains this?");
+    fb.setAttribute("aria-live", "polite");
+    r.options.forEach(function (name) {
+      var b = h("button", "ch-opt small", name);
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", "false");
+      b.addEventListener("click", function () {
+        list.querySelectorAll(".ch-opt").forEach(function (x) {
+          x.disabled = true;
+          x.setAttribute("aria-checked", String(x === b));
+        });
+        var link = h("a", "sec-link", "See " + r.answer + " in the guide");
+        link.href = GUIDE + (r.href || "#sec-" + c.ref.split(/[–,]/)[0].trim().replace(/\./g, ""));
+        fb.textContent = name === r.answer ? "Yes, " + r.answer + ". " : "Not quite: the rule is " + r.answer + ". ";
+        fb.appendChild(link);
+      });
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+    box.appendChild(fb);
+    return box;
+  }
+
   function Experiment(def) {
     this.def = def;
     this.card = def.card;
@@ -171,8 +204,9 @@
       self.show(self.next());
       if (last) refresh();
     });
-    [mark, said, why, nxt].forEach(function (n) {
-      verdict.appendChild(n);
+    // LAB-C6: after the reveal, one "Which rule explains this?" question with the guide's own rule names.
+    [mark, said, why, c.rule ? ruleQuestion(c) : null, nxt].forEach(function (n) {
+      if (n) verdict.appendChild(n);
     });
     answer.appendChild(verdict);
     var go = h("button", "btn primary ch-go", "Reveal");
@@ -183,7 +217,7 @@
     }
     go.addEventListener("click", function () {
       go.disabled = true;
-      card.querySelectorAll(".ch-opt, .ch-seg").forEach(function (x) {
+      card.querySelectorAll(".ch-options .ch-opt, .ch-seg").forEach(function (x) {
         x.disabled = true;
       });
       // Bring the stage into view before it moves (on narrow screens it sits below the card).

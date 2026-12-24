@@ -812,7 +812,8 @@
       cells.forEach(function (c) {
         var w = (Number(c[2]) || 1) * U, hot = c[0].charAt(0) === "*", v = hot ? c[0].slice(1) : c[0];
         if (c[3]) txt(svg, X + w / 2, 14, c[3], "vz-small");
-        el("rect", { x: X, y: 20, width: w, height: 30, class: hot ? "vz-cell hot" : "vz-cell" }, svg);
+        // inset 2 units each side: neighbouring cells keep a 4-unit gap, so a boxed cell's thicker border never overlaps its neighbour's
+        el("rect", { x: X + 2, y: 20, width: w - 4, height: 30, class: hot ? "vz-cell hot" : "vz-cell" }, svg);
         txt(svg, X + w / 2, 40, v, "vz-text vz-num");
         if (c[1]) txt(svg, X + w / 2, 68, c[1], "vz-small");
         X += w;

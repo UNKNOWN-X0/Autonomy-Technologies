@@ -71,7 +71,7 @@ TEXT_MATH = {"′": r"{}^{\prime}", "∑": r"\textstyle\sum", "∏": r"\textstyl
              "→": r"\to", "≠": r"\neq", "±": r"\pm", "∓": r"\mp", "·": r"\cdot",
              "×": r"\times", "−": "-", "√": r"\surd", "∞": r"\infty", "Σ": r"\Sigma",
              "½": r"\tfrac12", "⅓": r"\tfrac13", "ℓ": r"\ell", "∥": r"\parallel", "≫": r"\gg", "↔": r"\leftrightarrow", "¬": r"\neg", "∧": r"\land", "∨": r"\lor",
-             "⇒": r"\Rightarrow", "⇔": r"\Leftrightarrow", "∀": r"\forall", "∃": r"\exists",
+             "⇒": r"\Rightarrow", "⇔": r"\Leftrightarrow", "≡": r"\equiv", "∀": r"\forall", "∃": r"\exists",
              "∈": r"\in", "∉": r"\notin", "⊂": r"\subset", "⊆": r"\subseteq", "⊊": r"\subsetneq", "⊇": r"\supseteq", "⇐": r"\Leftarrow", "⊥": r"\perp", "∠": r"\angle",
              "∪": r"\cup", "∩": r"\cap", "∅": r"\emptyset", "ℕ": r"\mathbb{N}",
              "ℤ": r"\mathbb{Z}", "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}",
@@ -135,7 +135,7 @@ def inline(node):
 MATH_MAP = {"′": "'", "−": "-", "∘": r"\circ ", "↦": r"\mapsto ", "·": r"\cdot ", "×": r"\times ", "≈": r"\approx ", "½": r"\tfrac{1}{2}", "⅓": r"\tfrac{1}{3}", "ℓ": r"\ell ", "∥": r"\parallel ", "≫": r"\gg ", "↔": r"\leftrightarrow ", "\\": r"\setminus ",
             "Σ": r"\sum", "→": r"\to ", "∝": r"\propto ", "≪": r"\ll ", "√": r"\sqrt",
             "∞": r"\infty ", "≥": r"\geq ", "≤": r"\leq ", "±": r"\pm ", "∓": r"\mp ",
-            "¬": r"\neg ", "∧": r"\land ", "∨": r"\lor ", "⇒": r"\Rightarrow ", "⇔": r"\Leftrightarrow ",
+            "¬": r"\neg ", "∧": r"\land ", "∨": r"\lor ", "⇒": r"\Rightarrow ", "⇔": r"\Leftrightarrow ", "≡": r"\equiv ",
             "∀": r"\forall ", "∃": r"\exists ", "∈": r"\in ", "∉": r"\notin ", "⊂": r"\subset ", "⊊": r"\subsetneq ", "⊇": r"\supseteq ", "⇐": r"\Leftarrow ", "⊥": r"\perp ", "∠": r"\angle ",
             "∪": r"\cup ", "∩": r"\cap ", "∅": r"\emptyset ", "ℕ": r"\mathbb{N}", "ℤ": r"\mathbb{Z}",
             "ℚ": r"\mathbb{Q}", "ℝ": r"\mathbb{R}", "ℂ": r"\mathbb{C}", "𝒫": r"\mathcal{P}", "ᶜ": r"^{c}",
@@ -776,7 +776,7 @@ def viz_tikz(f):
             v = f4[0][1:] if hot else f4[0]
             if f4[3]:
                 out.append(T(X + w / 2, 14, f4[3], r"\scriptsize"))
-            out.append(r"\filldraw[draw=black!50,fill=%s] %s rectangle %s;" % ("FAUblue!25" if hot else "Paperblue", P(X, 20), P(X + w, 50)))
+            out.append(r"\filldraw[draw=black!50,fill=%s] %s rectangle %s;" % ("FAUblue!25" if hot else "Paperblue", P(X + 2, 20), P(X + w - 2, 50)))
             out.append(T(X + w / 2, 35, v, r"\small"))
             if f4[1]:
                 out.append(T(X + w / 2, 66, f4[1], r"\scriptsize"))

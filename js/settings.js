@@ -352,7 +352,7 @@
     if (base) {
       var links = document.createElement("p");
       links.className = "settings-links";
-      [["about/how-to-use.html", "How to use"], ["about/version-log.html", "Version log"]].forEach(function (l) {
+      [["about/how-to-use.html", "How to use"], ["about/changes-2026-12.html", "What changed"], ["about/version-log.html", "Version log"]].forEach(function (l) {
         var a = document.createElement("a");
         a.className = "btn";
         a.href = new URL("../" + l[0], base).href;

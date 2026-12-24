@@ -26,7 +26,7 @@ function context(extra) {
 }
 
 function labPages() {
-  return ["apdr", "eei"].flatMap((dir) =>
+  return ["apdr", "eei", "maths"].flatMap((dir) =>
     fs
       .readdirSync(path.join(ROOT, dir))
       .filter((f) => f.endsWith("-lab.html"))
@@ -45,7 +45,7 @@ function defsOf(page, random = Math.random) {
   return defs;
 }
 
-const labs = ["apdr", "eei"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith("-lab.html")).map((f) => d + "/" + f));
+const labs = ["apdr", "eei", "maths"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith("-lab.html")).map((f) => d + "/" + f));
 
 for (const page of labs) {
   test("generated challenges are well formed: " + page, () => {
