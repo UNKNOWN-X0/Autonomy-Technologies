@@ -1,160 +1,426 @@
-/* Mathematics Chapter 1 lab. Challenge answers are derived through MATHS1. */
+/* Mathematics Chapter 1 lab: logic and sets. Needs js/maths/ch1-physics.js (MATHS1) and js/lab.js (Lab).
+   Every truth value, set and count on the page, in the pictures, the options and the explanations, comes from MATHS1. */
 (function () {
   "use strict";
   var P = window.MATHS1;
   var RULE = {
-    "Conditional": "#rule-conditional", "Connectives": "#rule-connectives",
-    "Conditional as “or”": "#rule-conditional-or", "Negated conditional": "#rule-negated-conditional", "De Morgan, and": "#rule-demorgan-and",
-    "Contrapositive rule": "#rule-contrapositive", "Negating “for every”": "#rule-negating-for-every",
-    "Negating “there exists”": "#rule-negating-there-exists", "Set operations": "#rule-set-operations",
-    "De Morgan, union": "#rule-demorgan-union", "De Morgan, intersection": "#rule-demorgan-intersection",
-    "Power set count": "#rule-power-set-count", "Product count": "#rule-product-count"
+    "Conditional": "#rule-conditional",
+    "Connectives": "#rule-connectives",
+    "Contrapositive rule": "#rule-contrapositive",
+    "Conditional as “or”": "#rule-conditional-or",
+    "Negated conditional": "#rule-negated-conditional",
+    "De Morgan, and": "#rule-demorgan-and",
+    "De Morgan, or": "#rule-demorgan-or",
+    "Quantified statements": "#rule-quantified-statements",
+    "Negating “for every”": "#rule-negating-for-every",
+    "Negating “there exists”": "#rule-negating-for-every",
+    "Set operations": "#rule-set-operations",
+    "De Morgan, union": "#rule-demorgan-union",
+    "Power set count": "#rule-power-set-count",
+    "Product count": "#rule-product-count"
   };
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function options(answer, wrong) { var values = [answer]; wrong.forEach(function (x) { if (x !== answer && values.indexOf(x) < 0 && values.length < 3) values.push(x); }); return shuffle(values).map(function (x) { return [x, x]; }); }
-  function make(def, item, generated) {
-    var state = { item: item, progress: 0, choice: null }, stage = def.section.querySelector(".stage");
-    function draw() {
-      stage.innerHTML = "";
-      stage.setAttribute("data-phase", state.progress >= 1 ? "revealed" : "predict");
-      var lead = document.createElement("p"); lead.className = "stage-lead"; lead.textContent = item.visual; stage.appendChild(lead);
-      var grid = document.createElement("div"); grid.className = "logic-board";
-      (item.cells || []).forEach(function (x) { var cell = document.createElement("span"); cell.className = "logic-cell"; cell.textContent = x; grid.appendChild(cell); });
-      stage.appendChild(grid);
-      var result = document.createElement("p"); result.className = "stage-result"; result.textContent = state.progress >= 1 ? item.mechanism : "Make your prediction, then reveal the rule."; stage.appendChild(result);
-      var status = document.createElement("p"); status.className = "stage-note"; status.textContent = "The stage changes after Reveal."; stage.appendChild(status);
-      if (state.choice) { var badge = document.createElement("p"); badge.className = "logic-guess"; badge.textContent = "Your prediction: " + state.choice; stage.appendChild(badge); }
-    }
-    function challenge() {
-      var answer = item.answer;
-      return {
-        id: item.id, short: item.short, ref: item.ref, prompt: item.prompt, options: item.options,
-        answer: answer, why: item.why, rule: { answer: item.rule, options: item.ruleOptions || [item.rule, "Connectives", "Conditional"], href: RULE[item.rule] }, data: item.data,
-        stage: draw,
-        preview: function (key) {
-          state.choice = key;
-          stage.setAttribute("data-guess", key);
-          var old = stage.querySelector(".logic-guess");
-          if (old) old.remove();
-          var badge = document.createElement("p"); badge.className = "logic-guess"; badge.textContent = "Your prediction: " + key; stage.appendChild(badge);
-        },
-        reveal: function () { return Lab.tween(1500, function (t) { state.progress = t; draw(); }); }
-      };
-    }
-    return challenge();
+  var TEST = {
+    union: "x ∈ A or x ∈ B", intersection: "x ∈ A and x ∈ B", difference: "x ∈ A and x ∉ B", reverse: "x ∈ B and x ∉ A",
+    complement: "x ∉ A", complementUnion: "x ∉ A and x ∉ B", unionOfComplements: "x ∉ A or x ∉ B"
+  };
+  var U = [1, 2, 3, 4, 5, 6];
+  var MEMBERS_A = ["a", "b", "c", "d", "e"], FIRST = [1, 2, 3, 4, 5], SECOND = ["w", "x", "y", "z"];
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text, parent) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
   }
-  function item(id, ref, prompt, answer, wrong, visual, mechanism, why, rule, data) {
-    return { id: id, ref: ref, short: prompt.slice(0, 42), prompt: prompt, answer: answer, options: options(answer, wrong), visual: visual, mechanism: mechanism,
-      why: why, rule: rule, data: data, ruleOptions: [rule, "Connectives", "Conditional"] };
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function pick(list) { return list[rnd(list.length)]; }
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
   }
-  function register(id, title, fixed, gen, initial) {
-    var section = document.querySelector('[data-experiment="' + id + '"]'), current = initial;
-    function stageChallenge(c) { current = c.data; section.querySelector(".stage").innerHTML = ""; }
-    function sandbox() { current = Object.assign({}, initial); drawSandbox(); bindSandbox(); }
-    function bindSandbox() {
-      var form = section.querySelector("form");
-      Array.prototype.forEach.call(form.querySelectorAll("button"), function (button) {
-        button.onclick = function () {
-          if (button.hasAttribute("data-p")) current.p = !current.p;
-          else if (button.hasAttribute("data-q")) current.q = !current.q;
-          else if (button.hasAttribute("data-rule")) current.ruleMode = ((current.ruleMode || 0) + 1) % 3;
-          else if (id === "equivalent") current.row = ((current.row || 0) + 1) % 4;
-          else if (id === "quantifiers") current.values[0] = !current.values[0];
-          else if (id === "sets") current.region = ((current.region || 0) + 1) % 4;
-          else current.a = current.a % 4 + 1;
-          if (id === "logic") {
-            var ops = ["conditional", "and", "or"], op = ops[current.ruleMode || 0];
-            current.visual = "P = " + (current.p ? "T" : "F") + " · Q = " + (current.q ? "T" : "F");
-            current.mechanism = op + " result: " + (P.connective(op === "conditional" ? "implies" : op, current.p, current.q) ? "true" : "false") + ".";
-            form.querySelector("[data-p]").textContent = "P: " + (current.p ? "true" : "false");
-            form.querySelector("[data-q]").textContent = "Q: " + (current.q ? "true" : "false");
-            form.querySelector("[data-rule]").textContent = "Connective: " + op;
-          } else if (id === "equivalent") { current.visual = "Truth-table row " + (current.row + 1); current.mechanism = "P ⇒ Q and ¬P ∨ Q agree on every row."; }
-          else if (id === "quantifiers") { current.visual = "Predicate values: " + current.values.map(function (v) { return v ? "T" : "F"; }).join(" · "); var q = P.quantify(current.values); current.mechanism = "Every: " + q.all + " · Some: " + q.some; }
-          else if (id === "sets") { current.visual = ["Union", "Intersection", "Difference", "Complement"][current.region]; current.mechanism = "Membership follows or, and, and not across the universe."; }
-          else { current.visual = "A has " + current.a + " members; B has " + current.b + "."; current.mechanism = "Subsets: " + P.counts(current.a, current.b).subsets + " · ordered pairs: " + P.counts(current.a, current.b).pairs; }
-          drawSandbox(); bindSandbox();
-        };
+  function V(s) { return "<var>" + s + "</var>"; }
+  function tv(b) { return b ? "T" : "F"; }
+  function word(b) { return b ? "True" : "False"; }
+  function subset(list, keep) { return list.filter(function () { return Math.random() < keep; }); }
+  // names[0] is the answer; `at` is where it sits in the displayed list, set by hand so the place varies
+  function rule(answer, others, at) {
+    var list = others.slice(0, 2);
+    list.splice(Math.min(at, list.length), 0, answer);
+    return { options: list, answer: answer, href: RULE[answer] };
+  }
+  function place(answer, wrong, at) {
+    var list = wrong.slice();
+    list.splice(Math.min(at, list.length), 0, answer);
+    return list;
+  }
+  function pairs(list) { return list.map(function (x) { return [x, x]; }); }
+  var TRUE_FIRST = pairs(["True", "False"]), FALSE_FIRST = pairs(["False", "True"]);
+
+  /* ---------- the four pictures. Each draws a model at step k of steps(model); a guess shows beside the result ---------- */
+  function badge(stage, guess) {
+    if (guess) el("p", "logic-guess", "Your prediction: " + guess, stage);
+  }
+  function note(stage, text) { el("p", "stage-result", text, stage); }
+
+  // Truth table: four rows fill in one by one, then the row of the case lights up.
+  function tableSteps() { return 5; }
+  function drawTable(stage, m, k, guess) {
+    var full = k >= 5, t, head, body;
+    stage.textContent = "";
+    el("p", "stage-lead", m.lead, stage);
+    var wrap = el("div", "logic-scroll", null, stage);
+    t = el("table", "logic-table", null, wrap);
+    el("caption", null, "Truth table, T for true and F for false", t);
+    head = el("tr", null, null, el("thead", null, null, t));
+    ["P", "Q"].concat(m.cols).forEach(function (h) { el("th", h === m.target ? "target" : "", h, head).scope = "col"; });
+    body = el("tbody", null, null, t);
+    P.ROWS.forEach(function (r, i) {
+      var tr = el("tr", i === m.row ? "given" + (full ? " hit" : "") : "", null, body);
+      [r[0], r[1]].forEach(function (b) { el("td", "v " + (b ? "t" : "f"), tv(b), tr); });
+      m.cols.forEach(function (name) {
+        var shown = i < k, v = P.truthRow(name, r[0], r[1]);
+        el("td", "v " + (shown ? (v ? "t" : "f") : "u") + (name === m.target ? " target" : ""), shown ? tv(v) : "?", tr);
+      });
+    });
+    note(stage, full ? m.result : "Predict first. After Reveal the whole table fills in and your row lights up.");
+    badge(stage, guess);
+  }
+  function tableModel(d) {
+    var row = P.rowIndex(d.p, d.q), v = P.truthRow(d.target, d.p, d.q);
+    var parts = d.cols.map(function (c) { return c + " = " + tv(P.truthRow(c, d.p, d.q)); });
+    return { lead: "Your row: P = " + tv(d.p) + ", Q = " + tv(d.q), cols: d.cols, target: d.target, row: row, value: v,
+      result: "Row " + (row + 1) + " (P = " + tv(d.p) + ", Q = " + tv(d.q) + "): " + parts.join(", ") + "." };
+  }
+
+  // Quantifier: the domain is scanned left to right and stops at the first value that decides the claim.
+  function quantSteps(m) { return m.res.stop + 2; }
+  function claimText(kind, pred) {
+    var core = { all: "for every x in D, ", some: "for some x in D, ", notall: "not (for every x in D, ", notsome: "not (for some x in D, " }[kind];
+    return core + pred + (kind.indexOf("not") === 0 ? ")" : "");
+  }
+  function quantModel(d) {
+    var res = P.quantify(d.kind, d.domain, d.pred), universal = d.kind === "all" || d.kind === "notall", at = d.domain[res.stop], line;
+    if (universal) line = res.decided ? "x = " + at + " fails the test: one counterexample is enough, so “for every” is false." : "Every value passes, so “for every” is true.";
+    else line = res.decided ? "x = " + at + " passes the test: one witness is enough, so “for some” is true." : "No value passes, so “for some” is false.";
+    if (d.kind === "notall" || d.kind === "notsome") line += " Its negation is " + word(res.truth).toLowerCase() + ".";
+    return { lead: "D = " + P.fmtSet(d.domain) + " · test: " + d.pred, domain: d.domain, res: res, result: line + " The claim is " + word(res.truth).toLowerCase() + "." };
+  }
+  function drawQuant(stage, m, k, guess) {
+    stage.textContent = "";
+    el("p", "stage-lead", m.lead, stage);
+    var board = el("div", "logic-board", null, stage);
+    m.domain.forEach(function (x, i) {
+      var seen = i < k && i <= m.res.stop, skipped = k >= quantSteps(m) && i > m.res.stop;
+      var cls = "logic-cell" + (seen ? (m.res.values[i] ? " pass" : " fail") : skipped ? " skip" : "") + (seen && i === m.res.stop && m.res.decided ? " found" : "");
+      var c = el("span", cls, null, board);
+      el("b", null, "x = " + x, c);
+      el("span", null, seen ? (m.res.values[i] ? "✓ passes" : "✗ fails") : skipped ? "not needed" : "?", c);
+    });
+    note(stage, k >= quantSteps(m) ? m.result : "Predict first. After Reveal the values are tested one at a time and the scan stops when the claim is decided.");
+    badge(stage, guess);
+  }
+
+  // Sets: each element of U is tested in turn and joins the result or not.
+  function setSteps(m) { return m.u.length + 1; }
+  function setModel(d) {
+    var out = P.setOp(d.op, d.u, d.a, d.b), name = P.SETOP[d.op][0];
+    return { u: d.u, a: d.a, b: d.b, op: d.op, out: out,
+      lead: "U = " + P.fmtSet(d.u) + " · A = " + P.fmtSet(d.a) + " · B = " + P.fmtSet(d.b) + " · test for " + name + ": " + TEST[d.op],
+      result: name + " = " + P.fmtSet(out) + "." };
+  }
+  function drawSets(stage, m, k, guess) {
+    stage.textContent = "";
+    el("p", "stage-lead", m.lead, stage);
+    var board = el("div", "logic-board sets", null, stage);
+    m.u.forEach(function (x, i) {
+      var inA = m.a.indexOf(x) >= 0, inB = m.b.indexOf(x) >= 0, tested = i < k, inOut = m.out.indexOf(x) >= 0;
+      var c = el("span", "logic-cell" + (tested ? (inOut ? " pass" : " fail") : ""), null, board);
+      el("b", null, String(x), c);
+      el("span", null, (inA ? "A" : "") + (inA && inB ? " " : "") + (inB ? "B" : "") || "neither", c);
+      if (tested) el("span", null, inOut ? "✓ in" : "✗ out", c);
+    });
+    note(stage, k >= setSteps(m) ? m.result : "Predict first. After Reveal each element is tested and the ones that pass are kept.");
+    badge(stage, guess);
+  }
+
+  // Counting: the subsets or the pairs appear one by one and are counted.
+  function listOf(d) {
+    if (d.kind === "subsets") return P.subsets(MEMBERS_A.slice(0, d.n)).map(function (s) { return s.length ? "{" + s.join(",") + "}" : "∅"; });
+    return P.pairs(FIRST.slice(0, d.n), SECOND.slice(0, d.m)).map(function (p) { return "(" + p[0] + "," + p[1] + ")"; });
+  }
+  function countModel(d) {
+    var c = P.counts(d.n, d.m), items = listOf(d), subsets = d.kind === "subsets", total = subsets ? c.subsets : c.pairs;
+    var product = subsets ? new Array(d.n).fill(2).join(" × ") : d.n + " × " + d.m;
+    return { kind: d.kind, items: items, n: d.n, m: d.m, total: total,
+      lead: subsets ? "A = " + P.fmtSet(MEMBERS_A.slice(0, d.n)) + " · each member is in or out of a subset" : "A = " + P.fmtSet(FIRST.slice(0, d.n)) + " · B = " + P.fmtSet(SECOND.slice(0, d.m)) + " · pairs (a, b)",
+      result: product + " = " + total + (subsets ? " subsets" : " ordered pairs") + "." };
+  }
+  function countSteps(m) { return m.items.length + 1; }
+  function drawCount(stage, m, k, guess) {
+    stage.textContent = "";
+    el("p", "stage-lead", m.lead, stage);
+    var board = el("div", "logic-board count" + (m.kind === "pairs" ? " grid" : ""), null, stage);
+    if (m.kind === "pairs") board.style.gridTemplateColumns = "repeat(" + m.m + ", minmax(0, 1fr))";
+    m.items.forEach(function (s, i) { if (i < k) el("span", "logic-cell pass", s, board); });
+    el("p", "stage-note", Math.min(k, m.items.length) + " of " + m.items.length + " listed", stage);
+    note(stage, k >= countSteps(m) ? m.result : "Predict first. After Reveal every " + (m.kind === "subsets" ? "subset" : "pair") + " is listed and counted.");
+    badge(stage, guess);
+  }
+
+  var KIND = {
+    logic: { model: tableModel, draw: drawTable, steps: tableSteps },
+    equivalent: { model: tableModel, draw: drawTable, steps: tableSteps },
+    quantifiers: { model: quantModel, draw: drawQuant, steps: quantSteps },
+    sets: { model: setModel, draw: drawSets, steps: setSteps },
+    counting: { model: countModel, draw: drawCount, steps: countSteps }
+  };
+
+  /* ---------- the questions. Every answer is computed from the physics module ---------- */
+  function rowText(d) { return "At P = " + tv(d.p) + ", Q = " + tv(d.q) + ": " + d.cols.map(function (c) { return V(c) + " = " + tv(P.truthRow(c, d.p, d.q)); }).join(", ") + "."; }
+  function logicWhy(d) {
+    var v = P.truthRow(d.target, d.p, d.q), lesson = {
+      "P ⇒ Q": d.p && !d.q ? "This is the one row that breaks the promise: the hypothesis happens and the conclusion fails." : d.p ? "The hypothesis happens and the conclusion holds, so the promise is kept." : "The hypothesis is false, so the promise is never tested and the conditional stays true, whatever " + V("Q") + " is.",
+      "P ∧ Q": "“And” is true only when both parts are true.",
+      "P ∨ Q": d.p && d.q ? "This is the inclusive “or”: it accepts both parts being true, and is false only when both are false." : "“Or” is false only when both parts are false.",
+      "P ⇔ Q": d.p === d.q ? "A biconditional is true whenever the two sides match, including when both are false." : "A biconditional is false when the two sides differ."
+    }[d.target];
+    return rowText(d) + " " + lesson;
+  }
+  function challengeOf(kind, s) {
+    var K = KIND[kind], st = { model: null, k: 0, guess: null };
+    function stage() { return document.querySelector('[data-experiment="' + kind + '"] .stage'); }
+    function paint() { K.draw(stage(), st.model, st.k, st.guess); }
+    var c = {
+      id: s.id, short: s.short, ref: s.ref, prompt: s.prompt, options: s.options, answer: s.answer, why: s.why, rule: s.rule, data: s.data,
+      stage: function () { st.model = K.model(s.data); st.k = 0; st.guess = null; paint(); },
+      preview: function (key) { st.guess = key; paint(); },
+      reveal: function () {
+        return Lab.tween(1500, function (t) { st.k = Math.round(t * K.steps(st.model)); paint(); });
+      }
+    };
+    return c;
+  }
+
+  function logicSpec(id, short, prompt, op, p, q, options, rl) {
+    var d = { target: op, cols: [op], p: p, q: q };
+    return { id: id, short: short, ref: "1.1", prompt: prompt, data: d, options: options, answer: word(P.truthRow(op, p, q)), why: logicWhy(d), rule: rl };
+  }
+  var LOGIC_RULES = ["Conditional", "Connectives"];
+  function logicFixed() {
+    return [
+      logicSpec("false-antecedent", "P ⇒ Q with P false", "P: “it rains”. Q: “the match is cancelled”. It does not rain and the match is not cancelled. Is the promise P ⇒ Q true or false?", "P ⇒ Q", false, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 0)),
+      logicSpec("broken-promise", "P ⇒ Q with P true, Q false", "Same promise P ⇒ Q. It rains, but the match is not cancelled. Is P ⇒ Q true or false?", "P ⇒ Q", true, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 1)),
+      logicSpec("inclusive-or", "P ∨ Q with both true", "P: “the soup is hot”. Q: “the soup is salty”. Both are true. Is P ∨ Q true or false?", "P ∨ Q", true, true, TRUE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 1)),
+      logicSpec("iff-both-false", "P ⇔ Q with both false", "P: “the door is open”. Q: “the alarm is on”. Neither is true. Is P ⇔ Q true or false?", "P ⇔ Q", false, false, FALSE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 0))
+    ];
+  }
+  function logicGen() {
+    var op = pick(["P ⇒ Q", "P ∧ Q", "P ∨ Q", "P ⇔ Q"]), p = Math.random() < 0.5, q = Math.random() < 0.5;
+    var s = logicSpec("gen-logic", "generated " + op, "P is " + (p ? "true" : "false") + " and Q is " + (q ? "true" : "false") + ". Is " + op + " true or false?", op, p, q,
+      shuffle(TRUE_FIRST), rule(op === "P ⇒ Q" ? "Conditional" : "Connectives", op === "P ⇒ Q" ? ["Connectives"] : ["Conditional"], rnd(2)));
+    return s;
+  }
+
+  function equivSpec(id, short, prompt, cols, target, p, q, options, lesson, rl) {
+    var d = { target: target, cols: cols, p: p, q: q };
+    return { id: id, short: short, ref: "1.3", prompt: prompt, data: d, options: options, answer: word(P.truthRow(target, p, q)), why: rowText(d) + " " + lesson, rule: rl };
+  }
+  var EQ_RULES = ["Contrapositive rule", "Conditional as “or”", "Negated conditional", "De Morgan, and", "De Morgan, or"];
+  var EQ_RULE_OF = { "¬P ∨ Q": "Conditional as “or”", "Q ⇒ P": "Contrapositive rule", "¬Q ⇒ ¬P": "Contrapositive rule", "¬(P ∧ Q)": "De Morgan, and", "¬P ∨ ¬Q": "De Morgan, and",
+    "¬(P ∨ Q)": "De Morgan, or", "¬P ∧ ¬Q": "De Morgan, or", "¬(P ⇒ Q)": "Negated conditional", "P ∧ ¬Q": "Negated conditional" };
+  function eqRule(answer, at) { return rule(answer, EQ_RULES.filter(function (r) { return r !== answer; }), at); }
+  function equivFixed() {
+    return [
+      equivSpec("converse", "the converse at P = T, Q = F", "P ⇒ Q is false when P = T and Q = F. At that same row, is the converse Q ⇒ P true or false?", ["P ⇒ Q", "Q ⇒ P"], "Q ⇒ P", true, false, TRUE_FIRST,
+        "Swapping the parts made a different claim: the converse is not equivalent to the conditional. The contrapositive " + V("¬Q ⇒ ¬P") + " is the reversed form that always agrees.", eqRule("Contrapositive rule", 0)),
+      equivSpec("negated-and", "¬(P ∧ Q) at P = T, Q = T", "At P = T and Q = T, is ¬(P ∧ Q) true or false?", ["P ∧ Q", "¬(P ∧ Q)", "¬P ∨ ¬Q"], "¬(P ∧ Q)", true, true, TRUE_FIRST,
+        "De Morgan: ¬(P ∧ Q) agrees with " + V("¬P ∨ ¬Q") + " in every row. Negating each part but keeping “and” would be the slip.", eqRule("De Morgan, and", 1)),
+      equivSpec("or-form", "¬P ∨ Q at P = F, Q = F", "At P = F and Q = F, is ¬P ∨ Q true or false?", ["¬P ∨ Q", "P ⇒ Q"], "¬P ∨ Q", false, false, TRUE_FIRST,
+        "Here ¬P is true, so the “or” is true whatever " + V("Q") + " is. It agrees with " + V("P ⇒ Q") + " in all four rows, which is why the conditional can be written with “or”.", eqRule("Conditional as “or”", 0)),
+      equivSpec("negated-conditional", "¬(P ⇒ Q) at P = T, Q = F", "At P = T and Q = F, is ¬(P ⇒ Q) true or false?", ["P ⇒ Q", "¬(P ⇒ Q)", "P ∧ ¬Q"], "¬(P ⇒ Q)", true, false, FALSE_FIRST,
+        "The conditional is false in that row, so its negation is true. The negation is " + V("P ∧ ¬Q") + ", the one row where the promise breaks, not another conditional.", eqRule("Negated conditional", 2))
+    ];
+  }
+  var EQ_FORMULAS = ["¬P ∨ Q", "Q ⇒ P", "¬Q ⇒ ¬P", "¬(P ∧ Q)", "¬P ∨ ¬Q", "¬(P ∨ Q)", "¬P ∧ ¬Q", "¬(P ⇒ Q)", "P ∧ ¬Q"];
+  function equivGen() {
+    var f = pick(EQ_FORMULAS), p = Math.random() < 0.5, q = Math.random() < 0.5, same = P.sameFormula(f, "P ⇒ Q");
+    return equivSpec("gen-equivalent", "generated " + f, "At P = " + tv(p) + " and Q = " + tv(q) + ", is " + f + " true or false?", ["P ⇒ Q", f], f, p, q, shuffle(TRUE_FIRST),
+      same ? f + " is equivalent to " + V("P ⇒ Q") + ", so the two columns agree in every row." : f + " is not equivalent to " + V("P ⇒ Q") + ": the columns differ in at least one row.",
+      eqRule(EQ_RULE_OF[f], rnd(3)));
+  }
+
+  function quantSpec(id, short, d, options, lesson, rl) {
+    var res = P.quantify(d.kind, d.domain, d.pred);
+    return { id: id, short: short, ref: "1.4", prompt: "Domain D = " + P.fmtSet(d.domain) + ". Is “" + claimText(d.kind, d.pred) + "” true or false?", data: d, options: options, answer: word(res.truth),
+      why: lesson(d, res, d.domain[res.stop]), rule: rl };
+  }
+  var Q_RULES = ["Quantified statements", "Negating “for every”", "Negating “there exists”"];
+  function qRule(answer, at) { return rule(answer, Q_RULES.filter(function (r) { return r !== answer; }), at); }
+  function quantWhy(d, res, at) {
+    var universal = d.kind === "all" || d.kind === "notall";
+    var scan = res.decided ? "The scan stops at " + V("x") + " = " + at + "." : "The scan checks all " + d.domain.length + " values.";
+    var core = universal ? (res.decided ? "A single counterexample makes “for every” false." : "“For every” is true only when no value fails.") : (res.decided ? "A single witness makes “for some” true." : "“For some” is false when every value fails.");
+    var neg = d.kind === "notall" ? " The negation of “for every” is “for some value the test fails”, so it holds exactly when a counterexample exists." : d.kind === "notsome" ? " The negation of “for some” is “for every value the test fails”." : "";
+    return scan + " " + core + neg;
+  }
+  function quantFixed() {
+    return [
+      quantSpec("all-pass", "∀ with every value passing", { kind: "all", domain: [3, 6, 9, 12, 15], pred: "x is a multiple of 3" }, TRUE_FIRST, quantWhy, qRule("Quantified statements", 0)),
+      quantSpec("one-counterexample", "∀ with one failing value", { kind: "all", domain: [1, 2, 3, 4, 5], pred: "x² > x" }, TRUE_FIRST, quantWhy, qRule("Negating “for every”", 1)),
+      quantSpec("no-witness", "∃ with no witness", { kind: "some", domain: [1, 2, 3, 4], pred: "x² = 10" }, FALSE_FIRST, quantWhy, qRule("Negating “there exists”", 2)),
+      quantSpec("negated-every", "¬∀ with a counterexample", { kind: "notall", domain: [1, 3, 5, 7], pred: "x < 5" }, FALSE_FIRST, quantWhy, qRule("Negating “for every”", 0))
+    ];
+  }
+  function quantGen() {
+    var kind = pick(["all", "some", "notall", "notsome"]), domain = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4).sort(function (x, y) { return x - y; });
+    var d = { kind: kind, domain: domain, pred: pick(P.PREDICATES) };
+    var s = quantSpec("gen-quantifier", "generated " + kind, d, shuffle(TRUE_FIRST), quantWhy, qRule(kind === "all" ? "Quantified statements" : kind === "notsome" || kind === "some" ? "Negating “there exists”" : "Negating “for every”", rnd(3)));
+    return s;
+  }
+
+  function setPrompt(d) { return "U = " + P.fmtSet(d.u) + ", A = " + P.fmtSet(d.a) + ", B = " + P.fmtSet(d.b) + ". Which set is " + P.SETOP[d.op][0] + "?"; }
+  function setWhy(d, wrong) {
+    var out = P.setOp(d.op, d.u, d.a, d.b), name = P.SETOP[d.op][0];
+    return "Keep " + V("x") + " when " + TEST[d.op] + ": " + name + " = " + P.fmtSet(out) + ". The nearby slips are " + wrong.map(function (w) { return P.SETOP[w][0] + " = " + P.fmtSet(P.setOp(w, d.u, d.a, d.b)); }).join(" and ") + ".";
+  }
+  function setSpec(id, short, d, wrong, at, rl) {
+    var answer = P.fmtSet(P.setOp(d.op, d.u, d.a, d.b)), sets = place(d.op, wrong, at).map(function (op) { return P.fmtSet(P.setOp(op, d.u, d.a, d.b)); });
+    return { id: id, short: short, ref: "1.5", prompt: setPrompt(d), data: d, options: pairs(sets), answer: answer, why: setWhy(d, wrong), rule: rl };
+  }
+  var S_RULES = ["Set operations", "De Morgan, union"];
+  function setsFixed() {
+    var A = [1, 2, 4], B = [2, 3, 5];
+    return [
+      setSpec("union", "A ∪ B", { u: U, a: A, b: B, op: "union" }, ["intersection", "difference"], 1, rule("Set operations", ["De Morgan, union"], 0)),
+      setSpec("intersection", "A ∩ B", { u: U, a: A, b: B, op: "intersection" }, ["union", "difference"], 2, rule("Set operations", ["De Morgan, union"], 1)),
+      setSpec("difference", "A − B", { u: U, a: A, b: B, op: "difference" }, ["intersection", "reverse"], 0, rule("Set operations", ["De Morgan, union"], 0)),
+      setSpec("de-morgan-union", "(A ∪ B)ᶜ", { u: U, a: A, b: B, op: "complementUnion" }, ["unionOfComplements", "union"], 1, rule("De Morgan, union", ["Set operations"], 1))
+    ];
+  }
+  var SET_OPS = ["union", "intersection", "difference", "reverse", "complement", "complementUnion", "unionOfComplements"];
+  function setsGen() {
+    for (var tries = 0; tries < 60; tries++) {
+      var a = subset(U, 0.5), b = subset(U, 0.5), op = pick(SET_OPS);
+      var answer = P.fmtSet(P.setOp(op, U, a, b)), seen = [answer], wrong = [];
+      if (a.length < 2 || b.length < 2) continue;
+      shuffle(SET_OPS).forEach(function (w) {
+        var text = P.fmtSet(P.setOp(w, U, a, b));
+        if (w !== op && seen.indexOf(text) < 0 && wrong.length < 2) { seen.push(text); wrong.push(w); }
+      });
+      if (wrong.length < 2 || P.setOp(op, U, a, b).length === 0) continue;
+      return setSpec("gen-set", "generated " + P.SETOP[op][0], { u: U, a: a, b: b, op: op }, wrong, rnd(3),
+        rule(op === "complementUnion" ? "De Morgan, union" : "Set operations", [op === "complementUnion" ? "Set operations" : "De Morgan, union"], rnd(2)));
+    }
+    return setsFixed()[0];
+  }
+
+  function countSpec(id, short, d, wrong, at) {
+    var c = P.counts(d.n, d.m), total = d.kind === "subsets" ? c.subsets : c.pairs, subsets = d.kind === "subsets";
+    var list = place(total, wrong, at);
+    var prompt = subsets ? "A = " + P.fmtSet(MEMBERS_A.slice(0, d.n)) + ". How many subsets does A have, counting ∅ and A itself?"
+      : "A = " + P.fmtSet(FIRST.slice(0, d.n)) + " and B = " + P.fmtSet(SECOND.slice(0, d.m)) + ". How many ordered pairs are in A × B?";
+    var why = subsets ? "Each of the " + d.n + " members is in or out: " + new Array(d.n).fill(2).join(" × ") + " = " + total + " subsets. Doubling the count with each member is not " + V("n") + "² = " + d.n * d.n + " or 2" + V("n") + " = " + 2 * d.n + "."
+      : "Each of the " + d.n + " first coordinates pairs with all " + d.m + " second coordinates: " + d.n + " × " + d.m + " = " + total + ". Adding the sizes gives " + (d.n + d.m) + ", which counts members, not pairs.";
+    return { id: id, short: short, ref: "1.6", prompt: prompt, data: d, options: pairs(list.map(String)), answer: String(total), why: why,
+      rule: rule(subsets ? "Power set count" : "Product count", [subsets ? "Product count" : "Power set count"], at === 0 ? 1 : 0) };
+  }
+  function countFixed() {
+    return [
+      countSpec("subsets-three", "subsets of a 3-member set", { kind: "subsets", n: 3, m: 0 }, [6, 9], 1),
+      countSpec("pairs-two-three", "pairs from 2 and 3 members", { kind: "pairs", n: 2, m: 3 }, [8, 5], 2),
+      countSpec("subsets-five", "subsets of a 5-member set", { kind: "subsets", n: 5, m: 0 }, [25, 10], 0),
+      countSpec("pairs-three-four", "pairs from 3 and 4 members", { kind: "pairs", n: 3, m: 4 }, [7, 81], 1)
+    ];
+  }
+  function countGen() {
+    if (Math.random() < 0.5) { var n = pick([3, 5]); return countSpec("gen-subsets", "generated subsets", { kind: "subsets", n: n, m: 0 }, [2 * n, n * n], rnd(3)); }
+    var a = 2 + rnd(3), b = 2 + rnd(3);
+    if (a === b) b = a === 4 ? 2 : a + 1;
+    return countSpec("gen-pairs", "generated pairs", { kind: "pairs", n: a, m: b }, [a + b, Math.pow(a, b)], rnd(3));
+  }
+
+  /* ---------- sandboxes: buttons only, so touch, mouse and keyboard all work ---------- */
+  var SANDBOX = {
+    logic: {
+      start: function () { return { p: true, q: false, op: "P ⇒ Q" }; },
+      press: function (s, b) { if (b.act === "p") s.p = !s.p; else if (b.act === "q") s.q = !s.q; else if (b.op) s.op = b.op; },
+      data: function (s) { return { target: s.op, cols: [s.op], p: s.p, q: s.q }; }
+    },
+    equivalent: {
+      pairs: [["P ⇒ Q", "¬P ∨ Q"], ["P ⇒ Q", "¬Q ⇒ ¬P"], ["P ⇒ Q", "Q ⇒ P"], ["¬(P ∧ Q)", "¬P ∨ ¬Q"], ["¬(P ∨ Q)", "¬P ∧ ¬Q"], ["¬(P ⇒ Q)", "P ∧ ¬Q"], ["¬(P ∧ Q)", "¬P ∧ ¬Q"]],
+      start: function () { return { p: true, q: false, pair: 0 }; },
+      press: function (s, b) { if (b.act === "p") s.p = !s.p; else if (b.act === "q") s.q = !s.q; else if (b.act === "pair") s.pair = (s.pair + 1) % SANDBOX.equivalent.pairs.length; },
+      data: function (s) { var pr = SANDBOX.equivalent.pairs[s.pair]; return { target: pr[1], cols: pr, p: s.p, q: s.q }; }
+    },
+    quantifiers: {
+      start: function () { return { kind: "all", pred: 0 }; },
+      press: function (s, b) { if (b.kind) s.kind = b.kind; else if (b.act === "pred") s.pred = (s.pred + 1) % P.PREDICATES.length; },
+      data: function (s) { return { kind: s.kind, domain: [1, 2, 3, 4, 5], pred: P.PREDICATES[s.pred] }; }
+    },
+    sets: {
+      start: function () { return { mem: [1, 3, 3, 2, 0, 0], op: "union" }; },
+      press: function (s, b) { if (b.elem != null) s.mem[+b.elem] = (s.mem[+b.elem] + 1) % 4; else if (b.op) s.op = b.op; },
+      data: function (s) {
+        return { u: U, a: U.filter(function (x, i) { return s.mem[i] === 1 || s.mem[i] === 3; }), b: U.filter(function (x, i) { return s.mem[i] === 2 || s.mem[i] === 3; }), op: s.op };
+      }
+    },
+    counting: {
+      start: function () { return { kind: "subsets", n: 3, m: 2 }; },
+      press: function (s, b) {
+        if (b.kind) s.kind = b.kind;
+        else if (b.act === "n+") s.n = Math.min(5, s.n + 1);
+        else if (b.act === "n-") s.n = Math.max(1, s.n - 1);
+        else if (b.act === "m+") s.m = Math.min(4, s.m + 1);
+        else if (b.act === "m-") s.m = Math.max(1, s.m - 1);
+      },
+      data: function (s) { return { kind: s.kind, n: s.n, m: s.m }; }
+    }
+  };
+  var MEM_TEXT = ["neither set", "A only", "B only", "A and B"];
+
+  function register(kind, title, fixed, gen) {
+    var section = document.querySelector('[data-experiment="' + kind + '"]'), K = KIND[kind], S = SANDBOX[kind], state = null, live = false;
+    var form = section.querySelector("form");
+    function stage() { return section.querySelector(".stage"); }
+    function msg(text) { var m = section.querySelector("[data-own-msg]"); if (m) m.textContent = text; }
+    function show() {
+      var d = S.data(state), model = K.model(d);
+      if (kind === "equivalent") model.result += " " + (P.sameFormula(d.cols[0], d.cols[1]) ? "The two columns agree in all four rows, so they are equivalent." : "The two columns differ in at least one row, so they are not equivalent.");
+      K.draw(stage(), model, K.steps(model), null);
+      msg(model.result);
+      Array.prototype.forEach.call(section.querySelectorAll("form button"), function (b) {
+        if (b.dataset.op || b.dataset.kind) b.setAttribute("aria-pressed", b.dataset.op === state.op && b.dataset.op || b.dataset.kind === state.kind && b.dataset.kind ? "true" : "false");
+        if (b.dataset.act === "p") b.textContent = "P is " + (state.p ? "true" : "false");
+        if (b.dataset.act === "q") b.textContent = "Q is " + (state.q ? "true" : "false");
+        if (b.dataset.act === "pair") b.textContent = "Next pair: " + d.cols[0] + " and " + d.cols[1];
+        if (b.dataset.act === "pred") b.textContent = "Next test: " + d.pred;
+        if (b.dataset.elem != null) b.textContent = b.dataset.elem * 1 + 1 + ": " + MEM_TEXT[state.mem[+b.dataset.elem]];
       });
     }
-    function drawSandbox() {
-      var stage = section.querySelector(".stage"); stage.innerHTML = "";
-      var p = document.createElement("p"); p.className = "stage-lead"; p.textContent = "Explore freely: " + current.visual; stage.appendChild(p);
-      var board = document.createElement("div"); board.className = "logic-board"; (current.cells || []).forEach(function (x) { var b = document.createElement("span"); b.className = "logic-cell"; b.textContent = x; board.appendChild(b); }); stage.appendChild(board);
-      var out = document.createElement("p"); out.className = "stage-result"; out.textContent = current.mechanism; stage.appendChild(out);
-    }
-    var challenges = fixed.map(function (x) { var c = make({ section: section }, x); c.stage = function () { stageChallenge(c); drawChallenge(c); }; return c; });
-    function drawChallenge(c) { var s = section.querySelector(".stage"); s.innerHTML = ""; s.setAttribute("data-phase", "predict"); var p = document.createElement("p"); p.className = "stage-lead"; p.textContent = c.data.visual; s.appendChild(p); var board = document.createElement("div"); board.className = "logic-board"; (c.data.cells || []).forEach(function (x) { var cell = document.createElement("span"); cell.className = "logic-cell"; cell.textContent = x; board.appendChild(cell); }); s.appendChild(board); var r = document.createElement("p"); r.className = "stage-result"; r.textContent = "Predict first; the mechanism appears after Reveal."; s.appendChild(r); }
-    challenges.forEach(function (c) { var old = c.reveal; c.reveal = function () { var s = section.querySelector(".stage"); s.setAttribute("data-phase", "revealed"); s.classList.add("revealing"); return Lab.tween(1500, function () { s.classList.remove("revealing"); }); }; });
-    Lab.experiment({ id: id, title: title, card: section.querySelector(".challenge"), lock: function () {}, setup: function (c) { c.stage(); }, sandbox: sandbox, challenges: challenges,
-      generate: function () { return make({ section: section }, gen(), true); } });
+    if (form) form.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || !live) return;
+      S.press(state, b.dataset);
+      show();
+      if (b.focus) b.focus({ preventScroll: true });
+    });
+    var challenges = fixed.map(function (s) { return challengeOf(kind, s); });
+    Lab.experiment({
+      id: kind, title: title, card: section.querySelector(".challenge"),
+      lock: function (on) { live = !on; },
+      setup: function (c) { c.stage(); },
+      sandbox: function () { state = S.start(); live = true; show(); },
+      challenges: challenges,
+      generate: function () { return challengeOf(kind, gen()); }
+    });
   }
-  var fixed = {
-    logic: [
-      item("false-antecedent", "1.1", "If P is false and Q is false, what is P ⇒ Q?", "True", ["False", "Cannot tell"], "P = F · Q = F", "The conditional is true: its only false row is T ⇒ F.", "A false hypothesis means the conditional is not broken. The result is true even though Q is false.", "Conditional", { p: false, q: false }),
-      item("one-false-row", "1.1", "If P is true and Q is false, what is P ⇒ Q?", "False", ["True", "Both values"], "P = T · Q = F", "This is the single false row for a conditional.", "The hypothesis happens but the conclusion fails, so the promise is broken.", "Conditional", { p: true, q: false }),
-      item("inclusive-or", "1.2", "P and Q are both true. What is P ∨ Q?", "True", ["False", "It depends"], "P = T · Q = T", "Inclusive or is true when one or both parts are true.", "The inclusive disjunction accepts both true inputs; it fails only at F,F.", "Connectives", { p: true, q: true }),
-      item("iff-mismatch", "1.2", "P is true and Q is false. What is P ⇔ Q?", "False", ["True", "Cannot tell"], "P = T · Q = F", "A biconditional is true only when the values match.", "The two sides differ, so the biconditional is false.", "Connectives", { p: true, q: false })
-    ],
-    equivalent: [
-      item("row-tt", "1.3", "For P=T, Q=T, what value does ¬P ∨ Q have?", "True", ["False", "It differs from P ⇒ Q"], "¬P = F · Q = T", "F ∨ T is T, matching P ⇒ Q.", "The conditional as ‘or’ rule replaces P ⇒ Q with ¬P ∨ Q; this row agrees.", "Conditional as “or”", { p: true, q: true }),
-      item("row-tf", "1.3", "For P=T, Q=F, what value does ¬P ∨ Q have?", "False", ["True", "It differs from P ⇒ Q"], "¬P = F · Q = F", "F ∨ F is F, matching P ⇒ Q.", "Only the T,F row makes the conditional and its ‘or’ form false.", "Conditional as “or”", { p: true, q: false }),
-      item("negated-and", "1.3", "P and Q are true. What is ¬(P ∧ Q)?", "False", ["True", "Cannot tell"], "P ∧ Q = T · then negate", "Negation flips the conjunction from T to F.", "De Morgan, and gives ¬P ∨ ¬Q; both negated parts are false here.", "De Morgan, and", { p: true, q: true }),
-      item("contrapositive", "1.3", "If P⇒Q is false, what value has ¬Q⇒¬P?", "False", ["True", "Cannot tell"], "P = T · Q = F · ¬Q = T · ¬P = F", "The contrapositive has the same truth value as the original.", "The false row stays false after reversing the order and negating both parts.", "Contrapositive rule", { p: true, q: false })
-    ],
-    quantifiers: [
-      item("all-true", "1.4", "On D={2,4,6}, every value is even. Is ∀x∈D, even(x) true?", "True", ["False", "Cannot tell"], "2 ✓ · 4 ✓ · 6 ✓", "Each domain value satisfies the predicate.", "A universal statement needs every value to pass; all three do.", "Negating “for every”", { values: [true, true, true] }),
-      item("counterexample", "1.4", "On D={1,2,3}, every value is greater than 1. Is it true?", "False", ["True", "Cannot tell"], "1 ✗ · 2 ✓ · 3 ✓", "x=1 is a counterexample.", "One failing value is enough to make a universal statement false.", "Negating “for every”", { values: [false, true, true] }),
-      item("witness", "1.4", "On D={1,2,3}, does some value have square 4?", "True", ["False", "Cannot tell"], "1²=1 · 2²=4 · 3²=9", "x=2 is a witness; an existential claim is true.", "The prompt's correct classification is True because 2²=4.", "Negating “there exists”", { values: [false, true, false] }),
-      item("empty-witness", "1.4", "On D={2,4,6}, does some value equal 5?", "False", ["True", "Cannot tell"], "2 ≠ 5 · 4 ≠ 5 · 6 ≠ 5", "No value is a witness, so the existential claim is false.", "An existential statement needs one witness; none of these values works.", "Negating “there exists”", { values: [false, false, false] })
-    ],
-    sets: [
-      item("union", "1.5", "U={1,2,3,4,5}, A={1,2,4}, B={2,3}. What is A∪B?", "{1,2,3,4}", ["{2}", "{1,4}"], "A only · overlap · B only", "Union keeps every element in either set, once.", "Membership uses inclusive or: 1,2,3,4 belong to at least one set.", "Set operations", { u: [1,2,3,4,5], a: [1,2,4], b: [2,3], op: "union" }),
-      item("intersection", "1.5", "A={1,2,4}, B={2,3}. What is A∩B?", "{2}", ["{1,2,3,4}", "∅"], "Only the shared region", "Intersection keeps elements in both sets.", "Membership uses and: only 2 belongs to A and B.", "Set operations", { u: [1,2,3,4,5], a: [1,2,4], b: [2,3], op: "intersection" }),
-      item("difference", "1.5", "A={1,2,4}, B={2,3}. What is A−B?", "{1,4}", ["{2}", "{1,2,3,4}"], "A only · not the overlap", "Keep members of A that are not in B.", "Difference is membership in A and not membership in B.", "Set operations", { u: [1,2,4], a: [1,2,4], b: [2,3], op: "difference" }),
-      item("demorgan", "1.5", "U={1,2,3,4,5}, A={1,2,4}, B={2,3}. What is (A∪B)ᶜ?", "{5}", ["{2}", "{1,4}"], "Outside both circles", "Outside the union means outside A and outside B.", "De Morgan, union turns the complement of a union into the intersection of complements.", "De Morgan, union", { u: [1,2,3,4,5], a: [1,2,4], b: [2,3], op: "demorganUnion" })
-    ],
-    counting: [
-      item("subsets-two", "1.6", "A has 2 members. How many subsets does A have?", "4", ["2", "6"], "each member: in / out", "Two independent choices give 2²=4 subsets.", "Each member is either included or left out, so the power set has 2² members.", "Power set count", { a: 2, b: 3, kind: "subsets" }),
-      item("pairs-two-three", "1.6", "A has 2 members and B has 3. How many ordered pairs are in A×B?", "6", ["5", "8"], "2 first choices × 3 second choices", "Each first coordinate pairs with all 3 second coordinates: 2·3=6.", "The product count multiplies the set sizes; pair order assigns A first and B second.", "Product count", { a: 2, b: 3, kind: "pairs" }),
-      item("subsets-three", "1.6", "A has 3 members. How many subsets does A have?", "8", ["6", "9"], "three in / out switches", "Two choices for each of 3 members gives 2³=8.", "The power set count is 2 to the number of members.", "Power set count", { a: 3, b: 2, kind: "subsets" }),
-      item("pairs-three-four", "1.6", "A has 3 members and B has 4. How many ordered pairs are in A×B?", "12", ["7", "16"], "3 first choices × 4 second choices", "There are 3·4=12 ordered pairs.", "Every member of A combines with every member of B, so multiply the counts.", "Product count", { a: 3, b: 4, kind: "pairs" })
-    ]
-  };
-  function generator(kind) {
-    var a = 1 + Math.floor(Math.random() * 4), b = 1 + Math.floor(Math.random() * 4), answer, prompt, rule, mode;
-    if (kind === "counting") {
-      mode = Math.random() < 0.5 ? "subsets" : "pairs";
-      answer = mode === "subsets" ? Math.pow(2, a) : a * b;
-      prompt = mode === "subsets" ? "A has " + a + " members. How many subsets?" : "A has " + a + " members and B has " + b + ". How many ordered pairs in A×B?";
-      rule = mode === "subsets" ? "Power set count" : "Product count";
-      return item("gen-count-" + mode, "1.6", prompt, String(answer), [String(answer + 1), String(Math.max(1, answer - 1))], "count the independent choices", mode === "subsets" ? "Each member has two membership choices." : "Each first coordinate pairs with every second coordinate.", "The count follows the independent choices in the power set or product.", rule, { a: a, b: b, kind: mode });
-    }
-    if (kind === "logic" || kind === "equivalent") {
-      var p = Math.random() < 0.5, qv = Math.random() < 0.5;
-      answer = kind === "logic" ? (P.conditional(p, qv) ? "True" : "False") : (!p || qv ? "True" : "False");
-      rule = kind === "logic" ? "Conditional" : "Conditional as “or”";
-      prompt = kind === "logic" ? "P is " + (p ? "true" : "false") + " and Q is " + (qv ? "true" : "false") + ". What is P ⇒ Q?" : "For P=" + (p ? "T" : "F") + ", Q=" + (qv ? "T" : "F") + ", what is ¬P ∨ Q?";
-      return item("gen-logic", kind === "logic" ? "1.1" : "1.3", prompt, answer, [answer === "True" ? "False" : "True", "Cannot tell"], "P = " + (p ? "T" : "F") + " · Q = " + (qv ? "T" : "F"), "Read the truth values through the connective.", "The result follows by evaluating the named connective on the displayed inputs.", rule, { p: p, q: qv });
-    }
-    if (kind === "sets") {
-      var u = [1,2,3,4,5], aa = u.filter(function () { return Math.random() < 0.5; }), bb = u.filter(function () { return Math.random() < 0.5; });
-      mode = ["union", "intersection", "difference", "complement", "demorganUnion"][Math.floor(Math.random() * 5)];
-      var sr = P.setOps(u, aa, bb), sv = sr[mode];
-      answer = "{" + sv.join(",") + "}";
-      var names = { union:"A∪B", intersection:"A∩B", difference:"A−B", complement:"Aᶜ", demorganUnion:"(A∪B)ᶜ" };
-      rule = mode === "demorganUnion" ? "De Morgan, union" : "Set operations";
-      prompt = "U={" + u.join(",") + "}, A={" + aa.join(",") + "}, B={" + bb.join(",") + "}. Find " + names[mode] + ".";
-      return item("gen-set-" + mode, "1.5", prompt, answer, ["∅", "{" + u.filter(function (v) { return !sv.includes(v); }).join(",") + "}"], "Check membership in each region", "The operation selects exactly the members satisfying its membership test.", "Apply the membership condition to every element of the stated universe.", rule, { u:u, a:aa, b:bb, op:mode });
-    }
-    var vals = Array.from({ length: 3 }, function () { return Math.random() < 0.5; });
-    answer = P.quantify(vals).all ? "True" : "False";
-    return item("gen-quantifier", "1.4", "For D={1,2,3}, a predicate has values " + vals.map(function (v) { return v ? "T" : "F"; }).join(", ") + ". Is the universal claim true?", answer, [answer === "True" ? "False" : "True", "Cannot tell"], "check every domain value", answer === "True" ? "Every value passes." : "A counterexample fails.", "A universal claim is true exactly when every domain value satisfies the predicate.", "Negating “for every”", { values: vals, kind: "all" });
-  }
-  function section(id, title, initial) { register(id, title, fixed[id], function () { return generator(id); }, initial); }
-  section("logic", "Statements and connectives", fixed.logic[0]);
-  section("equivalent", "Equivalent statements", fixed.equivalent[0]);
-  section("quantifiers", "Predicates and quantifiers", fixed.quantifiers[0]);
-  section("sets", "Set operations", fixed.sets[0]);
-  section("counting", "Power sets and products", fixed.counting[0]);
+
+  register("logic", "1.1–1.2 Statements and connectives", logicFixed(), logicGen);
+  register("equivalent", "1.3 Equivalent statements", equivFixed(), equivGen);
+  register("quantifiers", "1.4 Predicates and quantifiers", quantFixed(), quantGen);
+  register("sets", "1.5 Set operations", setsFixed(), setsGen);
+  register("counting", "1.6 Power sets and products", countFixed(), countGen);
 })();
