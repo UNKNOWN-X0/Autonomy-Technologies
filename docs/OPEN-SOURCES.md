@@ -6,12 +6,7 @@ Licences checked: 2026-12-24 (#136). This is a reading of public licence texts, 
 
 ## Rules
 
-- **Site licence:** every page is published under CC BY-NC-SA 4.0 (see [LICENSE-CONTENT.md](../LICENSE-CONTENT.md)). The site stays non-commercial, with no ads, sponsor links or paid access, because several sources are NonCommercial.
-- **Write, don't copy:** each page is an adaptation in our own words, with our own examples, exercises and numbering. Figures are redrawn, never copied.
-- **Credit on every page:** the "Sources and licence" note lists each source used, its licence with a link, and a "Changes:" line. A shared credits page doesn't replace the note on the page.
-- **Clean room:** authors work from these sources only. Before a page is published, a reviewer compares it against the withdrawn course material in the private copy and rewrites any overlap in structure, examples or wording.
-- **Register:** every published file is listed in [SOURCES.json](SOURCES.json) before it ships. `tools/check-sources.py` enforces this.
-- **3.0 sources:** CC BY-NC-SA 3.0 sources are published onward under CC BY-NC-SA 4.0. Section 4(b) of the 3.0 licence allows a later version with the same elements.
+The clean-room rules (credit note, approved IDs, register, comparison before publishing, own words, site licence) are OS-1 to OS-6 in [SOURCE-PROFILES.md](SOURCE-PROFILES.md#profile-open-maths-the-clean-room). This file is the book list and the credit template.
 
 ## Use these
 

@@ -22,8 +22,8 @@ Use this skill for the course website in this repository. For study-guide learni
 
 ## Study materials
 
-- A guide uses `docs/GUIDE-STANDARD.md`; its HTML is the source, and the PDF/LaTeX are generated artifacts when requested by the project workflow.
-- A lab uses `docs/LAB-STANDARD.md` and must correspond to real guide concepts and experiments.
+- Start at `docs/STANDARD-INDEX.md` for which rules apply. A guide uses `docs/CORE-STANDARD.md` and `docs/GUIDE-STANDARD.md`; its HTML is the source, and the PDF/LaTeX are generated artifacts when requested by the project workflow.
+- A lab uses `docs/CORE-STANDARD.md` and `docs/LAB-STANDARD.md` and must correspond to real guide concepts and experiments.
 - Apply retrieval practice, spacing, interleaving, and calibration from Ultimate Study where they fit the source material. Do not force guide or lab mechanics into a welcome page.
 - Only link an existing deliverable. When one is added, update the course listing and its labels together so the homepage describes what is actually available.
 

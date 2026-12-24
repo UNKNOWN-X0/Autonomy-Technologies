@@ -1,141 +1,105 @@
 # Lab standard
 
-What "done" means for a chapter lab: a page of predict-then-reveal experiments beside the chapter's study guide. It complements [GUIDE-STANDARD.md](GUIDE-STANDARD.md), which covers the guide the lab belongs to, [MARKUP-STANDARD.md](MARKUP-STANDARD.md), which covers how notation is written, and [DESIGN.md](../DESIGN.md), which covers the visual system.
+What "done" means for a chapter lab: a page of predict-then-reveal experiments beside the chapter's guide. Shared rules (head, hub, markup, readability, visuals, acceptance) are in [CORE-STANDARD.md](CORE-STANDARD.md), the guide's in [GUIDE-STANDARD.md](GUIDE-STANDARD.md), the visual system in [DESIGN.md](../DESIGN.md). Start at the [index](STANDARD-INDEX.md).
 
-**Reference lab:** [EEI Chapter 1, Electrostatic Fields](../eei/ch1-electrostatic-fields-lab.html). Its design brief is `.impeccable/surfaces/eei-ch1-lab.md`. **Check:** `tools/page-check.sh <subject>/ch<N>-<topic>-lab.html`, then the lab player (below).
+**Reference lab:** [EEI Chapter 1, Electrostatic Fields](../eei/ch1-electrostatic-fields-lab.html); its design brief is `.impeccable/surfaces/eei-ch1-lab.md`. **Check:** `tools/page-check.sh <subject>/ch<N>-<topic>-lab.html`, then the lab player (LAB-Q2).
 
-**Sections:** [Principles](#principles) · [Files](#files) · [Page](#page) · [Experiments](#experiments) · [Challenges](#challenges) · [Stage](#stage-and-interaction) · [Layout](#layout) · [Motion](#motion) · [Physics](#physics-and-tests) · [Guide links](#links-to-and-from-the-guide) · [Acceptance](#acceptance) · [Updating](#updating-a-lab)
+**Sections:** [Principles](#principles) · [Files and page](#files-and-page) · [Experiments](#experiments) · [Challenges](#challenges) · [Generated](#generated-challenges) · [Stage](#stage-and-interaction) · [Layout and motion](#layout-and-motion) · [Tests](#tests) · [Acceptance](#acceptance) · [Updating](#updating-a-lab)
 
 ## Principles
 
-| Principle | What it means for a lab |
-|---|---|
-| Generation | The student commits to a prediction before anything moves. A wrong guess still teaches, as long as it was a real commitment. |
-| Calibration | Every prediction carries a confidence (sure / think so / guessing). "Sure but wrong" answers are collected in the results as the ideas to revisit first. |
-| Show the mechanism | The reveal animates what causes the result (components at a boundary, charge flowing in wires, enclosed charge), not just the final number. |
-| One idea per challenge | Each challenge isolates one misconception that a student is likely to hold. |
-| Explore any time | Every challenge card has an **Explore freely** button that opens the sandbox straight away; **Back to challenge N** returns to the waiting challenge, and finishing all challenges still ticks the skill. |
+Generation: the student commits to a prediction before anything moves. Calibration: every prediction carries a confidence (sure, think so, guessing), and "sure but wrong" answers are collected as the ideas to revisit first. Show the mechanism: the reveal animates what causes the result, not only the number. One idea per challenge: each isolates one likely misconception. Explore any time: each challenge card has **Explore freely**, which opens the sandbox at once, and **Back to challenge N** returns; finishing all challenges still ticks the skill.
 
-## Files
+## Files and page
 
-Chapter numbers may include a lowercase letter suffix (for example, `12a` or `34a`); use that label consistently in filenames.
-
-| Item | Rule |
-|---|---|
-| Page | `<subject>/ch<N>-<topic>-lab.html`, beside the guide `<subject>/ch<N>-<topic>.html`. |
-| Shared engine | `js/lab.js` (challenges, confidence, verdict, results, progress) and `css/lab.css`. Never copy them into a chapter; extend them for every lab. |
-| Chapter scripts | `js/<subject>/ch<N>-physics.js` (formulas only, no DOM) and `js/<subject>/ch<N>-lab.js` (the experiments). |
-| Tests | `tests/<subject>-ch<N>-physics.test.js`, run with `node --test`. |
-| Hub | The chapter's `<li class="chapter">` links to the lab, has `data-lab` equal to the number of experiments, and `data-total` equal to guide checklist items plus `data-lab`. |
-| Smoke suite | The workspace smoke suite finds the lab on disk (pages under `apdr/`, `eei/`); the lab player test plays every challenge of every lab it finds. |
-
-## Page
-
-- **Shell:** the guide's: same header sign, contents rail, Guide | Lab switcher (Lab current), and source note.
-- **Notation:** the lab's own text follows the [markup standard's Signs](MARKUP-STANDARD.md#signs): every quotient a stacked fraction (`span.frac`), “/” only inside exponents and limits, in units and between words. A lab script that writes a quotient into the page's HTML builds the same `span.frac`; text set with `textContent` (a readout, an aria label) keeps “/”. `python3 -I tools/stack-fractions.py <lab>.html` converts the static text.
-- **Body:** `<body class="s-<subject>-<n> lab" data-key="<guide key>" data-guide="<guide file>" data-skills="<guide checklist count>">`. Sharing the key makes lab progress land in the guide's store.
-- **Scripts, in this order:** `../js/progress.js` (right after `../js/settings.js`), `../js/<subject>/ch<N>-physics.js`, `../js/lab.js`, `../js/<subject>/ch<N>-lab.js`, `../js/tooltip.js`.
-- **Blocks, in this order:** standfirst; "How the lab works" (`#how`); one section per experiment; "Your results" (`#lab-results`); source note. A `<noscript>` note links to the guide.
-- **Contents rail:** How the lab works, an "Experiments" group with the short names, Your results.
-- **Header line:** "x of N guide skills · y of M lab experiments", the same line as the guide.
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-F1 | Files: `<subject>/ch<N>-<topic>-lab.html` beside its guide; `js/<subject>/ch<N>-physics.js` (formulas, no DOM) and `js/<subject>/ch<N>-lab.js` (the experiments); `tests/<subject>-ch<N>-physics.test.js`. The shared engine `js/lab.js` and `css/lab.css` are extended, never copied into a chapter | error | `check-guide.py` (engine files); review (copies) | now | one engine | `lab-copy.js` |
+| LAB-F2 | `<body class="s-<subject>-<n> lab" data-key="<guide key>" data-guide="<guide file>" data-skills="<guide checklist count>">`: sharing the key lands lab progress in the guide's store | error | `check-guide.py` | now | the guide's key | a new key |
+| LAB-F3 | Scripts in order: `../js/progress.js` (right after `../js/settings.js`), the physics module, `../js/lab.js`, the lab script, `../js/tooltip.js` | error | `check-guide.py` | now | that order | `lab.js` before the physics module |
+| LAB-F4 | Blocks in order: standfirst; "How the lab works" (`#how`); one section per experiment; "Your results" (`#lab-results`); the source note ([CORE-H10](CORE-STANDARD.md#files-and-hub-h)); a `<noscript>` note linking the guide. The shell, header sign and Guide, Lab switch are the guide's with Lab current; the rail lists How the lab works, an "Experiments" group, Your results; the header line reads "x of N guide skills · y of M lab experiments" | error | `check-guide.py` | now | `#lab-results` present | no results block |
+| LAB-F5 | The guide's hub entry has `data-lab` equal to the experiment count and a `data-total` that adds the guide's checklist and `data-lab` ([GUIDE-S3](GUIDE-STANDARD.md#files)). The lab's own text follows [CORE-M1](CORE-STANDARD.md#markup-and-signs-m): a script that writes a quotient into HTML builds `span.frac`; text set with `textContent` keeps "/" | error | `check-guide.py` | now | `data-lab` 5 | `data-lab` not raised |
+| LAB-F6 | "How the lab works" names the first thing to do: the first control to press is labelled "Step 1: tap …" and is visible above the stage at 390 px without scrolling | review | reviewer on the 390 px screenshot | review | "Step 1: tap an option" | controls hidden until the end |
 
 ## Experiments
 
-- **Choice:** 4–6 experiments per chapter, covering the sections where seeing something move helps most. Leave pure definitions and static facts to the guide.
-- **Order:** follow the chapter.
-- **Title:** the section numbers, the topic, then what it shows, e.g. "1.10 Gauss’s law: a charged cylinder". The contents rail and results use the short form ("1.10 Gauss’s law").
-- **Markup:** `<section class="experiment" id="exp-<name>" data-experiment="<name>">` containing an `h2`, an intro paragraph, an optional analogy card, and a `.bench` with `.stage`, `.side > .challenge` and `.side > form.controls`.
-- **Engine id:** `Lab.experiment({ id, title, card, lock, setup, sandbox, challenges, generate })`. The optional `generate()` returns a fresh challenge in the same shape, with its answer computed from the chapter’s physics module; once the fixed challenges are done, the card offers **New challenge**. Generated challenges are never saved and never change the skill tick, and `tests/lab-generators.test.js` checks 300 of each for one correct option among distinct ones. The `id` becomes the hub skill `lab-<id>`; never rename it once published, because saved progress uses it.
-- **Progress:** an experiment counts on the hub (`lab-<id>` ticked in `<prefix>-checks`) as soon as its last fixed challenge is answered, whether or not **Open the sandbox** is pressed; a reload, **Explore freely** or **New challenge** after that never loses the tick, and a later visit repairs a missing one. `js/guide.js` re-reads the checks and the log before it saves, so a guide tab opened earlier erases neither lab ticks nor lab review days; it also shows ticks made in another tab at once. Only a new tick logs a review day; unticking does not. Counting, review days and the spaced-review states live in `js/progress.js` and are unit-tested in `tests/progress.test.js`. Generated challenges never change the saved results.
-- **Analogy card (optional):** a `<details class="analogy">` under the intro with a picture, a two-column mapping table, and "Holds:" and "Breaks:" lines. Add one only when an honest analogy exists; leave it out where none holds (capacitors in series have none).
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-E1 | 4 to 6 experiments per chapter, in the chapter's order. An experiment shows something that moves or changes; pure definitions and static facts stay in the guide | warning | `check-guide.py` counts | step 2 | 5 experiments | 9 experiments |
+| LAB-E2 | Title: the section numbers, the topic, then what it shows ("1.10 Gauss's law: a charged cylinder"); the rail and results use the short form ("1.10 Gauss's law") | review | reviewer | review | — | — |
+| LAB-E3 | Markup: `<section class="experiment" id="exp-<name>" data-experiment="<name>">` with an `h2`, an intro paragraph, an optional analogy card and a `.bench` holding `.stage`, `.side > .challenge` and `.side > form.controls` | error | `check-guide.py` | now | all parts | no `.controls` |
+| LAB-E4 | The intro starts "You need: §…" with the guide sections the experiment rests on, as links, then one sentence of goal ("You will see why …"). The first challenge can be answered from the intro alone | warning | `check-guide.py`: line and links present; first-challenge test by reviewer | step 2 | "You need: §1.3, §1.4." | an intro that assumes §1.9 |
+| LAB-E5 | The engine id is `Lab.experiment({ id, title, card, lock, setup, sandbox, challenges, generate })`. The `id` becomes the hub skill `lab-<id>` and never changes once published | error | `tests/lab-challenges.test.js` (duplicates); review (renames) | now | `id: "gauss"` | `gauss` renamed |
+| LAB-E6 | An experiment counts on the hub (`lab-<id>` in `<prefix>-checks`) as soon as its last fixed challenge is answered, with or without the sandbox; a reload, **Explore freely** or **New challenge** never loses the tick. Generated challenges never save or change a tick. The logic lives in `js/progress.js` with tests in `tests/progress.test.js` | error | `tests/progress.test.js`, lab player | now | — | — |
+| LAB-E7 | An analogy card, `details.analogy`, is optional: a picture, a two-column mapping table, then "Holds:" and "Breaks:" lines. It is left out where no analogy has a "Breaks:" line a reviewer accepts | review | reviewer | review | series capacitors: none | an analogy with no "Breaks:" |
 
 ## Challenges
 
-| Part | Rule |
-|---|---|
-| Count | Exactly 4 per experiment. |
-| Fields | `id` (stable), `short` (a phrase for the results list), `ref` (guide section, e.g. "1.8"), `prompt`, `options` (2–4 `[key, label]`), `answer`, `stage()`, optional `preview(choice)`, `reveal()` returning a promise, `why` (HTML). |
-| Prompt | One concrete situation with numbers and a single question. Name what is held fixed (battery connected or disconnected, no surface charge). |
-| Options | Short, mutually exclusive, each a plausible belief. "It gets larger / stays the same / gets smaller" style is fine when the direction is the question. Vary the correct option's position across challenges by ordering the list by hand; keep each key unchanged. |
-| Setup | The experiment's `setup(c)` must call `c.stage()`; the engine does not, because each lab sets state around that call in its own order. The engine logs a console error when a challenge has no `stage()` or `setup` skips it. |
-| Preview | Show the guess on the stage before the reveal (a ghost marker, a dashed direction, a label on a gauge), so it stays visible next to the result. |
-| Why | Two or three sentences: the rule, the numbers that come out, and the misconception it corrects. The engine appends the link to the guide section. |
-| Order | Start with the most common misconception, end with one that combines ideas. |
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-C1 | Each challenge has `id` (stable), `short`, `ref` (guide section), `prompt`, `options` (2 to 4 `[key, label]` pairs), `answer` (exactly one option), `stage()`, optional `preview(choice)`, `reveal()` returning a promise, and `why` (HTML) | error | `tests/lab-challenges.test.js` | now | one correct option | two options with the same key |
+| LAB-C8 | Exactly 4 fixed challenges per experiment | error | `check-guide.py` | step 2 | 4 challenges | 3 challenges |
+| LAB-C2 | The prompt is one concrete situation with numbers and one question, and names what is held fixed (battery connected or disconnected, no surface charge) | review | reviewer | review | "9 V battery, still connected" | "what happens?" |
+| LAB-C3 | Options are short, mutually exclusive, each a plausible belief. The correct option's position varies across challenges by hand ordering, with keys unchanged | review | `lab-challenges.test.js` reports how often option 1 is right | review | answer in positions 2, 1, 3, 2 | always option 1 |
+| LAB-C4 | The experiment's `setup(c)` calls `c.stage()`; the engine does not. The engine logs a console error when a challenge has no `stage()` or `setup` skips it | error | engine guard tests | now | — | — |
+| LAB-C5 | `preview` shows the guess on the stage before the reveal (ghost marker, dashed direction, label on a gauge) and it stays next to the result | review | reviewer | review | dashed guess arrow | no mark of the guess |
+| LAB-C6 | `why` is 2 or 3 sentences: the rule, the numbers that come out, the misconception it corrects. After each reveal the card also asks one "Which rule explains this?" with 2 to 4 named rules from the guide's cards ([CORE-A1](CORE-STANDARD.md#readability-a)), and links that card | error | `lab-challenges.test.js` for the question's data | step 2 | "Which rule explains this? Gauss's law / …" | a verdict with no rule named |
+| LAB-C7 | Order: the most common misconception first, a combining one last | review | reviewer | review | — | — |
 
-## Generated challenges (New challenge)
+## Generated challenges
 
-Add `generate()` wherever the question is a calculation or a classification that random values can vary; leave it out where the fixed questions are about one idea or one picture (timing limits, Gauss surfaces, numerical stability), because random versions would only repeat them.
+`generate()` returns a fresh challenge in the same shape, offered as **New challenge** once the fixed ones are done. Add it where the question is a calculation or classification that random values can vary; leave it out where the fixed questions are about one idea or one picture (timing limits, Gauss surfaces, numerical stability).
 
-| Part | Rule |
-|---|---|
-| Shape | Build the challenge with the lab's own factory (`challenge()`, `spec()`, `standard()`) so it stages, previews and reveals like a fixed one. Its `id` starts with `gen-`; count tests skip these ids. |
-| Answer | Computed from the physics module (or the same rule the stage draws), never typed in. The `why` uses the generated numbers: rule, working, result. |
-| Options | The right one plus up to two distinct wrong ones, shuffled (`pick`/`three`/`mix` helpers in each lab). Each wrong option is a real slip: bits read in the wrong order, averaging instead of the update rule, forgetting to normalise, the carry dropped. |
-| Never two right answers | A wrong option must not also be correct. Where an answer can be written several ways (a K-map cover), take wrong options from a different function, not another form of the same one. |
-| Edge cases | Re-draw values that make options collide or the question trivial: palindromic bit patterns, equal capacitors, `−0`, an exponent field of exactly 127, g² = x. |
-| Stage | `stage()` sets every field the drawing reads, including the form-side values a sandbox would read, so the drawing matches the prompt. |
-| Text | Plain prompts with the numbers in them; superscripts as Unicode (2⁻²³); long bit strings stay on the stage, not in the prompt. |
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-G1 | Built with the lab's own factory (`challenge()`, `spec()`, `standard()`), `id` starting `gen-`; the answer is computed from the physics module, never typed; the `why` uses the generated numbers | error | `tests/lab-generators.test.js` (300 per experiment: one correct, distinct options) | now | computed answer | typed answer |
+| LAB-G2 | Options: the right one plus up to two distinct wrong ones, shuffled; each wrong one is a real slip (bits in the wrong order, averaging instead of the update rule, a dropped carry). A wrong option is never also correct; where an answer has several forms (a K-map cover) wrong options come from a different function | error | `lab-generators.test.js` | now | wrong option = dropped carry | a second form of the right answer |
+| LAB-G3 | Values that collide or trivialise the question are redrawn: palindromic bit patterns, equal capacitors, `−0`, an exponent field of exactly 127, g² = x. `stage()` sets every field the drawing reads, so the drawing matches the prompt. Prompts are plain with their numbers; superscripts are Unicode (2⁻²³); long bit strings stay on the stage | error | `lab-generators.test.js` | now | — | — |
 
 ## Stage and interaction
 
-- **Drawing:** a canvas for fields, plots and heatmaps; an SVG overlay only for focusable handles. Redraw on change through one `requestAnimationFrame` queue, never in a loop.
-- **Theme colours:** read colours from CSS tokens at draw time, using `--fau-mark` for blue (it stays readable in dark mode), `--course` for the subject colour, and `--ink`, `--muted`, `--line` and `--paper`.
-- **Dragging:** the `.stage` element listens for pointer events and picks the nearest object within reach (about 30 px). The redrawn shapes never receive the pointer, so a drag survives redraws in Safari. Every draggable object also moves with the arrow keys (Shift for bigger steps) and keeps focus while it moves.
-- **Readouts:** values carry units with SI prefixes through `fmt()`, in tabular figures. Where a comparison is the point, show factors against a stored state ("×2", "×½", "unchanged").
-- **Sandbox state:** `sandbox()` clears every challenge-only field, and Replay re-renders the first challenge from a clean state.
-- **Your own values:** where a preset list limits what can be tried, add an "Or try your own" fieldset (`fieldset.own`) with typed inputs (`data-own`), checked as you type, with a one-line message (`[data-own-msg]`) that says what is wrong and how to fix it. Typed rules go through `js/expr.js` (arithmetic, logic and set expressions, no `eval`). Results update as you type and are shown as soon as the sandbox opens; keep a button only for a step the student takes on purpose (Run one step, Add a charge, Compare from here), never for a calculation that is instant. Bit-pattern fields carry `data-bitcells`; `js/lab.js` draws a row of clickable cells under the field (one toggle per bit, a gap every four bits, counted from the binary point when there is one) that flips one bit per press, fires `input`, and keeps the field and the result in step. `data-bitcells="<control>=<value>"` (such as `task=decode`) shows the row only while that control holds that value. Boolean rules in a chapter's own letters go through `Expr.bool(text, "CWR")`. A long formula field takes a whole row (`label.field-row.wide`). Dropdowns a lab builds after load call `Lab.enhance(select)`. Clickable stage cells (APDR 12a K-map and ANF) mirror a typed field, so keyboard users have the same control, and the stage gets the `clicks` class for its pointer cursor.
-- **Saving your own setup:** where building a setup takes effort (the EEI charge layout), offer Save and Restore buttons that keep it in `localStorage` under `<prefix>-layout`, restored on a later visit. Read it in `try`/`catch` and ignore anything malformed.
-- **Hover help:** tooltips (`data-tip`) only repeat or explain what is already visible.
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-I1 | Drawing: a canvas for fields, plots and heatmaps; an SVG overlay only for focusable handles. Redraw on change through one `requestAnimationFrame` queue, never a loop. Colours come from CSS tokens at draw time: `--fau-mark` (blue), `--course`, `--ink`, `--muted`, `--line`, `--paper` | review | reviewer; lab player in both themes | review | token colour | hard-coded `#00f` |
+| LAB-I2 | Dragging: `.stage` listens for pointer events and picks the nearest object within about 30 px, so a drag survives redraws in Safari | error | lab player in WebKit | now | drag keeps going across redraws | drag drops at a redraw |
+| LAB-I7 | Every draggable object also moves with the arrow keys (Shift for bigger steps) and keeps focus while it moves | review | reviewer | review | arrow keys move it | mouse only |
+| LAB-I3 | Readouts carry units with SI prefixes through `fmt()` in tabular figures; where a comparison is the point they show factors ("×2", "×½", "unchanged") | review | reviewer | review | "×2" | raw floats |
+| LAB-I4 | `sandbox()` clears every challenge-only field; Replay re-renders the first challenge from a clean state | error | lab player | now | — | — |
+| LAB-I5 | "Or try your own": where presets limit what can be tried, a `fieldset.own` with typed inputs (`data-own`) checked as you type, one `[data-own-msg]` line saying what is wrong and how to fix it. Rules go through `js/expr.js` (no `eval`). Results update as you type; a button exists only for a step taken on purpose. Bit fields carry `data-bitcells` (cells toggle one bit, a gap every four, counted from the binary point); `data-bitcells="<control>=<value>"` shows them only while that control holds that value. Boolean rules use `Expr.bool(text, "CWR")`. Dropdowns built after load call `Lab.enhance(select)`. Clickable stage cells mirror a typed field and the stage gets the `clicks` class | review | reviewer; `tests/expr.test.js` | review | typed rule, live result | an "Evaluate" button for an instant sum |
+| LAB-I6 | Where a setup takes effort (the EEI charge layout), Save and Restore keep it in `localStorage` under `<prefix>-layout`, read in `try`/`catch`, malformed data ignored. Tooltips (`data-tip`) only repeat what is visible | review | reviewer | review | — | — |
 
-## Layout
+## Layout and motion
 
-- **Nothing is pinned.** No sticky stage, so nothing can cover the buttons.
-- **Narrow experiments** (container under 640 px): the challenge card, the stage and the controls stack in that order. The stage scrolls into view when Reveal is pressed.
-- **Wider experiments:** the card sits beside the stage and both are the same height, before and after the reveal.
-  - The question block and the verdict share one grid cell; the verdict is laid out with its longest wording, so revealing never changes the height.
-  - Stages have a minimum height (about 336 px, or 448 px for stages with gauges or plots) and grow to the card.
-- **The compact card:** options as a list, the confidence switch and Reveal on one row. After the reveal, a "You said … (confidence). Answer …" line and the explanation replace the question block.
-- **Sandbox controls** are hidden during a challenge and appear under the stage in columns once the challenges are done or Explore freely is pressed.
-- **Control boxes:** dropdowns, text and number fields share one box (2 px ink border, 40 px tall, 15em wide at most) and sit in a label column on wide screens, so a column of controls lines up. `js/lab.js` replaces every `.controls select` with its own listbox dropdown (keyboard: arrows, Home, End, Enter, Escape, type to jump); the native select stays in the page, hidden, and keeps its `value` and `change` events, so lab code reads and sets it as before.
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-L1 | Nothing is pinned: no sticky stage. Under 640 px the card, stage and controls stack in that order and the stage scrolls into view on Reveal. No page scrolls sideways at 390, 1288 or 1440 px | error | lab player; probe | now | stack order card, stage, controls | sticky stage over the buttons |
+| LAB-L5 | Wider than 640 px the card sits beside the stage at equal height before and after the reveal: the question block and verdict share one grid cell sized to the longest wording; stage minimum about 336 px, 448 px with gauges or plots | review | probe screenshots | review | no jump at the reveal | card grows by 60 px |
+| LAB-L2 | The compact card: options as a list, the confidence switch and Reveal on one row; after the reveal "You said … (confidence). Answer …" and the explanation replace the question block. Sandbox controls are hidden during a challenge and appear under the stage in columns after the challenges or **Explore freely** | review | reviewer | review | — | — |
+| LAB-L3 | Control boxes share one style: 2 px ink border, 40 px tall, 15em wide at most, in a label column on wide screens. `js/lab.js` replaces every `.controls select` with its own listbox dropdown (arrows, Home, End, Enter, Escape, type to jump); the native select stays hidden and keeps `value` and `change`. CSS naming `> select` also names `> .cselect`. The one box style is the shared block at the end of `css/lab.css`; delete old box styles instead of overriding | review | reviewer | review | — | — |
+| LAB-M1 | Every reveal ends in a verdict with the stage on screen | error | lab player | now | — | — |
+| LAB-M3 | The reveal animates from the starting state to the result in 1.2 to 2 s with the system ease-out and leaves the guess on screen. Supporting motion stays small (charge flowing while Q changes, a verdict fading in) | review | reviewer | review | 1.6 s | 4 s |
+| LAB-M2 | Under reduced motion the reveal jumps to the final state with every value, trail and marker drawn, and the guess still visible. Animated lab stages follow [CORE-V4 and V5](CORE-STANDARD.md#visuals-v) | error | lab player reduced-motion pass | now | — | — |
 
-## Motion
+## Tests
 
-- **The reveal** is the authored moment: it animates from the starting state to the result in 1.2–2 s with the system ease-out, and leaves the guess on screen.
-- **Reduced motion:** the reveal jumps straight to the final state, with every value, trail and marker drawn, and the guess still visible.
-- **Supporting motion** stays small and meaningful: charge flowing in wires while Q changes, signs building up on plates, a verdict fading in.
-
-## Physics and tests
-
-- **Conventions:** the notes' (U<sub>12</sub> = φ<sub>1</sub> − φ<sub>2</sub>, external work W<sub>e</sub>, σ<sub>A</sub>, ϱ<sub>V</sub>) and the guide's constants.
-- **Module:** one plain module, loaded by the browser and by node (`module.exports` or a global), with no DOM.
-- **What is tested:** the numbers of every challenge, and at least one worked or practice answer from the guide for each experiment. Name the test after its source ("practice 24", "lab challenge two-paths").
-- **Integration:** compute line integrals and sums numerically where the point is that they agree (straight route vs detour); test the agreement.
-
-## Links to and from the guide
-
-- **Guide to lab:** each matching guide section ends, just before its recall check, with `<p class="lab-link">` pointing at the experiment's anchor and naming it. The PDF converter drops these links.
-- **Lab to guide:** each challenge's `ref` produces a "Guide §…" link in the verdict and in the "Sure, but wrong" list.
-- **Checker:** `tools/check-guide.py` (given the lab or its guide; a lab is always checked through its guide) warns when an experiment has no guide link.
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-T1 | The physics module is plain, loaded by browser and node (`module.exports` or a global), no DOM. It uses the notes' or book's conventions and the guide's constants | review | reviewer | review | — | — |
+| LAB-T2 | The tests cover every challenge's numbers and at least one worked or practice answer of the guide per experiment, each named after its source ("practice 24", "lab challenge two-paths"). Line integrals and sums that should agree are computed numerically and the agreement is tested | error | `node --test tests/*.test.js` | now | — | — |
 
 ## Acceptance
 
-A lab is done when all of the following hold:
+Run [CORE-Q1 to Q8](CORE-STANDARD.md#acceptance-q). A lab adds:
 
-1. `tools/page-check.sh <lab>.html` passes. It checks the lab through its guide with `tools/check-guide.py` (shared key, engine files, experiment sections with stage, challenge and controls, `#lab-results`, the hub's `data-lab` and `data-total`, the guide links) and probes the lab in Chromium and WebKit at 390, 1288 and 1440 px in light and dark.
-2. `node --test tests/*.test.js` passes (in `scripts/verify.sh`), including `tests/lab-challenges.test.js`, which checks every lab's challenge data and how often the answer is the first option, and `tests/lab-generators.test.js`, which checks 300 generated challenges per experiment.
-3. The lab player passes: from the workspace `BrowserTests`, `npm run labs` plays every fixed challenge of every lab it finds on disk at 1280 px in Chromium and WebKit, replays each experiment once, goes through **Explore freely** and back, presses **New challenge** and **Another challenge** where offered, plays the first challenge of each experiment at 390 px, and repeats that with reduced motion in Chromium; every reveal must produce a verdict with the stage on screen, and the run must log no console or page errors and never scroll sideways. It takes about 40 minutes, so `scripts/verify.sh` does not run it: run it when a lab changes, or one lab with `npx playwright test --project labs-chromium --grep <lab file>`.
-4. Look at the probe screenshots: card and stage are the same height side by side with no jump at the reveal. Use each changed sandbox by hand: dragging with the mouse and by touch, arrow keys, every control; read a few generated prompts and explanations for sense.
-5. Reduced motion: the reveal jumps straight to the final state with every value, trail and marker drawn (the lab player's reduced-motion pass checks the verdict appears; the drawing is a look).
+| ID | Rule | Level | Check | Status | Good | Bad |
+|---|---|---|---|---|---|---|
+| LAB-Q1 | `node --test tests/*.test.js` passes, including `lab-challenges.test.js` and `lab-generators.test.js` | error | `scripts/verify.sh` | now | — | — |
+| LAB-Q2 | The lab player passes: from the workspace `BrowserTests`, `npm run labs` (about 40 minutes; one lab: `npx playwright test --project labs-chromium --grep <lab file>`). It plays every fixed challenge at 1280 px in Chromium and WebKit, replays, goes through **Explore freely** and back, presses **New challenge** and **Another challenge**, plays the first challenge at 390 px and again with reduced motion, and logs no console or page errors and no sideways scroll. Not part of `verify.sh`; run it when a lab changes | error | `npm run labs` | now | — | — |
+| LAB-Q3 | By hand: drag with the mouse and by touch, use the arrow keys and every control of each changed sandbox, and read a few generated prompts and explanations for sense | review | reviewer | review | — | — |
 
 ## Updating a lab
 
-- **New challenge:** give it a new `id`. Students who finished the experiment see it once; their lab skill stays ticked. Keep 4 per experiment by retiring one.
-- **New experiment:** add its section, its contents entry, its guide link, and raise `data-lab` and `data-total` on the hub in the same change. The checker fails until they match.
-- **Renamed experiment:** change titles freely; never change the experiment `id`.
-
-## Decisions
-
-Dated owner decisions that shaped the rules above; the rules themselves carry no dates.
-
-- **2026-11-04:** the sandbox opens at any time through **Explore freely**; it used to open only after the four challenges. Finishing the challenges still ticks the skill.
-- **2026-11-05:** generated challenges (**New challenge**) exist wherever random values vary a calculation or classification; experiments about one idea or one picture stay fixed by design.
+- **New challenge:** give it a new `id`; students who finished the experiment see it once and keep their tick. Keep 4 per experiment by retiring one.
+- **New experiment:** add its section, contents entry and guide link, and raise `data-lab` and `data-total` in the same change.
+- **Renamed experiment:** change titles freely, never the `id`.
+- **2026-11-04 (owner):** the sandbox opens any time through **Explore freely**. **2026-11-05:** generated challenges exist wherever random values vary a calculation or classification.

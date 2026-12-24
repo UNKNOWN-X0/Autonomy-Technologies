@@ -1,6 +1,6 @@
 # Markup and notation standard
 
-The one way to write maths, signs, diagrams and structure on every page of this site: guides, labs, appendices, worked solutions and tutorials. The page and the PDF then draw each thing the same way, and `tools/check-guide.py` warns where a page strays. The page standards ([guide](GUIDE-STANDARD.md), [lab](LAB-STANDARD.md), [appendix](APPENDIX-STANDARD.md), [worked solutions](EXERCISE-SOLUTIONS-STANDARD.md)) say what a page contains; this file says how it is written.
+The one way to write maths, signs, diagrams and structure on every page of this site: guides, labs, appendices, worked solutions and tutorials. The page and the PDF then draw each thing the same way. This file is reference: how a thing is written. The rules that require it, with IDs and checks, are in [CORE-STANDARD.md](CORE-STANDARD.md) (M for markup and signs, P for the print copy); the [index](STANDARD-INDEX.md) says which files apply to a page.
 
 **Reference page:** [EEI Chapter 1, Electrostatic Fields](../eei/ch1-electrostatic-fields.html). **Check:** `tools/page-check.sh <page>` (runs the checker, regenerates the print copy, probes the page).
 
@@ -40,15 +40,13 @@ Write formulas so they read as maths at a glance:
 - **Stacked fractions everywhere.** Write every quotient as `span.frac` (numerator over denominator), in a `span.formula`, a worked step's `p.math-line` and running text alike; in running text it is set at 0.9 of the text size, so it opens the line only a little. The numerator is the product before the slash and the denominator the single term after it, and brackets that only grouped one side go. Keep “/” only inside exponents and limits (<var>e</var><sup>−<var>t</var>/τ</sup>, ∫ from 0 to π/2), in units (m/s, V/m), between words (and/or) and in code. A function written with a space (sin <var>x</var>/cos <var>x</var>, ln <var>x</var>/ln <var>a</var>) takes the whole function into each side. Write a log of a ratio over a constant as (1/ε) ln(<var>a</var>/<var>b</var>) stacked piece by piece, not as a fraction inside a fraction. Mark a ( ) or [ ] pair that encloses a stacked fraction in a display line with `span.delim` so it grows on screen; the PDF converter grows it with `\left`/`\right` by itself. `python3 -I tools/stack-fractions.py <page>` converts what is left and lists any function quotient to do by hand; `tools/check-guide.py` warns about every one still written with “/”.
 - **One integral sign everywhere.** Every ∫, ∮, ∬, ∯ and ∭, in formula cards, worked lines, tables, notes and running text alike, uses the integral markup, even without limits: `<span class="op op-int"><span class="op-sym">∫</span><sub>a</sub><sup>b</sup></span>`. Never type a bare sign or put its limits in a loose `<sub>`/`<sup>` after it. The page then draws one thin, slanted sign (tall in display lines, shorter in running text) with the upper limit beside its top end and the lower limit beside its bottom end, as in print; the PDF sets `\int_a^b` the same way. `tools/check-guide.py` warns about any bare sign.
 - **Every sum and integral states its limits** unless the range is genuinely implicit (a closed path ∮). Write ∑<sub>i=0</sub><sup>k</sup> <var>d</var><sub><var>i</var></sub><var>b</var><sup><var>i</var></sup>, never a bare Σ <var>d</var><sub><var>i</var></sub><var>b</var><sup><var>i</var></sup>. Use the n-ary signs ∑ and ∏ for operators, not the Greek letters Σ and Π. Minterm notation Σm(…) is a name, not an operator, and stays as written.
-- **Diagrams read cleanly.** Every label in a picture diagram sits inside the picture, off every line, curve, arrow and ring edge, and clear of other labels: put it in an empty band or beside what it names, not on it. Where a label must cross a line (a radius on a ring edge, a long label under a circle), give it `vz-halo` on the page and `halo=True` in the PDF's `T()`. Name what a label marks: a dot at a point on a curve (a plot mark with a side, `:e`, `:nw`), a tick on a radius ruler. Write unit vectors and indexed symbols with a real subscript (`e_ρ`, `ρ_0`), never with a visible underscore. Arrows come from `arrow()`, whose head grows with the line, so a thick shaft never shows past its tip. Sample a curve densely where it bends sharply; four or more points are drawn smooth. Change a figure in `js/guide.js` and `tools/guide-to-tex.py` together, at the same coordinates.
 - **Code is not a formula.** C or MATLAB lines in a card keep their own spelling and are never italicised or respaced.
 
 Use real Unicode symbols (−, ×, ·, ≈, ε, ∫, ∮, ∯) rather than ASCII stand-ins. Do not use KaTeX, MathJax, images of formulas or external scripts. Formulas must read correctly with JavaScript off and in print.
 
 ## Signs
 
-
-Every sign has one way to be written. The page and the PDF then draw it the same way everywhere, and `tools/check-guide.py` warns where a page strays (the last column), and `tools/page-check.sh` runs it with the rest of a page's checks. Code in a card (C, MATLAB, Python) is not maths: it keeps its own characters, including `*`, `'` and `-`.
+Every sign has one way to be written ([CORE-M2](CORE-STANDARD.md#markup-and-signs-m)); `tools/check-guide.py` warns where a page strays (the last column). Code in a card (C, MATLAB, Python) is not maths: it keeps its own characters, including `*`, `'` and `-`.
 
 | Sign | Write | Page and PDF show | Never | Checked |
 |---|---|---|---|---|
@@ -73,30 +71,11 @@ When a new sign needs markup of its own, add it here, teach `tools/guide-to-tex.
 
 ## Diagrams
 
-The picture diagram kinds and their data attributes are in the Markup table above (`figure.viz`, `figure.amap`). Rules that hold for every picture:
-
-- `js/guide.js` draws it on the page and `tools/guide-to-tex.py` draws the same data in the PDF; change a kind in both, at the same coordinates.
-- Every label sits inside the picture, off every line, curve, arrow and ring edge, and clear of other labels; a label that must cross a line carries `vz-halo` on the page and `halo=True` in the PDF. The BrowserTests check "study-guide diagram labels stay clear of lines and each other" enforces this on every study page.
-- The caption names what to look at. A picture never carries a fact the text does not, and never marks an answer the reader is asked to find.
-- A physical arrangement is a `scene` or a fixed 3D view, never a `plot`; a graph with a kink or a jump is a `scene` of `path` pieces, because `plot` smooths four or more points.
+The picture kinds and their data attributes are in the Markup table above (`figure.viz`, `figure.amap`). Label, caption and drawing rules are [CORE-M5, M6 and M7](CORE-STANDARD.md#markup-and-signs-m); `js/guide.js` draws a figure on the page and `tools/guide-to-tex.py` draws the same data in the PDF. Step-through figures (`data-frames`) are planned markup, described in [CORE-STANDARD.md](CORE-STANDARD.md#visuals-v).
 
 ## PDF
 
-Generate the PDF; never hand-edit it or its `.tex`:
-
-```sh
-python3 -I tools/guide-to-tex.py eei/ch1-electrostatic-fields.html eei/ch1-electrostatic-fields.tex
-cd eei && latexmk -xelatex ch1-electrostatic-fields.tex && latexmk -c ch1-electrostatic-fields.tex
-```
-
-The converter guarantees:
-- All hidden answers move to an Answers section at the end, grouped by origin.
-- Boxes, short lists, tables and headings never split across pages.
-- A section that fits on a page is never split, and longer sections break only between `h3` subtopics.
-
-It needs TeX Live with the New Computer Modern fonts, `environ` and `tcolorbox`.
-
-`tools/page-check.sh <page>` runs the two commands above, scans the LaTeX log for errors, missing characters and overfull boxes, and renders a contact sheet of every page at 40 dpi for the layout look.
+The PDF is generated, never hand-edited; the commands and tools are in [TOOLING-STANDARD.md](TOOLING-STANDARD.md#normal-authoring-workflow) and the rules in [CORE-P1 to P3](CORE-STANDARD.md#print-copy-p). It needs TeX Live with the New Computer Modern fonts, `environ` and `tcolorbox`.
 
 ## Decisions
 

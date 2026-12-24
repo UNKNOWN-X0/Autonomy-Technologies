@@ -1,6 +1,6 @@
 # Tooling standard
 
-This standard describes the authoring and verification tools for the AutonomyTechnologies course site. It complements the content standards: [markup](MARKUP-STANDARD.md), [guide](GUIDE-STANDARD.md), [lab](LAB-STANDARD.md), [appendix](APPENDIX-STANDARD.md), and [worked solutions](EXERCISE-SOLUTIONS-STANDARD.md).
+This standard describes the authoring and verification tools for the AutonomyTechnologies course site. It complements the content standards; the [index](STANDARD-INDEX.md) lists them by page type, and [CORE-STANDARD.md](CORE-STANDARD.md) holds the rules every page shares. A rule that a tool enforces is named in that rule's Check column.
 
 ## Tool roles
 
@@ -19,7 +19,7 @@ This standard describes the authoring and verification tools for the AutonomyTec
 | `tools/check-sources.py` | Check the source register against the files staged for GitHub Pages | Uses `docs/SOURCES.json`; the most specific matching glob classifies each published file. `--report` prints counts by kind. `enforce: warn` reports uncleared files; `enforce: block` fails until they are cleared. |
 | `tools/release-entry.py` | Add a dated version-log entry and update the service-worker version | `python3 -I tools/release-entry.py VERSION "TITLE" --entry ENTRY.html [--log-rows ROWS.md] [--date YYYY-MM-DD]`; the entry file contains `<li>` rows. It updates the first version section and both contents lists, and appends optional fact-check rows. |
 | `node --test` | Check pure subject calculations, lab challenge data, and generators | Reads the `tests/` suite and shared JavaScript modules; makes no site build output. |
-| BrowserTests smoke suite | Check static routes and shared browser behaviors | Lives in the workspace `BrowserTests/`; it finds every page under `apdr/` and `eei/` on disk, and `scripts/verify.sh Education/Autonomy-Technologies` runs this project's subset. |
+| BrowserTests smoke suite | Check static routes and shared browser behaviors | Lives in the workspace `BrowserTests/`; it finds every page under `apdr/`, `eei/` and `maths/` on disk, and `scripts/verify.sh Education/Autonomy-Technologies` runs this project's subset. |
 | BrowserTests probe (`npm run probe -- <page>`) | The Interface change standard matrix for one page | Chromium and WebKit at 390, 1288 and 1440 px, light and dark; overflow and errors per combination; screenshots in the session scratchpad. `page-check.sh` runs it. |
 
 The tools are local authoring and verification helpers. The published site is static HTML, CSS, JavaScript, and generated PDFs; `tools/` is not loaded by the site. GitHub Pages serves the static files as they are (`.nojekyll`). The CI workflow (`.github/workflows/checks.yml`) runs `tools/check --level quick --no-cache` alongside actionlint. The page checker skips PDF-age checks in CI.
@@ -35,8 +35,7 @@ The tools are local authoring and verification helpers. The published site is st
 
 ## Source and generated files
 
-- Edit HTML as the single source for guides, labs, appendices, exercises, and tutorials. Never hand-edit generated `.tex` or `.pdf` files.
-- Keep generated `.tex` and `.pdf` beside their HTML source with the same stem. Regenerate both whenever the source changes.
+- The HTML is the single source and `.tex` and `.pdf` are generated beside it with the same stem ([CORE-H1](CORE-STANDARD.md#files-and-hub-h)).
 - Shared figure markup and math conversions must render consistently in `js/guide.js` and `tools/guide-to-tex.py`; update both renderers when changing a shared diagram or notation.
 - Keep converter and checker behavior aligned with the page types and markup described by the content standards. A rule that can be checked reliably belongs in `tools/check-guide.py`; subjective content review remains a human acceptance step.
 - `tools/check-guide.py` runs guide-only rules only for study-page paths; other pages receive the site-wide external-font check and the note `not a study page; only site-wide checks ran`. If a page has a `.tex`, the checker warns about literal non-ASCII characters absent from both PDF fonts. The cached ranges in `tools/newcm-pdf-cmap.txt` come from `NewCM10-Book.otf` and `NewCMMath-Book.otf`; regenerate them with `python3 -I tools/check-guide.py --refresh-font-cmap` (requires `kpsewhich` and `otfinfo`).
