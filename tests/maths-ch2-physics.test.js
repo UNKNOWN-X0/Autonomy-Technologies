@@ -42,7 +42,8 @@ function independentlyCheck(d, c) {
     if ((x.n - 5 * f) % 4 === 0) { four = (x.n - 5 * f) / 4; five = f; break; }
   }
   assert.ok(four >= 0, `stamp amount ${x.n} must be representable`);
-  return `${four} four-stamps + ${five} five-stamps`;
+  const u = (n, w) => `${n} ${w}-stamp${n === 1 ? "" : "s"}`;
+  return `${u(four, "four")} + ${u(five, "five")}`;
 }
 
 test("Chapter 2 physics helpers match independent definitions", () => {
@@ -78,4 +79,37 @@ test("generated Chapter 2 answers recompute independently for 300 cases per expe
     assert.equal(c.options.filter(o => o[0] === c.answer).length, 1);
     assert.ok(c.rule.href && c.rule.href.startsWith("#rule-"));
   }
+});
+
+test("sum prompts list the real terms of the sum and give two distinct wrong totals", () => {
+  const defs = definitions();
+  const d = defs.find(x => x.id === "sums");
+  const cases = [...d.challenges, ...Array.from({ length: 300 }, () => d.generate())];
+  for (const c of cases) {
+    const x = c.data, terms = [];
+    for (let k = x.start; k <= x.end; k++) terms.push(x.slope * k + x.offset);
+    assert.ok(terms.every(v => v >= 1), `${c.id} terms are positive`);
+    const shown = terms.slice(0, 2).concat(terms.slice(-1)).map(v => String(v).replace("-", "−"));
+    assert.ok(c.prompt.includes(`Add the ${terms.length} terms ${shown[0]}, ${shown[1]}, …, ${shown[2]} `), `${c.id}: ${c.prompt}`);
+    const total = terms.reduce((a, b) => a + b, 0);
+    const wrong = c.options.map(o => o[0]).filter(o => o !== c.answer);
+    assert.equal(wrong.length, 2);
+    assert.notEqual(wrong[0], wrong[1]);
+    assert.ok(wrong.every(w => Number(w) !== total));
+  }
+});
+
+test("lab helpers reproduce the guide's worked sums and Pascal rows", () => {
+  assert.deepEqual(P.interval(1, 4), [-3, 5]);
+  assert.equal(P.sumRange(2, 6, k => 3 * k - 4), 40);
+  assert.equal(P.sumRange(1, 3, k => k * (k + 1)), 3 * 4 * 5 / 3);
+  assert.deepEqual(P.pascalRow(4), [1, 4, 6, 4, 1]);
+});
+
+test("interval prompts write a negative centre in brackets", () => {
+  const d = definitions().find(x => x.id === "distance");
+  const c = d.challenges[1];
+  assert.equal(c.data.a, -1);
+  assert.ok(c.prompt.startsWith("For |x − (−1)| < 4,"), c.prompt);
+  assert.equal(c.answer, "(−5, 3)");
 });
