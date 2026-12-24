@@ -341,11 +341,11 @@ function expectFor(c) {
 }
 
 const FIXED = {
-  "add-1": "10", "add-2": "(4, \u22122)", "add-3": "(3/5, 4/5)", "add-4": "(\u22123, 1)",
+  "add-1": "10", "add-2": "(4, \u22122)", "add-3": "(8/17, 15/17)", "add-4": "(\u22123, 1)",
   "dot-1": "5", "dot-2": "(3, \u22122)", "dot-3": "(6, 8)", "dot-4": "45\u00b0",
-  "cross-1": "6", "cross-2": "(0, 0, \u22122), down", "cross-3": "0", "cross-4": "3",
+  "cross-1": "6", "cross-2": "(0, 0, 6), up", "cross-3": "0", "cross-4": "3",
   "line-1": "(5, \u22122, 4)", "line-2": "(6, \u22121, 6)", "line-3": "No: no single t fits all three coordinates", "line-4": "3",
-  "span-1": "c\u2081 = 3, c\u2082 = 1", "span-2": "Yes: c\u2081 = 1, c\u2082 = \u22124", "span-3": "No: they reach only a line, and (2, 5) is not on it", "span-4": "Dependent: w = u + v, so the box they span is flat",
+  "span-1": "c\u2081 = 3, c\u2082 = 1", "span-2": "Yes: c\u2081 = 2, c\u2082 = \u22123", "span-3": "No: they reach only a line, and (2, 5) is not on it", "span-4": "Dependent: w = u + v, so the box they span is flat",
 };
 
 test("the lab has five experiments of four fixed challenges each, in the guide's order", () => {

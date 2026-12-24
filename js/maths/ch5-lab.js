@@ -945,7 +945,7 @@
       specs.push(addSpec("add-1", "combo", { u: u, v: v },
         "u = (6, 0) and v = (0, 8). How long is the arrow u + v?",
         [lenOpt(n2(L), L, true), lenOpt(n2(P.norm(u) + P.norm(v)), 14), lenOpt(n2(L * L), L * L)],
-        "Add matching components: " + V("u") + " + " + V("v") + " = (6, 8). Its length is \u221a(6" + sup(2) + " + 8" + sup(2) + ") = \u221a100 = 10. Lengths do not add: 6 + 8 = 14 would need the two arrows to point the same way, and these meet at a right angle. 100 is the squared length; the root is still to be taken.",
+        "Add matching components: " + V("u") + " + " + V("v") + " = (6, 8). Its length is \u221a(6" + sup(2) + " + 8" + sup(2) + ") = \u221a100 = 10. Lengths do not add: 6 + 8 = 14 would need the two arrows to point the same way, and these two lie along the axes, 90\u00b0 apart. 100 is the squared length; the root is still to be taken.",
         "Length and unit vector", "u + v = (6, 8), length 10"));
     })();
     (function () {
@@ -953,15 +953,15 @@
       specs.push(addSpec("add-2", "diff", { u: u, v: v },
         "u = (5, 2) and v = (1, 4). An arrow is drawn from the tip of v to the tip of u. What are its components?",
         [opt(sh2(d), gv(d), true), opt(sh2(e), gv(e)), opt(sh2(sum), gv(sum))],
-        "An arrow from a start to an end is end minus start: " + V("u") + " " + M + " " + V("v") + " = (5 " + M + " 1, 2 " + M + " 4) = (4, " + M + "2). Swapping the two gives (" + M + "4, 2), the arrow running the other way. The sum (6, 6) is the diagonal of the parallelogram, not the arrow between the tips.",
+        "An arrow from a start to an end is end minus start: " + V("u") + " " + M + " " + V("v") + " = (5 " + M + " 1, 2 " + M + " 4) = (4, " + M + "2). Swapping the two gives (" + M + "4, 2), the arrow running the other way. The sum (6, 6) ends at the far corner of the parallelogram built on the two arrows; it is not the arrow joining the tips.",
         "Vector between two points", "u " + M + " v = " + sh2(d)));
     })();
     (function () {
-      var u = [3, 4, 0], n = P.norm(u), unit = P.unit(u), bySum = P.scale(1 / 7, u), bySq = P.scale(1 / 25, u);
+      var u = [8, 15, 0], n = P.norm(u), unit = P.unit(u), bySum = P.scale(1 / 23, u), bySq = P.scale(1 / 289, u);
       specs.push(addSpec("add-3", "unit", { u: u },
-        "u = (3, 4). Which arrow points the same way as u and has length 1?",
-        [opt(P.showOver(u, 5, 2), gv(unit), true), opt(P.showOver(u, 7, 2), gv(bySum)), opt(P.showOver(u, 25, 2), gv(bySq))],
-        "\u2016u\u2016 = \u221a(3" + sup(2) + " + 4" + sup(2) + ") = " + n2(n) + ", so divide each component by 5: (" + P.frac(3, 5) + ", " + P.frac(4, 5) + "), whose length is \u221a(" + P.frac(9, 25) + " + " + P.frac(16, 25) + ") = 1. Dividing by 7 = 3 + 4 treats the sum of the components as the length. Dividing by 25 = \u2016u\u2016" + sup(2) + " is the projection recipe; it leaves an arrow of length " + P.frac(1, 5) + ".",
+        "u = (8, 15). Which arrow points the same way as u and has length 1?",
+        [opt(P.showOver(u, 17, 2), gv(unit), true), opt(P.showOver(u, 23, 2), gv(bySum)), opt(P.showOver(u, 289, 2), gv(bySq))],
+        "\u2016u\u2016 = \u221a(8" + sup(2) + " + 15" + sup(2) + ") = \u221a289 = " + n2(n) + ", so divide each component by 17: (" + P.frac(8, 17) + ", " + P.frac(15, 17) + "), whose length is \u221a(" + P.frac(64, 289) + " + " + P.frac(225, 289) + ") = 1. Dividing by 23 = 8 + 15 takes the sum of the components for the length. Dividing by 289 = \u2016u\u2016" + sup(2) + " is the projection recipe; it leaves an arrow of length " + P.frac(1, 17) + ".",
         "Length and unit vector", "unit vector = " + P.showOver(u, 5, 2)));
     })();
     (function () {
@@ -998,7 +998,7 @@
       return addSpec(id, "diff", { u: u, v: v },
         "u = " + sh2(u) + " and v = " + sh2(v) + ". An arrow is drawn from the tip of v to the tip of u. What are its components?",
         [opt(sh2(d), gv(d), true), opt(sh2(e), gv(e)), opt(sh2(sm), gv(sm))],
-        "End minus start: " + V("u") + " " + M + " " + V("v") + " = " + sh2(d) + ". " + sh2(e) + " is the arrow from the tip of u to the tip of v. " + sh2(sm) + " is the sum, the diagonal of the parallelogram.",
+        "End minus start: " + V("u") + " " + M + " " + V("v") + " = " + sh2(d) + ". " + sh2(e) + " is the arrow from the tip of u to the tip of v. " + sh2(sm) + " ends at the far corner of the parallelogram on u and v: it is the sum.",
         "Vector between two points", "u " + M + " v = " + sh2(d));
     }
     if (kind === "unit") {
@@ -1132,7 +1132,7 @@
       specs.push(dotSpec("dot-2", "turn", { u: u, v: v },
         "u = (2, 3). Which arrow stands at a right angle to u?",
         [opt(sh2(v), gv(v), true), opt(sh2(neg), gv(neg)), opt(sh2(swap), gv(swap))],
-        "Two arrows meet at a right angle exactly when " + V("u") + " \u00b7 " + V("v") + " = 0. Here 2\u00b73 + 3\u00b7(" + M + "2) = 0. The opposite arrow (" + M + "2, " + M + "3) gives " + M + "13: it lies along u, pointing back. Swapping the components gives (3, 2), with dot product 12, so it leans towards u.",
+        "Two arrows are perpendicular exactly when " + V("u") + " \u00b7 " + V("v") + " = 0. Here 2\u00b73 + 3\u00b7(" + M + "2) = 0. The opposite arrow (" + M + "2, " + M + "3) gives " + M + "13: it lies along u, pointing back. Swapping the components gives (3, 2), with dot product 12, so it leans towards u.",
         "Angle and right-angle test", "u \u00b7 v = " + n2(P.dot(u, v))));
     })();
     (function () {
@@ -1146,7 +1146,7 @@
     (function () {
       var u = [2, 1, 0], v = [1, 3, 0], th = P.angleDeg(u, v), sq = (Math.acos(P.dot(u, v) / (P.dot(u, u) * P.dot(v, v))) * 180) / PI, alone = (Math.atan2(v[1], v[0]) * 180) / PI;
       specs.push(dotSpec("dot-4", "angle", { u: u, v: v },
-        "u = (2, 1) and v = (1, 3). What is the angle between the two arrows?",
+        "u = (2, 1) and v = (1, 3). How large is the angle at the origin between u and v?",
         [opt(P.deg(th), turn(th), true), opt(P.deg(sq), turn(sq)), opt(P.deg(alone), turn(alone))],
         V("u") + " \u00b7 " + V("v") + " = 2 + 3 = 5, \u2016" + V("u") + "\u2016 = \u221a5 and \u2016" + V("v") + "\u2016 = \u221a10, so cos \u03b8 = " + P.frac("5", "\u221a5 \u00b7 \u221a10") + " = " + P.frac("1", "\u221a2") + " and \u03b8 = 45\u00b0. Dividing by the squared lengths gives cos \u03b8 = " + P.frac(5, 50) + " = 0.1, which is 84.3\u00b0. 71.6\u00b0 is the angle of v alone, measured from the x-axis; the angle between the arrows is measured from u, which sits at 26.6\u00b0.",
         "Angle and right-angle test", "\u03b8 = " + P.deg(th)));
@@ -1174,7 +1174,7 @@
       return dotSpec(id, "turn", { u: u, v: good },
         "u = " + sh2(u) + ". Which arrow stands at a right angle to u?",
         [opt(sh2(good), gv(good), true), opt(sh2(neg), gv(neg)), opt(sh2(swap), gv(swap))],
-        "Two arrows meet at a right angle exactly when " + V("u") + " \u00b7 " + V("v") + " = 0: here " + n2(u[0]) + "\u00b7" + (good[0] < 0 ? "(" + n2(good[0]) + ")" : n2(good[0])) + " + " + (u[1] < 0 ? "(" + n2(u[1]) + ")" : n2(u[1])) + "\u00b7" + (good[1] < 0 ? "(" + n2(good[1]) + ")" : n2(good[1])) + " = 0. " + sh2(neg) + " lies along u (dot product " + n2(P.dot(neg, u)) + "), and " + sh2(swap) + " has dot product " + n2(P.dot(swap, u)) + ", which is not 0.",
+        "Two arrows are perpendicular exactly when " + V("u") + " \u00b7 " + V("v") + " = 0: here " + n2(u[0]) + "\u00b7" + (good[0] < 0 ? "(" + n2(good[0]) + ")" : n2(good[0])) + " + " + (u[1] < 0 ? "(" + n2(u[1]) + ")" : n2(u[1])) + "\u00b7" + (good[1] < 0 ? "(" + n2(good[1]) + ")" : n2(good[1])) + " = 0. " + sh2(neg) + " lies along u (dot product " + n2(P.dot(neg, u)) + "), and " + sh2(swap) + " has dot product " + n2(P.dot(swap, u)) + ", which is not 0.",
         "Angle and right-angle test", "u \u00b7 v = 0");
     }
     if (kind === "proj") {
@@ -1195,7 +1195,7 @@
     var th = P.angleDeg(u, v), sq = (Math.acos(P.dot(u, v) / (P.dot(u, u) * P.dot(v, v))) * 180) / PI, sup2 = 180 - th, two = Math.round(th * 10) / 10, xs = [two, Math.round(sq * 10) / 10, Math.round(sup2 * 10) / 10];
     if (new Set(xs).size < 3) return null;
     return dotSpec(id, "angle", { u: u, v: v },
-      "u = " + sh2(u) + " and v = " + sh2(v) + ". What is the angle between the two arrows? (One decimal place.)",
+      "u = " + sh2(u) + " and v = " + sh2(v) + ". How large is the angle at the origin between u and v? (One decimal place.)",
       [opt(P.deg(th), turn(th), true), opt(P.deg(sq), turn(sq)), opt(P.deg(sup2), turn(sup2))],
       "cos \u03b8 = " + V("u") + " \u00b7 " + V("v") + " \u00f7 (\u2016" + V("u") + "\u2016 \u2016" + V("v") + "\u2016) = " + n2(P.dot(u, v)) + " \u00f7 (" + n2(P.norm(u)) + " \u00d7 " + n2(P.norm(v)) + ") = " + n2(P.dot(u, v) / (P.norm(u) * P.norm(v))) + ", so \u03b8 = " + P.deg(th) + ". " + P.deg(sq) + " comes from dividing by the squared lengths. " + P.deg(sup2) + " is the supplementary angle, measured with one arrow turned round.",
       "Angle and right-angle test", "\u03b8 = " + P.deg(th));
@@ -1281,11 +1281,11 @@
         "Meaning of the cross product", "area = " + n2(A)));
     })();
     (function () {
-      var u = [1, 0, 0], v = [0, 2, 0], r = P.cross(v, u), up = P.cross(u, v), sum = P.add(u, v);
+      var u = [0, 2, 0], v = [3, 0, 0], r = P.cross(v, u), up = P.cross(u, v), sum = P.add(u, v);
       specs.push(crossSpec("cross-2", "order", { u: u, v: v },
-        "u = (1, 0, 0) and v = (0, 2, 0) lie on the floor. What is v \u00d7 u?",
-        [opt(sh3(r) + ", down", gv(r), true), opt(sh3(up) + ", up", gv(up)), opt(sh3(sum) + ", along the floor", gv(sum))],
-        "Swapping the order flips the cross product: " + V("u") + " \u00d7 " + V("v") + " = (0, 0, 2), so " + V("v") + " \u00d7 " + V("u") + " = (0, 0, " + M + "2). Curl the fingers of your right hand from v towards u and the thumb points down. (1, 2, 0) is u + v; a cross product is never in the plane of its two arrows, it stands at a right angle to both.",
+        "u = (0, 2, 0) and v = (3, 0, 0) lie on the floor. What is v \u00d7 u?",
+        [opt(sh3(r) + ", up", gv(r), true), opt(sh3(up) + ", down", gv(up)), opt(sh3(sum) + ", along the floor", gv(sum))],
+        V("u") + " \u00d7 " + V("v") + " = (0\u00b70 " + M + " 0\u00b70, 0\u00b73 " + M + " 0\u00b70, 0\u00b70 " + M + " 2\u00b73) = (0, 0, " + M + "6), and swapping the order flips every component, so " + V("v") + " \u00d7 " + V("u") + " = (0, 0, 6). Check with your right hand: curl the fingers from v (along the x-axis) towards u (along the y-axis) and the thumb points up. (0, 0, " + M + "6) is u \u00d7 v, the same length pointing down; (3, 2, 0) is u + v. A cross product is never in the plane of its two arrows; it stands at a right angle to both.",
         "Cross product rules", "v \u00d7 u = " + sh3(r)));
     })();
     (function () {
@@ -1727,11 +1727,11 @@
         "Combination and span", recipe(T, c[0], c[1])));
     })();
     (function () {
-      var a = [1, 1, 0], b = [1, -1, 0], T = [-3, 5, 0], c = P.solve2(a, b, T);
+      var a = [3, 1, 0], b = [1, -2, 0], T = [3, 8, 0], c = P.solve2(a, b, T);
       specs.push(spanSpec("span-2", "reach", { a: a, b: b, T: T },
-        "a = (1, 1) and b = (1, \u22121) are stretched by any numbers c\u2081 and c\u2082 and added. Can c\u2081a + c\u2082b land on (\u22123, 5)?",
-        [opt("Yes: " + coef(c[0], c[1]), null, true), opt("No: a coefficient would have to be negative", null), opt("No: (\u22123, 5) lies outside the wedge between a and b", null)],
-        "Solve " + V("c") + "<sub>1</sub> + " + V("c") + "<sub>2</sub> = " + M + "3 and " + V("c") + "<sub>1</sub> " + M + " " + V("c") + "<sub>2</sub> = 5: adding gives 2" + V("c") + "<sub>1</sub> = 2, so " + V("c") + "<sub>1</sub> = 1 and " + V("c") + "<sub>2</sub> = " + M + "4. Coefficients may be any real numbers, so a negative one just turns its arrow round. Two independent arrows reach every point of the plane, not only the wedge between them.",
+        "a = (3, 1) and b = (1, \u22122) are stretched by any numbers c\u2081 and c\u2082 and added. Can c\u2081a + c\u2082b land on (3, 8)?",
+        [opt("Yes: " + coef(c[0], c[1]), null, true), opt("No: a coefficient would have to be negative", null), opt("No: (3, 8) lies outside the wedge between a and b", null)],
+        "Match both components: 3" + V("c") + "<sub>1</sub> + " + V("c") + "<sub>2</sub> = 3 and " + V("c") + "<sub>1</sub> " + M + " 2" + V("c") + "<sub>2</sub> = 8. Doubling the first gives 6" + V("c") + "<sub>1</sub> + 2" + V("c") + "<sub>2</sub> = 6; adding the second makes the c\u2082 terms cancel, 7" + V("c") + "<sub>1</sub> = 14, so " + V("c") + "<sub>1</sub> = 2 and " + V("c") + "<sub>2</sub> = 3 " + M + " 6 = " + M + "3. Coefficients may be any real numbers, so a negative one just turns its arrow round. Two independent arrows reach every point of the plane, not only the wedge between them.",
         "Combination and span", recipe(T, c[0], c[1])));
     })();
     (function () {
@@ -1739,15 +1739,15 @@
       specs.push(spanSpec("span-3", "reach", { a: a, b: b, T: T },
         "a = (1, 2) and b = (\u22123, \u22126). Can c\u2081a + c\u2082b land on (2, 5)?",
         [opt("Yes: two arrows always reach the whole plane", null), opt("No: they reach only a line, and (2, 5) is not on it", null, P.reach2(a, b, T) === null), opt("Yes: with a negative coefficient", null)],
-        "b = " + M + "3" + V("a") + ", so every combination " + V("c") + "<sub>1</sub>" + V("a") + " + " + V("c") + "<sub>2</sub>" + V("b") + " = (" + V("c") + "<sub>1</sub> " + M + " 3" + V("c") + "<sub>2</sub>)" + V("a") + " is a multiple of (1, 2): the span is only the line y = 2x. The point (2, 5) has 5 \u2260 2\u00b72, so no coefficients, negative or not, reach it. Two arrows reach the plane only when neither is a multiple of the other.",
+        "b = " + M + "3" + V("a") + ", so every combination " + V("c") + "<sub>1</sub>" + V("a") + " + " + V("c") + "<sub>2</sub>" + V("b") + " = (" + V("c") + "<sub>1</sub> " + M + " 3" + V("c") + "<sub>2</sub>)" + V("a") + ", only ever a stretch of (1, 2), so the span is just the line y = 2x. The point (2, 5) has 5 \u2260 2\u00b72, so no coefficients, negative or not, reach it. Two arrows reach the whole plane only when they point along different lines.",
         "Independence", "T is off the line of a and b"));
     })();
     (function () {
-      var u = [1, 0, 1], v = [0, 1, 1], w = [1, 1, 2], bx = P.box(u, v, w);
+      var u = [2, 0, 1], v = [0, 1, 2], w = [2, 1, 3], bx = P.box(u, v, w);
       specs.push(spanSpec("span-4", "box", { u: u, v: v, w: w },
-        "u = (1, 0, 1), v = (0, 1, 1) and w = (1, 1, 2) are three arrows in space. Are they independent?",
+        "u = (2, 0, 1), v = (0, 1, 2) and w = (2, 1, 3) are three arrows in space. Are they independent?",
         [opt("Dependent: w = u + v, so the box they span is flat", null, bx === 0), opt("Independent: no arrow is a multiple of another", null), opt("Independent: three arrows in space always reach everywhere", null)],
-        "The box product is " + V("u") + " \u00b7 (" + V("v") + " \u00d7 " + V("w") + ") = (1, 0, 1) \u00b7 (1, " + M + "1, " + M + "1) = 0, so the box has no volume and the arrows are dependent: indeed " + V("w") + " = " + V("u") + " + " + V("v") + ". No arrow is a multiple of another, but independence is about the whole list, not pairs. Three arrows reach all of space only when the box product is not 0.",
+        "The box product is " + V("u") + " \u00b7 (" + V("v") + " \u00d7 " + V("w") + ") = (2, 0, 1) \u00b7 (1, 4, " + M + "2) = 0, so the box has no volume and the arrows are dependent: indeed " + V("w") + " = " + V("u") + " + " + V("v") + ". No arrow is a multiple of another, but independence is about the whole list, not pairs. Three arrows reach all of space only when the box product is not 0.",
         "Test for three arrows in space", "box product 0: dependent"));
     })();
     return fixedList("span", specs, [2, 1, 3, 2]);
@@ -1793,12 +1793,12 @@
         return spanSpec(id, "reach", { a: a, b: b, T: T },
           "a = " + sh2(a) + " and b = " + sh2(b) + ". Can c\u2081a + c\u2082b land on " + sh2(T) + "?",
           [opt("Yes: " + sh2(T) + " is a multiple of a, for example c\u2081 = " + n2(m) + ", c\u2082 = 0", null, true), opt("No: arrows that point along one line reach nothing new", null), opt("No: two arrows only reach the points of the two arrows", null)],
-          "b = " + n2(k) + V("a") + ", so every combination is a multiple of a: the span is one line through the origin, and " + sh2(T) + " = " + n2(m) + V("a") + " lies on it. A line is not " + "\u201cnothing new\u201d: it holds every multiple of a, not only a and b themselves.",
+          "b = " + n2(k) + V("a") + ", so every combination is a stretch of a alone: the span is the line along a, which passes through the origin, and " + sh2(T) + " = " + n2(m) + V("a") + " lies on it. A line is not " + "\u201cnothing new\u201d: it holds every multiple of a, not only a and b themselves.",
           "Independence", sh2(T) + " is on the line");
       return spanSpec(id, "reach", { a: a, b: b, T: T },
         "a = " + sh2(a) + " and b = " + sh2(b) + ". Can c\u2081a + c\u2082b land on " + sh2(T) + "?",
         [opt("No: they reach only a line, and " + sh2(T) + " is not on it", null, true), opt("Yes: two arrows always reach the whole plane", null), opt("Yes: with a negative coefficient", null)],
-        "b = " + n2(k) + V("a") + ", so every combination " + V("c") + "<sub>1</sub>" + V("a") + " + " + V("c") + "<sub>2</sub>" + V("b") + " is a multiple of " + sh2(a) + ": the span is one line through the origin. " + sh2(T) + " is not a multiple of " + sh2(a) + " (the 2 by 2 determinant is " + n2(P.det2(a, T)) + ", not 0), so no coefficients, negative or not, reach it.",
+        "b = " + n2(k) + V("a") + ", so every combination " + V("c") + "<sub>1</sub>" + V("a") + " + " + V("c") + "<sub>2</sub>" + V("b") + " is a stretch of " + sh2(a) + " alone: the span is the line along it, through the origin. " + sh2(T) + " is not a stretch of " + sh2(a) + " (the 2 by 2 determinant is " + n2(P.det2(a, T)) + ", not 0), so no coefficients, negative or not, reach it.",
         "Independence", sh2(T) + " is off the line");
     }
     var u = [between(-2, 2), between(-2, 2), between(-2, 2)], v = [between(-2, 2), between(-2, 2), between(-2, 2)], dep = pick([true, false]), alpha = pick([-2, -1, 1, 2]), beta = pick([-2, -1, 1, 2]), w;
