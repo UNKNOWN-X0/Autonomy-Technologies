@@ -27,6 +27,35 @@ function independentChoose(n, k) {
   for (let j = 1; j <= k; j++) out = (out * (n - j + 1)) / j;
   return Math.round(out);
 }
+const CLAIM_TABLE = {
+  sq: { f: n => n * n < 2 ** n, l: n => n * n, r: n => 2 ** n, op: "<" },
+  cube: { f: n => 2 ** n > n ** 3, l: n => 2 ** n, r: n => n ** 3, op: ">" },
+  fact: { f: n => { let q = 1; for (let i = 2; i <= n; i++) q *= i; return q > 2 ** n; }, l: n => { let q = 1; for (let i = 2; i <= n; i++) q *= i; return q; }, r: n => 2 ** n, op: ">" },
+  tri: { f: n => 3 ** n > 2 * n + 10, l: n => 3 ** n, r: n => 2 * n + 10, op: ">" },
+};
+const isPrime = n => { for (let q = 2; q * q <= n; q++) if (n % q === 0) return false; return n > 1; };
+function independentInduction(x) {
+  if (x.mode === "checked") {
+    for (let n = 1; n <= x.reach; n++) assert.ok(isPrime(n * n + n + 41), `n = ${n}`);
+    assert.equal(40 * 40 + 40 + 41, 41 * 41);
+    return "No: five true cases never show that case k forces case k + 1.";
+  }
+  if (x.mode === "backwards") {
+    for (let k = 1; k <= 30; k++) { assert.equal(k * k + (2 * k + 1), (k + 1) ** 2); assert.equal(2 * (k + 1) - 1, 2 * k + 1); }
+    return "It assumes the case it needs to reach and runs from k + 1 down to k.";
+  }
+  if (!x.claim) {
+    for (let k = 1; k <= 25; k++) { assert.equal(7n ** BigInt(k + 1) - 1n, 7n * (7n ** BigInt(k) - 1n) + 6n); assert.equal((7n ** BigInt(k) - 1n) % 6n, 0n); }
+    assert.notEqual(14 % 6, 0);
+    return "The hypothesis that 6 divides 7ᵏ − 1.";
+  }
+  const cl = CLAIM_TABLE[x.claim];
+  let m = 41;
+  for (let n = 40; n >= 1 && cl.f(n); n--) m = n;
+  assert.equal(x.base, m, `${x.claim} starts at ${m}`);
+  assert.equal(cl.f(m - 1), false, "the claim fails one step earlier");
+  return `Check n = ${m}: ${cl.l(m)} ${cl.op} ${cl.r(m)}.`;
+}
 function independentlyCheck(d, c) {
   const x = c.data;
   if (d.id === "distance") return `(${String(x.a - x.r).replace("-", "−")}, ${String(x.a + x.r).replace("-", "−")})`;
@@ -35,7 +64,7 @@ function independentlyCheck(d, c) {
     for (let k = x.start; k <= x.end; k++) total += x.slope * k + x.offset;
     return String(total).replace("-", "−");
   }
-  if (d.id === "induction") return `Base n = ${x.base}; prove P(k) ⇒ P(k + 1).`;
+  if (d.id === "induction") return independentInduction(x);
   if (d.id === "pascal") return String(independentChoose(x.n, x.k));
   let four = -1, five = -1;
   for (let f = Math.floor(x.n / 5); f >= 0; f--) {
@@ -106,10 +135,31 @@ test("lab helpers reproduce the guide's worked sums and Pascal rows", () => {
   assert.deepEqual(P.pascalRow(4), [1, 4, 6, 4, 1]);
 });
 
-test("interval prompts write a negative centre in brackets", () => {
+test("interval prompts write a negative centre as x + c", () => {
   const d = definitions().find(x => x.id === "distance");
   const c = d.challenges[1];
-  assert.equal(c.data.a, -1);
-  assert.ok(c.prompt.startsWith("For |x − (−1)| < 4,"), c.prompt);
-  assert.equal(c.answer, "(−5, 3)");
+  assert.equal(c.data.a, -3);
+  assert.ok(c.prompt.startsWith("For |x + 3| < 2,"), c.prompt);
+  assert.equal(c.answer, "(−5, −1)");
+  for (const g of Array.from({ length: 300 }, () => d.generate())) assert.ok(!g.prompt.includes("− ("), g.prompt);
+});
+
+test("the four fixed induction challenges each target a different misconception", () => {
+  const d = definitions().find(x => x.id === "induction");
+  const kinds = d.challenges.map(c => c.data.mode === "chain" ? (c.data.claim ? "base" : "hypothesis") : c.data.mode);
+  assert.deepEqual(Array.from(kinds), ["checked", "base", "backwards", "hypothesis"]);
+  assert.equal(new Set(d.challenges.map(c => c.prompt)).size, 4);
+  assert.equal(new Set(d.challenges.map(c => c.options.findIndex(o => o[0] === c.answer))).size > 1, true, "answer positions vary");
+});
+
+test("claim starts and factorials come from the physics module", () => {
+  assert.equal(P.claimStart(n => n * n < 2 ** n, 40), 5);
+  assert.equal(P.claimStart(n => 2 ** n > n ** 3, 40), 10);
+  assert.equal(P.claimStart(() => false, 40), null);
+  assert.equal(P.factorial(5), 120);
+});
+
+test("the strong-induction experiment is titled for what it shows", () => {
+  const d = definitions().find(x => x.id === "stamps");
+  assert.equal(d.title, "2.6 Strong induction");
 });
