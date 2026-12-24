@@ -65,13 +65,13 @@ class Report:
 
 
 def check_smoke(path, rep):
-    """The workspace smoke suite finds every page under mei/, apdr/ and eei/ on disk; any other page needs a row."""
+    """The workspace smoke suite finds every page under apdr/ and eei/ on disk; any other page needs a row."""
     rel = os.path.relpath(path, ROOT)
-    if rel.split("/")[0] in ("mei", "apdr", "eei"):
+    if rel.split("/")[0] in ("apdr", "eei"):
         return
     smoke = os.path.join(ROOT, "..", "..", "BrowserTests", "tests", "smoke.spec.js")
     if os.path.exists(smoke) and os.path.basename(path) not in open(smoke, encoding="utf-8").read():
-        rep.warn("BrowserTests smoke.spec.js does not list %s (pages outside mei/, apdr/, eei/ need a staticPages row)" % os.path.basename(path))
+        rep.warn("BrowserTests smoke.spec.js does not list %s (pages outside apdr/, eei/ need a staticPages row)" % os.path.basename(path))
 
 
 WORKED_PAGE = re.compile(r"([a-z]+)/(blackboard-exercise|exercise|tutorial)-(\d+)-worked-solutions\.html")

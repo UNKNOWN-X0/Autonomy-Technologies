@@ -17,7 +17,7 @@ related_targets: ["css/guide.css"]
 
 THESIS: The site is a systematic wayfinding sign system for the whole degree, so the reader always knows where they are and what is due next. It refuses the card-grid docs template and the hero-plus-cards hub.
 
-OWN-WORLD: FAU blue #04316A enamel sign fields own the masthead and openers. White and #EEF2F7 paper carries content. Subject codes are solid squares in each subject's colour family (one OKLCH hue per subject, steps I to III by lightness: APDR violet, MEI green, EEI amber, MATLAB cyan) holding short codes in Hanken Grotesk 800, on a strict 8-column grid with square corners. Urgency is a tonal band of blue (deep = overdue, mid = due, paper = fresh). Checklist state is shown by line form, not hue.
+OWN-WORLD: FAU blue #04316A enamel sign fields own the masthead and openers. White and #EEF2F7 paper carries content. Subject codes are solid squares in each subject's colour family (one OKLCH hue per subject, steps I to III by lightness: APDR violet, EEI amber, MATLAB cyan) holding short codes in Hanken Grotesk 800, on a strict 8-column grid with square corners. Urgency is a tonal band of blue (deep = overdue, mid = due, paper = fresh). Checklist state is shown by line form, not hue.
 
 STORY: Open the hub → see the most overdue chapter on the deepest blue row → open its guide → recall, check, tick → the row moves down the band.
 

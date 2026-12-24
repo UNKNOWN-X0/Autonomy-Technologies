@@ -45,7 +45,6 @@ The home page has one section per semester. Each subject shows its module number
 | Semester | Code | Subject | Module | Course parts |
 | --- | --- | --- | --- | --- |
 | 1 | APDR | Algorithms, programming, and data representation | 92313 | Lecture, blackboard exercise, computer exercise |
-| 1 | MEI | Mathematics for Engineers I | 62765 | Lecture, exercise |
 | 1 | EEI | Electrical Engineering I | 92315 | Lecture, exercise, tutorial |
 | 1 | MATLAB | Introduction to MATLAB | 92317 | Course (not started yet) |
 
@@ -121,7 +120,7 @@ Quick runs markup, fractions, unit tests, search, offline checks, and fact-check
 
 ```text
 index.html        Home page: review schedule, semesters, subjects
-apdr/ mei/ eei/   One folder per subject: each chapter's guide (the HTML is the single source),
+apdr/ eei/        One folder per subject: each chapter's guide (the HTML is the single source),
                   its generated .tex and .pdf, its lab, and the subject's worked exercises,
                   tutorials, and appendices
 about/            How to use the site, and the version log

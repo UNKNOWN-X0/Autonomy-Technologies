@@ -11,11 +11,11 @@ test("search folds accents and matches every word by prefix", () => {
 
 test("search ranks title, kind and current course in that order", () => {
   const index = [
-    ["mei/a.html", "eei/b.html", "mei/c.html"],
+    ["apdr/a.html", "eei/b.html", "apdr/c.html"],
     [
-      [0, "sec-1", "MEI", "ULP spacing"],
+      [0, "sec-1", "APDR", "ULP spacing"],
       [1, "sec-2", "EEI", "ULP spacing"],
-      [2, "sec-3", "MEI", "ULP spacing"],
+      [2, "sec-3", "APDR", "ULP spacing"],
     ],
     [
       [0, "p", "Practice ULP", ""],
@@ -23,7 +23,7 @@ test("search ranks title, kind and current course in that order", () => {
       [2, "s", "ULP spacing", ""],
     ],
   ];
-  assert.deepEqual(Search.search(index, "ulp", "MEI").map((r) => r.entry[2]), ["ULP spacing", "Practice ULP", "Floating spacing"]);
+  assert.deepEqual(Search.search(index, "ulp", "APDR").map((r) => r.entry[2]), ["ULP spacing", "Practice ULP", "Floating spacing"]);
 });
 
 test("the committed index matches the authored pages", () => {

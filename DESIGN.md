@@ -15,9 +15,6 @@ colors:
   apdr-1: "#bcb2ff"
   apdr-2: "#a497ea"
   apdr-3: "#8c7ed0"
-  mei-1: "#bde892"
-  mei-2: "#a4cd79"
-  mei-3: "#8cb460"
   eei-1: "#e6b55d"
   eei-2: "#cc9c42"
   eei-3: "#b28324"
@@ -178,12 +175,6 @@ components:
     typography: "{typography.code-sign}"
     rounded: "{rounded.none}"
     height: "2.75em"
-  code-sign-mei:
-    backgroundColor: "{colors.mei-1}"
-    textColor: "{colors.ink}"
-    typography: "{typography.code-sign}"
-    rounded: "{rounded.none}"
-    height: "2.75em"
   code-sign-eei:
     backgroundColor: "{colors.eei-1}"
     textColor: "{colors.ink}"
@@ -272,7 +263,7 @@ The world rejects the card-grid docs template and the hero-plus-cards hub. The h
 
 **Key Characteristics:**
 - FAU blue (#04316A) sign fields for the hub masthead, guide headers and table headers.
-- Solid subject code squares in one OKLCH hue per subject (APDR violet, MEI green, EEI amber, MATLAB cyan), stepped lighter to darker for courses I, II and III, holding short codes in Hanken Grotesk 800.
+- Solid subject code squares in one OKLCH hue per subject (APDR violet, EEI amber, MATLAB cyan), stepped lighter to darker for courses I, II and III, holding short codes in Hanken Grotesk 800.
 - Numbered blue squares for semesters and the study loop.
 - Square corners everywhere, flat surfaces, hairline and 2px ink rules instead of shadows.
 - Urgency as a tonal blue band; checklist, tick-bar and course-part state as dashed versus solid line form.
@@ -293,18 +284,17 @@ One institutional blue does the signing, four subject colour families do the nam
 - **White On Blue** (on-fau) and **Mist On Blue** (on-fau-soft): primary and secondary text on any blue field. Mist carries the hub purpose line, the course line and the review meta line inside sign headers.
 
 ### Secondary: subject colour families
-Each subject owns one OKLCH hue. Steps I, II and III walk down in lightness (L 0.84, 0.76, 0.68), offset by ±0.04 per subject so neighbouring subjects never share a lightness: APDR and EEI sit at 0.80 / 0.72 / 0.64, MEI and MATLAB at 0.88 / 0.80 / 0.72. Chroma is 0.12 (0.10 for cyan). Step I names the first course of a subject; a follow-on course II or III takes the next step. The values were chosen with the Color Expert skill: ink labels (#0B1B33) reach at least 4.9:1 on every step, and the four subjects stay at least 0.08 apart in OKLab under simulated deutan, protan and tritan vision.
+Each subject owns one OKLCH hue. Steps I, II and III walk down in lightness (L 0.84, 0.76, 0.68), offset by ±0.04 per subject so neighbouring subjects never share a lightness: APDR and EEI sit at 0.80 / 0.72 / 0.64, MATLAB at 0.88 / 0.80 / 0.72. Chroma is 0.12 (0.10 for cyan). Step I names the first course of a subject; a follow-on course II or III takes the next step. The values were chosen with the Color Expert skill: ink labels (#0B1B33) reach at least 4.9:1 on every step, and the subjects stay at least 0.08 apart in OKLab under simulated deutan, protan and tritan vision.
 - **APDR Violet** (apdr-1, apdr-2, apdr-3; hue 290): Algorithms, programming, and data representation.
-- **MEI Green** (mei-1, mei-2, mei-3; hue 130): Mathematics for Engineers.
 - **EEI Amber** (eei-1, eei-2, eei-3; hue 80): Electrical Engineering.
 - **MATLAB Cyan** (matlab-1, matlab-2, matlab-3; hue 200): Introduction to MATLAB.
 - **SYS Rose** (sys-1, sys-2, sys-3; hue 0; L 0.80 / 0.72 / 0.65): System-level Programming (92328), its own family from semester 2.
 - **ML Lilac** (ml-1, ml-2, ml-3; hue 325; L 0.88 / 0.80 / 0.72): Machine Learning for Engineers (95067), from semester 2.
-- **EEII Lab Copper** (eei-lab; oklch 0.64 0.12 45): the Electrical Engineering Laboratory (92319), a darker, warmer sibling of EEII (eei-2) inside the EEI family. Electrical Engineering II carries the code EEII and the eei-2 step; Mathematics II takes mei-2.
+- **EEII Lab Copper** (eei-lab; oklch 0.64 0.12 45): the Electrical Engineering Laboratory (92319), a darker, warmer sibling of EEII (eei-2) inside the EEI family. Electrical Engineering II carries the code EEII and the eei-2 step.
 
-The semester 2 families were chosen with the Color Expert skill by search, not by eye. Within semester 2 (mei-2, eei-2, eei-lab, sys-1, ml-1), every pair stays at least 0.073 apart in OKLab under normal, deutan, protan, and tritan vision, and each new colour is at least 0.10 from every semester 1 colour under normal vision. Six families cannot all hold 0.08 under every deficiency at once, so the subject code printed in each square stays the primary cue; colour is never the only one. Ink labels reach at least 4.9:1 on every new step.
+The semester 2 families were chosen with the Color Expert skill by search, not by eye. Within semester 2 (eei-2, eei-lab, sys-1, ml-1), every pair stays at least 0.073 apart in OKLab under normal, deutan, protan, and tritan vision, and each new colour is at least 0.10 from every semester 1 colour under normal vision. Six families cannot all hold 0.08 under every deficiency at once, so the subject code printed in each square stays the primary cue; colour is never the only one. Ink labels reach at least 4.9:1 on every new step.
 
-A subject class (`s-<code>-<step>`, such as `s-mei-1`) sets `--course`; the code square, the course-part chip marker and the guide's sign-header square all fill with `var(--course)`. Code-square text is always `--code-ink` (#0B1B33), in both colour schemes.
+A subject class (`s-<code>-<step>`, such as `s-apdr-1`) sets `--course`; the code square, the course-part chip marker and the guide's sign-header square all fill with `var(--course)`. Code-square text is always `--code-ink` (#0B1B33), in both colour schemes.
 
 ### Neutral
 - **Paper** (paper): the hub ground, the review board, the semester jump tiles and the guide's reading column.
@@ -345,7 +335,7 @@ Dark mode follows `prefers-color-scheme` and can be forced with `data-theme`. Th
 - **Body** (400, 1.0625rem, line-height 1.65 in guides, 1.55 on the hub): reading text. Paragraphs and lists in guides are capped at 68ch; hub chapter descriptions at 60ch, the footer at 70ch.
 - **Label** (700, 0.95rem, line-height 1): buttons, home links, the answer-key summary, the sign header course line. Semester jump labels use 700 at 1rem. Contents rail links use 500 at 0.95rem.
 - **Chip** (600, 0.9rem, line-height 1): course-part chips.
-- **Code sign** (800, 0.95rem, tracking 0.01em): the short subject codes inside code squares ("APDR", "MEI", "EEI", "MATLAB"); 1.1rem in hub subject rows, 1.15rem inside sign headers.
+- **Code sign** (800, 0.95rem, tracking 0.01em): the short subject codes inside code squares ("APDR", "EEI", "MATLAB"); 1.1rem in hub subject rows, 1.15rem inside sign headers.
 - **Caption** (400 to 700, 0.85rem): small helper text under controls, fold names, compact buttons, the footer credit and figure captions on the hub, and table header labels.
 - **Diagram label** (500, 12px in SVG units; 600 14px for the larger labels): text inside study-guide and lab diagrams, which scale with their picture.
 - **Numeral** (800, 1.85rem, tabular): the gap value on review rows ("due", "in 30 d", "3 d"). Semester and loop numbers are 800 at 1.2 to 1.3rem. Tabular figures are used wherever numbers stack: gap values, tick counts, module numbers, chapter numbers and table cells.
@@ -407,7 +397,7 @@ The masthead's right-hand column: one link per semester, each a 52px paper tile 
 A ruled heading (1.6rem 800 with a 2px ink rule beneath) led by a 2.5rem blue number square, then a list of subject rows.
 
 ### Subject row
-One row per subject: the code square in the subject's colour family, then the name (h3, 700 1.25rem) with the module number under it in muted tabular type ("Module 62765 · no material yet"), then the course-part switch. The open part's panel follows under the row (Lecture: the chapter list, hidden while empty); each chapter row carries its number, title, one-line description, tick bar and Guide and Lab buttons.
+One row per subject: the code square in the subject's colour family, then the name (h3, 700 1.25rem) with the module number under it in muted tabular type ("Module 92317 · no material yet"), then the course-part switch. The open part's panel follows under the row (Lecture: the chapter list, hidden while empty); each chapter row carries its number, title, one-line description, tick bar and Guide and Lab buttons.
 
 ### Course-part switch
 A subject with more than one course part (Lecture, Exercise, Tutorial) shows them as one switch in the shape of the guides' Guide | Lab switch: a 2px action-colour frame split by 2px action-colour dividers, each part a 36px tab in 700 0.9rem type with 16px side padding. The open tab is solid action colour with white text; a part with material has action-colour text; a part with nothing posted is muted. No colour squares (the owner removed them). Under 760px the tabs share the full width. Tabs follow the ARIA tab pattern (arrows, Home, End) and each subject remembers its open tab (`localStorage` `hub-tabs`).
