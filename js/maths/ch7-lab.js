@@ -6,7 +6,7 @@
   "use strict";
   var P = window.MATHS7,
     PI = Math.PI,
-    SVGNS = "http://www.<span class="frac"><span>w3.org</span><span>2000</span></span>/svg",
+    SVGNS = "http://www.w3.org/2000/svg",
     MINUS = P.MINUS,
     num = P.num,
     vec = P.vec,
@@ -107,8 +107,8 @@
   /* ---------- drawing ---------- */
   function Graphics(ctx, v, c) {
     var s = v.s,
-      cx = v.<span class="frac"><span>w</span><span>2</span></span>,
-      cy = v.<span class="frac"><span>h</span><span>2</span></span>;
+      cx = v.w/2,
+      cy = v.h/2;
     var g = {
       c: c,
       px: function (p) {
@@ -176,9 +176,16 @@
         ctx.lineJoin = "round";
         ctx.lineWidth = 4;
         ctx.strokeStyle = c.paper;
-        ctx.strokeText(str, q[0] + (o.dx || 0), q[1] + (o.dy || 0));
+        // keep the whole text on the stage, whichever way it is aligned
+        var w = ctx.measureText(str).width,
+          x = q[0] + (o.dx || 0),
+          y = Math.min(Math.max(q[1] + (o.dy || 0), 10), 2 * cy - 34), // the stage note covers the bottom strip
+          left = x - (ctx.textAlign === "left" ? 0 : ctx.textAlign === "right" ? w : w / 2);
+        left = Math.min(Math.max(left, 4), Math.max(4, 2 * cx - 4 - w));
+        x = left + (ctx.textAlign === "left" ? 0 : ctx.textAlign === "right" ? w : w / 2);
+        ctx.strokeText(str, x, y);
         ctx.fillStyle = o.col || c.ink;
-        ctx.fillText(str, q[0] + (o.dx || 0), q[1] + (o.dy || 0));
+        ctx.fillText(str, x, y);
       },
       // A polygon (closed unless o.open), filled with o.fill and outlined with o.col
       poly: function (pts, o) {
@@ -392,10 +399,10 @@
       cfg.draw(g, st, sp);
       g.ghost(st.guess, sp, st, cfg);
       var cap = cfg.caption ? cfg.caption(st) : "";
-      if (cap) g.text(cap, [-view.<span class="frac"><span>w</span><span>2</span></span> / view.s, view.<span class="frac"><span>h</span><span>2</span></span> / view.s], { align: "left", dx: 10, dy: 14, size: 12, weight: 700 });
+      if (cap) g.text(cap, [-view.w/2 / view.s, view.h/2 / view.s], { align: "left", dx: 10, dy: 14, size: 12, weight: 700 });
       placeHandles();
       showRows();
-      if (note) note.textContent = st.locked ? "Predict first, then press Reveal" : noteText;
+      if (note) note.textContent = st.locked ? (st.t > 0.98 ? "Revealed: compare it with your guess" : "Predict first, then press Reveal") : noteText;
     }
     function showRows() {
       if (!rows) return;
@@ -830,6 +837,12 @@
     other: [[3, -1], [-6, 2]],
     zero: [[0, 0], [0, 0]],
   };
+  // Where to write a line's name: on the side of the line that points right (or up), at a fixed distance, so it stays on the stage
+  function tagSpot(d, reach) {
+    var f = Math.max(Math.abs(d[0]), Math.abs(d[1])) || 1,
+      k = d[0] < 0 || (d[0] === 0 && d[1] < 0) ? -1 : 1;
+    return [(k * d[0] * reach) / f, (k * d[1] * reach) / f];
+  }
   var kernel = bench({
     id: "kernel",
     defaults: function () {
@@ -895,8 +908,8 @@
         g.dot(op, { r: 7, col: c.blue });
         if (t > 0.98) g.text("Ax = " + vec(P.apply(A, xp)), op, { dy: 18, col: c.blue, weight: 800 });
       }
-      if (t > 0.98 && showK && kd) g.text("kernel", [kd[0] * 2.2, kd[1] * 2.2], { dy: -14, col: c.act, weight: 800 });
-      if (t > 0.98 && r === 1) g.text("image", [id[0] * 3, id[1] * 3], { dy: 14, dx: 16, col: c.blue, weight: 800 });
+      if (t > 0.98 && showK && kd) g.text("kernel", tagSpot(kd, 2.4), { align: "right", dy: -12, col: c.act, weight: 800 });
+      if (t > 0.98 && r === 1) g.text("image", tagSpot(id, 3.2), { align: "right", dy: 14, col: c.blue, weight: 800 });
     },
   });
   function lineO(label, u, ok) {
@@ -1006,7 +1019,7 @@
     dx: { m: [[2, 0], [0, 1]], does: "doubles every x-coordinate", doIt: "double every x-coordinate", undo: "halve every x-coordinate", inv: [[0.5, 0], [0, 1]] },
     dy: { m: [[1, 0], [0, 2]], does: "doubles every y-coordinate", doIt: "double every y-coordinate", undo: "halve every y-coordinate", inv: [[1, 0], [0, 0.5]] },
     sh: { m: [[1, 1], [0, 1]], does: "adds the y-coordinate to the x-coordinate", doIt: "add the y-coordinate to x", undo: "subtract the y-coordinate from x", inv: [[1, -1], [0, 1]] },
-    qt: { m: [[0, -1], [1, 0]], rot: <span class="frac"><span>PI</span><span>2</span></span>, does: "turns the plane a quarter turn counterclockwise", doIt: "turn a quarter turn counterclockwise", undo: "turn a quarter turn clockwise", inv: [[0, 1], [-1, 0]] },
+    qt: { m: [[0, -1], [1, 0]], rot: PI/2, does: "turns the plane a quarter turn counterclockwise", doIt: "turn a quarter turn counterclockwise", undo: "turn a quarter turn clockwise", inv: [[0, 1], [-1, 0]] },
     rf: { m: [[1, 0], [0, -1]], does: "reflects the plane across the x-axis", doIt: "reflect across the x-axis", undo: "reflect across the x-axis", inv: [[1, 0], [0, -1]] },
     sw: { m: [[0, 1], [1, 0]], does: "swaps the two coordinates", doIt: "swap the two coordinates", undo: "swap the two coordinates", inv: [[0, 1], [1, 0]] },
   };
@@ -1031,7 +1044,7 @@
     stretch: { name: "Stretch x by 2", m: [[2, 0], [0, 1]] },
     tall: { name: "Stretch y by 2", m: [[1, 0], [0, 2]] },
     shear: { name: "Shear: add y to x", m: [[1, 1], [0, 1]] },
-    quarter: { name: "Quarter turn counterclockwise", m: [[0, -1], [1, 0]], rot: <span class="frac"><span>PI</span><span>2</span></span> },
+    quarter: { name: "Quarter turn counterclockwise", m: [[0, -1], [1, 0]], rot: PI/2 },
     reflect: { name: "Reflect across the x-axis", m: [[1, 0], [0, -1]] },
     flatten: { name: "Flatten onto the x-axis", m: [[1, 0], [0, 0]] },
   };
@@ -1466,7 +1479,7 @@
       if (!ev) return out.concat([["Eigenvalues", "none are real"]]);
       var e1 = P.eigenvector(st.A, ev[0]),
         e2 = P.eigenvector(st.A, ev[1]),
-        ang = <span class="frac"><span>Math.acos(clamp(Math.abs(P.dot(e1, e2)), 0, 1)) * 180</span><span>PI</span></span>;
+        ang = Math.acos(clamp(Math.abs(P.dot(e1, e2)), 0, 1)) * 180/PI;
       return out.concat([["Eigenvalues", num(ev[0]) + " and " + num(ev[1])], ["Angle between eigenvectors", num(ang) + "\u00b0"], ["Positive definite?", P.isSymmetric(st.A) ? (ev[1] > 0 ? "yes" : "no") : "only defined for symmetric A"]]);
     },
     caption: function (st) {
@@ -1502,7 +1515,7 @@
       es.forEach(function (e, k) {
         g.longLine(e, { col: c.act, w: 1.5, dash: [8, 5], alpha: 0.8 });
         if (t > 0.3) {
-          var tip = [e[0] * ev[k] * Math.min(1, <span class="frac"><span>t - 0.3</span><span>0.7</span></span>), e[1] * ev[k] * Math.min(1, <span class="frac"><span>t - 0.3</span><span>0.7</span></span>)];
+          var tip = [e[0] * ev[k] * Math.min(1, (t - 0.3)/0.7), e[1] * ev[k] * Math.min(1, (t - 0.3)/0.7)];
           g.arrow([0, 0], tip, { col: c.act, w: 3 });
         }
         if (t > 0.98) g.text("\u03bb = " + num(ev[k]), [e[0] * ev[k], e[1] * ev[k]], { dx: e[0] * ev[k] >= 0 ? 4 : -4, dy: -16, col: c.act, weight: 800 });
@@ -1515,7 +1528,7 @@
         if (perp) g.square([0, 0], es[0], [-sgn * es[0][1], sgn * es[0][0]], 12);
         else {
           g.arc(0.6, a0, a1, { col: c.ink, w: 2 });
-          g.text(num(<span class="frac"><span>Math.acos(clamp(Math.abs(d), 0, 1)) * 180</span><span>PI</span></span>) + "\u00b0", [Math.cos(<span class="frac"><span>a0 + a1</span><span>2</span></span>) * 1, Math.sin(<span class="frac"><span>a0 + a1</span><span>2</span></span>) * 1], { dx: 14, size: 12, weight: 800 });
+          g.text(num(Math.acos(clamp(Math.abs(d), 0, 1)) * 180/PI) + "\u00b0", [Math.cos((a0 + a1)/2) * 1, Math.sin((a0 + a1)/2) * 1], { dx: 14, size: 12, weight: 800 });
         }
       }
     },
@@ -1552,7 +1565,7 @@
       var e1 = [1, 0],
         e2 = P.eigenvectorInt(A, A[1][1]);
       var cosv = P.dot(e1, e2) / Math.hypot(e2[0], e2[1]),
-        theta = <span class="frac"><span>Math.acos(cosv) * 180</span><span>PI</span></span>;
+        theta = Math.acos(cosv) * 180/PI;
       s.id = "angle";
       s.short = "Eigenvectors of a non-symmetric matrix";
       s.prompt = "A has " + rowsText(A) + ", so A is not symmetric, and its eigenvectors are " + vec(e1) + " and " + vec(e2) + ". What angle do these two vectors make?";
@@ -1566,9 +1579,9 @@
     } else if (kind === "qdqt") {
       var l1 = p.l[0],
         l2 = p.l[1],
-        truth = [[<span class="frac"><span>l1 + l2</span><span>2</span></span>, <span class="frac"><span>l1 - l2</span><span>2</span></span>], [<span class="frac"><span>l1 - l2</span><span>2</span></span>, <span class="frac"><span>l1 + l2</span><span>2</span></span>]],
+        truth = [[(l1 + l2)/2, (l1 - l2)/2], [(l1 - l2)/2, (l1 + l2)/2]],
         unscaled = [[l1 + l2, l1 - l2], [l1 - l2, l1 + l2]],
-        swapped = [[<span class="frac"><span>l1 + l2</span><span>2</span></span>, <span class="frac"><span>l2 - l1</span><span>2</span></span>], [<span class="frac"><span>l2 - l1</span><span>2</span></span>, <span class="frac"><span>l1 + l2</span><span>2</span></span>]];
+        swapped = [[(l1 + l2)/2, (l2 - l1)/2], [(l2 - l1)/2, (l1 + l2)/2]];
       s.id = "qdqt";
       s.short = "Orthogonal diagonalisation";
       s.prompt = "Q has the orthonormal columns (1, 1) and (" + MINUS + "1, 1), each scaled to length 1, and D has diagonal entries " + num(l1) + " and " + num(l2) + ". What is A = QDQ\u1d40?";
@@ -1695,19 +1708,22 @@
           q = [p[0] + (1 - t) * 3 * n[0], p[1] + (1 - t) * 3 * n[1]];
         g.longLine(u, { col: c.ink, w: 2.5 });
         g.arrow([0, 0], u, { col: c.blue, w: 3 });
-        g.text(st.kind === "unique" ? "both columns " + vec(u) : "u = " + vec(u), u, { dx: 6, dy: 16, col: c.blue, weight: 800 });
+        var side = Math.hypot(r[0], r[1]) > 1e-9 ? P.normalise(r) : [-n[1], n[0]];
+        g.text(st.kind === "unique" ? "both columns " + vec(u) : "u = " + vec(u), [u[0] * 0.5, u[1] * 0.5], { dx: -side[0] * 46, dy: side[1] * 30, col: c.blue, weight: 800 });
         g.line(b, q, { col: c.act, w: 2.5, dash: t < 1 ? [6, 4] : [] });
         g.dot(q, { r: 6, col: c.blue });
         g.dot(b, { r: 7, col: c.ink });
-        g.text("b = " + vec(b), b, { dy: -16, weight: 800 });
-        var gap = Math.hypot(b[0] - q[0], b[1] - q[1]);
-        g.text("distance " + num(Math.round(gap * 100) / 100), [(b[0] + q[0]) / 2, (b[1] + q[1]) / 2], { dx: 8, dy: 14, size: 11, col: c.act });
+        var rr = Math.hypot(r[0], r[1]) > 1e-9 ? P.normalise(r) : [-n[1], n[0]],
+          gap = Math.hypot(b[0] - q[0], b[1] - q[1]);
+        // b is named on the far side from the line, the distance beside the segment, so the labels do not meet
+        g.text("b = " + vec(b), b, { dx: rr[0] * 34, dy: -rr[1] * 22, weight: 800 });
+        g.text("distance " + num(Math.round(gap * 100) / 100), [(b[0] + q[0]) / 2, (b[1] + q[1]) / 2], { dx: n[0] * 46, dy: -n[1] * 30, size: 11, col: c.act });
         if (t > 0.98) {
           var rn = P.normalise(r),
             un = n;
           if (Math.hypot(r[0], r[1]) > 1e-9) g.square(p, [-un[0], -un[1]], [rn[0], rn[1]], 10);
           g.dot(p, { r: 7, col: c.blue });
-          g.text("p = " + vec(p), p, { dy: 20, col: c.blue, weight: 800 });
+          g.text("p = " + vec(p), p, { dx: -rr[0] * 34, dy: rr[1] * 22, col: c.blue, weight: 800 });
         }
         return;
       }
@@ -1744,7 +1760,7 @@
       s.scene.b = b;
       if (kind === "proj") {
         var nodiv = [P.dot(b, u) * u[0], P.dot(b, u) * u[1]],
-          down = [b[0], <span class="frac"><span>b[0] * u[1]</span><span>u</span></span>[0]];
+          down = [b[0], b[0] * u[1]/u[0]];
         s.id = "proj";
         s.short = "Projection onto a line";
         s.prompt = "b = " + vec(b) + " and the line passes through 0 along u = " + vec(u) + ". Which point of the line is nearest to b?";
