@@ -12,7 +12,7 @@
   function reduced() { return window.siteReduceMotion ? window.siteReduceMotion() : false; }
   function token(name, fallback) { return getComputedStyle(fig).getPropertyValue(name).trim() || fallback; }
   function readColours() {
-    colours = { a: token("--apdr-2", "#a497ea"), m: token("--mei-2", "#a4cd79"), e: token("--eei-2", "#cc9c42"),
+    colours = { a: token("--apdr-2", "#a497ea"), e: token("--eei-2", "#cc9c42"),
       s: token("--muted", "#45556d"), line: token("--line", "#d3dbe6") };
   }
 
@@ -71,7 +71,7 @@
       d.order = Array.from({ length: d.nodes }, function (_, i) { return i; });
       readColours();
       if (cap) cap.textContent = "This site, drawn from its own code: " + d.nodes + " parts in " + d.groups +
-        " groups, joined by " + d.edges.length / 2 + " links. Violet is APDR, green MEI, amber EEI, grey shared. Drag to turn it.";
+        " groups, joined by " + d.edges.length / 2 + " links. Violet is APDR, amber EEI, grey shared. Drag to turn it.";
       canvas.setAttribute("aria-label", "A turning ball of " + d.nodes + " dots: this site's code, coloured by subject");
       fig.classList.add("ready");
       kick();

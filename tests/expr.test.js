@@ -1,7 +1,7 @@
-// The MEI labs' expression parser: values, precedence, implicit multiplication, domains and error messages.
+// The labs' expression parser: values, precedence, implicit multiplication, domains and error messages.
 const test = require("node:test");
 const assert = require("node:assert");
-const E = require("../js/mei/expr.js");
+const E = require("../js/expr.js");
 
 const at = (s, x) => E.compile(s).fn(x);
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " ≈ " + b);

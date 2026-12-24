@@ -3,7 +3,7 @@
 
 Reads graphify-out/graph.json, runs a small force layout (springs along edges, repulsion between all nodes,
 each community pulled towards its own point on a sphere), and writes assets/graph-orb.json: whole-number
-coordinates, a subject per node (apdr, mei, eei or shared) and the edge list. js/orb.js draws it.
+coordinates, a subject per node (apdr, eei or shared) and the edge list. js/orb.js draws it.
 
 The layout uses a fixed seed, so the file only changes when the graph does.
 Run after a graph refresh (scripts/refresh-graph.sh does this for this project):
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def subject(path):
-    for s in ("apdr", "mei", "eei"):
+    for s in ("apdr", "eei"):
         if f"/{s}/" in f"/{path}" or path.startswith(f"{s}/") or f"-{s}-" in path or f"{s}-ch" in path:
             return s
     return "shared"
@@ -65,7 +65,7 @@ def main():
         "nodes": len(nodes),
         "groups": k,
         "xyz": q.flatten().tolist(),
-        "subject": "".join({"apdr": "a", "mei": "m", "eei": "e", "shared": "s"}[subject(x["source_file"])] for x in nodes),
+        "subject": "".join({"apdr": "a", "eei": "e", "shared": "s"}[subject(x["source_file"])] for x in nodes),
         "edges": [i for e in edges for i in e],
     }
     path = ROOT / "assets/graph-orb.json"

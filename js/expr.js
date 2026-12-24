@@ -1,4 +1,4 @@
-/* A small, safe expression parser for the MEI labs: f(x) typed by the student, compiled to a JavaScript function
+/* A small, safe expression parser for the labs: f(x) typed by the student, compiled to a JavaScript function
    without eval. Supports + − × ÷ ^, brackets, |x|, implicit multiplication (2x, 2(x+1), x sin x), the functions
    sqrt, abs, sin, cos, tan, exp, ln, log (base 10) and the constants pi and e. Unicode ² ³ − × · ÷ √ π are accepted.
    Outside a function's domain (√ of a negative, ln of 0) the result is NaN, which the labs show as "undefined".

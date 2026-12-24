@@ -175,8 +175,8 @@
   }
 
   // "Or try your own": a Boolean expression in x and y in the chapter's notation (+ or, juxtaposition or · and, ′ not, ⊕),
-  // rewritten for js/mei/expr.js. Returns { fn(x, y) → 0/1 } or { error }.
-  // The chapter's notation (+ or, juxtaposition or · and, ′ not, ⊕), rewritten for js/mei/expr.js. { fn } or { error }.
+  // rewritten for js/expr.js. Returns { fn(x, y) → 0/1 } or { error }.
+  // The chapter's notation (+ or, juxtaposition or · and, ′ not, ⊕), rewritten for js/expr.js. { fn } or { error }.
   function boolXY(text) { return Expr.bool(text, "xy"); }
   function boolABC(text) { return Expr.bool(text, "ABC"); }
   // The refresh buttons went when the controls became live; this keeps the call sites working if one is added back.
