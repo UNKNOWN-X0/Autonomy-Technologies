@@ -63,29 +63,33 @@ Written for a student who is weak at the topic and reads on a phone. Each rule h
 
 ## Visuals (V)
 
-A diagram is required where the idea is a shape, a set relation, a data structure or a process. An animation is required only where motion is the idea. The author marks both once, from the notes or book, on the topic `section` element: `data-needs="viz"` (a figure is required) and `data-needs="motion"` (a step-through figure is required; it implies `viz`). Rules V3 to V8 apply once pages carry the planned markup below.
+A diagram is required where the idea is a shape, a set relation, a data structure or a process. An animation is required only where motion is the idea. The author marks both once, from the notes or book, on the topic `section` element: `data-needs="viz"` (a figure is required) and `data-needs="motion"` (a step-through figure is required; it implies `viz`). V2 and V4 to V8 are enforced now by the step-through player (`js/viz-play.js`) and the markup below; V1 and V3, the checks on the marks themselves, are rollout step 2.
 
 | ID | Rule | Level | Check | Status | Good | Bad |
 |---|---|---|---|---|---|---|
 | CORE-V1 | A section marked `data-needs="viz"` or `"motion"` holds at least one `figure.viz` or `figure.amap`. The author marks every section whose idea is a geometric object, a set relation, a data structure, a plot, or a figure in the source | error | `check-guide.py`; marks by reviewer | step 2 | marked section with a `scene` | marked section with only text |
-| CORE-V2 | A section marked `data-needs="motion"` holds at least one `figure.viz[data-frames]`. Motion marks: rotation, scaling, roots, sorting passes, tree or graph operations, hashing, row operations, a parameter sweep | error | `check-guide.py` | step 2 | roots of unity as a step-through | sorting chapter with a still picture |
+| CORE-V2 | A section marked `data-needs="motion"` holds at least one `figure.viz[data-frames]`. Motion marks: rotation, scaling, roots, sorting passes, tree or graph operations, hashing, row operations, a parameter sweep | error | `check-guide.py` | now | roots of unity as a step-through | sorting chapter with a still picture |
 | CORE-V3 | A section marked `data-needs="viz"` only, with no `data-frames` figure, gets a warning. A reviewer may waive it with `data-waive="motion: <reason>"` on the section | warning | `check-guide.py` | step 2 | `data-waive="motion: static set diagram is enough"` | warning left unexplained |
-| CORE-V4 | Step-through is the default: Prev and Next buttons with a live "Step 2 of 5" readout, a slider for a sweep, and a Play button that only runs after it is pressed. Nothing moves on page load or scroll; starting one figure stops any other | error | BrowserTests viz spec | step 3 | opens on the last frame, buttons idle | loop that starts when scrolled into view |
-| CORE-V5 | Under reduced motion no frame is tweened, the figure opens on its final frame, and Prev and Next still work | error | BrowserTests viz spec with `reducedMotion` | step 3 | instant frame swap | a 700 ms fade under reduced motion |
-| CORE-V6 | Print and the PDF show a strip of at most 4 key frames with their captions. Without JavaScript the figure draws its final frame | error | `guide-to-tex.py` fails on a frames figure with no printable key frames | step 3 | 3 frames and captions | a blank figure in the PDF |
-| CORE-V7 | Each frame has a caption that names the one thing that changed; screen readers announce it (`aria-live="polite"`). Changed parts use the action stroke, unchanged parts the ink stroke | error | `check-guide.py`: every frame has a caption; the colour use by reviewer | step 3 | "7 moves past 4" | frame without caption |
-| CORE-V8 | A guide figure has at most 8 frames; a longer trace goes in the lab. Every frame passes the diagram-label check in Chromium and WebKit | error | `check-guide.py`, `tools/label-check.cjs` per frame | step 3 | 6 frames | 14 frames |
+| CORE-V4 | Step-through is the default: Prev and Next buttons with a live "Step 2 of 5" readout, a slider for a sweep, and a Play button that only runs after it is pressed. Nothing moves on page load or scroll; starting one figure stops any other | error | BrowserTests viz spec | now | opens on the last frame, buttons idle | loop that starts when scrolled into view |
+| CORE-V5 | Under reduced motion no frame is tweened, the figure opens on its final frame, and Prev and Next still work | error | BrowserTests viz spec with `reducedMotion` | now | instant frame swap | a 700 ms fade under reduced motion |
+| CORE-V6 | Print and the PDF show a strip of at most 4 key frames with their captions. Without JavaScript the figure draws its final frame | error | `guide-to-tex.py` fails on a frames figure with no printable key frames | now | 3 frames and captions | a blank figure in the PDF |
+| CORE-V7 | Each frame has a caption that names the one thing that changed; screen readers announce it (`aria-live="polite"`). Changed parts use the action stroke, unchanged parts the ink stroke | error | `check-guide.py`: every frame has a caption; the colour use by reviewer | now | "7 moves past 4" | frame without caption |
+| CORE-V8 | A guide figure has at most 8 frames; a longer trace goes in the lab. Every frame passes the diagram-label check in Chromium and WebKit | error | `check-guide.py`, `tools/label-check.cjs` per frame | now | 6 frames | 14 frames |
 
-**Planned markup (rollout step 3, not yet implemented; no page uses it).** One shared player, no new library. The frames are static `figure.viz` data of one kind, so the label check and the PDF reuse each kind's drawer:
+**Markup.** One shared player (`js/viz-play.js`, after `js/guide.js`), no new library. The frames are static `figure.viz` data of one kind, so the label check and the PDF reuse each kind's drawer. The figure keeps its ordinary data attributes as the base picture; `data-frames` is a JSON list, and each frame holds a `caption` and the data attributes it changes (names without `data-`). A name ending in `+` adds to the base value with `;` instead of replacing it, so a scene grows one item per frame. `"key": true` marks a frame for the print strip.
 
 ```html
-<figure class="viz" data-kind="scene" data-play="step"
-  data-scene="…base drawing…"
-  data-frames="dot|1|1 @ z = 1 + i ;; line|0|0|1|1 @ turn a quarter">
-  <figcaption><strong>Times i turns by 90°.</strong> Watch the arrow.</figcaption></figure>
+<div class="figs">
+  <figure class="viz" data-kind="scene" data-play="step"
+    data-scene="view|-2|-2|2|2|200; axis|x|-2|2|Re; axis|y|-2|2|Im"
+    data-frames='[
+      {"caption": "z = 1 sits on the real axis.", "scene+": "arrow|0|0|1|0|seg; dot|1|0"},
+      {"caption": "Times i turns it a quarter.", "scene+": "arrow|0|0|0|1|seg; dot|0|1"}]'>
+    <figcaption><strong>Times i turns by 90°.</strong> Watch the arrow.</figcaption></figure>
+</div>
 ```
 
-`data-play` is `step` (default), `scrub` (slider) or `play` (button). Frames are separated by `;;`, each ends `@ caption`. Authors may write frames as verbs ("rotate 90°", "swap a b") for a helper tool to expand into coordinates.
+`data-play` is `step` (default: Prev and Next with "Step 2 of 5"), `scrub` (a slider over the frames), `play` (Play and Pause, a frame every 1.4 s, only after it is pressed) or `morph` (as `play`, and the shapes of two frames that draw the same elements glide into each other in 400 ms; frames that do not match swap). The figure opens on its final frame, which is also what a page without the player draws. Under reduced motion every tween and the Play button are left out and Prev and Next swap frames at once. Arrow keys, Home and End step the figure that has focus. Print and the PDF show up to four key frames (the ones marked `key`, else all of them when there are four or fewer, else the first, the last and two between) with their numbered captions. Authors may later write frames as verbs ("rotate 90°", "swap a b") for a helper tool to expand into this data.
 
 ## Acceptance (Q)
 

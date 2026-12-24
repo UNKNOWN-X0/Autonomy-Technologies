@@ -5,6 +5,7 @@ Then build the PDF with: latexmk -xelatex <file>.tex (needs TeX Live with the Ne
 The title, course line and subject code come from the page header.
 Answers inside <details class="answers"> are moved to an answer section at the end.
 """
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -651,6 +652,61 @@ def coord_tikz(sub):
     return out
 
 
+def viz_frames(f):
+    """The frames of a step-through figure (data-frames, js/viz-play.js): a list of (caption, key, changes)."""
+    try:
+        raw = json.loads(f.attrs.get("data-frames") or "")
+    except ValueError:
+        raise SystemExit("data-frames is not valid JSON in a figure.viz")
+    if not isinstance(raw, list) or len(raw) < 2 or not all(isinstance(x, dict) and str(x.get("caption") or "").strip() for x in raw):
+        raise SystemExit("data-frames needs a list of at least two frames, each with a caption")
+    return [(x["caption"].strip(), bool(x.get("key")), {k: str(v) for k, v in x.items() if k not in ("caption", "key")}) for x in raw]
+
+
+def frame_figure(f, changes):
+    """A copy of the figure with one frame's changes applied: "name" replaces data-name, "name+" adds to it with ";"."""
+    attrs = {k: v for k, v in f.attrs.items() if k not in ("data-frames", "data-play")}
+    for k, v in changes.items():
+        if not k.endswith("+"):
+            attrs["data-" + k] = v
+    for k, v in changes.items():
+        if k.endswith("+"):
+            old = (attrs.get("data-" + k[:-1]) or "").rstrip().rstrip(";")
+            attrs["data-" + k[:-1]] = old + ";" + v if old else v
+    return Node("figure", attrs)
+
+
+def key_frames(frames, most=4):
+    """Indices that print as the strip (the same choice as keyFrames in js/viz-play.js): the frames marked key, else all
+    of them up to four, else the first, the last and the ones between."""
+    marked = [i for i, fr in enumerate(frames) if fr[1]]
+    if marked:
+        return marked[:most]
+    n = len(frames)
+    if n <= most:
+        return list(range(n))
+    out = []
+    for j in range(most):
+        i = int((j * (n - 1)) / (most - 1) + 0.5)
+        if i not in out:
+            out.append(i)
+    return out
+
+
+def frames_strip(f):
+    """A step-through figure in print: up to four key frames side by side, each with its number and caption, then the
+    figure's own caption. A figure with no printable key frame fails the build (CORE-V6)."""
+    frames = viz_frames(f)
+    picks = key_frames(frames)
+    if not picks:
+        raise SystemExit("a figure.viz with data-frames has no key frame to print")
+    w = "%.3f" % (0.97 / len(picks) - 0.02)
+    cells = ["\\begin{minipage}[t]{%s\\linewidth}\\centering\n%s\\par\\smallskip{\\small\\raggedright %d.\\ %s\\par}\\end{minipage}"
+             % (w, viz_tikz(frame_figure(f, frames[i][2])), i + 1, tex_text(frames[i][0])) for i in picks]
+    cap = find(f, lambda n: n.tag == "figcaption")
+    return "\\hfill\n".join(cells) + ("\n\\par\\smallskip{\\small\\raggedright %s\\par}" % inline(cap) if cap else "")
+
+
 def viz_tikz(f):
     import math
     a = f.attrs
@@ -1252,13 +1308,17 @@ class Conv:
             return "\n\\begin{%s}{%s}%s\\end{%s}\n" % (env, inline(title) if title else "", rest, env)
         if t == "div" and ("arrows" in c or "figs" in c):
             figs = [n for n in k.kids if isinstance(n, Node) and n.tag == "figure" and ("amap" in n.cls or "viz" in n.cls)]
+            moving = [n for n in figs if "viz" in n.cls and "data-frames" in n.attrs]  # step-through figures print as a strip each
+            figs = [n for n in figs if n not in moving]
             w = "%.3f" % (0.97 / max(1, min(len(figs), 4)) - 0.02)
             cells = []
             for f in figs:
                 cap = find(f, lambda n: n.tag == "figcaption")
                 cells.append("\\begin{minipage}[t]{%s\\linewidth}\\centering\n%s\\par\\smallskip{\\small\\raggedright %s\\par}\\end{minipage}"
                              % (w, amap_tikz(f) if "amap" in f.cls else viz_tikz(f), inline(cap) if cap else ""))
-            return "\n\\Needspace{14\\baselineskip}\n\\begin{center}\n" + "\\hfill\n".join(cells) + "\n\\end{center}\n"
+            blocks = ["\\hfill\n".join(cells)] if cells else []
+            blocks += [frames_strip(f) for f in moving]
+            return "\n\\Needspace{14\\baselineskip}\n\\begin{center}\n" + "\n\\medskip\n".join(blocks) + "\n\\end{center}\n"
         if t == "div" and "tw" in c:
             return "\n\\Needspace{10\\baselineskip}" + self.table(find(k, lambda n: n.tag == "table"))
         return self.blocks(k)

@@ -1,4 +1,4 @@
-const VERSION = "2.90.46";
+const VERSION = "2.90.47";
 const CACHE_PREFIX = "autonomy-technologies-site-v";
 const CACHE = CACHE_PREFIX + VERSION;
 // Visited pages and opened PDFs live outside the versioned cache, so a release does not wipe them.
@@ -32,6 +32,7 @@ const SHELL = [
   "./js/search.js",
   "./js/settings.js",
   "./js/tooltip.js",
+  "./js/viz-play.js",
   "./js/whatsnew.js",
 ];
 

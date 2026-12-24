@@ -5,6 +5,7 @@ Usage: python3 -I tools/check-guide.py eei/ch1-electrostatic-fields.html eei/exe
 Prints every problem found and exits 1 if any errors remain. Warnings do not fail the check.
 """
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -192,12 +193,68 @@ def check_files(root, html, path, page_dir, rep):
         rep.err("%s is older than its .tex: rebuild the PDF" % os.path.relpath(pdf, ROOT))
 
 
+VIZ_PLAY = ("step", "scrub", "play", "morph")
+MAX_FRAMES, MAX_KEY_FRAMES = 8, 4
+
+
+def viz_frames(raw):
+    """The rules of parseFrames in js/viz-play.js: a JSON list of at least two objects, each with a caption.
+    Returns (frames, problem)."""
+    try:
+        frames = json.loads(raw)
+    except ValueError:
+        return [], "data-frames is not valid JSON"
+    if not isinstance(frames, list) or len(frames) < 2:
+        return [], "data-frames needs a list of at least two frames"
+    for i, frame in enumerate(frames, 1):
+        if not isinstance(frame, dict):
+            return [], "frame %d is not an object" % i
+        if not isinstance(frame.get("caption"), str) or not frame["caption"].strip():
+            return [], "frame %d has no caption" % i
+    return frames, ""
+
+
+def check_viz(root, html, rep):
+    """Step-through figures (CORE-V2, V7, V8): data-frames parses, every frame has a caption, at most 8 frames and 4
+    key frames, a known data-play, viz-play.js loaded; a section marked data-needs="motion" holds one."""
+    figures = all_nodes(root, lambda n: n.tag == "figure" and "viz" in n.cls and "data-frames" in n.attrs)
+    ok = []
+    for n, fig in enumerate(figures, 1):
+        name = "figure.viz[data-frames] %d" % n
+        frames, problem = viz_frames(fig.attrs["data-frames"])
+        if problem:
+            rep.err("%s: %s" % (name, problem))
+            continue
+        ok.append(fig)
+        if len(frames) > MAX_FRAMES:
+            rep.err("%s has %d frames; a guide figure has at most %d (CORE-V8), so move a longer trace to the lab" % (name, len(frames), MAX_FRAMES))
+        if sum(1 for f in frames if f.get("key")) > MAX_KEY_FRAMES:
+            rep.err("%s marks more than %d key frames for print (CORE-V6)" % (name, MAX_KEY_FRAMES))
+        if fig.attrs.get("data-play", "step") not in VIZ_PLAY:
+            rep.err("%s: data-play must be one of %s" % (name, ", ".join(VIZ_PLAY)))
+        if not fig.attrs.get("data-kind"):
+            rep.err("%s has no data-kind" % name)
+        if not (fig.parent is not None and "figs" in fig.parent.cls):
+            rep.err("%s must sit in a div.figs, or the PDF leaves it out" % name)
+    if figures and "js/viz-play.js" not in html:
+        rep.err("page has step-through figures but does not load ../js/viz-play.js after guide.js")
+    for mark in all_nodes(root, lambda n: "motion" in (n.attrs.get("data-needs") or "").split()):
+        sec = mark
+        while sec is not None and sec.tag != "section":
+            sec = sec.parent
+        sec = sec or mark
+        if not any(find(sec, lambda x, f=f: x is f) for f in ok):
+            rep.err('%s is marked data-needs="motion" but holds no valid figure.viz[data-frames] (CORE-V2)'
+                    % ("section #" + sec.attrs["id"] if sec.attrs.get("id") else "<%s>" % sec.tag))
+
+
 def check_exercise(path, rel, rep, kind="Exercise"):
     """Worked exercise/tutorial pages: shared shell, topic links, try-first prompts and step-by-step answers."""
     html = open(path, encoding="utf-8").read()
     t = Tree()
     t.feed(html)
     root, page_dir = t.root, os.path.dirname(os.path.abspath(path))
+    check_viz(root, html, rep)
     for need in ('<html lang="en">', 'name="viewport"', 'name="description"', "<title>"):
         if need not in html:
             rep.err("head is missing %s" % need)
@@ -294,6 +351,7 @@ def check_appendix(path, rel, rep):
     t = Tree()
     t.feed(html)
     root, page_dir = t.root, os.path.dirname(os.path.abspath(path))
+    check_viz(root, html, rep)
     for need in ('<html lang="en">', 'name="viewport"', 'name="description"', "<title>"):
         if need not in html:
             rep.err("head is missing %s" % need)
@@ -367,6 +425,7 @@ def check(path):
     t.feed(html)
     root = t.root
     page_dir = os.path.dirname(os.path.abspath(path))
+    check_viz(root, html, rep)
 
     # --- files and naming
     rel = os.path.relpath(path, ROOT)

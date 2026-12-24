@@ -71,7 +71,7 @@ When a new sign needs markup of its own, add it here, teach `tools/guide-to-tex.
 
 ## Diagrams
 
-The picture kinds and their data attributes are in the Markup table above (`figure.viz`, `figure.amap`). Label, caption and drawing rules are [CORE-M5, M6 and M7](CORE-STANDARD.md#markup-and-signs-m); `js/guide.js` draws a figure on the page and `tools/guide-to-tex.py` draws the same data in the PDF. Step-through figures (`data-frames`) are planned markup, described in [CORE-STANDARD.md](CORE-STANDARD.md#visuals-v).
+The picture kinds and their data attributes are in the Markup table above (`figure.viz`, `figure.amap`). Label, caption and drawing rules are [CORE-M5, M6 and M7](CORE-STANDARD.md#markup-and-signs-m); `js/guide.js` draws a figure on the page and `tools/guide-to-tex.py` draws the same data in the PDF. A step-through figure adds `data-frames` (a JSON list of frames, each with a caption and the data it changes) and `data-play` (`step`, `scrub`, `play` or `morph`); `js/viz-play.js` runs it, and the markup is described with an example under [Visuals in CORE-STANDARD.md](CORE-STANDARD.md#visuals-v). The figure sits in a `div.figs`, the page loads `../js/viz-play.js` after `guide.js`, and a frames figure shows its last frame on load.
 
 ## PDF
 
