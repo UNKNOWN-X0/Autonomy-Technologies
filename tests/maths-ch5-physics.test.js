@@ -470,7 +470,8 @@ test("stage CSS is scoped to this chapter", () => {
   assert.strictEqual(bare.split("{").length, bare.split("}").length, "css/lab.css has unbalanced braces");
   const start = css.indexOf("Mathematics Chapter 5 stages");
   assert.ok(start > 0);
-  const block = css.slice(start);
+  const next = css.indexOf("/* Mathematics Chapter", start + 10);
+  const block = css.slice(start, next > 0 ? next : undefined);
   for (const rule of block.split("}").map((r) => r.split("{")[0]).filter((s) => /\w/.test(s) && !s.includes("/*") )) assert.ok(rule.includes('body[data-key="maths1-ch5"]'), "unscoped selector: " + rule);
 });
 
