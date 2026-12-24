@@ -26,7 +26,7 @@ function context(extra) {
 }
 
 function labPages() {
-  return ["apdr", "eei"].flatMap((dir) =>
+  return ["apdr", "eei", "maths"].flatMap((dir) =>
     fs
       .readdirSync(path.join(ROOT, dir))
       .filter((f) => f.endsWith("-lab.html"))
