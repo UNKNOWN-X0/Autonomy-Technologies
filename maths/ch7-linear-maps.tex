@@ -1,0 +1,1864 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 7}
+\fancyhead[R]{\small\sffamily Linear Maps}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Linear Maps}
+\author{Mathematics \ensuremath{\cdot} Chapter 7\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large A linear map moves arrows and keeps sums and scaling. This chapter shows how a matrix records such a move, which arrows keep their line, and what to do when equations cannot all be met.}
+
+
+\Needspace{8\baselineskip}
+\textbf{20-minute path:} §7.1 (3 min) \ensuremath{\to} §7.2 (3 min) \ensuremath{\to} §7.5 (4 min) \ensuremath{\to} §7.6 (4 min) \ensuremath{\to} §7.7 (3 min) \ensuremath{\to} §7.8 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Try these six prompts before reading. Guess first: the misses show where to read closely.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Multiply {\ensuremath{\begin{bmatrix}3 & 1 \\ 2 & 5\end{bmatrix}}} by the column (1, 1). What do you get?
+\item A map doubles the first coordinate and leaves the second alone. Where do you guess it sends (3, 5)?
+\item Which single number tells you whether a square matrix can be undone, and what must it not be?
+\item A map turns the whole plane. Could any arrow still end up on the line it started on? Guess before you read.
+\item Are the arrows (1, 2) and (2, \ensuremath{-}1) at a right angle? How can you tell with one calculation?
+\item Three measured points rarely lie on one straight line. If you must draw one line anyway, what should it do?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top. It skips §7.3 and §7.4, which build on §7.1, so read §7.1 first if the matrix of a map is new to you.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above, then read the eight sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–14 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 7:} mixed practice 15–29, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{Day 14 and the day before the exam:} do the three exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} write down the input, the output and what the question asks for (a matrix, a kernel, an eigenvalue, a best fit). Then write the one equation that defines it, and only then calculate. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why. The two on the left are taken as given and the rest follow.
+
+\Needspace{8\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Linear map and its matrix} \hfill{\small\color{FAUblue}§7.1}
+
+\Needspace{4\baselineskip}
+keeps sums and scaling; columns are the images of the unit arrows
+
+\emph{Rests on:} nothing new: the matrix product of Chapter 6 and the unit arrows of Chapter 5.
+\item \Needspace{4\baselineskip}
+\textbf{Dot product and right angles} \hfill{\small\color{FAUblue}§5.2}
+
+\Needspace{4\baselineskip}
+zero dot product means perpendicular
+
+\emph{Rests on:} nothing new: Chapter 5.
+\end{itemize}
+
+\Needspace{13\baselineskip}
+\textbf{Definitions and methods} \ensuremath{\cdot} built on those
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Kernel, image and rank} \hfill{\small\color{FAUblue}§7.2}
+
+\Needspace{4\baselineskip}
+what vanishes, what is reached, and how they add up
+
+\emph{Rests on:} Linear map. The columns of the matrix give the image; solving gives the kernel.
+\item \Needspace{4\baselineskip}
+\textbf{Composition and inverses} \hfill{\small\color{FAUblue}§7.3}
+
+\Needspace{4\baselineskip}
+one map after another; undoing a map
+
+\emph{Rests on:} Linear map, Kernel. A zero kernel is what lets a map be undone.
+\item \Needspace{4\baselineskip}
+\textbf{Orthogonal matrices} \hfill{\small\color{FAUblue}§7.4}
+
+\Needspace{4\baselineskip}
+maps that keep lengths and angles; the transpose is the inverse
+
+\emph{Rests on:} Linear map, Dot product. Unit columns at right angles keep every dot product.
+\item \Needspace{4\baselineskip}
+\textbf{Eigenvalues and eigenvectors} \hfill{\small\color{FAUblue}§7.5}
+
+\Needspace{4\baselineskip}
+arrows that keep their line
+
+\emph{Rests on:} Linear map, Kernel. An eigenvector is a non-zero arrow in a kernel.
+\end{itemize}
+
+\Needspace{11\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{9\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Diagonalisation and powers} \hfill{\small\color{FAUblue}§7.6}
+
+\Needspace{4\baselineskip}
+eigenvectors as the axes of the map
+
+\emph{Rests on:} Eigenvectors, Inverses. It needs enough independent eigenvectors and an inverse.
+\item \Needspace{4\baselineskip}
+\textbf{Symmetric matrices} \hfill{\small\color{FAUblue}§7.7}
+
+\Needspace{5\baselineskip}
+perpendicular eigenvectors, real eigenvalues, a circle becomes an ellipse
+
+\emph{Rests on:} Diagonalisation, Orthogonal matrices. Perpendicular axes make the inverse a transpose.
+\item \Needspace{4\baselineskip}
+\textbf{Least squares} \hfill{\small\color{FAUblue}§7.8}
+
+\Needspace{5\baselineskip}
+the nearest reachable point; the leftover is perpendicular
+
+\emph{Rests on:} Kernel and image, Dot product. When the right side is outside the image, project it onto the image.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+whether a rule is linear, and its matrix & the two linearity rules, then the images of the unit arrows as columns \\
+the inputs that vanish, or the outputs that can be reached & the kernel (solve \textit{A}\textit{x} = 0) and the image (span of the columns) \\
+how many independent directions survive & the rank, and rank–nullity to get the nullity \\
+one map after another, or undoing a map & the matrix product (right-hand map first) and the inverse \\
+whether a map keeps lengths and angles & the test \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I} \\
+arrows that keep their line, and the stretch along them & eigenvalues from det(\textit{A} \ensuremath{-} \textit{λ}\textit{I}) = 0, then eigenvectors from the kernel of \textit{A} \ensuremath{-} \textit{λ}\textit{I} \\
+a high power of a matrix & diagonalisation, \textit{A}\textsuperscript{\textit{k}} = \textit{P}\textit{D}\textsuperscript{\textit{k}}\textit{P}\textsuperscript{\ensuremath{-}1} \\
+perpendicular axes, or the sign of a quadratic form & the spectral theorem for a symmetric matrix and the signs of its eigenvalues \\
+the best answer when \textit{A}\textit{x} = \textit{b} has no solution & the normal equations \textit{A}\textsuperscript{T}\textit{A}\textit{x}\textsubscript{ls} = \textit{A}\textsuperscript{T}\textit{b} \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{7.1 Linear maps and their matrices}
+
+\Needspace{7\baselineskip}
+Chapter 6 used a matrix to move points around. Now we ask which kinds of motion a matrix can describe, and how to find the matrix for a given rule.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{linear map} turns each arrow into a new arrow and treats sums and scaling fairly. Double an input and the output doubles. Add two inputs and the outputs add. A shift such as “move everything right by 1” is not linear, because the centre point moves.\end{plainbox}
+
+\begin{equationcard}{Linearity}
+\[ \begin{gathered} \text{(1) Addition:}\quad {T}({u}\, +\, {v})\, =\, {T}({u})\, +\, {T}({v}) \\ \text{(2) Scaling:}\quad {T}({c}{u})\, =\, {c}{T}({u}) \end{gathered} \]
+{\small \emph{Read it as: T of a sum is the sum of the T’s, and T of a multiple is the multiple of T.}\par  Here \textit{T} is a rule that takes a vector and gives a vector, \textit{u} and \textit{v} are inputs and \textit{c} is a number. Put \textit{c} = 0 in (2): then \textit{T}(0) = 0, so a linear map never moves the origin.}
+\end{equationcard}
+
+\begin{equationcard}{Matrix of a map}
+\[ \begin{gathered} \text{(1) Matrix form:}\quad {T}({x})\, =\, {A}{x} \\ \text{(2) Columns:}\quad \text{column}\, {j}\, \text{of}\, {A}\, =\, {T}({e}_{{j}}) \\ \text{(3) Any input:}\quad {T}({x})\, =\, {x}_{1}{T}({e}_{1})\, +\, {x}_{2}{T}({e}_{2}) \end{gathered} \]
+{\small \emph{Read it as: T of x is A times x; the j-th column of A is T of the j-th unit arrow; T of x mixes the two columns using the entries of x.}\par  The unit arrows are \textit{e}\textsubscript{1} = (1, 0) and \textit{e}\textsubscript{2} = (0, 1). Every input is \textit{x} = \textit{x}\textsubscript{1}\textit{e}\textsubscript{1} + \textit{x}\textsubscript{2}\textit{e}\textsubscript{2}, and the linearity rules (1) and (2) of the card above let \textit{T} pass through the sum and the multiples, which gives (3). So knowing where the two unit arrows land fixes the whole map.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.835,-3.154) -- (5.170,-3.154);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.260,-3.334) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.650,-3.658) -- (2.650,-0.634);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.524,-0.634) {\textit{y}};
+\filldraw[draw=black!40,fill=Paperblue] (2.650,-3.154) rectangle (3.658,-2.146);
+\draw[-{Stealth[length=4pt]},black!80] (2.650,-3.154) -- (3.658,-3.154);
+\draw[-{Stealth[length=4pt]},black!80] (2.650,-3.154) -- (2.650,-2.146);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.748,-3.334) {\textit{e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.560,-1.984) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the unit square. Its two edges are the unit arrows (1, 0) and (0, 1).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.835,-3.154) -- (5.170,-3.154);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.260,-3.334) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.650,-3.658) -- (2.650,-0.634);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.524,-0.634) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (2.650,-3.154) rectangle (3.658,-2.146);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.650,-3.154) -- (4.666,-2.146);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.650,-3.154) -- (1.642,-2.146);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.792,-2.146) {\textit{T(e\textsubscript{1})}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.516,-2.146) {\textit{T(e\textsubscript{2})}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The map sends (1, 0) to its first column, (2, 1), and (0, 1) to its second column, (\ensuremath{-}1, 1).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.835,-3.154) -- (5.170,-3.154);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.260,-3.334) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.650,-3.658) -- (2.650,-0.634);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.524,-0.634) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (2.650,-3.154) rectangle (3.658,-2.146);
+\fill[Paperblue] (2.650,-3.154) -- (4.666,-2.146) -- (3.658,-1.138) -- (1.642,-2.146) -- (2.650,-3.154) -- cycle;
+\draw[black!80] (2.650,-3.154) -- (4.666,-2.146) -- (3.658,-1.138) -- (1.642,-2.146) -- (2.650,-3.154);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.650,-3.154) -- (4.666,-2.146);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.650,-3.154) -- (1.642,-2.146);
+\fill[FAUblue] (3.658,-1.138) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.748,-0.976) {\textit{(1, 2)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The far corner (1, 1) is one copy of each edge, so it goes to (2, 1) + (\ensuremath{-}1, 1) = (1, 2). The square becomes a slanted parallelogram.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A matrix carries the whole square along.} Press Next: the columns of the matrix are where the two edge arrows land.\par}
+\end{center}
+
+\Needspace{13\baselineskip}
+Four maps of the plane come up again and again. Their matrices are worth knowing by heart.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Stretch & {\ensuremath{\begin{bmatrix}{a} & 0 \\ 0 & {b}\end{bmatrix}}} & scaling the x-direction by \textit{a} and the y-direction by \textit{b} \\
+(2) Rotation by θ & {\ensuremath{\begin{bmatrix}\cos \, θ & -\sin \, θ \\ \sin \, θ & \cos \, θ\end{bmatrix}}} & turning the plane about the origin, anticlockwise by θ; for 90° the matrix is {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}} \\
+(3) Reflection & {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & -1\end{bmatrix}}} & flipping the plane over the x-axis: the sign of the y-part changes \\
+(4) Projection & {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 0\end{bmatrix}}} & flattening the plane onto the x-axis: the y-part is lost \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.612,-3.672) -- (2.952,-3.672);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.042,-3.852) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.792,-3.852) -- (0.792,-0.612);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.666,-0.612) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (0.792,-3.672) rectangle (1.692,-2.772);
+\filldraw[draw=black!40,fill=Paperblue] (0.792,-3.672) rectangle (2.592,-0.972);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Stretch.} The square (dashed) becomes a 2 by 3 rectangle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.601,-1.951) -- (2.963,-1.951);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.053,-2.131) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.782,-2.119) -- (1.782,-0.601);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.656,-0.601) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (1.782,-1.951) rectangle (2.626,-1.107);
+\filldraw[draw=black!40,fill=Paperblue] (0.938,-1.951) rectangle (1.782,-1.107);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.782,-1.951) -- (1.782,-1.107);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Quarter turn.} The square swings to the left; the arrow shows where (1, 0) lands.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.677,-2.641) -- (2.887,-2.641);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.977,-2.821) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.923,-2.887) -- (0.923,-0.677);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.797,-0.677) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (0.923,-2.641) rectangle (2.150,-1.414);
+\draw[FAUblue,line width=1.6pt] (0.923,-2.641) -- (2.150,-2.641);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Projection.} The square is flattened onto the x-axis.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Show that \textit{T}(\textit{x}, \textit{y}) = (2\textit{x} \ensuremath{-} \textit{y}, \textit{x} + \textit{y}) is linear, find its matrix, and compute \textit{T}(3, 2).
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Put \textit{x} = 1 and \textit{y} = 0: \textit{T}(1, 0) = (2, 1). By the column rule (2) this is column 1.
+\item Put \textit{x} = 0 and \textit{y} = 1: \textit{T}(0, 1) = (\ensuremath{-}1, 1). This is column 2.
+\item Write the columns side by side: \textit{A} = {\ensuremath{\begin{bmatrix}2 & -1 \\ 1 & 1\end{bmatrix}}}.
+\item Every matrix obeys the spreading rule \textit{A}(\textit{u} + \textit{v}) = \textit{A}\textit{u} + \textit{A}\textit{v} from §6.3, so \textit{T} is linear.
+\item Multiply, using matrix form (1): {\ensuremath{\begin{bmatrix}2 & -1 \\ 1 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}4 \\ 5\end{bmatrix}}}, because 2 \ensuremath{\cdot} 3 + (\ensuremath{-}1) \ensuremath{\cdot} 2 = 4 and 1 \ensuremath{\cdot} 3 + 1 \ensuremath{\cdot} 2 = 5.
+\item Check: the rule itself gives 2 \ensuremath{\cdot} 3 \ensuremath{-} 2 = 4 and 3 + 2 = 5.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the matrix of \textit{S}(\textit{x}, \textit{y}) = (\textit{x} \ensuremath{-} 3\textit{y}, 4\textit{y}) and compute \textit{S}(2, 1).
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Put \textit{x} = 1 and \textit{y} = 0: \textit{S}(1, 0) = (1, 0). This is column 1.
+\item Your turn: find \textit{S}(0, 1) and write the matrix.
+\nopagebreak[4]{\small\itshape Answers: see “7.1 Linear maps and their matrices” under Answers at the end.}
+\item Your turn: multiply to get \textit{S}(2, 1), then check with the rule.
+\nopagebreak[4]{\small\itshape Answers: see “7.1 Linear maps and their matrices” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The images \textit{T}(\textit{e}\textsubscript{1}) and \textit{T}(\textit{e}\textsubscript{2}) are the \emph{columns} of \textit{A}. Written as rows, they give the transpose, which is a different map. In the worked example the rows would be {\ensuremath{\begin{bmatrix}2 & 1 \\ -1 & 1\end{bmatrix}}}.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The rule \textit{T}(\textit{x}, \textit{y}) = (\textit{x} + 1, \textit{y}) looks harmless: it only slides everything one step to the right. But \textit{T}(0, 0) = (1, 0), so the origin moves, and a linear map must send 0 to 0. Scaling rule (2) with \textit{c} = 0 fails, so the map is not linear.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Column \textit{j} is the landing spot of the \textit{j}-th unit arrow.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule shows at once that a linear map sends 0 to 0, and how?
+\item A linear map has \textit{T}(1, 0) = (3, \ensuremath{-}1) and \textit{T}(0, 1) = (2, 5). Write its matrix.
+\item Is (\textit{x}, \textit{y}) \ensuremath{\mapsto} (\textit{x}\textit{y}, \textit{y}) linear? Say why or why not.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.1 Linear maps and their matrices” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.2 Kernel, image and rank}
+
+\Needspace{8\baselineskip}
+A linear map can squash space. Two questions describe the squashing: which inputs vanish, and which outputs can still be reached?
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Flatten a drawing onto a line by dropping its height: the point (2, 5) lands on (2, 0). Every point on the vertical line through the origin lands on 0, and these points make up the \textbf{kernel}. Every point that can be reached, here the whole horizontal line, makes up the \textbf{image}.\end{plainbox}
+
+\begin{equationcard}{Kernel and image}
+\[ \begin{gathered} \text{(1) Kernel:}\quad \text{ker}\, {T}\, =\, \{{x}\, :\, {T}({x})\, =\, 0\} \\ \text{(2) Image:}\quad \text{im}\, {T}\, =\, \{{T}({x})\, :\, {x}\, \text{any}\, \text{input}\} \\ \text{(3) For a matrix:}\quad {A}{x}\, =\, {x}_{1}(\text{column}\, 1)\, +\, {x}_{2}(\text{column}\, 2)\, +\, … \end{gathered} \]
+{\small \emph{Read it as: the kernel gathers every input that T sends to zero; the image gathers every output that T actually produces.}\par  The kernel lives among the inputs and the image among the outputs. For a matrix, (3) is the column rule of §6.3, so the image is made of all combinations of the columns (their span, §5.6) and the kernel collects the solutions of \textit{A}\textit{x} = 0.}
+\end{equationcard}
+
+\begin{equationcard}{Rank and nullity}
+\[ \begin{gathered} \text{(1) Rank:}\quad \text{rank}\, {A}\, =\, \text{number}\, \text{of}\, \text{pivots}\, =\, \text{dim}\, \text{im}\, {A} \\ \text{(2) Nullity:}\quad \text{nullity}\, {A}\, =\, \text{number}\, \text{of}\, \text{free}\, \text{parameters}\, =\, \text{dim}\, \text{ker}\, {A} \end{gathered} \]
+{\small \emph{Read it as: the rank counts the independent directions in the image; the nullity counts the independent directions in the kernel.}\par  A pivot is a leading 1 of the reduced rows (§6.4); a free parameter belongs to a column with no pivot. The dimension of a set of arrows is the number of independent arrows needed to build it (§5.7).}
+\end{equationcard}
+
+\begin{equationcard}{Rank–nullity theorem}
+\[ \begin{gathered} \text{(1) Count:}\quad \text{rank}\, {A}\, +\, \text{nullity}\, {A}\, =\, {n} \\ \text{(2) One-to-one test:}\quad \text{ker}\, {T}\, =\, \{0\}\, \Leftrightarrow \, \text{different}\, \text{inputs}\, \text{give}\, \text{different}\, \text{outputs} \end{gathered} \]
+{\small \emph{Read it as: rank plus nullity always gives the column count of A; the kernel is zero exactly when no two inputs collide.}\par  Here \textit{n} counts the columns of \textit{A}, which is also the number of unknowns. Every column is either a pivot column (it adds a direction to the image) or a free column (it adds a direction to the kernel), so the two counts share the \textit{n} columns between them. For (2): if \textit{T}(\textit{u}) = \textit{T}(\textit{v}), then \textit{T}(\textit{u} \ensuremath{-} \textit{v}) = \textit{T}(\textit{u}) \ensuremath{-} \textit{T}(\textit{v}) = 0 by linearity.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.643,-4.024) -- (5.081,-4.024);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.171,-4.204) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.862,-5.715) -- (2.862,-0.643);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.736,-0.643) {\textit{y}};
+\draw[FAUblue,line width=1.6pt] (2.070,-5.609) -- (4.447,-0.855);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.573,-0.855) {\textit{image}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The map A sends (x, y) to (2x + y, 4x + 2y), which is (2x + y) times (1, 2). Every output lies on this one line: the image.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.643,-4.024) -- (5.081,-4.024);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.171,-4.204) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.862,-5.715) -- (2.862,-0.643);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.736,-0.643) {\textit{y}};
+\draw[FAUblue,line width=1.6pt] (2.070,-5.609) -- (4.447,-0.855);
+\draw[black!55,dashed] (1.964,-2.228) -- (3.760,-5.820);
+\fill[FAUblue] (2.862,-4.024) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.573,-0.855) {\textit{image}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.228) {\textit{kernel}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Inputs on the line through (1, \ensuremath{-}2) are sent to (0, 0). That line is the kernel.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.643,-4.024) -- (5.081,-4.024);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.171,-4.204) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.862,-5.715) -- (2.862,-0.643);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.736,-0.643) {\textit{y}};
+\draw[FAUblue,line width=1.6pt] (2.070,-5.609) -- (4.447,-0.855);
+\draw[black!55,dashed] (1.964,-2.228) -- (3.760,-5.820);
+\draw[-{Stealth[length=4pt]},black!80] (3.390,-3.496) -- (4.447,-0.855);
+\draw[-{Stealth[length=4pt]},black!80] (3.919,-4.552) -- (4.447,-0.855);
+\fill[FAUblue] (3.390,-3.496) circle (0.063);
+\fill[FAUblue] (3.919,-4.552) circle (0.063);
+\fill[FAUblue] (4.447,-0.855) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.480,-3.676) {\textit{(1, 1)}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.045,-4.552) {\textit{(2, \ensuremath{-}1)}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.573,-0.855) {\textit{(3, 6)}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.228) {\textit{kernel}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Two different inputs, (1, 1) and (2, \ensuremath{-}1), differ by a kernel vector, so they land on the same output (3, 6).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The map flattens the plane onto a line.} Press Next to see the image, the kernel, and two inputs that collide. Inputs and outputs are drawn on the same plane.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+For \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 2 & 4 & 3\end{bmatrix}}} find the kernel, the image, the rank and the nullity, and check the rank–nullity theorem.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Reduce, using operation (3) of §6.1, \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1}: {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 0 & 0 & 1\end{bmatrix}}}.
+\item Pivots stand in columns 1 and 3, and column 2 has none. So the rank is 2 and there is 1 free parameter, so the nullity is 1.
+\item Solve \textit{A}\textit{x} = 0. Row 2 says \textit{z} = 0. Row 1 says \textit{x} + 2\textit{y} + \textit{z} = 0, so \textit{x} = \ensuremath{-}2\textit{y}. Put \textit{y} = \textit{t}: the kernel is all multiples of (\ensuremath{-}2, 1, 0).
+\item Columns 1 and 3 are (1, 2) and (1, 3). They point in different directions, so they span the whole plane of outputs: the image is that whole plane.
+\item Check: rank + nullity = 2 + 1 = 3, the number of columns. Also \textit{A}(\ensuremath{-}2, 1, 0) = (\ensuremath{-}2 + 2, \ensuremath{-}4 + 4) = (0, 0).
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+For \textit{B} = {\ensuremath{\begin{bmatrix}1 & -1 \\ 2 & -2 \\ 0 & 0\end{bmatrix}}} find the kernel, the image, the rank and the nullity.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The operation \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} leaves a zero row below the first, so there is one pivot, in column 1.
+\item Your turn: state the rank and the nullity, and find the kernel.
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Kernel, image and rank” under Answers at the end.}
+\item Your turn: describe the image, then check rank–nullity.
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Kernel, image and rank” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The kernel is a set of inputs and the image is a set of outputs. For the 2 \ensuremath{\times} 3 matrix above the kernel holds triples and the image holds pairs, so they are not even in the same space.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} In \textit{C} = {\ensuremath{\begin{bmatrix}1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0\end{bmatrix}}} no column is zero, yet the kernel is not \{0\}: column 3 equals column 1 plus column 2, so \textit{C}(\ensuremath{-}1, \ensuremath{-}1, 1) = 0. Look for a combination of columns that cancels, not for a single zero column.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Kernel: crushed to zero, an input question. Image: reached, an output question.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which theorem ties the kernel and the image together, and why must it be true?
+\item A 3 \ensuremath{\times} 5 matrix has rank 2. What is its nullity?
+\item A map has kernel \{0\}. What does that say about two different inputs?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.2 Kernel, image and rank” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.3 Composition and inverses}
+
+\Needspace{8\baselineskip}
+Maps can be chained, and the matrix product of §6.3 is exactly that chain. Undoing a map needs its kernel to be zero, as §7.2 showed.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Feed the output of one machine into a second machine: that is \textbf{composition}. To undo a chain, run the steps backwards in the opposite order. “Turn a quarter turn left, then double” is undone by “halve, then turn a quarter turn right”. An \textbf{inverse} exists only when no two inputs share an output.\end{plainbox}
+
+\begin{equationcard}{Composition}
+\[ \begin{gathered} \text{(1) Matrix of a chain:}\quad [{S}\circ {T}]\, =\, [{S}][{T}] \end{gathered} \]
+{\small \emph{Read it as: the matrix of “T first, then S” is the matrix of S times the matrix of T.}\par  The symbol [\textit{T}] means the matrix of \textit{T}, and (\textit{S}\ensuremath{\circ}\textit{T})(\textit{x}) = \textit{S}(\textit{T}(\textit{x})). The map on the right acts first, because [\textit{T}] meets the input first; the grouping rule of §6.3 turns [\textit{S}]([\textit{T}]\textit{x}) into ([\textit{S}][\textit{T}])\textit{x}.}
+\end{equationcard}
+
+\begin{equationcard}{Inverse}
+\[ \begin{gathered} \text{(1) Undo:}\quad {T}^{-1}({T}({x}))\, =\, {x} \\ \text{(2) Its matrix:}\quad [{T}^{-1}]\, =\, [{T}]^{-1} \\ \text{(3) Chain:}\quad ({S}{T})^{-1}\, =\, {T}^{-1}{S}^{-1} \\ \text{(4) Square test:}\quad \text{inverse}\, \text{exists}\, \Leftrightarrow \, \text{ker}\, =\, \{0\}\, \Leftrightarrow \, \text{rank}\, =\, {n}\, \Leftrightarrow \, \text{det}\, {A}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: T inverse undoes T; its matrix is the inverse matrix; the inverse of a chain undoes the last step first; a square matrix has an inverse exactly when nothing is crushed.}\par  A linear map that has an inverse is an \textbf{isomorphism}. Line (4) is the invertibility test of §6.7 seen from the kernel’s side: a zero kernel means no collisions, so every output has exactly one input.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.747,-2.427) -- (5.157,-2.427);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.247,-2.607) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (3.477,-2.847) -- (3.477,-0.747);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.351,-0.747) {\textit{y}};
+\filldraw[draw=black!40,fill=Paperblue] (3.477,-2.427) rectangle (4.527,-1.377);
+\draw[-{Stealth[length=4pt]},black!80] (3.477,-2.427) -- (4.527,-2.427);
+\draw[-{Stealth[length=4pt]},black!80] (3.477,-2.427) -- (3.477,-1.377);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.617,-2.607) {\textit{e\textsubscript{1}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.567,-1.215) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the unit square and its edge arrows (1, 0) and (0, 1).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.747,-2.427) -- (5.157,-2.427);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.247,-2.607) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (3.477,-2.847) -- (3.477,-0.747);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.351,-0.747) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (3.477,-2.427) rectangle (4.527,-1.377);
+\filldraw[draw=black!40,fill=Paperblue] (2.427,-2.427) rectangle (3.477,-1.377);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.477,-2.427) -- (3.477,-1.377);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.477,-2.427) -- (2.427,-2.427);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.567,-1.215) {\textit{T(e\textsubscript{1})}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.427,-2.625) {\textit{T(e\textsubscript{2})}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ T, a quarter turn to the left, sends (1, 0) to (0, 1) and (0, 1) to (\ensuremath{-}1, 0).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.747,-2.427) -- (5.157,-2.427);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.247,-2.607) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (3.477,-2.847) -- (3.477,-0.747);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.351,-0.747) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (2.427,-2.427) rectangle (3.477,-1.377);
+\filldraw[draw=black!40,fill=Paperblue] (1.377,-2.427) rectangle (3.477,-1.377);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.477,-2.427) -- (3.477,-1.377);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.477,-2.427) -- (1.377,-2.427);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.567,-1.215) {\textit{S(T(e\textsubscript{1}))}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.377,-2.625) {\textit{S(T(e\textsubscript{2}))}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ S then stretches x by 2: (0, 1) stays and (\ensuremath{-}1, 0) goes to (\ensuremath{-}2, 0). The columns of the final picture are the columns of [S][T].\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Two machines in a row.} Press Next: the quarter turn T acts first, then the stretch S.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Let \textit{T} be the quarter turn to the left, [\textit{T}] = {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}}, and let \textit{S} stretch the x-direction by 2, [\textit{S}] = {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 1\end{bmatrix}}}. Find [\textit{S}\ensuremath{\circ}\textit{T}] and [\textit{T}\ensuremath{\circ}\textit{S}].
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The chain “\textit{T} first, then \textit{S}” is [\textit{S}][\textit{T}], by (1): the right-hand matrix acts first.
+\item Multiply, row by column: {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 & -2 \\ 1 & 0\end{bmatrix}}}.
+\item The chain “\textit{S} first, then \textit{T}” is [\textit{T}][\textit{S}]: {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 & -1 \\ 2 & 0\end{bmatrix}}}.
+\item Check on (1, 0): \textit{T} gives (0, 1), then \textit{S} keeps it: column 1 of the first answer. \textit{S} gives (2, 0), then \textit{T} gives (0, 2): column 1 of the second.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Let [\textit{S}] = {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}}} (a shear) and [\textit{T}] = {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 3\end{bmatrix}}}. Find [\textit{S}\ensuremath{\circ}\textit{T}] and [\textit{T}\ensuremath{\circ}\textit{S}].
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The first chain is [\textit{S}][\textit{T}]: {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 3\end{bmatrix}}}.
+\item Your turn: multiply to get [\textit{S}\ensuremath{\circ}\textit{T}].
+\nopagebreak[4]{\small\itshape Answers: see “7.3 Composition and inverses” under Answers at the end.}
+\item Your turn: multiply the other way to get [\textit{T}\ensuremath{\circ}\textit{S}], and compare.
+\nopagebreak[4]{\small\itshape Answers: see “7.3 Composition and inverses” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example}
+Find the inverse of \textit{A} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 5 & 3\end{bmatrix}}} and use it to solve \textit{A}\textit{x} = (1, 2).
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The determinant is 2 \ensuremath{\cdot} 3 \ensuremath{-} 1 \ensuremath{\cdot} 5 = 1. It is not 0, so by (4) an inverse exists.
+\item Swap the diagonal entries, change the signs of the others and divide by the determinant (§6.5): \textit{A}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}3 & -1 \\ -5 & 2\end{bmatrix}}}.
+\item Check: {\ensuremath{\begin{bmatrix}2 & 1 \\ 5 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 & -1 \\ -5 & 2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}.
+\item Multiply the inverse by the right-hand side: \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}{\ensuremath{\begin{bmatrix}1 \\ 2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 \\ -1\end{bmatrix}}}.
+\item Check: \textit{A}(1, \ensuremath{-}1) = (2 \ensuremath{-} 1, 5 \ensuremath{-} 3) = (1, 2).
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the inverse of \textit{B} = {\ensuremath{\begin{bmatrix}3 & 1 \\ 2 & 1\end{bmatrix}}} and solve \textit{B}\textit{x} = (3, 1).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The determinant is 3 \ensuremath{\cdot} 1 \ensuremath{-} 1 \ensuremath{\cdot} 2 = 1, so an inverse exists.
+\item Your turn: write \textit{B}\textsuperscript{\ensuremath{-}1} with the 2 \ensuremath{\times} 2 formula and check by multiplying.
+\nopagebreak[4]{\small\itshape Answers: see “7.3 Composition and inverses” under Answers at the end.}
+\item Your turn: compute \textit{x} and check.
+\nopagebreak[4]{\small\itshape Answers: see “7.3 Composition and inverses” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} [\textit{S}\ensuremath{\circ}\textit{T}] is [\textit{S}][\textit{T}], not [\textit{T}][\textit{S}]. The order of the names and the order of action are opposite: the right-hand map acts first.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The matrix {\ensuremath{\begin{bmatrix}2 & 3 \\ 4 & 6\end{bmatrix}}} has no zero entry, so it looks safe to invert. But its determinant is 2 \ensuremath{\cdot} 6 \ensuremath{-} 3 \ensuremath{\cdot} 4 = 0, and {\ensuremath{\begin{bmatrix}2 & 3 \\ 4 & 6\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ -2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 \\ 0\end{bmatrix}}}, so (3, \ensuremath{-}2) is a non-zero vector in the kernel. No zero column is needed for a kernel to exist.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Memory hook:} The map on the right acts first; an inverse undoes the last step first.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which map acts first in \textit{S}\ensuremath{\circ}\textit{T}, and which rule gives its matrix?
+\item Why can a map with a non-zero kernel have no inverse?
+\item Which rule gives the inverse of \textit{S}\ensuremath{\circ}\textit{T} when \textit{S} and \textit{T} both have inverses, and why does the order reverse?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.3 Composition and inverses” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.4 Orthogonal matrices}
+
+\Needspace{8\baselineskip}
+Some maps keep every length and every angle: rotations and reflections. Their matrices are the cheapest to invert, and §7.7 will use them as the axes of a symmetric matrix.
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A turn or a mirror flip moves a shape without stretching or bending it. Every length and every angle stays the same. A matrix that does this is \textbf{orthogonal}, and undoing it takes only a transpose. A quarter turn sends (3, 4) to (\ensuremath{-}4, 3), and both points are 5 from the origin.\end{plainbox}
+
+\begin{equationcard}{Orthogonal matrix}
+\[ \begin{gathered} \text{(1) Definition:}\quad {Q}^{\mathrm{T}}{Q}\, =\, {I} \\ \text{(2) Lengths kept:}\quad ‖{Q}{x}‖\, =\, ‖{x}‖ \\ \text{(3) Dot products kept:}\quad ({Q}{x})\, \cdot \, ({Q}{y})\, =\, {x}\, \cdot \, {y} \\ \text{(4) Inverse:}\quad {Q}^{-1}\, =\, {Q}^{\mathrm{T}} \end{gathered} \]
+{\small \emph{Read it as: Q transpose times Q is the identity; then Q keeps every length and every dot product, and its inverse is its transpose.}\par  The columns of an orthogonal matrix are arrows of length 1 at right angles to each other, so (1) is the statement that each column dotted with itself gives 1 and with another column gives 0. Rotations and reflections are orthogonal. The inverse in (4) costs one transpose instead of a row reduction. Dot products decide angles, so angles are kept as well.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): lengths and dot products are kept}
+Write the dot product as a matrix product: \textit{u} \ensuremath{\cdot} \textit{v} = \textit{u}\textsuperscript{T}\textit{v}. Then (\textit{Q}\textit{x}) \ensuremath{\cdot} (\textit{Q}\textit{y}) = (\textit{Q}\textit{x})\textsuperscript{T}(\textit{Q}\textit{y}) = \textit{x}\textsuperscript{T}\textit{Q}\textsuperscript{T}\textit{Q}\textit{y} = \textit{x}\textsuperscript{T}\textit{y} = \textit{x} \ensuremath{\cdot} \textit{y}. Put \textit{y} = \textit{x} to get ‖\textit{Q}\textit{x}‖\textsuperscript{2} = ‖\textit{x}‖\textsuperscript{2}. Conversely, a map that keeps every length keeps every dot product, because \textit{x} \ensuremath{\cdot} \textit{y} = {\small\ensuremath{\dfrac{1}{2}}}(‖\textit{x} + \textit{y}‖\textsuperscript{2} \ensuremath{-} ‖\textit{x}‖\textsuperscript{2} \ensuremath{-} ‖\textit{y}‖\textsuperscript{2}). Then \textit{x}\textsuperscript{T}(\textit{Q}\textsuperscript{T}\textit{Q} \ensuremath{-} \textit{I})\textit{y} = 0 for all \textit{x} and \textit{y}, which forces \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}. So orthogonal matrices are exactly the maps that keep lengths.
+\end{notebox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.936,-3.078) -- (5.094,-3.078);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.184,-3.258) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.456) -- (2.448,-0.684);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.322,-0.684) {\textit{y}};
+\filldraw[draw=black!40,fill=Paperblue] (2.448,-3.078) rectangle (3.708,-1.818);
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.078) -- (3.708,-3.078);
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.078) -- (2.448,-1.818);
+\draw[black!80] (2.662,-3.078) -- (2.662,-2.864) -- (2.448,-2.864);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.798,-3.258) {\textit{e\textsubscript{1}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.538,-1.656) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The unit square with its edge arrows (1, 0) and (0, 1): each has length 1 and they meet at a right angle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.936,-3.078) -- (5.094,-3.078);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.184,-3.258) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.456) -- (2.448,-0.684);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.322,-0.684) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (2.448,-3.078) rectangle (3.708,-1.818);
+\fill[Paperblue] (2.448,-3.078) -- (3.456,-2.322) -- (2.700,-1.314) -- (1.692,-2.070) -- (2.448,-3.078) -- cycle;
+\draw[black!80] (2.448,-3.078) -- (3.456,-2.322) -- (2.700,-1.314) -- (1.692,-2.070) -- (2.448,-3.078);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.448,-3.078) -- (3.456,-2.322);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.448,-3.078) -- (1.692,-2.070);
+\draw[black!80] (2.619,-2.949) -- (2.491,-2.778) -- (2.319,-2.907);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.582,-2.322) {\textit{Q e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.566,-2.070) {\textit{Q e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Q turns the plane by about 37°. The arrows land on (0.8, 0.6) and (\ensuremath{-}0.6, 0.8): still length 1, still a right angle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.936,-3.078) -- (5.094,-3.078);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.184,-3.258) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.456) -- (2.448,-0.684);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.322,-0.684) {\textit{y}};
+\filldraw[draw=black!55,dashed,fill=none] (2.448,-3.078) rectangle (3.708,-1.818);
+\draw[black!80] (2.448,-3.078) -- (3.456,-2.322) -- (2.700,-1.314) -- (1.692,-2.070) -- (2.448,-3.078);
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.078) -- (3.456,-2.322);
+\draw[-{Stealth[length=4pt]},black!80] (2.448,-3.078) -- (1.692,-2.070);
+\draw[black!55,dashed] (2.448,-3.078) -- (3.708,-1.818);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.448,-3.078) -- (2.700,-1.314);
+\fill[FAUblue] (3.708,-1.818) circle (0.063);
+\fill[FAUblue] (2.700,-1.314) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.790,-1.152) {\textit{Q x}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.798,-1.656) {\textit{x}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The corner (1, 1) goes to (0.2, 1.4). Its distance from the origin is the same before and after, about 1.41: nothing was stretched.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{An orthogonal map moves the square as a rigid frame.} Press Next: lengths and the right angle survive the turn.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Show that \textit{Q} = {\small\ensuremath{\dfrac{1}{5}}}{\ensuremath{\begin{bmatrix}3 & -4 \\ 4 & 3\end{bmatrix}}} is orthogonal, find its inverse and test the length rule on \textit{x} = (10, 5).
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Its columns are ({\small\ensuremath{\dfrac{3}{5}}}, {\small\ensuremath{\dfrac{4}{5}}}) and (\ensuremath{-}{\small\ensuremath{\dfrac{4}{5}}}, {\small\ensuremath{\dfrac{3}{5}}}). Each has length 1, since 9 + 16 = 25.
+\item Their dot product is {\small\ensuremath{\dfrac{3\, \cdot \, (-4)\, +\, 4\, \cdot \, 3}{25}}} = 0, so they meet at a right angle and \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}.
+\item By (4) the inverse is the transpose: \textit{Q}\textsuperscript{\ensuremath{-}1} = {\small\ensuremath{\dfrac{1}{5}}}{\ensuremath{\begin{bmatrix}3 & 4 \\ -4 & 3\end{bmatrix}}}.
+\item Apply \textit{Q} to \textit{x}: \textit{Q}\textit{x} = {\small\ensuremath{\dfrac{1}{5}}}(30 \ensuremath{-} 20, 40 + 15) = (2, 11).
+\item Check lengths with (2): ‖\textit{x}‖\textsuperscript{2} = 100 + 25 = 125 and ‖\textit{Q}\textit{x}‖\textsuperscript{2} = 4 + 121 = 125.
+\item Check the inverse: \textit{Q}\textsuperscript{T}(2, 11) = {\small\ensuremath{\dfrac{1}{5}}}(6 + 44, \ensuremath{-}8 + 33) = (10, 5), which is \textit{x} again.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Show that \textit{R} = {\small\ensuremath{\dfrac{1}{13}}}{\ensuremath{\begin{bmatrix}12 & -5 \\ 5 & 12\end{bmatrix}}} is orthogonal and write down its inverse.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The first column is ({\small\ensuremath{\dfrac{12}{13}}}, {\small\ensuremath{\dfrac{5}{13}}}), with length 1 because 144 + 25 = 169.
+\item Your turn: check the second column and the dot product of the two columns.
+\nopagebreak[4]{\small\itshape Answers: see “7.4 Orthogonal matrices” under Answers at the end.}
+\item Your turn: write \textit{R}\textsuperscript{\ensuremath{-}1}.
+\nopagebreak[4]{\small\itshape Answers: see “7.4 Orthogonal matrices” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The transpose is the inverse only for an orthogonal matrix. For {\ensuremath{\begin{bmatrix}2 & 1 \\ 5 & 3\end{bmatrix}}} of §7.3 the transpose is {\ensuremath{\begin{bmatrix}2 & 5 \\ 1 & 3\end{bmatrix}}}, which is not the inverse {\ensuremath{\begin{bmatrix}3 & -1 \\ -5 & 2\end{bmatrix}}}.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The matrix {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 2\end{bmatrix}}} has columns at right angles, yet it is not orthogonal: column 2 has length 2, so \textit{Q}\textsuperscript{T}\textit{Q} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 4\end{bmatrix}}}, not \textit{I}. It stretches the vector (0, 1) to twice its length. Right angles alone are not enough; the columns must also have length 1.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Orthogonal means the transpose is the inverse: \textit{Q}\textsuperscript{\ensuremath{-}1} = \textit{Q}\textsuperscript{T}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which test shows that a matrix is orthogonal, and what does it say about the columns?
+\item Is {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}}} orthogonal? Give the quick test.
+\item Why does an orthogonal matrix keep lengths?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.4 Orthogonal matrices” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.5 Eigenvalues and eigenvectors}
+
+\Needspace{8\baselineskip}
+Most arrows are turned by a map, but a few keep their line. Finding them shows the skeleton of the map and, in §7.6, makes repeated action easy.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Push a fan of arrows through a map: most swing onto a new line. A few keep their line and only grow, shrink or flip. Such an arrow is an \textbf{eigenvector}, and its stretch factor is its \textbf{eigenvalue}. If a map doubles every arrow pointing east, east is an eigen-direction with factor 2.\end{plainbox}
+
+\begin{equationcard}{Eigenpair}
+\[ \begin{gathered} \text{(1) Definition:}\quad {A}{v}\, =\, {λ}{v},\, \text{with}\, {v}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: A times v equals lambda times v, and v is not the zero arrow.}\par  The arrow \textit{v} is an \textbf{eigenvector} and the number \textit{λ} is its \textbf{eigenvalue}. The condition \textit{v} \ensuremath{\neq} 0 is part of the definition, because the zero arrow always satisfies the equation. The number \textit{λ} itself may be 0, negative or positive.}
+\end{equationcard}
+
+\begin{equationcard}{Finding eigenvalues}
+\[ \begin{gathered} \text{(1) Characteristic equation:}\quad \text{det}({A}\, -\, {λ}{I})\, =\, 0 \\ \text{(2) 2 \ensuremath{\times} 2 shortcut:}\quad {λ}^{2}\, -\, \text{tr}\, {A}\, \cdot \, {λ}\, +\, \text{det}\, {A}\, =\, 0 \\ \text{(3) Triangular matrix:}\quad \text{eigenvalues}\, =\, \text{the}\, \text{diagonal}\, \text{entries} \end{gathered} \]
+{\small \emph{Read it as: the eigenvalues are the numbers λ that make A \ensuremath{-} λI have determinant 0; for a 2 \ensuremath{\times} 2 matrix, solve the quadratic with the trace and the determinant; for a triangular matrix just read the diagonal.}\par  Why (1) works: \textit{A}\textit{v} = \textit{λ}\textit{v} says (\textit{A} \ensuremath{-} \textit{λ}\textit{I})\textit{v} = 0. A non-zero \textit{v} in the kernel means \textit{A} \ensuremath{-} \textit{λI} has no inverse, so its determinant is 0 (§6.7). The \textbf{trace} tr \textit{A} is the sum of the diagonal entries. Then, for each \textit{λ}, solve (\textit{A} \ensuremath{-} \textit{λ}\textit{I})\textit{v} = 0: the solutions are the \textbf{eigenspace} of \textit{λ}, the kernel of \textit{A} \ensuremath{-} \textit{λI}. For a 2 \ensuremath{\times} 2 matrix, (2) shows that the eigenvalues have sum tr \textit{A} and product det \textit{A}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.663,-3.778) -- (4.701,-3.778);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.791,-3.958) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-6.547) -- (1.355,-0.663);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.229,-0.663) {\textit{y}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.778);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.201);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-4.932);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.932,-3.976) {\textit{a}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.842,-3.039) {\textit{v}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.058,-4.932) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Three arrows from the origin: a = (1, 0), v = (1, 1) and w = (1, \ensuremath{-}2). The matrix is A = [[4, 1], [2, 3]].\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.663,-3.778) -- (4.701,-3.778);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.791,-3.958) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-6.547) -- (1.355,-0.663);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.229,-0.663) {\textit{y}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.778);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.201);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-4.932);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.932,-3.976) {\textit{a}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.842,-3.039) {\textit{v}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.058,-4.932) {\textit{w}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.355,-3.778) -- (3.663,-2.624);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.789,-2.624) {\textit{A a}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ A sends a to (4, 2). The new arrow points along a different line, so a is not an eigenvector.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.663,-3.778) -- (4.701,-3.778);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.791,-3.958) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-6.547) -- (1.355,-0.663);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.229,-0.663) {\textit{y}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.778);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.201);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-4.932);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.932,-3.976) {\textit{a}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.842,-3.039) {\textit{v}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.058,-4.932) {\textit{w}};
+\draw[black!55,dashed] (0.778,-4.355) -- (4.240,-0.894);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.355,-3.778) -- (4.240,-0.894);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.366,-0.894) {\textit{A v}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ A sends v to (5, 5): the same line, five times as long. So v is an eigenvector with eigenvalue 5.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.663,-3.778) -- (4.701,-3.778);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.791,-3.958) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-6.547) -- (1.355,-0.663);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.229,-0.663) {\textit{y}};
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.778);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-3.201);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (1.932,-4.932);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.932,-3.976) {\textit{a}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.842,-3.039) {\textit{v}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.058,-4.932) {\textit{w}};
+\draw[black!55,dashed] (0.778,-4.355) -- (4.240,-0.894);
+\draw[black!55,dashed] (0.778,-2.624) -- (2.797,-6.663);
+\draw[-{Stealth[length=4pt]},black!80] (1.355,-3.778) -- (4.240,-0.894);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.355,-3.778) -- (2.509,-6.086);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.635,-6.086) {\textit{A w}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.366,-0.894) {\textit{A v}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ A sends w to (2, \ensuremath{-}4): the same line, twice as long. So w is an eigenvector with eigenvalue 2.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Most arrows turn; eigenvectors keep their line.} Press Next to push three arrows through A.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Find the eigenvalues and eigenvectors of \textit{A} = {\ensuremath{\begin{bmatrix}4 & 1 \\ 2 & 3\end{bmatrix}}}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The trace is 4 + 3 = 7 and the determinant is 4 \ensuremath{\cdot} 3 \ensuremath{-} 1 \ensuremath{\cdot} 2 = 10.
+\item Put them into (2): \textit{λ}\textsuperscript{2} \ensuremath{-} 7\textit{λ} + 10 = 0. This factors as (\textit{λ} \ensuremath{-} 2)(\textit{λ} \ensuremath{-} 5) = 0, so \textit{λ} = 2 or \textit{λ} = 5.
+\item For \textit{λ} = 5, form \textit{A} \ensuremath{-} 5\textit{I} = {\ensuremath{\begin{bmatrix}-1 & 1 \\ 2 & -2\end{bmatrix}}}. Row 1 says \ensuremath{-}\textit{x} + \textit{y} = 0, so \textit{y} = \textit{x}: an eigenvector is (1, 1).
+\item For \textit{λ} = 2, form \textit{A} \ensuremath{-} 2\textit{I} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 2 & 1\end{bmatrix}}}. Row 1 says 2\textit{x} + \textit{y} = 0, so \textit{y} = \ensuremath{-}2\textit{x}: an eigenvector is (1, \ensuremath{-}2).
+\item Check: \textit{A}(1, 1) = (4 + 1, 2 + 3) = (5, 5) = 5(1, 1), and \textit{A}(1, \ensuremath{-}2) = (4 \ensuremath{-} 2, 2 \ensuremath{-} 6) = (2, \ensuremath{-}4) = 2(1, \ensuremath{-}2). Also 2 + 5 = 7 is the trace and 2 \ensuremath{\cdot} 5 = 10 is the determinant.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the eigenvalues and eigenvectors of \textit{B} = {\ensuremath{\begin{bmatrix}3 & 1 \\ 0 & 2\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The matrix is triangular, so by (3) the eigenvalues are 3 and 2.
+\item Your turn: find an eigenvector for \textit{λ} = 3.
+\nopagebreak[4]{\small\itshape Answers: see “7.5 Eigenvalues and eigenvectors” under Answers at the end.}
+\item Your turn: find an eigenvector for \textit{λ} = 2 and check it.
+\nopagebreak[4]{\small\itshape Answers: see “7.5 Eigenvalues and eigenvectors” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Sign check:} A negative eigenvalue turns the arrow round onto the opposite half of the same line. For \textit{λ} = \ensuremath{-}2 the arrow gets twice as long and points the other way.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} \textit{λ} = 0 is allowed; \textit{v} = 0 is not. An eigenvalue 0 means a non-zero arrow is crushed to 0, so the kernel is not \{0\} and the matrix has no inverse.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} The matrix \textit{R} = {\ensuremath{\begin{bmatrix}1 & -2 \\ 2 & 1\end{bmatrix}}} turns every arrow and stretches it. Its polynomial is det(\textit{R} \ensuremath{-} \textit{λ}\textit{I}) = (1 \ensuremath{-} \textit{λ})\textsuperscript{2} + 4, which is at least 4 and so never 0 for a real number \textit{λ}. Every arrow swings away from its line, so there is no real eigenvector. In this chapter eigenvalues are real numbers, so the answer is “none”.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Memory hook:} The eigenvector is the map’s own direction; the eigenvalue is how much it stretches along it.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which equation finds the eigenvalues, and why does it work?
+\item Find the eigenvalues of {\ensuremath{\begin{bmatrix}1 & 2 \\ 0 & 3\end{bmatrix}}}.
+\item What does the eigenvalue 0 tell you about the kernel?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.5 Eigenvalues and eigenvectors” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{7.6 Diagonalisation and powers}
+
+\Needspace{7\baselineskip}
+Eigenvectors are the map’s own axes. Use them as the grid and the map shrinks to a stretch along each axis, which makes repeated action easy.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{diagonal matrix} only stretches along the axes, with no turning or mixing. Most matrices are not diagonal, but they look diagonal when you use their eigenvector arrows as the axes. Stretching by 3 twice is stretching by 9, so powers of the matrix become easy.\end{plainbox}
+
+\begin{equationcard}{Diagonalisation}
+\[ \begin{gathered} \text{(1) Factorisation:}\quad {A}\, =\, {P}{D}{P}^{-1} \\ \text{(2) Column by column:}\quad {A}{P}\, =\, {P}{D} \end{gathered} \]
+{\small \emph{Read it as: A equals P times D times P inverse; the columns of P are eigenvectors of A and D is the diagonal matrix whose j-th entry is the eigenvalue that goes with the j-th column of P.}\par  Why (2): column \textit{j} of \textit{A}\textit{P} is \textit{A}\textit{p}\textsubscript{\textit{j}} = \textit{λ}\textsubscript{\textit{j}}\textit{p}\textsubscript{\textit{j}}, which is column \textit{j} of \textit{P}\textit{D}. When \textit{P} has an inverse, (2) becomes (1). A matrix with such a factorisation is \textbf{diagonalisable}: it has a full set of independent eigenvectors.}
+\end{equationcard}
+
+\begin{equationcard}{Powers}
+\[ \begin{gathered} \text{(1) Power of A:}\quad {A}^{{k}}\, =\, {P}{D}^{{k}}{P}^{-1} \\ \text{(2) Power of D:}\quad {D}^{{k}}\, \text{has}\, \text{the}\, \text{entries}\, {λ}_{1}^\mathrm{k},\, {λ}_{2}^\mathrm{k}\, \text{on}\, \text{its}\, \text{diagonal} \end{gathered} \]
+{\small \emph{Read it as: the k-th power of A is P times the k-th power of D times P inverse; raising a diagonal matrix to a power raises each diagonal entry.}\par  Why: in \textit{A}\textsuperscript{2} = \textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1}\textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1} the middle \textit{P}\textsuperscript{\ensuremath{-}1}\textit{P} is \textit{I}, so \textit{A}\textsuperscript{2} = \textit{P}\textit{D}\textsuperscript{2}\textit{P}\textsuperscript{\ensuremath{-}1}, and the same cancelling works for every power.}
+\end{equationcard}
+
+\begin{equationcard}{When it works}
+\[ \begin{gathered} \text{(1) Enough eigenvectors:}\quad {A}\, \text{diagonalisable}\, \Leftrightarrow \, {n}\, \text{independent}\, \text{eigenvectors} \\ \text{(2) Different eigenvalues:}\quad {n}\, \text{different}\, \text{eigenvalues}\, \Rightarrow \, \text{diagonalisable} \\ \text{(3) Repeated eigenvalue:}\quad \text{need}\, \text{dim}\, \text{of}\, \text{its}\, \text{eigenspace}\, =\, \text{how}\, \text{often}\, \text{it}\, \text{repeats} \end{gathered} \]
+{\small \emph{Read it as: an n \ensuremath{\times} n matrix can be diagonalised exactly when it has n independent eigenvectors; n different eigenvalues are always enough; a repeated eigenvalue must bring as many independent eigenvectors as its repeats.}\par  Eigenvectors for different eigenvalues are always independent, which is why different eigenvalues suffice. A repeated eigenvalue may or may not bring enough: count the dimension of its eigenspace (the kernel of \textit{A} \ensuremath{-} \textit{λI}, §7.5).}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.639,-3.534) -- (5.085,-3.534);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.175,-3.714) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-5.912) -- (1.156,-0.639);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-0.639) {\textit{y}};
+\fill[Paperblue] (1.156,-3.534) -- (1.673,-3.017) -- (2.190,-4.051) -- (1.673,-4.568) -- (1.156,-3.534) -- cycle;
+\draw[black!80] (1.156,-3.534) -- (1.673,-3.017) -- (2.190,-4.051) -- (1.673,-4.568) -- (1.156,-3.534);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (1.673,-3.017);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (1.673,-4.568);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The eigenvector arrows (1, 1) and (1, \ensuremath{-}2) are the sides of a slanted parallelogram. Use them as the axes.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.639,-3.534) -- (5.085,-3.534);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.175,-3.714) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-5.912) -- (1.156,-0.639);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-0.639) {\textit{y}};
+\draw[black!55,dashed] (1.156,-3.534) -- (1.673,-3.017) -- (2.190,-4.051) -- (1.673,-4.568) -- (1.156,-3.534);
+\fill[Paperblue] (1.156,-3.534) -- (3.741,-0.949) -- (4.775,-3.017) -- (2.190,-5.602) -- (1.156,-3.534) -- cycle;
+\draw[black!80] (1.156,-3.534) -- (3.741,-0.949) -- (4.775,-3.017) -- (2.190,-5.602) -- (1.156,-3.534);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (3.741,-0.949);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (2.190,-5.602);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ A sends the parallelogram to the one on (5, 5) and (2, \ensuremath{-}4).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.639,-3.534) -- (5.085,-3.534);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.175,-3.714) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-5.912) -- (1.156,-0.639);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.030,-0.639) {\textit{y}};
+\draw[black!55,dashed] (1.156,-3.534) -- (1.673,-3.017) -- (2.190,-4.051) -- (1.673,-4.568) -- (1.156,-3.534);
+\draw[black!80] (1.156,-3.534) -- (3.741,-0.949) -- (4.775,-3.017) -- (2.190,-5.602) -- (1.156,-3.534);
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-3.534) -- (1.673,-3.017);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (3.741,-0.949);
+\draw[-{Stealth[length=4pt]},black!80] (1.156,-3.534) -- (1.673,-4.568);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.156,-3.534) -- (2.190,-5.602);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.867,-0.949) {\textit{\ensuremath{\times}5}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.316,-5.602) {\textit{\ensuremath{\times}2}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Each side stays on its own line: one grew 5 times, the other 2 times. In these axes A only stretches.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Stretching along the eigenvector axes.} Press Next to see the map act on the parallelogram built from the eigenvectors.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Diagonalise \textit{A} = {\ensuremath{\begin{bmatrix}4 & 1 \\ 2 & 3\end{bmatrix}}} from §7.5, whose eigenpairs are 5 with (1, 1) and 2 with (1, \ensuremath{-}2), and compute \textit{A}\textsuperscript{3}.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Put the eigenvectors in the columns of \textit{P}, and each eigenvector’s own eigenvalue in the matching place on the diagonal of \textit{D}: \textit{P} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & -2\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}5 & 0 \\ 0 & 2\end{bmatrix}}}.
+\item The determinant of \textit{P} is 1 \ensuremath{\cdot} (\ensuremath{-}2) \ensuremath{-} 1 \ensuremath{\cdot} 1 = \ensuremath{-}3, so by the 2 \ensuremath{\times} 2 formula \textit{P}\textsuperscript{\ensuremath{-}1} = {\small\ensuremath{\dfrac{1}{3}}}{\ensuremath{\begin{bmatrix}2 & 1 \\ 1 & -1\end{bmatrix}}}.
+\item Check (1): \textit{P}\textit{D} = {\ensuremath{\begin{bmatrix}5 & 2 \\ 5 & -4\end{bmatrix}}}, and times \textit{P}\textsuperscript{\ensuremath{-}1} this is {\small\ensuremath{\dfrac{1}{3}}}{\ensuremath{\begin{bmatrix}12 & 3 \\ 6 & 9\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}4 & 1 \\ 2 & 3\end{bmatrix}}}, which is \textit{A}.
+\item Cube the diagonal entries (power rule (2)): \textit{D}\textsuperscript{3} = {\ensuremath{\begin{bmatrix}125 & 0 \\ 0 & 8\end{bmatrix}}}.
+\item Use the power rule (1): \textit{P}\textit{D}\textsuperscript{3} = {\ensuremath{\begin{bmatrix}125 & 8 \\ 125 & -16\end{bmatrix}}}, and \textit{A}\textsuperscript{3} = {\small\ensuremath{\dfrac{1}{3}}}{\ensuremath{\begin{bmatrix}258 & 117 \\ 234 & 141\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}86 & 39 \\ 78 & 47\end{bmatrix}}}.
+\item Check by multiplying: \textit{A}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}18 & 7 \\ 14 & 11\end{bmatrix}}}, and \textit{A}\textsuperscript{2}\textit{A} = {\ensuremath{\begin{bmatrix}86 & 39 \\ 78 & 47\end{bmatrix}}}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Diagonalise \textit{B} = {\ensuremath{\begin{bmatrix}3 & 1 \\ 0 & 2\end{bmatrix}}} from §7.5 and compute \textit{B}\textsuperscript{2}.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The eigenpairs are 3 with (1, 0) and 2 with (1, \ensuremath{-}1), so \textit{P} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & -1\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & 2\end{bmatrix}}}.
+\item Your turn: find \textit{P}\textsuperscript{\ensuremath{-}1}.
+\nopagebreak[4]{\small\itshape Answers: see “7.6 Diagonalisation and powers” under Answers at the end.}
+\item Your turn: compute \textit{B}\textsuperscript{2} as \textit{P}\textit{D}\textsuperscript{2}\textit{P}\textsuperscript{\ensuremath{-}1} and check it by multiplying \textit{B} by itself.
+\nopagebreak[4]{\small\itshape Answers: see “7.6 Diagonalisation and powers” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The order of the columns of \textit{P} and the order of the entries of \textit{D} must match. Swap two columns of \textit{P} and the same two eigenvalues must swap in \textit{D}.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{N} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 0 & 2\end{bmatrix}}} has the eigenvalue 2 twice, just as 2\textit{I} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 2\end{bmatrix}}} does. But \textit{N} \ensuremath{-} 2\textit{I} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 0 & 0\end{bmatrix}}} has the kernel \{(\textit{t}, 0)\}, only one line of eigenvectors, so \textit{N} has no second independent eigenvector and cannot be diagonalised. For 2\textit{I} every arrow is an eigenvector, so it is diagonal already.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Memory hook:} \textit{n} independent eigenvectors are the columns of \textit{P}; no more, no fewer.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which condition decides whether a matrix can be diagonalised, and why does it matter?
+\item If \textit{D} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & -1\end{bmatrix}}}, what is \textit{D}\textsuperscript{4}?
+\item A 3 \ensuremath{\times} 3 matrix has the eigenvalues 1, 1 and 2. Must it be diagonalisable?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.6 Diagonalisation and powers” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+\Needspace{8\baselineskip}
+Diagonalising needs the inverse \textit{P}\textsuperscript{\ensuremath{-}1}, which is work. For one important family of matrices the eigenvectors come at right angles, and the inverse becomes a transpose.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{symmetric matrix} is a table that looks the same when mirrored along its main diagonal. The table 5, 2 over 2, 2 is symmetric: the 2 above the diagonal matches the 2 below. Its eigenvectors meet at right angles, and the map turns a circle into an ellipse with its axes along them.\end{plainbox}
+
+\begin{equationcard}{Symmetric matrix}
+\[ \begin{gathered} \text{(1) Definition:}\quad {A}^{\mathrm{T}}\, =\, {A},\, \text{that}\, \text{is},\, {a}_{{i}{j}}\, =\, {a}_{{j}{i}} \end{gathered} \]
+{\small \emph{Read it as: A transpose equals A; the entry in row i, column j equals the entry in row j, column i.}\par  Only a square matrix can be symmetric. For any matrix \textit{B}, the products \textit{B}\textsuperscript{T}\textit{B} and \textit{B}\textit{B}\textsuperscript{T} are symmetric.}
+\end{equationcard}
+
+\begin{equationcard}{Spectral theorem}
+\[ \begin{gathered} \text{(1) Real eigenvalues:}\quad {A}^{\mathrm{T}}\, =\, {A}\, \Rightarrow \, \text{every}\, \text{eigenvalue}\, \text{is}\, \mathrm{a}\, \text{real}\, \text{number} \\ \text{(2) Perpendicular:}\quad {A}{u}\, =\, {λ}{u},\, {A}{v}\, =\, {μ}{v},\, {λ}\, ≠\, {μ}\, \Rightarrow \, {u}\, \cdot \, {v}\, =\, 0 \\ \text{(3) Factorisation:}\quad {A}\, =\, {Q}{D}{Q}^{\mathrm{T}},\, \text{with}\, {Q}\, \text{orthogonal} \end{gathered} \]
+{\small \emph{Read it as: a symmetric matrix has real eigenvalues; eigenvectors for different eigenvalues are perpendicular; and A equals Q D Q transpose, where the columns of Q are orthonormal eigenvectors.}\par  \textbf{Orthonormal} means perpendicular and each of length 1. This is the diagonalisation of §7.6 with \textit{P} = \textit{Q}, and because \textit{Q}\textsuperscript{\ensuremath{-}1} = \textit{Q}\textsuperscript{T} (§7.4) no inverse has to be computed.}
+\end{equationcard}
+
+\begin{equationcard}{Definite matrices}
+\[ \begin{gathered} \text{(1) Quadratic form:}\quad {q}({x})\, =\, {x}^{\mathrm{T}}{A}{x} \\ \text{(2) Positive definite:}\quad {q}({x})\, >\, 0\, \text{for}\, \text{every}\, {x}\, ≠\, 0\, \Leftrightarrow \, \text{all}\, \text{eigenvalues}\, >\, 0\, (\text{for}\, \text{symmetric}\, {A}) \\ \text{(3) Semidefinite:}\quad {q}({x})\, \geq \, 0\, \text{for}\, \text{every}\, {x}\, \Leftrightarrow \, \text{all}\, \text{eigenvalues}\, \geq \, 0 \end{gathered} \]
+{\small \emph{Read it as: q of x is x transpose A x, a single number; a symmetric matrix A is called positive definite when q is positive for every non-zero x, and this happens exactly when every eigenvalue is positive.}\par  In an orthonormal eigenbasis \textit{q} is a sum of terms \textit{λ}\textsubscript{\textit{i}} times squares, so the eigenvalues decide its sign. Eigenvalues of both signs make the matrix \textbf{indefinite}.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): eigenvectors are perpendicular}
+Take \textit{A}\textit{u} = \textit{λ}\textit{u} and \textit{A}\textit{v} = \textit{μ}\textit{v} with \textit{A}\textsuperscript{T} = \textit{A} and \textit{λ} \ensuremath{\neq} \textit{μ}. Then \textit{λ}(\textit{u} \ensuremath{\cdot} \textit{v}) = (\textit{A}\textit{u}) \ensuremath{\cdot} \textit{v}. Write this dot product as a matrix product and use \textit{A}\textsuperscript{T} = \textit{A}: (\textit{A}\textit{u})\textsuperscript{T}\textit{v} = \textit{u}\textsuperscript{T}\textit{A}\textsuperscript{T}\textit{v} = \textit{u}\textsuperscript{T}\textit{A}\textit{v}, and that is \textit{u} \ensuremath{\cdot} (\textit{A}\textit{v}) = \textit{μ}(\textit{u} \ensuremath{\cdot} \textit{v}). So (\textit{λ} \ensuremath{-} \textit{μ})(\textit{u} \ensuremath{\cdot} \textit{v}) = 0, and because \textit{λ} \ensuremath{-} \textit{μ} \ensuremath{\neq} 0, the dot product \textit{u} \ensuremath{\cdot} \textit{v} is 0.
+\end{notebox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.570,-2.772) -- (4.974,-2.772);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.064,-2.952) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.772,-4.974) -- (2.772,-0.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.646,-0.570) {\textit{y}};
+\draw[black!55,dashed] (0.707,-3.804) -- (4.837,-1.740);
+\draw[black!55,dashed] (1.740,-0.707) -- (3.804,-4.837);
+\draw[black!80] (2.772,-2.772) circle (0.344);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.837,-1.542) {\textit{(2, 1)}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.614,-0.707) {\textit{(\ensuremath{-}1, 2)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The unit circle, and the two eigen-directions of A = [[5, 2], [2, 2]]: (2, 1) and (\ensuremath{-}1, 2). They meet at a right angle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.570,-2.772) -- (4.974,-2.772);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.064,-2.952) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.772,-4.974) -- (2.772,-0.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.646,-0.570) {\textit{y}};
+\draw[black!55,dashed] (0.707,-3.804) -- (4.837,-1.740);
+\draw[black!55,dashed] (1.740,-0.707) -- (3.804,-4.837);
+\draw[black!55,dashed] (2.772,-2.772) circle (0.344);
+\draw[black!80] (4.493,-2.084) -- (4.586,-1.975) -- (4.624,-1.890) -- (4.606,-1.832) -- (4.533,-1.802) -- (4.405,-1.802) -- (4.228,-1.832) -- (4.007,-1.890) -- (3.749,-1.975) -- (3.460,-2.084) -- (3.151,-2.214) -- (2.830,-2.361) -- (2.508,-2.520) -- (2.193,-2.687) -- (1.896,-2.857) -- (1.626,-3.024) -- (1.391,-3.183) -- (1.197,-3.330) -- (1.051,-3.460) -- (0.958,-3.569) -- (0.920,-3.654) -- (0.938,-3.712) -- (1.011,-3.742) -- (1.139,-3.742) -- (1.316,-3.712) -- (1.537,-3.654) -- (1.795,-3.569) -- (2.084,-3.460) -- (2.393,-3.330) -- (2.714,-3.183) -- (3.036,-3.024) -- (3.351,-2.857) -- (3.648,-2.687) -- (3.918,-2.520) -- (4.153,-2.361) -- (4.347,-2.214) -- (4.493,-2.084);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.837,-1.542) {\textit{(2, 1)}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.614,-0.707) {\textit{(\ensuremath{-}1, 2)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ A turns the circle into an ellipse. Its long axis lies along (2, 1).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.570,-2.772) -- (4.974,-2.772);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.064,-2.952) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (2.772,-4.974) -- (2.772,-0.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.646,-0.570) {\textit{y}};
+\draw[black!55,dashed] (0.707,-3.804) -- (4.837,-1.740);
+\draw[black!55,dashed] (1.740,-0.707) -- (3.804,-4.837);
+\draw[black!80] (4.493,-2.084) -- (4.586,-1.975) -- (4.624,-1.890) -- (4.606,-1.832) -- (4.533,-1.802) -- (4.405,-1.802) -- (4.228,-1.832) -- (4.007,-1.890) -- (3.749,-1.975) -- (3.460,-2.084) -- (3.151,-2.214) -- (2.830,-2.361) -- (2.508,-2.520) -- (2.193,-2.687) -- (1.896,-2.857) -- (1.626,-3.024) -- (1.391,-3.183) -- (1.197,-3.330) -- (1.051,-3.460) -- (0.958,-3.569) -- (0.920,-3.654) -- (0.938,-3.712) -- (1.011,-3.742) -- (1.139,-3.742) -- (1.316,-3.712) -- (1.537,-3.654) -- (1.795,-3.569) -- (2.084,-3.460) -- (2.393,-3.330) -- (2.714,-3.183) -- (3.036,-3.024) -- (3.351,-2.857) -- (3.648,-2.687) -- (3.918,-2.520) -- (4.153,-2.361) -- (4.347,-2.214) -- (4.493,-2.084);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.772,-2.772) -- (4.619,-1.849);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.772,-2.772) -- (2.618,-2.464);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.709,-2.029) {\textit{\ensuremath{\times}6}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.528,-2.644) {\textit{\ensuremath{\times}1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Along (2, 1) a unit arrow is stretched by 6; along (\ensuremath{-}1, 2) it is stretched by 1. The eigen-directions are the axes of the ellipse.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A symmetric matrix turns a circle into an ellipse.} Press Next to see the ellipse and its axes.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Diagonalise \textit{A} = {\ensuremath{\begin{bmatrix}5 & 2 \\ 2 & 2\end{bmatrix}}} with an orthogonal matrix, and say whether it is positive definite.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The trace is 7 and the determinant is 6, so \textit{λ}\textsuperscript{2} \ensuremath{-} 7\textit{λ} + 6 = 0 and \textit{λ} = 6 or \textit{λ} = 1.
+\item For \textit{λ} = 6: \textit{A} \ensuremath{-} 6\textit{I} = {\ensuremath{\begin{bmatrix}-1 & 2 \\ 2 & -4\end{bmatrix}}}, so \textit{x} = 2\textit{y} and an eigenvector is (2, 1).
+\item For \textit{λ} = 1: \textit{A} \ensuremath{-} \textit{I} = {\ensuremath{\begin{bmatrix}4 & 2 \\ 2 & 1\end{bmatrix}}}, so \textit{y} = \ensuremath{-}2\textit{x} and an eigenvector is (\ensuremath{-}1, 2).
+\item Check perpendicularity, as the theorem promises: (2, 1) \ensuremath{\cdot} (\ensuremath{-}1, 2) = \ensuremath{-}2 + 2 = 0.
+\item Each has length \ensuremath{\sqrt{5}}; divide by it: \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{5}}}}{\ensuremath{\begin{bmatrix}2 & -1 \\ 1 & 2\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}6 & 0 \\ 0 & 1\end{bmatrix}}}.
+\item Check the factorisation: \textit{Q}\textit{D} = {\small\ensuremath{\dfrac{1}{\sqrt{5}}}}{\ensuremath{\begin{bmatrix}12 & -1 \\ 6 & 2\end{bmatrix}}}, and times \textit{Q}\textsuperscript{T} this is {\small\ensuremath{\dfrac{1}{5}}}{\ensuremath{\begin{bmatrix}25 & 10 \\ 10 & 10\end{bmatrix}}} = \textit{A}.
+\item Both eigenvalues are positive, so \textit{A} is positive definite.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Diagonalise \textit{B} = {\ensuremath{\begin{bmatrix}2 & 3 \\ 3 & 10\end{bmatrix}}} with an orthogonal matrix.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The trace is 12 and the determinant is 11, so \textit{λ}\textsuperscript{2} \ensuremath{-} 12\textit{λ} + 11 = 0 and \textit{λ} = 11 or \textit{λ} = 1.
+\item Your turn: find an eigenvector for each eigenvalue.
+\nopagebreak[4]{\small\itshape Answers: see “7.7 Symmetric matrices and orthogonal diagonalisation” under Answers at the end.}
+\item Your turn: check that they are perpendicular, normalise them and write \textit{Q} and \textit{D}.
+\nopagebreak[4]{\small\itshape Answers: see “7.7 Symmetric matrices and orthogonal diagonalisation” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Worked example}
+For \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 2 & 1\end{bmatrix}}}, write \textit{q}(\textit{x}, \textit{y}) and decide whether \textit{A} is positive definite.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Multiply out: \textit{q}(\textit{x}, \textit{y}) = \textit{x}\textsuperscript{2} + 4\textit{x}\textit{y} + \textit{y}\textsuperscript{2}.
+\item The trace is 2 and the determinant is \ensuremath{-}3, so \textit{λ}\textsuperscript{2} \ensuremath{-} 2\textit{λ} \ensuremath{-} 3 = (\textit{λ} \ensuremath{-} 3)(\textit{λ} + 1) = 0 and the eigenvalues are 3 and \ensuremath{-}1.
+\item One eigenvalue is negative and one positive, so \textit{A} is indefinite.
+\item Check with a number: \textit{q}(1, \ensuremath{-}1) = 1 \ensuremath{-} 4 + 1 = \ensuremath{-}2 \ensuremath{<} 0, while \textit{q}(1, 1) = 6 \ensuremath{>} 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Is \textit{C} = {\ensuremath{\begin{bmatrix}4 & 2 \\ 2 & 1\end{bmatrix}}} positive definite?
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Multiply out: \textit{q}(\textit{x}, \textit{y}) = 4\textit{x}\textsuperscript{2} + 4\textit{x}\textit{y} + \textit{y}\textsuperscript{2}.
+\item Your turn: find the eigenvalues and decide.
+\nopagebreak[4]{\small\itshape Answers: see “7.7 Symmetric matrices and orthogonal diagonalisation” under Answers at the end.}
+\item Your turn: find a non-zero (\textit{x}, \textit{y}) with \textit{q} = 0.
+\nopagebreak[4]{\small\itshape Answers: see “7.7 Symmetric matrices and orthogonal diagonalisation” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \textit{Q}\textsuperscript{T} = \textit{Q}\textsuperscript{\ensuremath{-}1} only when the eigenvectors have length 1. Divide (2, 1) and (\ensuremath{-}1, 2) by \ensuremath{\sqrt{5}} before they go into \textit{Q}.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} The matrix {\ensuremath{\begin{bmatrix}2 & 1 \\ 0 & 3\end{bmatrix}}} is not symmetric. Its eigenvectors (1, 0) and (1, 1) have (1, 0) \ensuremath{\cdot} (1, 1) = 1 \ensuremath{\neq} 0. Perpendicular eigenvectors need symmetry.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Symmetric means real eigenvalues, perpendicular eigen-directions and \textit{A} = \textit{Q}\textit{D}\textit{Q}\textsuperscript{T}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which property of a matrix lets you use \textit{Q}\textsuperscript{T} in place of \textit{Q}\textsuperscript{\ensuremath{-}1}, and why?
+\item Is {\ensuremath{\begin{bmatrix}4 & 1 \\ 5 & 4\end{bmatrix}}} symmetric?
+\item A symmetric matrix has the eigenvalues 5 and \ensuremath{-}1. Is it positive definite?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.7 Symmetric matrices and orthogonal diagonalisation” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{7.8 Orthogonal projection and least squares}
+
+\Needspace{8\baselineskip}
+§7.2 showed that \textit{A}\textit{x} = \textit{b} has no solution when \textit{b} lies outside the image. With measured data that is the usual case. Least squares then aims for the nearest point the map can reach.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} When the equations cannot all be met, aim for the closest miss. Shine a light straight down from the target onto what you can reach: the shadow is the nearest reachable point. The gap between the target and its shadow is at a right angle to everything reachable. The point (3, 4) has the nearest point (3, 0) on the x-axis, with gap (0, 4).\end{plainbox}
+
+\begin{equationcard}{Projection onto a line}
+\[ \begin{gathered} \text{(1) Shadow:}\quad \text{proj}_{{u}}\, {b}\, =\, \dfrac{{b}\, \cdot \, {u}}{{u}\, \cdot \, {u}}\, {u} \\ \text{(2) Right angle:}\quad ({b}\, -\, \text{proj}_{{u}}\, {b})\, \cdot \, {u}\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: the projection of b onto u is b dot u over u dot u, times u; what is left of b is at a right angle to u.}\par  This is the projection of §5.2. The nearest point of the line to \textit{b} is this shadow, and the leftover \textit{r} = \textit{b} \ensuremath{-} \textit{p} is the \textbf{residual}, the gap that stays.}
+\end{equationcard}
+
+\begin{equationcard}{Least squares}
+\[ \begin{gathered} \text{(1) Normal equations:}\quad {A}^{\mathrm{T}}{A}{x}_{\text{ls}}\, =\, {A}^{\mathrm{T}}{b} \\ \text{(2) Fit and residual:}\quad {p}\, =\, {A}{x}_{\text{ls}},\, {r}\, =\, {b}\, -\, {p} \\ \text{(3) Right angle:}\quad {A}^{\mathrm{T}}{r}\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: x sub ls is the solution of A transpose A x equals A transpose b; p is the nearest reachable point and r the gap; r is at right angles to each column of A.}\par  The nearest point \textit{p} is the projection of \textit{b} onto the image of \textit{A}, so the gap \textit{r} meets every column of \textit{A} at a right angle, which is (3). Put \textit{r} = \textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls} into (3): \textit{A}\textsuperscript{T}(\textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls}) = 0, which rearranges to (1). If the columns of \textit{A} are independent, \textit{A}\textsuperscript{T}\textit{A} has an inverse and \textit{x}\textsubscript{ls} is unique.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.662,-4.422) -- (4.882,-4.422);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.972,-4.602) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.122,-4.882) -- (1.122,-0.662);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.996,-0.662) {\textit{y}};
+\draw[black!80] (0.202,-4.882) -- (4.959,-2.503);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.122,-4.422) -- (2.657,-3.654);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.747,-3.834) {\textit{u}};
+\fill[FAUblue] (3.424,-1.353) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.514,-1.191) {\textit{b}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The line through u = (2, 1), and a point b = (3, 4) that is not on it. Which point of the line is nearest to b?\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.662,-4.422) -- (4.882,-4.422);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.972,-4.602) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.122,-4.882) -- (1.122,-0.662);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.996,-0.662) {\textit{y}};
+\draw[black!80] (0.202,-4.882) -- (4.959,-2.503);
+\fill[FAUblue] (3.424,-1.353) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.514,-1.191) {\textit{b}};
+\draw[black!55,dashed] (3.424,-1.353) -- (2.657,-3.654);
+\fill[FAUblue] (2.657,-3.654) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.747,-3.834) {\textit{(2, 1)}};
+\draw[FAUblue,line width=1.6pt] (3.424,-1.353) -- (4.191,-2.887);
+\fill[FAUblue] (4.191,-2.887) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.281,-3.067) {\textit{p}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The point (2, 1) is at distance about 3.2 from b. The foot p = (4, 2) is nearer, at distance about 2.2.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.662,-4.422) -- (4.882,-4.422);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.972,-4.602) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.122,-4.882) -- (1.122,-0.662);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.996,-0.662) {\textit{y}};
+\draw[black!80] (0.202,-4.882) -- (4.959,-2.503);
+\fill[FAUblue] (3.424,-1.353) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.514,-1.191) {\textit{b}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (4.191,-2.887) -- (3.424,-1.353);
+\fill[FAUblue] (4.191,-2.887) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.281,-3.067) {\textit{p}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.605,-1.966) {\textit{r}};
+\draw[black!80] (3.984,-2.987) -- (3.884,-2.787) -- (4.092,-2.680);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The nearest point p = (4, 2) is where the drop from b meets the line at a right angle: r = b \ensuremath{-} p = (\ensuremath{-}1, 2) and r \ensuremath{\cdot} u = \ensuremath{-}2 + 2 = 0.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The nearest point is the foot of the perpendicular.} Press Next to compare candidate points and find the one with a right angle.\par}
+\end{center}
+
+\Needspace{9\baselineskip}
+The same idea fits a line to data. A line \textit{y} = \textit{c} + \textit{m}\textit{t} through the points (\textit{t}\textsubscript{1}, \textit{y}\textsubscript{1}), (\textit{t}\textsubscript{2}, \textit{y}\textsubscript{2}), … gives one equation per point. Their matrix has a column of 1s and a column of the \textit{t} values, and the unknowns are \textit{c} and \textit{m}.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.766,-5.880) -- (3.990,-5.880);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.080,-6.060) {\textit{t}};
+\draw[-{Stealth[length=4pt]},black!80] (1.099,-6.102) -- (1.099,-0.766);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-0.766) {\textit{y}};
+\draw[black!80] (2.211,-5.808) -- (2.211,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.211,-6.078) {1};
+\draw[black!80] (3.323,-5.808) -- (3.323,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.323,-6.078) {2};
+\draw[black!80] (1.027,-4.768) -- (1.171,-4.768);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-4.768) {1};
+\draw[black!80] (1.027,-3.656) -- (1.171,-3.656);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-3.656) {2};
+\draw[black!80] (1.027,-2.544) -- (1.171,-2.544);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-2.544) {3};
+\draw[black!80] (1.027,-1.433) -- (1.171,-1.433);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-1.433) {4};
+\fill[FAUblue] (1.099,-4.768) circle (0.063);
+\fill[FAUblue] (2.211,-3.656) circle (0.063);
+\fill[FAUblue] (3.323,-1.433) circle (0.063);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Three data points: (0, 1), (1, 2) and (2, 4). No straight line passes through all three.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.766,-5.880) -- (3.990,-5.880);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.080,-6.060) {\textit{t}};
+\draw[-{Stealth[length=4pt]},black!80] (1.099,-6.102) -- (1.099,-0.766);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-0.766) {\textit{y}};
+\draw[black!80] (2.211,-5.808) -- (2.211,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.211,-6.078) {1};
+\draw[black!80] (3.323,-5.808) -- (3.323,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.323,-6.078) {2};
+\draw[black!80] (1.027,-4.768) -- (1.171,-4.768);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-4.768) {1};
+\draw[black!80] (1.027,-3.656) -- (1.171,-3.656);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-3.656) {2};
+\draw[black!80] (1.027,-2.544) -- (1.171,-2.544);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-2.544) {3};
+\draw[black!80] (1.027,-1.433) -- (1.171,-1.433);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-1.433) {4};
+\fill[FAUblue] (1.099,-4.768) circle (0.063);
+\fill[FAUblue] (2.211,-3.656) circle (0.063);
+\fill[FAUblue] (3.323,-1.433) circle (0.063);
+\draw[FAUblue,line width=1.6pt] (0.766,-5.454) -- (3.767,-0.951);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.677,-0.789) {\textit{best line}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The least-squares line y = 5/6 + 3t/2 comes from the normal equations below.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.766,-5.880) -- (3.990,-5.880);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.080,-6.060) {\textit{t}};
+\draw[-{Stealth[length=4pt]},black!80] (1.099,-6.102) -- (1.099,-0.766);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-0.766) {\textit{y}};
+\draw[black!80] (2.211,-5.808) -- (2.211,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.211,-6.078) {1};
+\draw[black!80] (3.323,-5.808) -- (3.323,-5.952);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.323,-6.078) {2};
+\draw[black!80] (1.027,-4.768) -- (1.171,-4.768);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-4.768) {1};
+\draw[black!80] (1.027,-3.656) -- (1.171,-3.656);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-3.656) {2};
+\draw[black!80] (1.027,-2.544) -- (1.171,-2.544);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-2.544) {3};
+\draw[black!80] (1.027,-1.433) -- (1.171,-1.433);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.973,-1.433) {4};
+\fill[FAUblue] (1.099,-4.768) circle (0.063);
+\fill[FAUblue] (2.211,-3.656) circle (0.063);
+\fill[FAUblue] (3.323,-1.433) circle (0.063);
+\draw[FAUblue,line width=1.6pt] (0.766,-5.454) -- (3.767,-0.951);
+\draw[black!80] (1.099,-4.768) -- (1.099,-4.954);
+\draw[black!80] (2.211,-3.656) -- (2.211,-3.286);
+\draw[black!80] (3.323,-1.433) -- (3.323,-1.618);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The gaps between data and line are 1/6, \ensuremath{-}1/3 and 1/6, drawn vertically. Their squares add to 1/6; no other line does better.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The best line balances the gaps.} Press Next to see the data, the line and the three vertical gaps.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Fit a line \textit{y} = \textit{c} + \textit{m}\textit{t} to the points (0, 1), (1, 2) and (2, 4).
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Each point gives an equation: \textit{c} = 1, \textit{c} + \textit{m} = 2 and \textit{c} + 2\textit{m} = 4. In matrix form \textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 1 & 1 \\ 1 & 2\end{bmatrix}}}, \textit{x} = (\textit{c}, \textit{m}) and \textit{b} = (1, 2, 4).
+\item The first two equations give \textit{m} = 1 and \textit{c} = 1, but then the third reads 1 + 2 = 4, which is false. So \textit{b} is not in the image and there is no exact solution.
+\item Form \textit{A}\textsuperscript{T}\textit{A} = {\ensuremath{\begin{bmatrix}3 & 3 \\ 3 & 5\end{bmatrix}}} and \textit{A}\textsuperscript{T}\textit{b} = (7, 10), since 1 + 2 + 4 = 7 and 0 + 2 + 8 = 10.
+\item Solve the normal equations (1): 3\textit{c} + 3\textit{m} = 7 and 3\textit{c} + 5\textit{m} = 10. Subtracting gives 2\textit{m} = 3, so \textit{m} = {\small\ensuremath{\dfrac{3}{2}}} and \textit{c} = {\small\ensuremath{\dfrac{7}{3}}} \ensuremath{-} {\small\ensuremath{\dfrac{3}{2}}} = {\small\ensuremath{\dfrac{5}{6}}}.
+\item The fitted values are \textit{p} = \textit{A}\textit{x}\textsubscript{ls} = ({\small\ensuremath{\dfrac{5}{6}}}, {\small\ensuremath{\dfrac{7}{3}}}, {\small\ensuremath{\dfrac{23}{6}}}), and the residual is \textit{r} = \textit{b} \ensuremath{-} \textit{p} = ({\small\ensuremath{\dfrac{1}{6}}}, \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}}, {\small\ensuremath{\dfrac{1}{6}}}).
+\item Check (3): \textit{A}\textsuperscript{T}\textit{r} = ({\small\ensuremath{\dfrac{1}{6}}} \ensuremath{-} {\small\ensuremath{\dfrac{1}{3}}} + {\small\ensuremath{\dfrac{1}{6}}}, \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}} + {\small\ensuremath{\dfrac{1}{3}}}) = (0, 0), so \textit{r} is perpendicular to both columns.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Fit a line to the points (0, 3), (1, 1) and (2, 2).
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The matrix is the same, \textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 1 & 1 \\ 1 & 2\end{bmatrix}}}, and now \textit{b} = (3, 1, 2), so \textit{A}\textsuperscript{T}\textit{A} = {\ensuremath{\begin{bmatrix}3 & 3 \\ 3 & 5\end{bmatrix}}} as before.
+\item Your turn: compute \textit{A}\textsuperscript{T}\textit{b} and solve the normal equations.
+\nopagebreak[4]{\small\itshape Answers: see “7.8 Orthogonal projection and least squares” under Answers at the end.}
+\item Your turn: find the residual and check that \textit{A}\textsuperscript{T}\textit{r} = 0.
+\nopagebreak[4]{\small\itshape Answers: see “7.8 Orthogonal projection and least squares” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} In the picture the gaps are vertical, not perpendicular to the line. The right angle is in the space of data vectors: the residual \textit{r} is perpendicular to the columns of \textit{A}, not to the drawn line.\end{notebox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Near miss:} Take \textit{A} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 1\end{bmatrix}}} and \textit{b} = (1, 3). The two columns point the same way, so \textit{A}\textsuperscript{T}\textit{A} = {\ensuremath{\begin{bmatrix}2 & 2 \\ 2 & 2\end{bmatrix}}} has no inverse. The nearest point is still \textit{p} = (2, 2), but every pair with \textit{c} + \textit{m} = 2 produces it, so \textit{x}\textsubscript{ls} is not unique. Independent columns are what make \textit{x}\textsubscript{ls} unique.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Least squares: choose the point you can reach so that the leftover is perpendicular.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule gives the normal equations, and why is the residual perpendicular to the columns?
+\item Project (3, 4) onto the line through (1, 0).
+\item How large is the residual of a least-squares fit when \textit{b} already lies in the image of \textit{A}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “7.8 Orthogonal projection and least squares” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{32\baselineskip}
+\section{Formula map}
+
+\Needspace{30\baselineskip}
+Close the page and rebuild this table from memory before you check it.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Linearity & \textit{T}(\textit{u} + \textit{v}) = \textit{T}(\textit{u}) + \textit{T}(\textit{v}); \textit{T}(\textit{c}\textit{u}) = \textit{c}\textit{T}(\textit{u}) & testing whether a rule is linear; it always gives \textit{T}(0) = 0 \\
+Matrix of a map & \textit{T}(\textit{x}) = \textit{A}\textit{x}; column \textit{j} of \textit{A} is \textit{T}(\textit{e}\textsubscript{\textit{j}}) & turning a rule into a matrix, or a matrix into a rule \\
+Kernel and image & ker \textit{T} = \{\textit{x} : \textit{T}(\textit{x}) = 0\}; im \textit{T} = the span of the columns & asking what vanishes and what is reached \\
+Rank–nullity & rank \textit{A} + nullity \textit{A} = \textit{n}, the column count & counting dimensions; one-to-one exactly when the kernel is \{0\} \\
+Composition & [\textit{S}\ensuremath{\circ}\textit{T}] = [\textit{S}][\textit{T}]; (\textit{S}\textit{T})\textsuperscript{\ensuremath{-}1} = \textit{T}\textsuperscript{\ensuremath{-}1}\textit{S}\textsuperscript{\ensuremath{-}1} & chaining maps; the right-hand map acts first \\
+Orthogonal matrix & \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}; ‖\textit{Q}\textit{x}‖ = ‖\textit{x}‖; \textit{Q}\textsuperscript{\ensuremath{-}1} = \textit{Q}\textsuperscript{T} & rotations and reflections; keeping lengths and angles \\
+Eigenpair & \textit{A}\textit{v} = \textit{λ}\textit{v}, with \textit{v} \ensuremath{\neq} 0 & the arrows that keep their line under a map \\
+Characteristic equation & det(\textit{A} \ensuremath{-} \textit{λ}\textit{I}) = 0; for 2 \ensuremath{\times} 2: \textit{λ}\textsuperscript{2} \ensuremath{-} tr \textit{A} \ensuremath{\cdot} \textit{λ} + det \textit{A} = 0 & finding eigenvalues; a triangular matrix shows them on its diagonal \\
+Diagonalisation & \textit{A} = \textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1}; \textit{A}\textsuperscript{\textit{k}} = \textit{P}\textit{D}\textsuperscript{\textit{k}}\textit{P}\textsuperscript{\ensuremath{-}1} & powers of a matrix, when there are \textit{n} independent eigenvectors \\
+Spectral theorem & \textit{A}\textsuperscript{T} = \textit{A} \ensuremath{\Rightarrow} \textit{A} = \textit{Q}\textit{D}\textit{Q}\textsuperscript{T} with \textit{Q} orthogonal & symmetric matrices: real eigenvalues, perpendicular eigenvectors \\
+Definiteness & \textit{q}(\textit{x}) = \textit{x}\textsuperscript{T}\textit{A}\textit{x}; positive definite \ensuremath{\Leftrightarrow} all eigenvalues \ensuremath{>} 0 & the sign of a quadratic form for a symmetric matrix \\
+Projection onto a line & proj\textsubscript{\textit{u}} \textit{b} = {\small\ensuremath{\dfrac{{b}\, \cdot \, {u}}{{u}\, \cdot \, {u}}}} \textit{u}; the residual is at right angles to \textit{u} & the nearest point of a line to \textit{b} \\
+Normal equations & \textit{A}\textsuperscript{T}\textit{A}\textit{x}\textsubscript{ls} = \textit{A}\textsuperscript{T}\textit{b}; \textit{A}\textsuperscript{T}\textit{r} = 0 & the best fit when \textit{A}\textit{x} = \textit{b} has no solution \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} put an eigenvector back into \textit{A}\textit{v} = \textit{λ}\textit{v}; compare the sum of 2 \ensuremath{\times} 2 eigenvalues with the trace and their product with the determinant; multiply an inverse by its matrix and look for \textit{I}; check that rank plus nullity gives the column count; check that eigenvectors of a symmetric matrix have zero dot product; and check that a least-squares residual has zero dot product with every column.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{22\baselineskip}
+\section{Derive it cold}
+
+\Needspace{19\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking. The section number tells you where to check.
+
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Starting from \textit{x} = \textit{x}\textsubscript{1}\textit{e}\textsubscript{1} + \textit{x}\textsubscript{2}\textit{e}\textsubscript{2}, explain why column \textit{j} of the matrix of a map must be \textit{T}(\textit{e}\textsubscript{\textit{j}}). \hfill{\small\color{FAUblue}§7.1}
+\item Reduce a 2 \ensuremath{\times} 3 matrix of your own to find its kernel and image, and check that rank plus nullity is 3. \hfill{\small\color{FAUblue}§7.2}
+\item Show that the matrix of “\textit{T} first, then \textit{S}” is [\textit{S}][\textit{T}], and that (\textit{S}\textit{T})\textsuperscript{\ensuremath{-}1} = \textit{T}\textsuperscript{\ensuremath{-}1}\textit{S}\textsuperscript{\ensuremath{-}1}. \hfill{\small\color{FAUblue}§7.3}
+\item Show that (\textit{Q}\textit{x}) \ensuremath{\cdot} (\textit{Q}\textit{y}) = \textit{x} \ensuremath{\cdot} \textit{y} when \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}. \hfill{\small\color{FAUblue}§7.4}
+\item Start from \textit{A}\textit{v} = \textit{λ}\textit{v} and arrive at det(\textit{A} \ensuremath{-} \textit{λ}\textit{I}) = 0, then at the quadratic \textit{λ}\textsuperscript{2} \ensuremath{-} tr \textit{A} \ensuremath{\cdot} \textit{λ} + det \textit{A} = 0 for a 2 \ensuremath{\times} 2 matrix. \hfill{\small\color{FAUblue}§7.5}
+\item Show that \textit{A} = \textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1} gives \textit{A}\textsuperscript{\textit{k}} = \textit{P}\textit{D}\textsuperscript{\textit{k}}\textit{P}\textsuperscript{\ensuremath{-}1}. \hfill{\small\color{FAUblue}§7.6}
+\item Show that eigenvectors of a symmetric matrix for different eigenvalues are perpendicular. \hfill{\small\color{FAUblue}§7.7}
+\item Start from the demand that the leftover gap meets every column of \textit{A} at a right angle, and arrive at the normal equations. \hfill{\small\color{FAUblue}§7.8}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Explain it}
+
+\Needspace{15\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why must a linear map send the zero vector to the zero vector?
+\item Why does the matrix of “\textit{T} first, then \textit{S}” put the matrix of \textit{T} on the right?
+\item Why does a non-zero kernel stop a map from having an inverse?
+\item Why do rank and nullity always add up to the number of columns?
+\item Why does det(\textit{A} \ensuremath{-} \textit{λ}\textit{I}) = 0 find the eigenvalues?
+\item When can a matrix not be diagonalised?
+\item Why are the eigenvectors of a symmetric matrix at right angles when their eigenvalues differ?
+\item Why must the leftover gap of a best fit meet every column of \textit{A} at a right angle?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 29 problems without notes, a few from each section in turn. Give exact answers and show each step.
+
+\begin{enumerate}
+\item Is \textit{T}(\textit{x}, \textit{y}) = (3\textit{x} \ensuremath{-} \textit{y}, 2\textit{y}) linear? If so, give its matrix.
+\item Find the eigenvalues of {\ensuremath{\begin{bmatrix}1 & 2 \\ 2 & 1\end{bmatrix}}}.
+\item Find the kernel and the image of \textit{A} = {\ensuremath{\begin{bmatrix}1 & -2 \\ -3 & 6\end{bmatrix}}}.
+\item Which of {\ensuremath{\begin{bmatrix}1 & 4 \\ 4 & 3\end{bmatrix}}} and {\ensuremath{\begin{bmatrix}1 & 4 \\ 2 & 3\end{bmatrix}}} is symmetric?
+\item Let \textit{S}(\textit{x}, \textit{y}) = (\textit{x} + \textit{y}, \textit{y}) and \textit{T}(\textit{x}, \textit{y}) = (2\textit{x}, \textit{x} \ensuremath{-} \textit{y}). Find [\textit{S}\ensuremath{\circ}\textit{T}] and (\textit{S}\ensuremath{\circ}\textit{T})(1, 2).
+\item Project \textit{b} = (5, 1) onto the line through \textit{u} = (1, 1). Find the residual and check the right angle.
+\item Diagonalise \textit{A} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & 3\end{bmatrix}}}: give \textit{P} and \textit{D}.
+\item Is \textit{Q} = {\ensuremath{\begin{bmatrix}0.8 & -0.6 \\ 0.6 & 0.8\end{bmatrix}}} orthogonal? Find the length of \textit{Q}(5, 0).
+\item Why is {\ensuremath{\begin{bmatrix}3 & 1 \\ 0 & 3\end{bmatrix}}} not diagonalisable?
+\item A linear map has \textit{T}(1, 0) = (2, \ensuremath{-}1) and \textit{T}(0, 1) = (0, 3). Find \textit{T}(4, \ensuremath{-}2).
+\item Fit a line \textit{y} = \textit{c} + \textit{m}\textit{t} to the points (1, 1), (2, 2) and (3, 2).
+\item Find the rank and the kernel of \textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 & 2 \\ 0 & 1 & 1 \\ 1 & 1 & 3\end{bmatrix}}}.
+\item Find the eigenvalues of {\ensuremath{\begin{bmatrix}2 & 7 & 1 \\ 0 & -3 & 4 \\ 0 & 0 & 5\end{bmatrix}}}.
+\item Why can a map that sends a non-zero vector to 0 have no inverse?
+\item Is {\ensuremath{\begin{bmatrix}3 & -1 \\ -1 & 3\end{bmatrix}}} positive definite?
+\item Find the inverse of {\ensuremath{\begin{bmatrix}3 & 1 \\ 5 & 2\end{bmatrix}}} and check it.
+\item Diagonalise \textit{A} = {\ensuremath{\begin{bmatrix}2 & 2 \\ 2 & -1\end{bmatrix}}} with an orthogonal matrix \textit{Q}.
+\item Show that \textit{T}(\textit{x}, \textit{y}) = (\textit{x} + \textit{y}, \textit{x} + 1) is not linear.
+\item The matrix \textit{A} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & 3\end{bmatrix}}} has the eigenvalue 3 with eigenvector (0, 1) and the eigenvalue 2 with eigenvector (1, \ensuremath{-}1). Find \textit{A}\textsuperscript{4}.
+\item Find the least-squares slope \textit{m} of the line \textit{y} = \textit{m}\textit{t} through (1, 3), (2, 5) and (4, 9).
+\item Is (1, 2) an eigenvector of {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & 1\end{bmatrix}}}?
+\item A linear map from 5 numbers to 3 numbers has rank 3. What is its nullity?
+\item Write the inverse of the quarter-turn matrix {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}} without row reduction, and check it.
+\item Can a linear map from the plane to 3-dimensional space reach every output? Use rank–nullity.
+\item Suppose \textit{A} has independent columns. If every number in \textit{b} is doubled, what happens to the least-squares solution \textit{x}\textsubscript{ls} and to the residual?
+\item Find the eigenvalues and eigenvectors of \textit{A} = {\ensuremath{\begin{bmatrix}0 & 1 \\ -2 & 3\end{bmatrix}}}.
+\item Write the matrix of the quarter turn to the left and use it to turn the point (3, 5).
+\item A symmetric 2 \ensuremath{\times} 2 matrix has the eigenvalue 5 with eigenvector (3, 4), and a second, different eigenvalue. Give an eigenvector for the second eigenvalue.
+\item A 3 \ensuremath{\times} 3 matrix has the eigenvalues 1, 4 and \ensuremath{-}2. Can it be diagonalised? What is \textit{D}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A. A symmetric matrix and its powers \ensuremath{\cdot} 20 minutes}
+
+\Needspace{9\baselineskip}
+Let \textit{A} = {\ensuremath{\begin{bmatrix}2 & 3 \\ 3 & 2\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Find the eigenvalues of \textit{A} and an eigenvector for each. \hfill{\small\color{FAUblue}§7.5}
+\item Write \textit{A} = \textit{Q}\textit{D}\textit{Q}\textsuperscript{T} with \textit{Q} orthogonal. \hfill{\small\color{FAUblue}§7.7}
+\item Use part 2 to compute \textit{A}\textsuperscript{5}. \hfill{\small\color{FAUblue}§7.6}
+\item Is \textit{A} positive definite? Give a vector that shows it. \hfill{\small\color{FAUblue}§7.7}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{B. A line fit as a linear map \ensuremath{\cdot} 20 minutes}
+
+\Needspace{11\baselineskip}
+Let \textit{A} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 2 \\ 1 & 3\end{bmatrix}}} and \textit{b} = (3, 7, 8). The map \textit{T}(\textit{c}, \textit{m}) = \textit{A}{\ensuremath{\begin{bmatrix}{c} \\ {m}\end{bmatrix}}} turns the two numbers of a line \textit{y} = \textit{c} + \textit{m}\textit{t} into the three heights at \textit{t} = 1, 2, 3.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Explain why \textit{T} is linear, and find its rank and its kernel. \hfill{\small\color{FAUblue}§7.1, 7.2}
+\item Show that \textit{A}\textit{x} = \textit{b} has no solution, so \textit{b} is not in the image. \hfill{\small\color{FAUblue}§7.2}
+\item Write and solve the normal equations for the least-squares line. \hfill{\small\color{FAUblue}§7.8}
+\item Find the residual, check that it is perpendicular to the columns of \textit{A}, and find its squared length. \hfill{\small\color{FAUblue}§7.8}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{C. Two maps of the plane in a chain \ensuremath{\cdot} 20 minutes}
+
+\Needspace{10\baselineskip}
+Let \textit{T} swap the two coordinates, \textit{T}(\textit{x}, \textit{y}) = (\textit{y}, \textit{x}), and let \textit{S} stretch the x-direction by 3, \textit{S}(\textit{x}, \textit{y}) = (3\textit{x}, \textit{y}).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write [\textit{T}] and [\textit{S}], and compute [\textit{S}\ensuremath{\circ}\textit{T}] and [\textit{T}\ensuremath{\circ}\textit{S}]. \hfill{\small\color{FAUblue}§7.1, 7.3}
+\item Find the inverse of [\textit{S}\ensuremath{\circ}\textit{T}] and check it. \hfill{\small\color{FAUblue}§7.3}
+\item Find the kernel and the image of \textit{S}\ensuremath{\circ}\textit{T}. \hfill{\small\color{FAUblue}§7.2, 7.3}
+\item Which of \textit{S} and \textit{T} is orthogonal? Give the test. \hfill{\small\color{FAUblue}§7.4}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{44\baselineskip}
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick a skill after solving its problems from memory on a later day.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ You can test whether a rule is linear and build its matrix from the images of the unit arrows. (1, 10, 18, 27)
+\item $\mdlgwhtsquare$\ You can find the kernel, the image, the rank and the nullity of a matrix. (3, 12)
+\item $\mdlgwhtsquare$\ You can use rank–nullity to count dimensions. (22, 24)
+\item $\mdlgwhtsquare$\ You can compose two maps and multiply their matrices in the right order. (5)
+\item $\mdlgwhtsquare$\ You can find an inverse and say when a map has none. (14, 16)
+\item $\mdlgwhtsquare$\ You can recognise an orthogonal matrix and use its transpose as its inverse. (8, 23)
+\item $\mdlgwhtsquare$\ You can find eigenvalues from the characteristic equation or the triangular rule. (2, 13)
+\item $\mdlgwhtsquare$\ You can find an eigenvector for each eigenvalue and check it. (21, 26)
+\item $\mdlgwhtsquare$\ You can write a diagonalisable matrix as \textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1}, with the eigenvectors as the columns of \textit{P}. (7, 29)
+\item $\mdlgwhtsquare$\ You can compute a power of a matrix through its diagonalisation. (19)
+\item $\mdlgwhtsquare$\ You can tell when a matrix cannot be diagonalised. (9)
+\item $\mdlgwhtsquare$\ You can recognise a symmetric matrix and orthogonally diagonalise it. (4, 17, 28)
+\item $\mdlgwhtsquare$\ You can decide whether a symmetric matrix is positive definite from its eigenvalues. (15)
+\item $\mdlgwhtsquare$\ You can project a vector onto a line and check the right angle. (6)
+\item $\mdlgwhtsquare$\ You can set up and solve the normal equations for a least-squares fit. (11, 20, 25)
+\item $\mdlgwhtsquare$\ You can rebuild the eight derivations on blank paper.
+\item $\mdlgwhtsquare$\ You can solve the three exam-style problems with working.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Row by column: 3 \ensuremath{\cdot} 1 + 1 \ensuremath{\cdot} 1 = 4 and 2 \ensuremath{\cdot} 1 + 5 \ensuremath{\cdot} 1 = 7, so (4, 7).
+\item To (6, 5): the first coordinate doubles and the second stays.
+\item The determinant. It must not be zero; the same test is that every column has a pivot (§6.7).
+\item Yes. The map “double the first coordinate” keeps every arrow along the x-axis on the x-axis. Such arrows are the heart of §7.5.
+\item Yes: the dot product is 1 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} (\ensuremath{-}1) = 0, and a zero dot product means a right angle (§5.2).
+\item It should pass as close as possible to all three, balancing the misses. §7.8 makes “as close as possible” exact.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.1 Linear maps and their matrices}
+
+\textit{S}(0, 1) = (\ensuremath{-}3, 4), so the matrix is {\ensuremath{\begin{bmatrix}1 & -3 \\ 0 & 4\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.1 Linear maps and their matrices}
+
+{\ensuremath{\begin{bmatrix}1 & -3 \\ 0 & 4\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 \\ 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}-1 \\ 4\end{bmatrix}}}. Check: 2 \ensuremath{-} 3 \ensuremath{\cdot} 1 = \ensuremath{-}1 and 4 \ensuremath{\cdot} 1 = 4.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.1 Linear maps and their matrices}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Scaling rule (2) with \textit{c} = 0: \textit{T}(0 \ensuremath{\cdot} \textit{u}) = 0 \ensuremath{\cdot} \textit{T}(\textit{u}) = 0.
+\item The images are the columns: {\ensuremath{\begin{bmatrix}3 & 2 \\ -1 & 5\end{bmatrix}}}.
+\item No. Doubling the input gives (2\textit{x}, 2\textit{y}) \ensuremath{\mapsto} (4\textit{x}\textit{y}, 2\textit{y}), but twice the old output is (2\textit{x}\textit{y}, 2\textit{y}). Scaling rule (2) fails whenever \textit{x}\textit{y} \ensuremath{\neq} 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Kernel, image and rank}
+
+Rank 1, nullity 1. \textit{B}(\textit{x}, \textit{y}) = (\textit{x} \ensuremath{-} \textit{y}, 2\textit{x} \ensuremath{-} 2\textit{y}, 0) is 0 when \textit{x} = \textit{y}, so the kernel is all multiples of (1, 1).
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Kernel, image and rank}
+
+Column 2 is \ensuremath{-}1 times column 1, so the image is all multiples of (1, 2, 0). Check: 1 + 1 = 2, the number of columns.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.2 Kernel, image and rank}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Rank–nullity. Every column adds either a direction to the image (a pivot) or a direction to the kernel (a free parameter), and there are \textit{n} columns in all.
+\item 5 \ensuremath{-} 2 = 3, because rank + nullity must equal the 5 columns.
+\item They have different outputs: if \textit{T}(\textit{u}) = \textit{T}(\textit{v}) then \textit{T}(\textit{u} \ensuremath{-} \textit{v}) = 0, so \textit{u} \ensuremath{-} \textit{v} is in the kernel and must be 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.3 Composition and inverses}
+
+{\ensuremath{\begin{bmatrix}2 & 3 \\ 0 & 3\end{bmatrix}}}: row 1 gives 1 \ensuremath{\cdot} 2 + 1 \ensuremath{\cdot} 0 = 2 and 1 \ensuremath{\cdot} 0 + 1 \ensuremath{\cdot} 3 = 3; row 2 gives 0 and 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.3 Composition and inverses}
+
+{\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}2 & 2 \\ 0 & 3\end{bmatrix}}}. The two answers differ in the top-right entry.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.3 Composition and inverses}
+
+\textit{B}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}1 & -1 \\ -2 & 3\end{bmatrix}}}. Check: {\ensuremath{\begin{bmatrix}3 & 1 \\ 2 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}1 & -1 \\ -2 & 3\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.3 Composition and inverses}
+
+\textit{x} = {\ensuremath{\begin{bmatrix}1 & -1 \\ -2 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}2 \\ -3\end{bmatrix}}}. Check: 3 \ensuremath{\cdot} 2 + 1 \ensuremath{\cdot} (\ensuremath{-}3) = 3 and 2 \ensuremath{\cdot} 2 + 1 \ensuremath{\cdot} (\ensuremath{-}3) = 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.3 Composition and inverses}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{T} acts first. The composition rule gives the matrix [\textit{S}][\textit{T}], with the first map on the right.
+\item A vector \textit{v} \ensuremath{\neq} 0 in the kernel and 0 itself share the output 0, so one output has two inputs and nothing can send it back to both.
+\item Rule (3): (\textit{S}\textit{T})\textsuperscript{\ensuremath{-}1} = \textit{T}\textsuperscript{\ensuremath{-}1}\textit{S}\textsuperscript{\ensuremath{-}1}. To undo “\textit{T}, then \textit{S}” you must undo \textit{S} first and \textit{T} second.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.4 Orthogonal matrices}
+
+The second column (\ensuremath{-}{\small\ensuremath{\dfrac{5}{13}}}, {\small\ensuremath{\dfrac{12}{13}}}) has length 1 as well, and the dot product is {\small\ensuremath{\dfrac{12\, \cdot \, (-5)\, +\, 5\, \cdot \, 12}{169}}} = 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.4 Orthogonal matrices}
+
+By (4), \textit{R}\textsuperscript{\ensuremath{-}1} = \textit{R}\textsuperscript{T} = {\small\ensuremath{\dfrac{1}{13}}}{\ensuremath{\begin{bmatrix}12 & 5 \\ -5 & 12\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.4 Orthogonal matrices}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}. It says each column has length 1 and any two different columns have dot product 0.
+\item Yes. Its columns (0, 1) and (1, 0) have length 1 and meet at a right angle, so \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}.
+\item The length squared is a dot product, and the dot product is kept: (\textit{Q}\textit{x}) \ensuremath{\cdot} (\textit{Q}\textit{x}) = \textit{x}\textsuperscript{T}\textit{Q}\textsuperscript{T}\textit{Q}\textit{x} = \textit{x}\textsuperscript{T}\textit{x}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.5 Eigenvalues and eigenvectors}
+
+\textit{B} \ensuremath{-} 3\textit{I} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 0 & -1\end{bmatrix}}}, and row 1 says \textit{y} = 0, so an eigenvector is (1, 0).
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.5 Eigenvalues and eigenvectors}
+
+\textit{B} \ensuremath{-} 2\textit{I} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & 0\end{bmatrix}}}, so \textit{x} + \textit{y} = 0 and an eigenvector is (1, \ensuremath{-}1). Check: \textit{B}(1, \ensuremath{-}1) = (3 \ensuremath{-} 1, \ensuremath{-}2) = (2, \ensuremath{-}2) = 2(1, \ensuremath{-}1).
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.5 Eigenvalues and eigenvectors}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item det(\textit{A} \ensuremath{-} \textit{λ}\textit{I}) = 0. An eigenvector is a non-zero solution of (\textit{A} \ensuremath{-} \textit{λ}\textit{I})\textit{v} = 0, which needs \textit{A} \ensuremath{-} \textit{λI} to have no inverse.
+\item The matrix is triangular, so the eigenvalues are 1 and 3.
+\item It is not \{0\}: a non-zero eigenvector \textit{v} has \textit{A}\textit{v} = 0, so \textit{v} is in the kernel.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.6 Diagonalisation and powers}
+
+The determinant is \ensuremath{-}1, so \textit{P}\textsuperscript{\ensuremath{-}1} = \ensuremath{-}{\ensuremath{\begin{bmatrix}-1 & -1 \\ 0 & 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & -1\end{bmatrix}}}. This \textit{P} is its own inverse.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.6 Diagonalisation and powers}
+
+\textit{D}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}9 & 0 \\ 0 & 4\end{bmatrix}}}, \textit{P}\textit{D}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}9 & 4 \\ 0 & -4\end{bmatrix}}}, and times \textit{P}\textsuperscript{\ensuremath{-}1} this is {\ensuremath{\begin{bmatrix}9 & 5 \\ 0 & 4\end{bmatrix}}}. Check: \textit{B}\textit{B} has top-right entry 3 \ensuremath{\cdot} 1 + 1 \ensuremath{\cdot} 2 = 5, and the other entries agree.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.6 Diagonalisation and powers}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item It needs \textit{n} independent eigenvectors. They form the columns of \textit{P}, and without enough of them \textit{P} has no inverse.
+\item \textit{D}\textsuperscript{4} = {\ensuremath{\begin{bmatrix}16 & 0 \\ 0 & 1\end{bmatrix}}}, since 2\textsuperscript{4} = 16 and (\ensuremath{-}1)\textsuperscript{4} = 1.
+\item No. The repeated eigenvalue 1 must bring two independent eigenvectors; if its eigenspace is only a line, the matrix is not diagonalisable.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+For 11: \textit{B} \ensuremath{-} 11\textit{I} = {\ensuremath{\begin{bmatrix}-9 & 3 \\ 3 & -1\end{bmatrix}}} gives \textit{y} = 3\textit{x}, so (1, 3). For 1: \textit{B} \ensuremath{-} \textit{I} = {\ensuremath{\begin{bmatrix}1 & 3 \\ 3 & 9\end{bmatrix}}} gives \textit{x} + 3\textit{y} = 0, so (\ensuremath{-}3, 1).
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+(1, 3) \ensuremath{\cdot} (\ensuremath{-}3, 1) = \ensuremath{-}3 + 3 = 0. Both have length \ensuremath{\sqrt{10}}, so \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{10}}}}{\ensuremath{\begin{bmatrix}1 & -3 \\ 3 & 1\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}11 & 0 \\ 0 & 1\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+The trace is 5 and the determinant is 0, so \textit{λ} = 5 or \textit{λ} = 0. No eigenvalue is negative, but one is 0, so \textit{C} is positive semidefinite and not positive definite.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+Here \textit{q} = (2\textit{x} + \textit{y})\textsuperscript{2}, which is 0 at (1, \ensuremath{-}2): an eigenvector for the eigenvalue 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.7 Symmetric matrices and orthogonal diagonalisation}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The columns of \textit{Q} are orthonormal, so \textit{Q}\textsuperscript{T}\textit{Q} = \textit{I}. That makes \textit{Q}\textsuperscript{T} an inverse of \textit{Q}.
+\item No: the entry 1 in row 1, column 2 differs from the entry 5 in row 2, column 1.
+\item No. The eigenvalue \ensuremath{-}1 is negative, so the matrix is indefinite.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.8 Orthogonal projection and least squares}
+
+\textit{A}\textsuperscript{T}\textit{b} = (6, 5), since 3 + 1 + 2 = 6 and 0 + 1 + 4 = 5. Then 3\textit{c} + 3\textit{m} = 6 and 3\textit{c} + 5\textit{m} = 5 give 2\textit{m} = \ensuremath{-}1, so \textit{m} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} and \textit{c} = 2 + {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{5}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.8 Orthogonal projection and least squares}
+
+\textit{p} = ({\small\ensuremath{\dfrac{5}{2}}}, 2, {\small\ensuremath{\dfrac{3}{2}}}), so \textit{r} = (\textit{b} \ensuremath{-} \textit{p}) = ({\small\ensuremath{\dfrac{1}{2}}}, \ensuremath{-}1, {\small\ensuremath{\dfrac{1}{2}}}). Check: {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{-} 1 + {\small\ensuremath{\dfrac{1}{2}}} = 0 and 0 \ensuremath{-} 1 + 1 = 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{7.8 Orthogonal projection and least squares}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Rule (3), \textit{A}\textsuperscript{T}\textit{r} = 0. The nearest point is a foot of a perpendicular, so the gap meets every column at a right angle; putting \textit{r} = \textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls} into it gives the normal equations.
+\item {\small\ensuremath{\dfrac{3\, \cdot \, 1\, +\, 4\, \cdot \, 0}{1\, \cdot \, 1\, +\, 0\, \cdot \, 0}}}(1, 0) = (3, 0).
+\item It is the zero vector, because \textit{b} is its own nearest point, and least squares gives the exact solution.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{23\baselineskip}
+\begin{enumerate}
+\item Scaling rule (2) says \textit{T}(0 \ensuremath{\cdot} \textit{u}) = 0 \ensuremath{\cdot} \textit{T}(\textit{u}). The left side is \textit{T}(0) and the right side is 0 times something, which is 0. So \textit{T}(0) = 0.
+\item The input meets \textit{T} first, so \textit{T} must stand next to the input, on the right: \textit{S}(\textit{T}\textit{x}) is (\textit{S}\textit{T})\textit{x}. Matrix products are read from the right, as the maps act.
+\item A non-zero vector in the kernel and the zero vector have the same output, 0. An inverse would have to send 0 back to both, which no map can do.
+\item Each column is either a pivot column, which adds an independent direction to the image, or a free column, which adds one to the kernel. Every column is exactly one of the two, so the counts add to the number of columns.
+\item An eigenvector is a non-zero solution of (\textit{A} \ensuremath{-} \textit{λ}\textit{I})\textit{v} = 0. A non-zero solution exists only when \textit{A} \ensuremath{-} \textit{λI} has no inverse, which is exactly when its determinant is 0.
+\item When there are fewer than \textit{n} independent eigenvectors. This happens when a repeated eigenvalue has an eigenspace smaller than its number of repeats, as for {\ensuremath{\begin{bmatrix}2 & 1 \\ 0 & 2\end{bmatrix}}}.
+\item Moving \textit{A} from one side of a dot product to the other is allowed for a symmetric matrix, so \textit{λ}(\textit{u} \ensuremath{\cdot} \textit{v}) = \textit{μ}(\textit{u} \ensuremath{\cdot} \textit{v}). If \textit{λ} \ensuremath{\neq} \textit{μ}, the only way out is \textit{u} \ensuremath{\cdot} \textit{v} = 0.
+\item The nearest point \textit{p} is the foot of a perpendicular drop onto the image. If the residual had a part along some column, sliding \textit{p} along that column would shorten it, so \textit{p} would not be nearest.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item Yes: each output is a sum of multiples of \textit{x} and \textit{y} with no constant term. \textit{T}(1, 0) = (3, 0) and \textit{T}(0, 1) = (\ensuremath{-}1, 2) are the columns, so the matrix is {\ensuremath{\begin{bmatrix}3 & -1 \\ 0 & 2\end{bmatrix}}}. \hfill{\small\color{FAUblue}§7.1}
+\item The trace is 2 and the determinant is 1 \ensuremath{-} 4 = \ensuremath{-}3, so \textit{λ}\textsuperscript{2} \ensuremath{-} 2\textit{λ} \ensuremath{-} 3 = (\textit{λ} \ensuremath{-} 3)(\textit{λ} + 1) = 0 and the eigenvalues are 3 and \ensuremath{-}1. \hfill{\small\color{FAUblue}§7.5}
+\item \textit{A}(\textit{x}, \textit{y}) = (\textit{x} \ensuremath{-} 2\textit{y}) \ensuremath{\cdot} (1, \ensuremath{-}3). The kernel is \textit{x} = 2\textit{y}: all multiples of (2, 1). The image is all multiples of (1, \ensuremath{-}3). Rank 1 and nullity 1 add to the 2 columns. Check: \textit{A}(2, 1) = (2 \ensuremath{-} 2, \ensuremath{-}6 + 6) = (0, 0). \hfill{\small\color{FAUblue}§7.2}
+\item Only the first. In it the entries 4 and 4 across the diagonal match. In the second they are 4 and 2. \hfill{\small\color{FAUblue}§7.7}
+\item [\textit{S}] = {\ensuremath{\begin{bmatrix}1 & 1 \\ 0 & 1\end{bmatrix}}} and [\textit{T}] = {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & -1\end{bmatrix}}}, so [\textit{S}][\textit{T}] = {\ensuremath{\begin{bmatrix}3 & -1 \\ 1 & -1\end{bmatrix}}}. Applying it to (1, 2) gives (3 \ensuremath{-} 2, 1 \ensuremath{-} 2) = (1, \ensuremath{-}1). Check directly: \textit{T}(1, 2) = (2, \ensuremath{-}1) and \textit{S}(2, \ensuremath{-}1) = (1, \ensuremath{-}1). \hfill{\small\color{FAUblue}§7.3}
+\item \textit{p} = {\small\ensuremath{\dfrac{5\, \cdot \, 1\, +\, 1\, \cdot \, 1}{1\, \cdot \, 1\, +\, 1\, \cdot \, 1}}}(1, 1) = 3(1, 1) = (3, 3). The residual is \textit{r} = \textit{b} \ensuremath{-} \textit{p} = (2, \ensuremath{-}2). Check: \textit{r} \ensuremath{\cdot} \textit{u} = 2 \ensuremath{-} 2 = 0. \hfill{\small\color{FAUblue}§7.8}
+\item The matrix is triangular, so the eigenvalues are 2 and 3. For 3: \textit{A} \ensuremath{-} 3\textit{I} = {\ensuremath{\begin{bmatrix}-1 & 0 \\ 1 & 0\end{bmatrix}}} gives \textit{x} = 0, so (0, 1). For 2: \textit{A} \ensuremath{-} 2\textit{I} = {\ensuremath{\begin{bmatrix}0 & 0 \\ 1 & 1\end{bmatrix}}} gives \textit{x} + \textit{y} = 0, so (1, \ensuremath{-}1). Then \textit{P} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & -1\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & 2\end{bmatrix}}}. Check: \textit{A}(1, \ensuremath{-}1) = (2, \ensuremath{-}2). \hfill{\small\color{FAUblue}§7.6}
+\item The columns (0.8, 0.6) and (\ensuremath{-}0.6, 0.8) have length 1 (0.64 + 0.36 = 1) and dot product \ensuremath{-}0.48 + 0.48 = 0, so \textit{Q} is orthogonal. \textit{Q}(5, 0) = (4, 3), which has length 5, the same as (5, 0). \hfill{\small\color{FAUblue}§7.4}
+\item The eigenvalue 3 appears twice, but \textit{A} \ensuremath{-} 3\textit{I} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 0 & 0\end{bmatrix}}} gives only \textit{y} = 0: the eigenvectors are the multiples of (1, 0), one line. A 2 \ensuremath{\times} 2 matrix needs two independent eigenvectors. \hfill{\small\color{FAUblue}§7.6}
+\item (4, \ensuremath{-}2) = 4(1, 0) \ensuremath{-} 2(0, 1), so \textit{T}(4, \ensuremath{-}2) = 4(2, \ensuremath{-}1) \ensuremath{-} 2(0, 3). This is (8, \ensuremath{-}4) + (0, \ensuremath{-}6) = (8, \ensuremath{-}10). \hfill{\small\color{FAUblue}§7.1}
+\item \textit{A} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 2 \\ 1 & 3\end{bmatrix}}} and \textit{b} = (1, 2, 2), so \textit{A}\textsuperscript{T}\textit{A} = {\ensuremath{\begin{bmatrix}3 & 6 \\ 6 & 14\end{bmatrix}}} and \textit{A}\textsuperscript{T}\textit{b} = (5, 11). The equations 3\textit{c} + 6\textit{m} = 5 and 6\textit{c} + 14\textit{m} = 11 give \textit{m} = {\small\ensuremath{\dfrac{1}{2}}} and \textit{c} = {\small\ensuremath{\dfrac{2}{3}}}. Check: the residual is (\ensuremath{-}{\small\ensuremath{\dfrac{1}{6}}}, {\small\ensuremath{\dfrac{1}{3}}}, \ensuremath{-}{\small\ensuremath{\dfrac{1}{6}}}), and its dot products with the columns are 0. \hfill{\small\color{FAUblue}§7.8}
+\item Row 3 is row 1 plus row 2, so \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1} \ensuremath{-} \textit{R}\textsubscript{2} leaves a zero row and the rank is 2. Rows 1 and 2 give \textit{x} + 2\textit{z} = 0 and \textit{y} + \textit{z} = 0, so the kernel is all multiples of (\ensuremath{-}2, \ensuremath{-}1, 1) and the nullity is 1. Check: \textit{A}(\ensuremath{-}2, \ensuremath{-}1, 1) = (0, 0, 0) and 2 + 1 = 3. \hfill{\small\color{FAUblue}§7.2}
+\item The matrix is triangular, so the eigenvalues are the diagonal entries: 2, \ensuremath{-}3 and 5. \hfill{\small\color{FAUblue}§7.5}
+\item The non-zero vector \textit{v} and the zero vector both go to 0, so the output 0 has two inputs. An inverse would have to send 0 back to both at once, which no map can do. \hfill{\small\color{FAUblue}§7.3}
+\item The trace is 6 and the determinant is 9 \ensuremath{-} 1 = 8, so \textit{λ}\textsuperscript{2} \ensuremath{-} 6\textit{λ} + 8 = (\textit{λ} \ensuremath{-} 2)(\textit{λ} \ensuremath{-} 4) = 0. Both eigenvalues, 2 and 4, are positive, so yes. Check: \textit{q}(1, 0) = 3 \ensuremath{>} 0. \hfill{\small\color{FAUblue}§7.7}
+\item The determinant is 3 \ensuremath{\cdot} 2 \ensuremath{-} 1 \ensuremath{\cdot} 5 = 1, so the inverse is {\ensuremath{\begin{bmatrix}2 & -1 \\ -5 & 3\end{bmatrix}}}. Check: {\ensuremath{\begin{bmatrix}3 & 1 \\ 5 & 2\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 & -1 \\ -5 & 3\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}, since 6 \ensuremath{-} 5 = 1, \ensuremath{-}3 + 3 = 0, 10 \ensuremath{-} 10 = 0 and \ensuremath{-}5 + 6 = 1. \hfill{\small\color{FAUblue}§7.3}
+\item The trace is 1 and the determinant is \ensuremath{-}6, so \textit{λ}\textsuperscript{2} \ensuremath{-} \textit{λ} \ensuremath{-} 6 = (\textit{λ} \ensuremath{-} 3)(\textit{λ} + 2) = 0. For 3: \textit{A} \ensuremath{-} 3\textit{I} = {\ensuremath{\begin{bmatrix}-1 & 2 \\ 2 & -4\end{bmatrix}}} gives \textit{x} = 2\textit{y}, so (2, 1). For \ensuremath{-}2: \textit{A} + 2\textit{I} = {\ensuremath{\begin{bmatrix}4 & 2 \\ 2 & 1\end{bmatrix}}} gives 2\textit{x} + \textit{y} = 0, so (1, \ensuremath{-}2). Perpendicular: 2 \ensuremath{-} 2 = 0. Both have length \ensuremath{\sqrt{5}}, so \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{5}}}}{\ensuremath{\begin{bmatrix}2 & 1 \\ 1 & -2\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & -2\end{bmatrix}}}. \hfill{\small\color{FAUblue}§7.7}
+\item \textit{T}(0, 0) = (0, 1), not (0, 0). Scaling rule (2) with \textit{c} = 0 forces \textit{T}(0) = 0 for a linear map, so this one fails. \hfill{\small\color{FAUblue}§7.1}
+\item \textit{P} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & -1\end{bmatrix}}}, \textit{D}\textsuperscript{4} = {\ensuremath{\begin{bmatrix}81 & 0 \\ 0 & 16\end{bmatrix}}} and \textit{P}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 0\end{bmatrix}}}. Then \textit{P}\textit{D}\textsuperscript{4} = {\ensuremath{\begin{bmatrix}0 & 16 \\ 81 & -16\end{bmatrix}}} and \textit{A}\textsuperscript{4} = {\ensuremath{\begin{bmatrix}16 & 0 \\ 65 & 81\end{bmatrix}}}. Check: \textit{A}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}4 & 0 \\ 5 & 9\end{bmatrix}}} and squaring it gives the same matrix. \hfill{\small\color{FAUblue}§7.6}
+\item Here \textit{A} = (1, 2, 4) as one column and \textit{b} = (3, 5, 9). Then \textit{A}\textsuperscript{T}\textit{A} = 21 and \textit{A}\textsuperscript{T}\textit{b} = 3 + 10 + 36 = 49, so \textit{m} = {\small\ensuremath{\dfrac{49}{21}}} = {\small\ensuremath{\dfrac{7}{3}}}. Check: the residual is ({\small\ensuremath{\dfrac{2}{3}}}, {\small\ensuremath{\dfrac{1}{3}}}, \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}}), and 2 + 2 \ensuremath{-} 4 = 0 over 3. \hfill{\small\color{FAUblue}§7.8}
+\item The matrix sends (1, 2) to (3, 2). A multiple of (1, 2) would have the form (\textit{k}, 2\textit{k}), and (3, 2) does not, so no. \hfill{\small\color{FAUblue}§7.5}
+\item Rank–nullity: 3 + nullity = 5, so the nullity is 2. \hfill{\small\color{FAUblue}§7.2}
+\item The matrix is orthogonal, so its inverse is its transpose, {\ensuremath{\begin{bmatrix}0 & 1 \\ -1 & 0\end{bmatrix}}}. Check: {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}0 & 1 \\ -1 & 0\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}, since 0 \ensuremath{\cdot} 0 + (\ensuremath{-}1)(\ensuremath{-}1) = 1, 0 \ensuremath{\cdot} 1 + (\ensuremath{-}1) \ensuremath{\cdot} 0 = 0, 1 \ensuremath{\cdot} 0 + 0 \ensuremath{\cdot} (\ensuremath{-}1) = 0 and 1 \ensuremath{\cdot} 1 + 0 \ensuremath{\cdot} 0 = 1. It is the quarter turn to the right, which undoes the turn to the left. \hfill{\small\color{FAUblue}§7.4}
+\item No. The rank is 2 \ensuremath{-} nullity, which is at most 2, so the image has at most 2 independent directions. The whole of 3-dimensional space needs 3. \hfill{\small\color{FAUblue}§7.2}
+\item Both double. The normal equations \textit{A}\textsuperscript{T}\textit{A}\textit{x}\textsubscript{ls} = \textit{A}\textsuperscript{T}\textit{b} are linear in \textit{b}, so doubling \textit{b} doubles \textit{x}\textsubscript{ls}, and then \textit{A}\textit{x}\textsubscript{ls} and the residual \textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls} double as well. \hfill{\small\color{FAUblue}§7.8}
+\item The trace is 3 and the determinant is 2, so \textit{λ}\textsuperscript{2} \ensuremath{-} 3\textit{λ} + 2 = 0 and \textit{λ} = 1 or \textit{λ} = 2. For 1: \textit{A} \ensuremath{-} \textit{I} = {\ensuremath{\begin{bmatrix}-1 & 1 \\ -2 & 2\end{bmatrix}}} gives \textit{y} = \textit{x}, so (1, 1). For 2: \textit{A} \ensuremath{-} 2\textit{I} = {\ensuremath{\begin{bmatrix}-2 & 1 \\ -2 & 1\end{bmatrix}}} gives \textit{y} = 2\textit{x}, so (1, 2). Check: \textit{A}(1, 2) = (2, 4). \hfill{\small\color{FAUblue}§7.5}
+\item The unit arrows land on (0, 1) and (\ensuremath{-}1, 0), so the matrix is {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}}. Then {\ensuremath{\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 5\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}-5 \\ 3\end{bmatrix}}}. Check: both points are \ensuremath{\sqrt{34}} from the origin, since 9 + 25 = 34 and 25 + 9 = 34. \hfill{\small\color{FAUblue}§7.1}
+\item Eigenvectors of a symmetric matrix for different eigenvalues are perpendicular. A vector perpendicular to (3, 4) is (4, \ensuremath{-}3), since 12 \ensuremath{-} 12 = 0. Any non-zero multiple works too. \hfill{\small\color{FAUblue}§7.7}
+\item Yes. Three different eigenvalues bring three independent eigenvectors, which form \textit{P}. \textit{D} has 1, 4 and \ensuremath{-}2 on its diagonal, in the same order as the eigenvectors in \textit{P}. \hfill{\small\color{FAUblue}§7.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item The trace is 4 and the determinant is 4 \ensuremath{-} 9 = \ensuremath{-}5, so \textit{λ}\textsuperscript{2} \ensuremath{-} 4\textit{λ} \ensuremath{-} 5 = (\textit{λ} \ensuremath{-} 5)(\textit{λ} + 1) = 0 and \textit{λ} = 5 or \textit{λ} = \ensuremath{-}1. For 5: \textit{A} \ensuremath{-} 5\textit{I} = {\ensuremath{\begin{bmatrix}-3 & 3 \\ 3 & -3\end{bmatrix}}} gives \textit{y} = \textit{x}, so (1, 1). For \ensuremath{-}1: \textit{A} + \textit{I} = {\ensuremath{\begin{bmatrix}3 & 3 \\ 3 & 3\end{bmatrix}}} gives \textit{y} = \ensuremath{-}\textit{x}, so (1, \ensuremath{-}1). Check: \textit{A}(1, 1) = (5, 5). \hfill{\small\color{FAUblue}§7.5}
+\item The eigenvectors are perpendicular, since 1 \ensuremath{-} 1 = 0, and both have length \ensuremath{\sqrt{2}}. So \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{2}}}}{\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & -1\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}5 & 0 \\ 0 & -1\end{bmatrix}}}, with \textit{Q}\textsuperscript{\ensuremath{-}1} = \textit{Q}\textsuperscript{T}. \hfill{\small\color{FAUblue}§7.7}
+\item \textit{D}\textsuperscript{5} = {\ensuremath{\begin{bmatrix}3125 & 0 \\ 0 & -1\end{bmatrix}}}. So \textit{A}\textsuperscript{5} = \textit{Q}\textit{D}\textsuperscript{5}\textit{Q}\textsuperscript{T}. First \textit{Q}\textit{D}\textsuperscript{5} = {\small\ensuremath{\dfrac{1}{\sqrt{2}}}}{\ensuremath{\begin{bmatrix}3125 & -1 \\ 3125 & 1\end{bmatrix}}}. Times \textit{Q}\textsuperscript{T} this gives {\small\ensuremath{\dfrac{1}{2}}}{\ensuremath{\begin{bmatrix}3124 & 3126 \\ 3126 & 3124\end{bmatrix}}}, which is {\ensuremath{\begin{bmatrix}1562 & 1563 \\ 1563 & 1562\end{bmatrix}}}. Check: \textit{A}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}13 & 12 \\ 12 & 13\end{bmatrix}}}, \textit{A}\textsuperscript{4} = {\ensuremath{\begin{bmatrix}313 & 312 \\ 312 & 313\end{bmatrix}}} and \textit{A}\textsuperscript{4}\textit{A} has top-left entry 313 \ensuremath{\cdot} 2 + 312 \ensuremath{\cdot} 3 = 1562. \hfill{\small\color{FAUblue}§7.6}
+\item No: the eigenvalue \ensuremath{-}1 is negative. Check with a number: \textit{q}(1, \ensuremath{-}1) = 2 \ensuremath{-} 6 + 2 = \ensuremath{-}2 \ensuremath{<} 0, where \textit{q}(\textit{x}, \textit{y}) = 2\textit{x}\textsuperscript{2} + 6\textit{x}\textit{y} + 2\textit{y}\textsuperscript{2}. Since \textit{q} takes both signs, \textit{A} is indefinite. \hfill{\small\color{FAUblue}§7.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textit{T} is multiplication by a matrix, so it obeys the linearity rules by the spreading rule of §6.3. The columns (1, 1, 1) and (1, 2, 3) are not multiples of each other, so the rank is 2. By rank–nullity the nullity is 2 \ensuremath{-} 2 = 0, so the kernel is \{0\}. \hfill{\small\color{FAUblue}§7.1, 7.2}
+\item The first two equations are \textit{c} + \textit{m} = 3 and \textit{c} + 2\textit{m} = 7, which give \textit{m} = 4 and \textit{c} = \ensuremath{-}1. The third equation then reads \ensuremath{-}1 + 12 = 8, which is false. So there is no solution and \textit{b} is outside the image. \hfill{\small\color{FAUblue}§7.2}
+\item \textit{A}\textsuperscript{T}\textit{A} = {\ensuremath{\begin{bmatrix}3 & 6 \\ 6 & 14\end{bmatrix}}} and \textit{A}\textsuperscript{T}\textit{b} = (3 + 7 + 8, 3 + 14 + 24) = (18, 41). The equations 3\textit{c} + 6\textit{m} = 18 and 6\textit{c} + 14\textit{m} = 41 give \textit{c} = 6 \ensuremath{-} 2\textit{m} and then 36 + 2\textit{m} = 41, so \textit{m} = {\small\ensuremath{\dfrac{5}{2}}} and \textit{c} = 1. \hfill{\small\color{FAUblue}§7.8}
+\item The fitted values are \textit{p} = (1 + {\small\ensuremath{\dfrac{5}{2}}}, 1 + 5, 1 + {\small\ensuremath{\dfrac{15}{2}}}), which is ({\small\ensuremath{\dfrac{7}{2}}}, 6, {\small\ensuremath{\dfrac{17}{2}}}). So \textit{r} = \textit{b} \ensuremath{-} \textit{p} = (\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}, 1, \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}). Check: \textit{A}\textsuperscript{T}\textit{r} = (\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + 1 \ensuremath{-} {\small\ensuremath{\dfrac{1}{2}}}, \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + 2 \ensuremath{-} {\small\ensuremath{\dfrac{3}{2}}}) = (0, 0). The squared length is {\small\ensuremath{\dfrac{1}{4}}} + 1 + {\small\ensuremath{\dfrac{1}{4}}} = {\small\ensuremath{\dfrac{3}{2}}}. \hfill{\small\color{FAUblue}§7.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The unit arrows land on (0, 1) and (1, 0) under \textit{T}, and on (3, 0) and (0, 1) under \textit{S}. So [\textit{T}] = {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}}} and [\textit{S}] = {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & 1\end{bmatrix}}}. Then [\textit{S}\ensuremath{\circ}\textit{T}] = [\textit{S}][\textit{T}] = {\ensuremath{\begin{bmatrix}0 & 3 \\ 1 & 0\end{bmatrix}}} and [\textit{T}\ensuremath{\circ}\textit{S}] = [\textit{T}][\textit{S}] = {\ensuremath{\begin{bmatrix}0 & 1 \\ 3 & 0\end{bmatrix}}}. They differ, so the order matters. \hfill{\small\color{FAUblue}§7.1, 7.3}
+\item The determinant of {\ensuremath{\begin{bmatrix}0 & 3 \\ 1 & 0\end{bmatrix}}} is 0 \ensuremath{\cdot} 0 \ensuremath{-} 3 \ensuremath{\cdot} 1 = \ensuremath{-}3, so the inverse is \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}}{\ensuremath{\begin{bmatrix}0 & -3 \\ -1 & 0\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 & 1 \\ \dfrac{1}{3} & 0\end{bmatrix}}}. Check: {\ensuremath{\begin{bmatrix}0 & 3 \\ 1 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}0 & 1 \\ \dfrac{1}{3} & 0\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}. \hfill{\small\color{FAUblue}§7.3}
+\item The determinant is not 0, so the rank is 2 and the nullity is 0: the kernel is \{0\} and the image is the whole plane. \hfill{\small\color{FAUblue}§7.2, 7.3}
+\item \textit{T} is orthogonal: [\textit{T}]\textsuperscript{T}[\textit{T}] = {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}}} = \textit{I}. \textit{S} is not: [\textit{S}]\textsuperscript{T}[\textit{S}] = {\ensuremath{\begin{bmatrix}9 & 0 \\ 0 & 1\end{bmatrix}}}, and \textit{S} stretches (1, 0) to length 3. \hfill{\small\color{FAUblue}§7.4}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Ken Kuttler, Lyryx edition (KUT; CC BY 4.0, LibreTexts copy; §§4.10, 4.11, 5.1–5.4, 5.6–5.8, 7.1, 7.2, 7.4) and \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book; §§2.5, 4.1–4.3, 6.3, 6.5, 7.1, 7.2). Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
