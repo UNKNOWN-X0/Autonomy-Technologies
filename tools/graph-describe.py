@@ -115,6 +115,7 @@ FILES = {
     "maths/ch3-functions.html": "the Mathematics Chapter 3 study guide (functions, trigonometry and polar coordinates)",
     "maths/ch2-numbers-and-induction.html": "the Mathematics Chapter 2 study guide (numbers and induction)",
     "maths/ch4-complex-numbers.html": "the Mathematics Chapter 4 study guide (complex numbers)",
+    "maths/ch7-linear-maps.html": "the Mathematics Chapter 7 study guide (linear maps, eigenvalues, orthogonality and least squares)",
     "maths/ch6-matrices.html": "the Mathematics Chapter 6 study guide (matrices, systems, inverses and determinants)",
     "maths/ch1-logic-and-sets.html": "the Mathematics Chapter 1 study guide (logic and sets)",
     ".github/workflows/jekyll-docker.yml": "the GitHub workflow that builds the site",

@@ -4,6 +4,8 @@ Pages and lab scripts whose content has been checked against the facts: every de
 
 **How to use it:** a row holds the file's git blob hash at the time of the check. If `git hash-object <file>` still prints that hash, the file has not changed and needs no second look. If it differs, only the edit since then needs checking; add a new row when done. Script-only edits (for example a new `<script>` tag) change the hash without touching content: check the diff and re-record.
 
+| maths/ch7-linear-maps.html | pending | 2026-12-24 | Author calculation pass only; independent fact-check and OS-5 clean-room comparison remain outstanding, so this is not a completed review. |
+
 ```sh
 # list checked files that changed since their check
 while IFS='|' read -r _ f h _; do f=$(echo $f); h=$(echo $h); [ -f "$f" ] && [ "$(git hash-object "$f" | cut -c1-12)" != "$h" ] && echo "changed: $f"; done < <(grep '^| [a-z]' docs/FACT-CHECK-LOG.md)
