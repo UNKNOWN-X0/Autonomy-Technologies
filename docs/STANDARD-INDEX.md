@@ -30,7 +30,7 @@ Every rule is a table row with a permanent ID: file prefix, group letter, number
 |---|---|
 | Level | `error`: the check fails the page. `warning`: the checker lists it, and the PR clears it or gives a reason. `review`: a reviewer step, no tool. Every rule has one level |
 | Check | The tool that tests it or the reviewer step. Rules are numeric or markup-based: a count, a limit or a named element, never a judgment word |
-| Status | `now`: enforced today by the named tool. `step 2`: the checker rule is planned in the rollout step of that number (the level is the target; today it is review). `review`: stays a reviewer step. Rules marked `step 3` also need the animation player |
+| Status | `now`: enforced today by the named tool. `step 2`: the checker rule is planned in the rollout step of that number (the level is the target; today it is review). `review`: stays a reviewer step. The animation player is in (`js/viz-play.js`), so the V rules that need it are `now` |
 | Good, Bad | A short pair that shows the line between pass and fail; `—` where the rule is a plain presence check |
 
 The reviewer's checklist for a page is its `review` rows in CORE plus those of its page-type file; no more than ten per page type.

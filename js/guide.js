@@ -1316,20 +1316,30 @@
       return [262, bottom + 26];
     },
   };
-  document.querySelectorAll("figure.viz").forEach(function (fig, fi) {
-    var d = Object.assign({}, fig.dataset), kind = d.kind.split(" ")[0];
-    d.kind2 = d.kind.split(" ")[1];
-    if (!VIZ[kind]) return;
-    var cap = fig.querySelector("figcaption");
+  // Draw one picture from its data and give back its SVGs (a flow chart has two, a row and a stack). figure.viz calls
+  // it once; js/viz-play.js calls it for every frame of a step-through figure (data-frames) through window.siteViz.
+  function buildViz(fi, d, label) {
+    var kind = String(d.kind || "").split(" ")[0];
+    d.kind2 = String(d.kind || "").split(" ")[1];
+    if (!VIZ[kind]) return [];
     // a flow chart also gets a stacked copy; css/guide.css shows one or the other by screen width
-    (kind === "flow" ? ["flowv", "flow"] : [kind]).forEach(function (k) {
+    return (kind === "flow" ? ["flowv", "flow"] : [kind]).map(function (k) {
       var svg = el("svg", { role: "img" }),
         wh = VIZ[k](svg, d, "vz" + fi);
       svg.setAttribute("viewBox", "0 0 " + wh[0] + " " + wh[1]);
       svg.setAttribute("width", wh[0]);
       svg.setAttribute("height", wh[1]);
-      svg.setAttribute("aria-label", cap ? cap.textContent : kind);
+      svg.setAttribute("aria-label", label || kind);
       if (kind === "flow") svg.setAttribute("class", k === "flow" ? "vz-wide" : "vz-narrow");
+      return svg;
+    });
+  }
+  window.siteViz = { build: buildViz };
+  document.querySelectorAll("figure.viz").forEach(function (fig, fi) {
+    // a figure with data-frames is drawn, frame by frame, by js/viz-play.js
+    if (fig.hasAttribute("data-frames")) return;
+    var cap = fig.querySelector("figcaption");
+    buildViz(fi, Object.assign({}, fig.dataset), cap && cap.textContent).forEach(function (svg) {
       fig.insertBefore(svg, fig.firstChild);
     });
   });
