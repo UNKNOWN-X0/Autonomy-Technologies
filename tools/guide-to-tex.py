@@ -1207,7 +1207,18 @@ class Conv:
     def blocks(self, node):
         kids = [k for k in node.kids if isinstance(k, Node)]
         out = []
+        skip = False
         for i, k in enumerate(kids):
+            if skip:
+                skip = False
+                continue
+            nxt = kids[i + 1] if i + 1 < len(kids) else None
+            if k.tag in ("h2", "h3") and nxt is not None and nxt.tag == "div" and ("worked" in nxt.cls or "recall" in nxt.cls or "eq" in nxt.cls):
+                # a heading never sits alone at a page foot above a box that moves on whole (CORE-Q2): measure both
+                # together, and start a new page when they fit on one page but not in what is left of this one
+                out.append("\n\\begin{keepsection}" + self.block(k) + self.block(nxt) + "\\end{keepsection}\n")
+                skip = True
+                continue
             if k.tag in ("h2", "h3", "p") and i + 1 < len(kids):
                 # keep a heading or lead-in with what follows it
                 need = est(k) + est(kids[i + 1])
@@ -1424,9 +1435,21 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter

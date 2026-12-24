@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -301,25 +313,27 @@ Sources drive the voltages and currents that the passive parts of §3.1 respond 
 \begin{plainbox}\textbf{In plain words:} an \textbf{ideal voltage source} holds its voltage whatever you connect, like a perfectly stiff pump pressure; an \textbf{ideal current source} pushes the same current whatever you connect. Real batteries and lab supplies sag under load, so a \textbf{real source} is modelled as an ideal one plus an \textbf{internal resistance}. The two real models can be swapped without the outside noticing (\textbf{source transformation}). A \textbf{dependent source} has a value set by a voltage or current elsewhere in the network.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{15\baselineskip}
+\begin{keepsection}
 \subsection{Ideal sources}
 
 \begin{equationcard}{Ideal voltage source and ideal current source}
 \[ \begin{gathered} {U}\, =\, {U}_{0},\, {I}\, \text{set}\, \text{by}\, \text{the}\, \text{load} \\ {I}\, =\, {I}_{0},\, {U}\, \text{set}\, \text{by}\, \text{the}\, \text{load} \end{gathered} \]
 {\small \emph{Read it as: “the voltage source fixes U and the load decides I; the current source fixes I and the load decides U”.}\par With a resistor \textit{R} as load: \textit{I} = {\small\ensuremath{\dfrac{{U}_{0}}{{R}}}} for the voltage source, \textit{U} = \textit{R}\textit{I}\textsubscript{0} for the current source. Two forbidden cases: short-circuiting an ideal voltage source (the current would grow without limit) and leaving an ideal current source open (the voltage would grow without limit). Circuit symbols: the standards’ general symbols are a circle with a line along the wire (voltage source) or across it (current source). The notes prefer telling symbols: a circle with “=” for DC, with “~” for AC, with an arrow for an arbitrary waveform; in their circuit figures, and in this guide’s, a current source is drawn as a circle with an arrow.}
 \end{equationcard}
+\end{keepsection}
 
 The limiting models on slides 169–171 are a capacitor with infinite capacitance charged to \textit{U}\textsubscript{0} and a coil with infinite inductance carrying \textit{I}\textsubscript{0}. Batteries and power supplies approximate ideal voltage sources. Electronic circuits can use a voltage source to approximate an ideal current source.
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Real sources}
 
 \begin{equationcard}{Real voltage source}
 \[ \begin{gathered} {U}\, =\, {U}_{0}\, -\, {I}{R}_{\mathrm{i}} \\ {I}_{0}\, =\, \dfrac{{U}_{0}}{{R}_{\mathrm{i}}} \end{gathered} \]
 {\small \emph{Read it as: “the terminal voltage is U nought minus the drop I times R i”.}\par \textit{I}\textsubscript{0} is the short-circuit current, \textit{U}\textsubscript{0} the open-circuit voltage (no load, \textit{I} = 0) and \textit{R}\textsubscript{i} the internal resistance in series. The internal drop is \textit{U}\textsubscript{i} = \textit{I}\textit{R}\textsubscript{i} (slides 172–173). Any two of \textit{U}\textsubscript{0}, \textit{R}\textsubscript{i} and \textit{I}\textsubscript{0} fix the source. Units: V, Ω, A.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -354,13 +368,14 @@ The limiting models on slides 169–171 are a capacitor with infinite capacitanc
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{Source transformation}
 
 \begin{equationcard}{Equivalent real sources}
 \[ \begin{gathered} {U}_{0}\, =\, {I}_{0}{R}_{\mathrm{i}} \\ \text{same}\, {R}_{\mathrm{i}}\, \text{in}\, \text{both}\, \text{models} \end{gathered} \]
 {\small \emph{Read it as: “the voltage source equals the current source when U nought is I nought times R i”.}\par A real voltage source (\textit{U}\textsubscript{0} in series with \textit{R}\textsubscript{i}) and a real current source (\textit{I}\textsubscript{0} in parallel with the same \textit{R}\textsubscript{i}) give the same terminal line \textit{U} = \textit{U}\textsubscript{0} \ensuremath{-} \textit{I}\textit{R}\textsubscript{i}, so any load sees identical \textit{U} and \textit{I}. Inside they differ: with no load the voltage source wastes nothing, while the current source turns \textit{U}\textsubscript{0}\textit{I}\textsubscript{0} into heat in \textit{R}\textsubscript{i}. With a short circuit the voltage source dissipates that power. This chapter uses a single internal resistance for each model (slides 175–176).}
 \end{equationcard}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -470,13 +485,14 @@ Before any law can be written down, every voltage and current needs a name and a
 \begin{plainbox}\textbf{In plain words:} \textbf{passive components} such as resistors use or store energy; \textbf{active components} such as sources feed it in. You reach a component only through its \textbf{terminals}. A pair of terminals is a \textbf{port} when the current going in at one equals the current coming out at the other. Strip a circuit down to its skeleton and you get a \textbf{network graph}: \textbf{branches} (the parts, as lines) meeting at \textbf{nodes} (dots), and closed paths through branches called \textbf{meshes}. Each branch voltage and current gets a \textbf{reference arrow}, the direction in which it counts as positive.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Terminals, ports and graphs}
 
 \begin{equationcard}{Port condition}
 \[ \begin{gathered} {I}_{1}'\, =\, {I}_{1} \end{gathered} \]
 {\small \emph{Read it as: “the current leaving terminal 1 prime equals the current entering terminal 1”.}\par A two-terminal part is a one-port because what flows in must flow out. For a four-terminal part, once one pair fulfils the port condition, charge conservation means the other pair does too, making a two-port (slides 181–183, see Slips in the notes).}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{10\baselineskip}
 \begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
@@ -513,13 +529,14 @@ A circuit diagram shows the components and how perfect conductors connect them. 
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Reference arrows and sign conventions}
 
 \begin{equationcard}{Reference directions}
 \[ \begin{gathered} {U}_{12}\, =\, φ_{\mathrm{e}}(\mathrm{P}_{1})\, -\, φ_{\mathrm{e}}(\mathrm{P}_{2}) \end{gathered} \]
 {\small \emph{Read it as: “U one two is the potential at P one minus the potential at P two”.}\par The voltage integrates the field along the arrow, from P\textsubscript{1} to P\textsubscript{2}. The current is the flux of \textit{J} through a cross-section oriented by the current arrow. A positive voltage means a drop along the arrow. A positive current means conventional flow along the arrow, even if electrons drift in the opposite direction. Both quantities are signed scalars (slides 186–188).}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Load and generator convention}
 \[ \begin{gathered} {P}\, =\, {U}{I} \end{gathered} \]
@@ -571,13 +588,14 @@ Ohm’s law describes each part on its own; it says nothing about how parts are 
 \begin{plainbox}\textbf{In plain words:} walk round any closed loop of a circuit and add the potential steps: you end at the height you started from, so the steps add to zero. That is \textbf{Kirchhoff’s voltage law} (KVL). And at any junction, what flows in must flow out, because charge cannot pile up in a stationary current: \textbf{Kirchhoff’s current law} (KCL). Use both laws together with each part’s current–voltage rule to solve the network (slide 191).\end{plainbox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Kirchhoff’s voltage law}
 
 \begin{equationcard}{KVL}
 \[ \begin{gathered} \sum_{μ\, \in \, \text{mesh}}^{} \, {U}_{μ}\, =\, 0 \end{gathered} \]
 {\small \emph{Read it as: “the sum of the branch voltages round a mesh is zero”.}\par Go round the mesh in either direction. A voltage whose arrow points along the direction of travel counts +, one against it counts \ensuremath{-}. A voltage between points without a direct wire connection, such as \textit{U}\textsubscript{x} on slide 194, can close the path (slides 192–194). See Slips in the notes for that slide’s branch count.}
 \end{equationcard}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -635,13 +653,14 @@ Check: the source’s 12 V is shared out among the three resistors, 3 + 5 + 4 = 
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Kirchhoff’s current law}
 
 \begin{equationcard}{KCL}
 \[ \begin{gathered} \sum_{μ\, \in \, \text{node}}^{} \, {I}_{μ}\, =\, 0 \end{gathered} \]
 {\small \emph{Read it as: “the sum of the currents at a node is zero”.}\par Count a current + when its arrow points into the node and \ensuremath{-} when it points out (or the other way round, consistently). The same rule applies to any region enclosed by a closed surface. Add the node equations inside it and each internal branch current cancels, leaving only currents through the boundary. In a connected network with \textit{N}\textsubscript{n} nodes, only \textit{N}\textsubscript{n} \ensuremath{-} 1 node equations are independent (slides 195–198 and 237–241).}
 \end{equationcard}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
@@ -745,13 +764,14 @@ Check: 0.5 A + 1.5 A = 2 A (KCL) and 12 V + 6 V = 18 V (KVL). The 3 Ω result is
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Voltage divider}
 
 \begin{equationcard}{Unloaded voltage divider}
 \[ \begin{gathered} \dfrac{{U}_{{n}}}{{U}_{\text{total}}}\, =\, \dfrac{{R}_{{n}}}{{R}_{\text{total}}} \\ \dfrac{{U}_{{k}}}{{U}_{{n}}}\, =\, \dfrac{{R}_{{k}}}{{R}_{{n}}} \\ \text{two}\, \text{resistors}:\, {U}_{2}\, =\, \dfrac{{R}_{2}}{{R}_{1}\, +\, {R}_{2}}\, {U} \end{gathered} \]
 {\small \emph{Read it as: “each part of the voltage is in the same ratio to the total as its resistance is to the total”.}\par Use this for a series chain, where one current flows through every resistor. The potential is constant along each ideal wire and drops at each resistor in proportion to its resistance (slides 206–209).}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Loaded voltage divider}
 \[ \begin{gathered} {R}_{\text{par}}\, =\, {R}_{2}\, \parallel \, {R}_{\mathrm{L}}\, =\, \dfrac{{R}_{2}{R}_{\mathrm{L}}}{{R}_{2}\, +\, {R}_{\mathrm{L}}} \\ \dfrac{{U}_{2}}{{U}}\, =\, \dfrac{{R}_{\text{par}}}{{R}_{1}\, +\, {R}_{\text{par}}}\, =\, \dfrac{{R}_{2}{R}_{\mathrm{L}}}{{R}_{1}{R}_{2}\, +\, {R}_{\mathrm{L}}({R}_{1}\, +\, {R}_{2})} \end{gathered} \]
@@ -817,13 +837,14 @@ Check with the closed formula for \textit{R}\textsubscript{L} = 10 kΩ: {\small\
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Current divider}
 
 \begin{equationcard}{Unloaded current divider}
 \[ \begin{gathered} \dfrac{{I}_{{n}}}{{I}_{\text{total}}}\, =\, \dfrac{{G}_{{n}}}{{G}_{\text{total}}} \\ \text{two}\, \text{resistors}:\, \dfrac{{I}_{1}}{{I}_{2}}\, =\, \dfrac{{R}_{2}}{{R}_{1}},\, \dfrac{{I}_{2}}{{I}}\, =\, \dfrac{{R}_{1}}{{R}_{1}\, +\, {R}_{2}} \end{gathered} \]
 {\small \emph{Read it as: “each branch current is in the same ratio to the total as its conductance is to the total”.}\par Use this for parallel branches with one shared voltage. Any two branch currents are in the same ratio as their conductances (slides 216–218). With two resistors the larger current flows through the smaller resistance, so the formula has the other resistor on top.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Loaded current divider}
 \[ \begin{gathered} \dfrac{{I}_{2}}{{I}}\, =\, \dfrac{{R}_{1}}{{R}_{1}\, +\, {R}_{2}\, +\, {R}_{\mathrm{L}}} \end{gathered} \]
@@ -857,13 +878,14 @@ Check: at full scale 10 mA \ensuremath{\cdot} 5 Ω = 50 mV across the meter, and
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Sources and loads: power and efficiency}
 
 \begin{equationcard}{Power from a real voltage source}
 \[ \begin{gathered} {P}_{\text{total}}\, =\, {U}_{0}{I}\, =\, \dfrac{{U}_{0}^{2}}{{R}_{\mathrm{i}}\, +\, {R}_{\mathrm{L}}} \\ {P}_{\mathrm{L}}\, =\, \dfrac{{U}^{2}}{{R}_{\mathrm{L}}}\, =\, {U}_{0}^{2}\, \dfrac{{R}_{\mathrm{L}}}{({R}_{\mathrm{i}}\, +\, {R}_{\mathrm{L}})^{2}} \end{gathered} \]
 {\small \emph{Read it as: “the load power is U nought squared times R L over the square of the total resistance”.}\par \textit{P}\textsubscript{total} is what the ideal source supplies, and \textit{P}\textsubscript{L} is what reaches the load (slides 222–223). \textit{P}\textsubscript{L} \ensuremath{\to} 0 both for an open circuit (\textit{R}\textsubscript{L} \ensuremath{\to} \ensuremath{\infty}, no current) and a short circuit (\textit{R}\textsubscript{L} \ensuremath{\to} 0, no voltage), so it has a maximum in between.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Maximum power transfer and efficiency}
 \[ \begin{gathered} {R}_{\mathrm{L}}\, =\, {R}_{\mathrm{i}}\, \Rightarrow \, {P}_{\mathrm{L},\text{max}}\, =\, \dfrac{{U}_{0}^{2}}{4{R}_{\mathrm{i}}} \\ {η}\, =\, \dfrac{{P}_{\mathrm{L}}}{{P}_{\text{total}}}\, =\, \dfrac{{R}_{\mathrm{L}}}{{R}_{\mathrm{i}}\, +\, {R}_{\mathrm{L}}} \end{gathered} \]
@@ -959,13 +981,14 @@ The shortcuts of §3.5 run out once a network has several sources or no clean se
 \begin{plainbox}\textbf{In plain words:} in the linear networks considered here, the response is the sum of the contributions from the independent sources. To use \textbf{superposition}, solve with one independent source active at a time, then add the partial answers. For a systematic solution, \textbf{node-voltage analysis} picks one node as zero potential and takes the other nodes’ potentials as the unknowns; each resistor current is a potential difference times a conductance, and KCL gives the equations. The \textbf{Wheatstone bridge} is a classic network solved this way and used to measure resistances.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{14\baselineskip}
+\begin{keepsection}
 \subsection{Superposition}
 
 \begin{equationcard}{Superposition principle}
 \[ \begin{gathered} {X}\, =\, {X}_{\mathrm{a}}\, +\, {X}_{\mathrm{b}}\, +\, … \\ \text{independent}\, \text{voltage}\, \text{source}\, \text{off}\, \to \, \text{short}\, \text{circuit} \\ \text{independent}\, \text{current}\, \text{source}\, \text{off}\, \to \, \text{open}\, \text{circuit} \end{gathered} \]
 {\small \emph{Read it as: “the total response is the sum of the responses to each source alone”.}\par \textit{X} is any branch current or voltage; \textit{X}\textsubscript{a}, \textit{X}\textsubscript{b}, … are the values with only one independent source active. Keep internal resistances in place. A linear dependent source also stays in place, with its controlling quantity evaluated in each partial circuit. The slides demonstrate the method with independent sources (229–233, see Slips in the notes). Compute power after adding the currents. Since \textit{P} = \textit{R}\textit{I}\textsuperscript{2}, adding partial powers would miss the cross term 2\textit{R}\textit{I}\textsubscript{a}\textit{I}\textsubscript{b}.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} two sources and one resistor current}
 \textit{U}\textsubscript{0} = 10 V with \textit{R}\textsubscript{1} = 2 Ω in series feeds a node; \textit{R}\textsubscript{2} = 3 Ω runs from that node to the return wire, and an ideal current source \textit{I}\textsubscript{0} = 1 A pushes current into the same node. Find the current \textit{I}\textsubscript{2} down through \textit{R}\textsubscript{2}.
@@ -1066,13 +1089,14 @@ Check the power balance: the resistors take 8 + 9 + 0.5 + 5 = 22.5 W; the voltag
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{15\baselineskip}
+\begin{keepsection}
 \subsection{The Wheatstone bridge}
 
 \begin{equationcard}{Diagonal voltage and balance condition}
 \[ \begin{gathered} {U}_{\mathrm{D}}\, =\, \dfrac{{G}_{{x}}{G}_{4}\, -\, {G}_{2}{G}_{3}}{({G}_{{x}}\, +\, {G}_{2}\, +\, {G}_{\mathrm{i}})({G}_{3}\, +\, {G}_{4}\, +\, {G}_{\mathrm{i}})\, -\, {G}_{\mathrm{i}}^{2}}\, {U}_{0} \\ {U}_{\mathrm{D}}\, =\, 0\, \Leftrightarrow \, {R}_{{x}}{R}_{4}\, =\, {R}_{2}{R}_{3}\, \Leftrightarrow \, \dfrac{{R}_{{x}}}{{R}_{2}}\, =\, \dfrac{{R}_{3}}{{R}_{4}} \end{gathered} \]
 {\small \emph{Read it as: “the bridge is balanced when R x times R four equals R two times R three”.}\par The balance test assumes nonzero excitation. The first line comes from node-voltage analysis with φ\textsubscript{2} and φ\textsubscript{3} unknown. The notes call the upper-left resistor \textit{R}\textsubscript{1} and the diagonal resistor \textit{R}\textsubscript{5} in the derivation (slides 244–246), then use \textit{R}\textsubscript{\textit{x}} and \textit{R}\textsubscript{i} for the measurement (slides 247–249, see Slips in the notes). A measured nonzero \textit{U}\textsubscript{D} can be used to solve the first equation for \textit{G}\textsubscript{\textit{x}}. In practice one known resistor (here \textit{R}\textsubscript{2}) is adjusted until the meter reads zero; then both sides are unloaded dividers with equal ratios. At balance no current flows through the meter, so its finite \textit{R}\textsubscript{i} does not falsify the result.}
 \end{equationcard}
+\end{keepsection}
 \end{keepsection}
 
 \begin{keepsection}
