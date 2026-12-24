@@ -153,3 +153,34 @@ test("engine guard reports a setup that skips stage, without calling it", () => 
 test("engine guard reports a challenge with no stage", () => {
   assert.match(runEngine({}, () => {})[0], /x\/c: challenge has no stage/);
 });
+
+test("Mathematics Chapter 1 fixed challenges match independent logic, quantifier, set and counting calculations", () => {
+  const defs = loadExperiments("maths/ch1-logic-and-sets-lab.html");
+  const check = (d, c) => {
+    const x = c.data;
+    let answer;
+    if (d.id === "logic") {
+      answer = c.id === "false-antecedent" || c.id === "inclusive-or" ? "True" : "False";
+      if (c.id === "false-antecedent") assert.equal(x.p, false);
+      if (c.id === "one-false-row") assert.equal(x.p && !x.q, true);
+      if (c.id === "inclusive-or") assert.equal(x.p || x.q, true);
+      if (c.id === "iff-mismatch") assert.notEqual(x.p, x.q);
+    } else if (d.id === "equivalent") {
+      if (c.id === "row-tt") answer = String(!x.p || x.q) === "true" ? "True" : "False";
+      else if (c.id === "row-tf") answer = (!x.p || x.q) ? "True" : "False";
+      else if (c.id === "negated-and") answer = !(x.p && x.q) ? "True" : "False";
+      else answer = (x.q || !x.p) ? "True" : "False";
+    } else if (d.id === "quantifiers") {
+      if (c.id === "all-true" || c.id === "counterexample") answer = x.values.every(Boolean) ? "True" : "False";
+      else answer = x.values.some(Boolean) ? "True" : "False";
+    } else if (d.id === "sets") {
+      const u=x.u,a=x.a,b=x.b;
+      const values = x.op === "union" ? u.filter(v=>a.includes(v)||b.includes(v)) : x.op === "intersection" ? u.filter(v=>a.includes(v)&&b.includes(v)) : x.op === "difference" ? u.filter(v=>a.includes(v)&&!b.includes(v)) : u.filter(v=>!a.includes(v)&&!b.includes(v));
+      answer = "{" + values.join(",") + "}";
+    } else {
+      answer = String(x.kind === "subsets" ? 2 ** x.a : x.a * x.b);
+    }
+    assert.equal(c.answer, answer, d.id + "/" + c.id + ": " + c.prompt);
+  };
+  for (const d of defs) for (const c of d.challenges) check(d,c);
+});

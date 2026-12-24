@@ -89,3 +89,23 @@ test("APDR 8 generated dictionary assignment asks for the stored value", () => {
   assert.strictEqual(c.answer, "A");
   assert.strictEqual(c.options.filter((o) => o[0] === "A").length, 1);
 });
+
+test("Mathematics Chapter 1 generated answers recompute from prompt data", () => {
+  const defs = defsOf("maths/ch1-logic-and-sets-lab.html");
+  for (const d of defs) {
+    for (let n = 0; n < 300; n++) {
+      const c = d.generate(), x = c.data;
+      let expected;
+      if (d.id === "counting") expected = String(x.kind === "subsets" ? 2 ** x.a : x.a * x.b);
+      else if (d.id === "quantifiers") expected = x.values.every(Boolean) ? "True" : "False";
+      else if (d.id === "logic") expected = (!x.p || x.q) ? "True" : "False";
+      else if (d.id === "equivalent") expected = (!x.p || x.q) ? "True" : "False";
+      else {
+        const members = x.op === "union" ? x.u.filter(v => x.a.includes(v) || x.b.includes(v)) : x.op === "intersection" ? x.u.filter(v => x.a.includes(v) && x.b.includes(v)) : x.op === "difference" ? x.u.filter(v => x.a.includes(v) && !x.b.includes(v)) : x.op === "complement" ? x.u.filter(v => !x.a.includes(v)) : x.u.filter(v => !x.a.includes(v) && !x.b.includes(v));
+        expected = "{" + members.join(",") + "}";
+      }
+      assert.equal(c.answer, expected, d.id + " generated #" + n + ": " + c.prompt);
+      assert.equal(c.options.filter(o => o[0] === expected).length, 1);
+    }
+  }
+});
