@@ -1,0 +1,1664 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 6}
+\fancyhead[R]{\small\sffamily Matrices}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Matrices}
+\author{Mathematics \ensuremath{\cdot} Chapter 6\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large A matrix is a table of numbers. This chapter shows how tables solve many equations at once, how they move shapes around, and how to tell when a move can be undone.}
+
+
+\Needspace{8\baselineskip}
+\textbf{20-minute path:} §6.1 (3 min) \ensuremath{\to} §6.3 (3 min) \ensuremath{\to} §6.4 (4 min) \ensuremath{\to} §6.5 (3 min) \ensuremath{\to} §6.6 (4 min) \ensuremath{\to} §6.7 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Try these six prompts before reading. Guess first: the misses show where to read closely.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The lines \textit{x} + \textit{y} = 5 and \textit{x} \ensuremath{-} \textit{y} = 1 cross somewhere. At which point?
+\item Can two straight lines in a plane have no common point? When?
+\item A table has 3 rows and 2 columns. How many numbers does it hold?
+\item Guess before you read: how would you combine the row (1, 2) with the column (3, 4) into one number?
+\item How do you undo “multiply by 3, then add 2”?
+\item A rectangle is 3 long and 2 wide. What is its area, and what happens to the area if you flip the rectangle over?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top. It skips §6.2, which holds the vocabulary of tables, so read that first if matrices are new to you.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above, then read the seven sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–14 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 7:} mixed practice 15–28, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{Day 14 and the day before the exam:} do the two exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} check the sizes first, then do one row move at a time and write it beside the row. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why. The two on the left are taken as given and the rest follow.
+
+\Needspace{7\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Linear system} \hfill{\small\color{FAUblue}§6.1}
+
+\Needspace{4\baselineskip}
+equations whose lines meet in a point, or never, or everywhere
+
+\emph{Rests on:} nothing new: ordinary equations and straight-line graphs.
+\item \Needspace{4\baselineskip}
+\textbf{Matrix} \hfill{\small\color{FAUblue}§6.2}
+
+\Needspace{4\baselineskip}
+a table of rows and columns
+
+\emph{Rests on:} nothing new: numbers laid out in a grid.
+\end{itemize}
+
+\Needspace{9\baselineskip}
+\textbf{Definitions and methods} \ensuremath{\cdot} built on those
+
+\Needspace{7\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Row operations} \hfill{\small\color{FAUblue}§6.1}
+
+\Needspace{4\baselineskip}
+swap, scale, add a multiple
+
+\emph{Rests on:} Linear system. Each move keeps the same solutions.
+\item \Needspace{4\baselineskip}
+\textbf{Matrix product} \hfill{\small\color{FAUblue}§6.3}
+
+\Needspace{4\baselineskip}
+one row meets one column
+
+\emph{Rests on:} Matrix. Sizes must match inside.
+\item \Needspace{4\baselineskip}
+\textbf{Rank and solution counts} \hfill{\small\color{FAUblue}§6.4}
+
+\Needspace{4\baselineskip}
+pivots, free parameters, contradiction rows
+
+\emph{Rests on:} Row operations, Matrix. Pivots show how many answers there are.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Inverse} \hfill{\small\color{FAUblue}§6.5}
+
+\Needspace{4\baselineskip}
+the matrix that undoes another
+
+\emph{Rests on:} Matrix product, Rank. An inverse needs a pivot in every column.
+\item \Needspace{4\baselineskip}
+\textbf{Determinant} \hfill{\small\color{FAUblue}§6.6}
+
+\Needspace{4\baselineskip}
+signed area; zero means flat
+
+\emph{Rests on:} Row operations, Matrix product. Each move changes it in a known way.
+\item \Needspace{4\baselineskip}
+\textbf{Cramer’s rule and the invertibility test} \hfill{\small\color{FAUblue}§6.7}
+
+\Needspace{4\baselineskip}
+determinant not zero \ensuremath{\Leftrightarrow} inverse exists \ensuremath{\Leftrightarrow} rank is full
+
+\emph{Rests on:} Determinant, Inverse, Rank. One number ties the tests together.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+whether a product exists, and how big it is & the size rule: the inner numbers must match \\
+the solutions of a system & the augmented matrix and row reduction \\
+one, none or infinitely many solutions & pivots, a contradiction row, free parameters \\
+undoing a matrix, or solving many systems with the same left side & the inverse, found by reducing the matrix next to the identity \\
+whether a square matrix has an inverse & the determinant, or a pivot in every column \\
+one unknown from a small system & Cramer’s rule, when the determinant is not zero \\
+how a matrix changes area, and whether it flips a shape & the determinant: its size and its sign \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.1 Systems of linear equations}
+
+\Needspace{7\baselineskip}
+Every later section is a better tool for one job: finding numbers that fit several equations at once. Here is that job, solved by hand first.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{linear system} is a list of equations where no unknown is squared or multiplied by another. Each equation draws a straight line. A \textbf{solution} is a point on every line at once. Two lines may cross once, never, or lie on top of each other.\end{plainbox}
+
+\begin{equationcard}{Three row operations}
+\[ \begin{gathered} \text{(1) Swap:}\quad {R}_{{i}}\, \leftrightarrow \, {R}_{{j}} \\ \text{(2) Scale:}\quad {R}_{{i}}\, ←\, {c}{R}_{{i}},\, \text{with}\, {c}\, ≠\, 0 \\ \text{(3) Add a multiple:}\quad {R}_{{i}}\, ←\, {R}_{{i}}\, +\, {c}{R}_{{j}} \end{gathered} \]
+{\small \emph{Read it as: swap two equations; multiply one equation by a number that is not zero; add a multiple of one equation to another.}\par  Here \textit{R}\textsubscript{\textit{i}} means row \textit{i}, which is equation number \textit{i}, and the arrow means “is replaced by”. Taken on trust here, proved in §6.4: each move changes the look of the list but never its solutions.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-3.835) -- (4.118,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.208,-4.015) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-4.402) -- (0.716,-0.659);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-0.659) {\textit{y}};
+\draw[black!80] (1.850,-3.763) -- (1.850,-3.907);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.850,-4.033) {2};
+\draw[black!80] (0.644,-2.133) -- (0.788,-2.133);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-2.133) {3};
+\draw[FAUblue,line width=1.6pt] (0.716,-0.999) -- (3.551,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.301,-3.332) {\textit{x + y = 5}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Every point on this line fits x + y = 5. Look at where (2, 3) and (4, 1) sit.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-3.835) -- (4.118,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.208,-4.015) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-4.402) -- (0.716,-0.659);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-0.659) {\textit{y}};
+\draw[black!80] (1.850,-3.763) -- (1.850,-3.907);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.850,-4.033) {2};
+\draw[black!80] (0.644,-2.133) -- (0.788,-2.133);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-2.133) {3};
+\draw[black!80] (0.716,-0.999) -- (3.551,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.301,-3.332) {\textit{x + y = 5}};
+\draw[FAUblue,line width=1.6pt] (0.999,-4.685) -- (2.133,-1.283);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.223,-1.121) {\textit{3x \ensuremath{-} y = 3}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The second equation, 3x \ensuremath{-} y = 3, is another line.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-3.835) -- (4.118,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.208,-4.015) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.716,-4.402) -- (0.716,-0.659);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-0.659) {\textit{y}};
+\draw[black!80] (1.850,-3.763) -- (1.850,-3.907);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.850,-4.033) {2};
+\draw[black!80] (0.644,-2.133) -- (0.788,-2.133);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.590,-2.133) {3};
+\draw[black!80] (0.716,-0.999) -- (3.551,-3.835);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.301,-3.332) {\textit{x + y = 5}};
+\draw[black!80] (0.999,-4.685) -- (2.133,-1.283);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.223,-1.121) {\textit{3x \ensuremath{-} y = 3}};
+\fill[FAUblue] (1.850,-2.133) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.089,-2.133) {\textit{(2, 3)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Only (2, 3) lies on both lines, so it fits both equations.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A solution is where the lines meet.} Press Next to add the second equation and find the crossing point.\par}
+\end{center}
+
+\Needspace{9\baselineskip}
+The lines can meet in three ways, and the number of solutions says which.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (3.219,-3.174);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.309,-3.354) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (0.660,-0.615);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.534,-0.615) {\textit{y}};
+\draw[black!80] (0.660,-3.174) -- (2.945,-0.889);
+\draw[black!80] (0.660,-1.346) -- (2.488,-3.174);
+\fill[FAUblue] (1.574,-2.260) circle (0.063);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{One solution.} The lines for x \ensuremath{-} y = 0 and x + y = 4 cross once, at (2, 2).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (3.219,-3.174);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.309,-3.354) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (0.660,-0.615);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.534,-0.615) {\textit{y}};
+\draw[black!80] (0.660,-2.260) -- (1.574,-3.174);
+\draw[black!80] (0.660,-0.889) -- (2.945,-3.174);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{No solution.} The lines for x + y = 2 and x + y = 5 run side by side and never meet.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (3.219,-3.174);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.309,-3.354) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.660,-3.174) -- (0.660,-0.615);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.534,-0.615) {\textit{y}};
+\draw[black!85,line width=1pt] (0.889,-3.402) -- (2.717,-1.574);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Infinitely many.} The equations x \ensuremath{-} y = 1 and 3x \ensuremath{-} 3y = 3 draw the same line, so every point on it is a solution.\par}\end{minipage}
+\end{center}
+
+\Needspace{14\baselineskip}
+Writing the letters again and again is slow. Instead, keep only the numbers. The system \textit{x} + \textit{y} = 5 and 3\textit{x} \ensuremath{-} \textit{y} = 3 becomes the table {\ensuremath{\left[\begin{array}{cc|c}1 & 1 & 5 \\ 3 & -1 & 3\end{array}\right]}}. Each row is one equation. The first column holds the numbers that multiply \textit{x}, the second those that multiply \textit{y}, and the dashed line stands for the equals sign. This kind of table is called an \emph{augmented matrix}; the next section names its parts.
+
+\begin{workedbox}{Worked example}
+Solve \textit{x} + \textit{y} = 5 and 3\textit{x} \ensuremath{-} \textit{y} = 3.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{cc|c}1 & 1 & 5 \\ 3 & -1 & 3\end{array}\right]}}.
+\item Remove \textit{x} from row 2 by subtracting three times row 1, using operation (3): {\ensuremath{\left[\begin{array}{cc|c}1 & 1 & 5 \\ 0 & -4 & -12\end{array}\right]}}.
+\item Multiply row 2 by \ensuremath{-}{\small\ensuremath{\dfrac{1}{4}}}, using operation (2): {\ensuremath{\left[\begin{array}{cc|c}1 & 1 & 5 \\ 0 & 1 & 3\end{array}\right]}}, so row 2 says \textit{y} = 3.
+\item Put \textit{y} = 3 into row 1: \textit{x} + 3 = 5, so \textit{x} = 2.
+\item Check: 2 + 3 = 5 and 3 \ensuremath{\cdot} 2 \ensuremath{-} 3 = 3, and (2, 3) is the crossing point in the picture.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve 2\textit{x} + \textit{y} = 7 and \textit{x} \ensuremath{-} \textit{y} = 2.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{cc|c}2 & 1 & 7 \\ 1 & -1 & 2\end{array}\right]}}.
+\item Your turn: add row 1 to row 2 (operation (3), with \textit{c} = 1) to remove \textit{y}, then find \textit{x}.
+\nopagebreak[4]{\small\itshape Answers: see “6.1 Systems of linear equations” under Answers at the end.}
+\item Your turn: put \textit{x} = 3 into row 1 to find \textit{y}, then check both equations.
+\nopagebreak[4]{\small\itshape Answers: see “6.1 Systems of linear equations” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Trap:} A row operation acts on the whole row, including the number after the dashed line. Forget it, and the new equation is false.\end{notebox}
+
+\Needspace{14\baselineskip}
+\begin{notebox}\textbf{Near miss:} The equations \textit{x} + 2\textit{y} = 3 and 2\textit{x} + 4\textit{y} = 7 look like the same line, since the second left side is double the first. Doubling the first right side gives 6, not 7. The lines are parallel and never meet. A row that ends as {\ensuremath{\left[\begin{array}{cc|c}0 & 0 & 1\end{array}\right]}} says 0 = 1, which is impossible: there is no solution.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which rule lets you replace an equation by itself plus a multiple of another, and why does it keep the solutions?
+\item What does a row {\ensuremath{\left[\begin{array}{cc|c}0 & 0 & 4\end{array}\right]}} tell you?
+\item Two lines are parallel and different. How many solutions does the system have?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.1 Systems of linear equations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.2 Matrices, sums and the transpose}
+
+\Needspace{7\baselineskip}
+The tables in §6.1 were matrices. Now we name their parts and learn the easy arithmetic: add, scale and flip.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{matrix} is a rectangular table of numbers. Rows run across and columns run down. Its \textbf{size} is the number of rows by the number of columns. A table with 2 rows and 3 columns is a 2 by 3 matrix.\end{plainbox}
+
+\begin{equationcard}{Size and entries}
+\[ \begin{gathered} \text{(1) Size:}\quad {A}\, \text{is}\, {m}\, \times \, {n},\, \text{with}\, {m}\, \text{rows}\, \text{and}\, {n}\, \text{columns} \\ \text{(2) Entry:}\quad {a}_{{i}{j}}\, \text{is}\, \text{the}\, \text{entry}\, \text{in}\, \text{row}\, {i},\, \text{column}\, {j} \end{gathered} \]
+{\small \emph{Read it as: A is m by n. a i j sits in row i and column j.}\par  Always say the row first, then the column. A \emph{square} matrix has \textit{m} = \textit{n}. Two matrices are equal when they have the same size and every entry matches.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.634,-2.149) rectangle (1.644,-1.139);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.139,-1.644) {a\textsubscript{11}};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.644,-2.149) rectangle (2.653,-1.139);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.149,-1.644) {a\textsubscript{12}};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.653,-2.149) rectangle (3.663,-1.139);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.158,-1.644) {a\textsubscript{13}};
+\filldraw[draw=black!80,fill=none] (0.634,-3.158) rectangle (1.644,-2.149);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.139,-2.653) {a\textsubscript{21}};
+\filldraw[draw=black!80,fill=none] (1.644,-3.158) rectangle (2.653,-2.149);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.149,-2.653) {a\textsubscript{22}};
+\filldraw[draw=black!80,fill=none] (2.653,-3.158) rectangle (3.663,-2.149);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.158,-2.653) {a\textsubscript{23}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.118,-1.644) {row 1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.158,-0.836) {column 3};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Read an entry by row, then column.} The shaded row is row 1. The entry in column 3 of that row is a\textsubscript{13}; the matrix has 2 rows and 3 columns.\par}\end{minipage}
+\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Sum & (\textit{A} + \textit{B})\textsubscript{\textit{i}\textit{j}} = \textit{a}\textsubscript{\textit{i}\textit{j}} + \textit{b}\textsubscript{\textit{i}\textit{j}} & adding two matrices of the \emph{same size}: add the entries in the same place \\
+(2) Scalar multiple & (\textit{c}\textit{A})\textsubscript{\textit{i}\textit{j}} = \textit{c}\textit{a}\textsubscript{\textit{i}\textit{j}} & multiplying by a number \textit{c}: multiply every entry \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{equationcard}{Transpose}
+\[ \begin{gathered} \text{(1) Definition:}\quad ({A}^{\mathrm{T}})_{{i}{j}}\, =\, {a}_{{j}{i}} \\ \text{(2) Sum:}\quad ({A}\, +\, {B})^{\mathrm{T}}\, =\, {A}^{\mathrm{T}}\, +\, {B}^{\mathrm{T}} \\ \text{(3) Scalar:}\quad ({c}{A})^{\mathrm{T}}\, =\, {c}{A}^{\mathrm{T}} \\ \text{(4) Twice:}\quad ({A}^{\mathrm{T}})^{\mathrm{T}}\, =\, {A} \end{gathered} \]
+{\small \emph{Read it as: the transpose of A has the entry a j i where A has a i j.}\par  Transposing swaps rows and columns, so an \textit{m} \ensuremath{\times} \textit{n} matrix becomes \textit{n} \ensuremath{\times} \textit{m}. The rules say that transposing can be done before or after adding or scaling.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.588,-2.308) rectangle (1.370,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.979,-1.917) {1};
+\filldraw[draw=black!80,fill=none] (1.370,-2.308) rectangle (2.151,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.761,-1.917) {2};
+\filldraw[draw=black!80,fill=none] (2.151,-2.308) rectangle (2.933,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.542,-1.917) {3};
+\filldraw[draw=black!80,fill=none] (0.588,-3.089) rectangle (1.370,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.979,-2.699) {4};
+\filldraw[draw=black!80,fill=none] (1.370,-3.089) rectangle (2.151,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.761,-2.699) {5};
+\filldraw[draw=black!80,fill=none] (2.151,-3.089) rectangle (2.933,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.542,-2.699) {6};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ A has 2 rows and 3 columns.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.588,-2.308) rectangle (1.370,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.979,-1.917) {1};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.370,-2.308) rectangle (2.151,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.761,-1.917) {2};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.151,-2.308) rectangle (2.933,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.542,-1.917) {3};
+\filldraw[draw=black!80,fill=none] (0.588,-3.089) rectangle (1.370,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.979,-2.699) {4};
+\filldraw[draw=black!80,fill=none] (1.370,-3.089) rectangle (2.151,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.761,-2.699) {5};
+\filldraw[draw=black!80,fill=none] (2.151,-3.089) rectangle (2.933,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.542,-2.699) {6};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.402,-2.308) {\ensuremath{\mapsto}};
+\filldraw[draw=black!70,fill=FAUblue!25] (4.027,-1.526) rectangle (4.809,-0.745);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-1.135) {1};
+\filldraw[draw=black!80,fill=none] (4.809,-1.526) rectangle (5.590,-0.745);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.200,-1.135) {4};
+\filldraw[draw=black!70,fill=FAUblue!25] (4.027,-2.308) rectangle (4.809,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-1.917) {2};
+\filldraw[draw=black!80,fill=none] (4.809,-2.308) rectangle (5.590,-1.526);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.200,-1.917) {5};
+\filldraw[draw=black!70,fill=FAUblue!25] (4.027,-3.089) rectangle (4.809,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-2.699) {3};
+\filldraw[draw=black!80,fill=none] (4.809,-3.089) rectangle (5.590,-2.308);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.200,-2.699) {6};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The transpose has row 1 of A as its column 1; it has 3 rows and 2 columns.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The transpose turns rows into columns.} Press Next to follow row 1 of A as it becomes column 1.\par}
+\end{center}
+
+\Needspace{10\baselineskip}
+For example, {\ensuremath{\begin{bmatrix}1 & 2 & 3 \\ 4 & 5 & 6\end{bmatrix}}} has the transpose {\ensuremath{\begin{bmatrix}1 & 4 \\ 2 & 5 \\ 3 & 6\end{bmatrix}}}. Row 1 of the first matrix is column 1 of the second.
+
+\begin{workedbox}{Worked example}
+Find 2\textit{A} \ensuremath{-} \textit{B} for \textit{A} = {\ensuremath{\begin{bmatrix}2 & 1 \\ -1 & 3\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}1 & 4 \\ 2 & -2\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Multiply every entry of \textit{A} by 2, using the scalar rule: 2\textit{A} = {\ensuremath{\begin{bmatrix}4 & 2 \\ -2 & 6\end{bmatrix}}}.
+\item Both matrices are 2 \ensuremath{\times} 2, so subtracting is allowed.
+\item Subtract entry by entry, using the sum rule with \ensuremath{-}\textit{B}: {\ensuremath{\begin{bmatrix}3 & -2 \\ -4 & 8\end{bmatrix}}}.
+\item Check: the top-left entry is 2 \ensuremath{\cdot} 2 \ensuremath{-} 1 = 3, as in the answer.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find 3\textit{A} + \textit{B} for \textit{A} = {\ensuremath{\begin{bmatrix}1 & -2 \\ 0 & 4\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}-1 & 5 \\ 2 & 1\end{bmatrix}}}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Same size, so the sum is allowed.
+\item Your turn: multiply every entry of \textit{A} by 3.
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Matrices, sums and the transpose” under Answers at the end.}
+\item Your turn: add \textit{B} entry by entry, then check the bottom-right entry.
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Matrices, sums and the transpose” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Add entries that sit in the same position. A row is never added to a column.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} A 2 \ensuremath{\times} 3 matrix and a 3 \ensuremath{\times} 2 matrix both have six entries, so they look as if they can be added. Their positions do not line up, so the sum is not defined.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Transpose means “flip over the diagonal”: the first row stands up as the first column.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule decides whether \textit{A} + \textit{B} is defined, and why?
+\item Compute {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & -3\end{bmatrix}}} + {\ensuremath{\begin{bmatrix}-1 & 4 \\ 5 & 2\end{bmatrix}}}.
+\item What size is the transpose of a 1 \ensuremath{\times} 3 matrix?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.2 Matrices, sums and the transpose” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.3 Matrix products and transformations}
+
+\Needspace{7\baselineskip}
+A sum pairs entries in the same place. A product pairs a whole row with a whole column, which is how one step is followed by another.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} To multiply two tables, take one row from the left and one column from the right. Multiply the pairs and add them up. The row (1, 2) and the column (3, 4) give 1 \ensuremath{\cdot} 3 + 2 \ensuremath{\cdot} 4 = 11.\end{plainbox}
+
+\begin{equationcard}{Matrix product}
+\[ \begin{gathered} \text{(1) Size rule:}\quad ({m}\, \times \, {n})\, \cdot \, ({n}\, \times \, {p})\, \text{gives}\, {m}\, \times \, {p} \\ \text{(2) Entry:}\quad {c}_{{i}{j}}\, =\, \sum_{{k}=1}^{{n}} \, {a}_{{i}{k}}{b}_{{k}{j}} \\ \text{(3) Columns:}\quad {A}{x}\, =\, {x}_{1}\, \cdot \, (\text{column}\, 1\, \text{of}\, {A})\, +\, {x}_{2}\, \cdot \, (\text{column}\, 2\, \text{of}\, {A}) \end{gathered} \]
+{\small \emph{Read it as: the product of A and B is defined when A has as many columns as B has rows. Entry c i j is row i of A times column j of B. A times the column x mixes the columns of A, using the entries of x as amounts.}\par  The left matrix is \textit{m} \ensuremath{\times} \textit{n} and the right one is \textit{n} \ensuremath{\times} \textit{p}: the two inner numbers must match, and the outer numbers give the size of the answer. The \ensuremath{\textstyle\sum} means “add the products \textit{a}\textsubscript{\textit{i}\textit{k}}\textit{b}\textsubscript{\textit{k}\textit{j}} for \textit{k} = 1, 2, …, \textit{n}”.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.583,-1.490) rectangle (1.339,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.112) {1};
+\filldraw[draw=black!80,fill=none] (1.339,-1.490) rectangle (2.094,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.112) {2};
+\filldraw[draw=black!80,fill=none] (0.583,-2.245) rectangle (1.339,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.868) {3};
+\filldraw[draw=black!80,fill=none] (1.339,-2.245) rectangle (2.094,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.868) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.396,-1.490) {\ensuremath{\times}};
+\filldraw[draw=black!80,fill=none] (2.699,-1.490) rectangle (3.454,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.112) {2};
+\filldraw[draw=black!80,fill=none] (3.454,-1.490) rectangle (4.210,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.112) {0};
+\filldraw[draw=black!80,fill=none] (2.699,-2.245) rectangle (3.454,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.868) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (3.454,-2.245) rectangle (4.210,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.868) {4};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.512,-1.490) {=};
+\filldraw[draw=black!80,fill=none] (4.814,-1.490) rectangle (5.570,-0.734);
+\filldraw[draw=black!80,fill=none] (5.570,-1.490) rectangle (6.325,-0.734);
+\filldraw[draw=black!80,fill=none] (4.814,-2.245) rectangle (5.570,-1.490);
+\filldraw[draw=black!80,fill=none] (5.570,-2.245) rectangle (6.325,-1.490);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Multiply A by B. The result has 2 rows and 2 columns, so four entries to fill.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.583,-1.490) rectangle (1.339,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.112) {1};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.339,-1.490) rectangle (2.094,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.112) {2};
+\filldraw[draw=black!80,fill=none] (0.583,-2.245) rectangle (1.339,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.868) {3};
+\filldraw[draw=black!80,fill=none] (1.339,-2.245) rectangle (2.094,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.868) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.396,-1.490) {\ensuremath{\times}};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.699,-1.490) rectangle (3.454,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.112) {2};
+\filldraw[draw=black!80,fill=none] (3.454,-1.490) rectangle (4.210,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.112) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.699,-2.245) rectangle (3.454,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.868) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (3.454,-2.245) rectangle (4.210,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.868) {4};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.512,-1.490) {=};
+\filldraw[draw=black!70,fill=FAUblue!25] (4.814,-1.490) rectangle (5.570,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.192,-1.112) {0};
+\filldraw[draw=black!80,fill=none] (5.570,-1.490) rectangle (6.325,-0.734);
+\filldraw[draw=black!80,fill=none] (4.814,-2.245) rectangle (5.570,-1.490);
+\filldraw[draw=black!80,fill=none] (5.570,-2.245) rectangle (6.325,-1.490);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Row 1 of A meets column 1 of B: 1 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} (\ensuremath{-}1) = 0.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!70,fill=FAUblue!25] (0.583,-1.490) rectangle (1.339,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.112) {1};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.339,-1.490) rectangle (2.094,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.112) {2};
+\filldraw[draw=black!80,fill=none] (0.583,-2.245) rectangle (1.339,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.868) {3};
+\filldraw[draw=black!80,fill=none] (1.339,-2.245) rectangle (2.094,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.868) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.396,-1.490) {\ensuremath{\times}};
+\filldraw[draw=black!80,fill=none] (2.699,-1.490) rectangle (3.454,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.112) {2};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.454,-1.490) rectangle (4.210,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.112) {0};
+\filldraw[draw=black!80,fill=none] (2.699,-2.245) rectangle (3.454,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.868) {\ensuremath{-}1};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.454,-2.245) rectangle (4.210,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.868) {4};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.512,-1.490) {=};
+\filldraw[draw=black!80,fill=none] (4.814,-1.490) rectangle (5.570,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.192,-1.112) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (5.570,-1.490) rectangle (6.325,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.948,-1.112) {8};
+\filldraw[draw=black!80,fill=none] (4.814,-2.245) rectangle (5.570,-1.490);
+\filldraw[draw=black!80,fill=none] (5.570,-2.245) rectangle (6.325,-1.490);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Row 1 of A meets column 2 of B: 1 \ensuremath{\cdot} 0 + 2 \ensuremath{\cdot} 4 = 8.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.583,-1.490) rectangle (1.339,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.112) {1};
+\filldraw[draw=black!80,fill=none] (1.339,-1.490) rectangle (2.094,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.112) {2};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.583,-2.245) rectangle (1.339,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.961,-1.868) {3};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.339,-2.245) rectangle (2.094,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.716,-1.868) {1};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.396,-1.490) {\ensuremath{\times}};
+\filldraw[draw=black!80,fill=none] (2.699,-1.490) rectangle (3.454,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.112) {2};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.454,-1.490) rectangle (4.210,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.112) {0};
+\filldraw[draw=black!80,fill=none] (2.699,-2.245) rectangle (3.454,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.076,-1.868) {\ensuremath{-}1};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.454,-2.245) rectangle (4.210,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.832,-1.868) {4};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.512,-1.490) {=};
+\filldraw[draw=black!80,fill=none] (4.814,-1.490) rectangle (5.570,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.192,-1.112) {0};
+\filldraw[draw=black!80,fill=none] (5.570,-1.490) rectangle (6.325,-0.734);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.948,-1.112) {8};
+\filldraw[draw=black!80,fill=none] (4.814,-2.245) rectangle (5.570,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.192,-1.868) {5};
+\filldraw[draw=black!70,fill=FAUblue!25] (5.570,-2.245) rectangle (6.325,-1.490);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.948,-1.868) {4};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ Row 2 of A meets column 2 of B: 3 \ensuremath{\cdot} 0 + 1 \ensuremath{\cdot} 4 = 4.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{One row, one column, one entry.} Press Next: the shaded row of A and column of B make the shaded entry of the answer.\par}
+\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.822,-4.137) -- (1.797,-4.137);
+\draw[black!80] (1.797,-4.137) -- (1.797,-3.162);
+\draw[black!80] (1.797,-3.162) -- (0.822,-3.162);
+\draw[black!80] (0.822,-3.162) -- (0.822,-4.137);
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (1.797,-4.137);
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (0.822,-3.162);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.797,-4.335) {\textit{e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.696,-3.162) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the unit square and its two edge arrows, e\_1 = (1, 0) and e\_2 = (0, 1).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (2.772,-4.137);
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (1.797,-2.187);
+\fill[FAUblue] (2.772,-4.137) circle (0.063);
+\fill[FAUblue] (1.797,-2.187) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.772,-4.335) {\textit{A e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.707,-2.025) {\textit{A e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The columns of the matrix, (2, 0) and (1, 2), are where those two arrows land.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.822,-4.137) -- (2.772,-4.137);
+\draw[black!80] (2.772,-4.137) -- (3.747,-2.187);
+\draw[black!80] (3.747,-2.187) -- (1.797,-2.187);
+\draw[black!80] (1.797,-2.187) -- (0.822,-4.137);
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (2.772,-4.137);
+\draw[-{Stealth[length=4pt]},black!80] (0.822,-4.137) -- (1.797,-2.187);
+\fill[FAUblue] (3.747,-2.187) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.747,-1.989) {\textit{A(e\textsubscript{1} + e\textsubscript{2})}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The far corner lands at (2, 0) + (1, 2) = (3, 2), so the square becomes a slanted parallelogram.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A matrix moves the whole plane.} Press Next to see where the matrix with columns (2, 0) and (1, 2) sends the unit square.\par}
+\end{center}
+
+\Needspace{15\baselineskip}
+The second picture is the “columns” rule at work. The matrix has columns (2, 0) and (1, 2). The point (1, 1) is one copy of each column, so it lands at (2, 0) + (1, 2) = (3, 2). This is also why a system is a product: {\ensuremath{\begin{bmatrix}1 & 1 \\ 3 & -1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}{x} \\ {y}\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}5 \\ 3\end{bmatrix}}} is the system from §6.1 written as \textit{A}\textit{x} = \textit{b}.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Grouping & (\textit{A}\textit{B})\textit{C} = \textit{A}(\textit{B}\textit{C}) & a chain of three or more matrices: group them as you like, but keep their order \\
+(2) Spreading & \textit{A}(\textit{B} + \textit{C}) = \textit{A}\textit{B} + \textit{A}\textit{C} & a matrix times a sum: multiply each part \\
+(3) Transpose of a product & (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textsuperscript{T}\textit{A}\textsuperscript{T} & flipping a product: the order reverses \\
+(4) Order matters & \textit{A}\textit{B} \ensuremath{\neq} \textit{B}\textit{A} in general & never swap the factors of a product unless you have checked \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example}
+Compute \textit{A}\textit{B} for \textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 & 2 \\ -1 & 3 & 1\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 0 & -1 \\ 4 & 0\end{bmatrix}}}.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \textit{A} is 2 \ensuremath{\times} 3 and \textit{B} is 3 \ensuremath{\times} 2. The inner numbers match (3 and 3), so the product is defined and is 2 \ensuremath{\times} 2.
+\item Row 1 with column 1: 1 \ensuremath{\cdot} 2 + 0 \ensuremath{\cdot} 0 + 2 \ensuremath{\cdot} 4 = 10. Row 1 with column 2: 1 \ensuremath{\cdot} 1 + 0 \ensuremath{\cdot} (\ensuremath{-}1) + 2 \ensuremath{\cdot} 0 = 1.
+\item Row 2 with column 1: (\ensuremath{-}1) \ensuremath{\cdot} 2 + 3 \ensuremath{\cdot} 0 + 1 \ensuremath{\cdot} 4 = 2. Row 2 with column 2: (\ensuremath{-}1) \ensuremath{\cdot} 1 + 3 \ensuremath{\cdot} (\ensuremath{-}1) + 1 \ensuremath{\cdot} 0 = \ensuremath{-}4.
+\item Write the entries in place: \textit{A}\textit{B} = {\ensuremath{\begin{bmatrix}10 & 1 \\ 2 & -4\end{bmatrix}}}.
+\item Check: \textit{B}\textit{A} would be 3 \ensuremath{\times} 3, a different size, so \textit{A}\textit{B} and \textit{B}\textit{A} cannot be equal here.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute {\ensuremath{\begin{bmatrix}2 & 1 \\ 0 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}1 & 4 \\ 2 & -1\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Both are 2 \ensuremath{\times} 2, so the product is 2 \ensuremath{\times} 2.
+\item Your turn: compute row 1 with each column.
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Matrix products and transformations” under Answers at the end.}
+\item Your turn: compute row 2 with each column, then write the matrix.
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Matrix products and transformations” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Multiplying matching entries is not the matrix product. Every entry of the answer uses a whole row and a whole column.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} With \textit{X} = {\ensuremath{\begin{bmatrix}1 & 3 \\ 0 & 2\end{bmatrix}}} and \textit{Y} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & 1\end{bmatrix}}}, both products exist and both are 2 \ensuremath{\times} 2. Yet \textit{X}\textit{Y} = {\ensuremath{\begin{bmatrix}5 & 3 \\ 2 & 2\end{bmatrix}}} and \textit{Y}\textit{X} = {\ensuremath{\begin{bmatrix}2 & 6 \\ 1 & 5\end{bmatrix}}}. Equal sizes do not make the order unimportant.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Inner numbers must match; outer numbers give the size.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule do you check before multiplying, and why?
+\item Is a 4 \ensuremath{\times} 3 matrix times a 3 \ensuremath{\times} 5 matrix defined? What size is the answer?
+\item Compute {\ensuremath{\begin{bmatrix}1 & 0 \\ 2 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 4\end{bmatrix}}}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.3 Matrix products and transformations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.4 Row reduction and rank}
+
+\Needspace{7\baselineskip}
+In §6.1 two equations needed a few moves. Now we do the same with a table of any size, and learn to read the outcome from its shape.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Row reduction tidies a table of equations until the answers show. Each move keeps the same solutions. The first non-zero number in a tidied row is its \textbf{pivot}. The number of pivots is the \textbf{rank}.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Echelon form & {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & -1 & 2 \\ 0 & -1 & 3 & 7 \\ 0 & 0 & -6 & -18\end{array}\right]}} & the pivots step down to the right and zero rows sit at the bottom; you can now solve from the bottom up \\
+(2) Reduced echelon form & {\ensuremath{\left[\begin{array}{ccc|c}1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 2 \\ 0 & 0 & 1 & 3\end{array}\right]}} & every pivot is 1 and is the only non-zero number in its column; the answers can be read off \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{equationcard}{Rank and the number of solutions}
+\[ \begin{gathered} \text{(1) Rank:}\quad \text{rank}\, {A}\, =\, \text{the}\, \text{number}\, \text{of}\, \text{pivots} \\ \text{(2) No solution:}\quad \mathrm{a}\, \text{row}\, \left[\begin{array}{cc|c}0 & 0 & {c}\end{array}\right]\, \text{with}\, {c}\, ≠\, 0\, \text{means}\, \text{no}\, \text{solution} \\ \text{(3) One solution:}\quad \text{consistent}\, \text{and}\, \text{rank}\, =\, {n},\, \text{the}\, \text{number}\, \text{of}\, \text{unknowns}:\, \text{exactly}\, \text{one}\, \text{solution} \\ \text{(4) Many solutions:}\quad \text{consistent}\, \text{and}\, \text{rank}\, {r}\, <\, {n}:\, \text{infinitely}\, \text{many},\, \text{with}\, {n}\, -\, {r}\, \text{free}\, \text{parameters} \end{gathered} \]
+{\small \emph{Read it as: the rank counts the pivots. A row of zeros ending in a number that is not zero says 0 equals that number, which is false. Otherwise the unknowns minus the pivots count the free choices.}\par  \emph{Consistent} means at least one solution exists. A \emph{free parameter} is an unknown that has no pivot in its column: you may pick any value for it, and the rest follow. Different moves can give different echelon forms, but the reduced form is the same for everyone, so the rank never depends on your route.}
+\end{equationcard}
+
+\begin{equationcard}{Homogeneous systems}
+\[ \begin{gathered} \text{(1) Always one solution:}\quad {A}{x}\, =\, 0\, \text{is}\, \text{solved}\, \text{by}\, {x}\, =\, 0 \\ \text{(2) Extra unknowns:}\quad {n}\, >\, {m}\, (\text{more}\, \text{unknowns}\, \text{than}\, \text{equations})\, \text{forces}\, \mathrm{a}\, \text{solution}\, \text{with}\, {x}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: if every right-hand side is zero, then all-zeros works. With more unknowns than equations there are more solutions than that.}\par  A system with every right-hand side 0 is \emph{homogeneous}. With \textit{m} equations the rank is at most \textit{m}, so rank \textit{r} \ensuremath{<} \textit{n} and rule (4) above gives at least one free parameter.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.643,-1.911) rectangle (1.700,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-1.383) {1};
+\filldraw[draw=black!80,fill=none] (1.700,-1.911) rectangle (2.756,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-1.383) {2};
+\filldraw[draw=black!80,fill=none] (2.756,-1.911) rectangle (3.813,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-1.383) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (3.813,-1.911) rectangle (4.869,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-1.383) {2};
+\filldraw[draw=black!80,fill=none] (0.643,-2.968) rectangle (1.700,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-2.439) {2};
+\filldraw[draw=black!80,fill=none] (1.700,-2.968) rectangle (2.756,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-2.439) {3};
+\filldraw[draw=black!80,fill=none] (2.756,-2.968) rectangle (3.813,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-2.439) {1};
+\filldraw[draw=black!80,fill=none] (3.813,-2.968) rectangle (4.869,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-2.439) {11};
+\filldraw[draw=black!80,fill=none] (0.643,-4.024) rectangle (1.700,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-3.496) {1};
+\filldraw[draw=black!80,fill=none] (1.700,-4.024) rectangle (2.756,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-3.496) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (2.756,-4.024) rectangle (3.813,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-3.496) {2};
+\filldraw[draw=black!80,fill=none] (3.813,-4.024) rectangle (4.869,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-3.496) {5};
+\draw[black!55,dashed] (3.813,-0.855) -- (3.813,-4.024);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The system as a table: each row is one equation, and the dashed line stands for the equals sign.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.643,-1.911) rectangle (1.700,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-1.383) {1};
+\filldraw[draw=black!80,fill=none] (1.700,-1.911) rectangle (2.756,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-1.383) {2};
+\filldraw[draw=black!80,fill=none] (2.756,-1.911) rectangle (3.813,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-1.383) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (3.813,-1.911) rectangle (4.869,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-1.383) {2};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.643,-2.968) rectangle (1.700,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-2.439) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.700,-2.968) rectangle (2.756,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-2.439) {\ensuremath{-}1};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.756,-2.968) rectangle (3.813,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-2.439) {3};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.813,-2.968) rectangle (4.869,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-2.439) {7};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.643,-4.024) rectangle (1.700,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-3.496) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.700,-4.024) rectangle (2.756,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-3.496) {\ensuremath{-}3};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.756,-4.024) rectangle (3.813,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-3.496) {3};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.813,-4.024) rectangle (4.869,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-3.496) {3};
+\draw[black!55,dashed] (3.813,-0.855) -- (3.813,-4.024);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Subtract 2 \ensuremath{\times} row 1 from row 2, and row 1 from row 3. Column 1 is now clear below its pivot 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!80,fill=none] (0.643,-1.911) rectangle (1.700,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-1.383) {1};
+\filldraw[draw=black!80,fill=none] (1.700,-1.911) rectangle (2.756,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-1.383) {2};
+\filldraw[draw=black!80,fill=none] (2.756,-1.911) rectangle (3.813,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-1.383) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (3.813,-1.911) rectangle (4.869,-0.855);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-1.383) {2};
+\filldraw[draw=black!80,fill=none] (0.643,-2.968) rectangle (1.700,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-2.439) {0};
+\filldraw[draw=black!80,fill=none] (1.700,-2.968) rectangle (2.756,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-2.439) {\ensuremath{-}1};
+\filldraw[draw=black!80,fill=none] (2.756,-2.968) rectangle (3.813,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-2.439) {3};
+\filldraw[draw=black!80,fill=none] (3.813,-2.968) rectangle (4.869,-1.911);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-2.439) {7};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.643,-4.024) rectangle (1.700,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.172,-3.496) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (1.700,-4.024) rectangle (2.756,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.228,-3.496) {0};
+\filldraw[draw=black!70,fill=FAUblue!25] (2.756,-4.024) rectangle (3.813,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.285,-3.496) {\ensuremath{-}6};
+\filldraw[draw=black!70,fill=FAUblue!25] (3.813,-4.024) rectangle (4.869,-2.968);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.341,-3.496) {\ensuremath{-}18};
+\draw[black!55,dashed] (3.813,-0.855) -- (3.813,-4.024);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Subtract 3 \ensuremath{\times} row 2 from row 3. The pivots 1, \ensuremath{-}1 and \ensuremath{-}6 step down to the right: the table is in echelon form.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Row reduction, one move at a time.} Press Next. Shaded rows are the ones the last move changed.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Solve \textit{x} + 2\textit{y} \ensuremath{-} \textit{z} = 2, 2\textit{x} + 3\textit{y} + \textit{z} = 11 and \textit{x} \ensuremath{-} \textit{y} + 2\textit{z} = 5.
+
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & -1 & 2 \\ 2 & 3 & 1 & 11 \\ 1 & -1 & 2 & 5\end{array}\right]}}.
+\item Clear column 1 below its pivot with operation (3) twice, \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & -1 & 2 \\ 0 & -1 & 3 & 7 \\ 0 & -3 & 3 & 3\end{array}\right]}}.
+\item Clear column 2 below its pivot, \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} 3\textit{R}\textsubscript{2}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & -1 & 2 \\ 0 & -1 & 3 & 7 \\ 0 & 0 & -6 & -18\end{array}\right]}}. This is echelon form with three pivots, so the rank is 3.
+\item Read row 3: \ensuremath{-}6\textit{z} = \ensuremath{-}18, so \textit{z} = 3.
+\item Row 2 reads \ensuremath{-}\textit{y} + 3\textit{z} = 7. Put in the value of \textit{z}: \ensuremath{-}\textit{y} + 9 = 7.
+\item So \ensuremath{-}\textit{y} = \ensuremath{-}2 and \textit{y} = 2.
+\item Row 1 reads \textit{x} + 2\textit{y} \ensuremath{-} \textit{z} = 2. Put in the values of \textit{y} and \textit{z}: \textit{x} + 4 \ensuremath{-} 3 = 2.
+\item So \textit{x} = 1.
+\item Check: 1 + 4 \ensuremath{-} 3 = 2, 2 + 6 + 3 = 11 and 1 \ensuremath{-} 2 + 6 = 5.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve \textit{x} + 2\textit{y} + \textit{z} = 4 and 2\textit{x} + 4\textit{y} + 3\textit{z} = 9.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & 1 & 4 \\ 2 & 4 & 3 & 9\end{array}\right]}}.
+\item Operation (3), \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1}, gives {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & 1 & 4 \\ 0 & 0 & 1 & 1\end{array}\right]}}.
+\item Your turn: find the pivot columns, the rank and the number of free parameters.
+\nopagebreak[4]{\small\itshape Answers: see “6.4 Row reduction and rank” under Answers at the end.}
+\item Your turn: set \textit{y} = \textit{t} and solve for \textit{z}, then \textit{x}. Check one value of \textit{t}.
+\nopagebreak[4]{\small\itshape Answers: see “6.4 Row reduction and rank” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} A row of zeros {\ensuremath{\left[\begin{array}{ccc|c}0 & 0 & 0 & 0\end{array}\right]}} is harmless: it says 0 = 0 and only means one equation was repeated. The dangerous row is the one with a number that is not zero after the dashed line.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The table {\ensuremath{\left[\begin{array}{cc|c}1 & 2 & 3 \\ 0 & 0 & 0\end{array}\right]}} has a row of zeros, so it looks like trouble. It is consistent: the rank is 1, there are 2 unknowns, so there is 1 free parameter and infinitely many solutions.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Free parameters = unknowns \ensuremath{-} rank, but only after you have checked there is no contradiction row.\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional)}
+Each move can be undone by another legal move: swap again, divide by the same non-zero number, or add the same multiple back. So any point that fits the old equations fits the new ones, and the other way round. The solutions never change. In echelon form, each pivot column belongs to one unknown that is fixed by the rows below it, and the columns with no pivot are the free parameters.
+\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which rule tells you whether a consistent system fixes a single answer or leaves some unknowns free, and why?
+\item A consistent system has 5 unknowns and rank 3. How many free parameters does it have?
+\item What does the row {\ensuremath{\left[\begin{array}{ccc|c}0 & 0 & 0 & 2\end{array}\right]}} tell you?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.4 Row reduction and rank” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.5 Inverses}
+
+\Needspace{7\baselineskip}
+Row reduction solves one system at a time. An inverse is a matrix that solves every system with the same left side.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} The \textbf{identity matrix} does nothing, like multiplying by 1. An \textbf{inverse} is the matrix that undoes another one: use both and you are back where you started. Not every matrix has an inverse.\end{plainbox}
+
+\begin{equationcard}{Identity and inverse}
+\[ \begin{gathered} \text{(1) Identity:}\quad {I}{A}\, =\, {A}{I}\, =\, {A} \\ \text{(2) Inverse:}\quad {A}{A}^{-1}\, =\, {A}^{-1}{A}\, =\, {I} \\ \text{(3) Solve a system:}\quad {A}{x}\, =\, {b}\, \text{gives}\, {x}\, =\, {A}^{-1}{b} \end{gathered} \]
+{\small \emph{Read it as: I times A is A. A times its inverse is I. To solve, multiply both sides by the inverse.}\par  The identity \textit{I} has 1 on the diagonal and 0 elsewhere, for example {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}. Only a square matrix can have an inverse, and it has at most one. In the third rule, multiply both sides on the \emph{left} by \textit{A}\textsuperscript{\ensuremath{-}1}: it turns \textit{A}\textit{x} into \textit{I}\textit{x}, which is \textit{x}.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Inverse of a product & (\textit{A}\textit{B})\textsuperscript{\ensuremath{-}1} = \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1} & undoing two steps: undo the last one first, so the order reverses \\
+(2) Inverse twice & (\textit{A}\textsuperscript{\ensuremath{-}1})\textsuperscript{\ensuremath{-}1} = \textit{A} & undoing an undo \\
+(3) Inverse of a transpose & (\textit{A}\textsuperscript{T})\textsuperscript{\ensuremath{-}1} = (\textit{A}\textsuperscript{\ensuremath{-}1})\textsuperscript{T} & moving a transpose and an inverse past each other \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.864,-4.320) -- (1.944,-4.320);
+\draw[black!80] (1.944,-4.320) -- (1.944,-3.240);
+\draw[black!80] (1.944,-3.240) -- (0.864,-3.240);
+\draw[black!80] (0.864,-3.240) -- (0.864,-4.320);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (1.944,-4.320);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (0.864,-3.240);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.944,-4.518) {\textit{e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.738,-3.240) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the unit square.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.864,-4.320) -- (3.024,-3.240);
+\draw[black!80] (3.024,-3.240) -- (4.104,-2.160);
+\draw[black!80] (4.104,-2.160) -- (1.944,-3.240);
+\draw[black!80] (1.944,-3.240) -- (0.864,-4.320);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (3.024,-3.240);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (1.944,-3.240);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.114,-3.420) {\textit{A e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.854,-3.078) {\textit{A e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The matrix with columns (2, 1) and (1, 1) turns it into a parallelogram.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.864,-4.320) -- (1.944,-4.320);
+\draw[black!80] (1.944,-4.320) -- (1.944,-3.240);
+\draw[black!80] (1.944,-3.240) -- (0.864,-3.240);
+\draw[black!80] (0.864,-3.240) -- (0.864,-4.320);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (1.944,-4.320);
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-4.320) -- (0.864,-3.240);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.944,-4.518) {\textit{e\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.738,-3.240) {\textit{e\textsubscript{2}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The inverse sends (2, 1) back to (1, 0) and (1, 1) back to (0, 1): the unit square returns.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{An inverse is an undo button.} Press Next: first the matrix acts, then its inverse takes the parallelogram back.\par}
+\end{center}
+
+\Needspace{12\baselineskip}
+To find an inverse, write \textit{A} next to \textit{I}, as one table, and row-reduce until the left half is \textit{I}. The right half is then \textit{A}\textsuperscript{\ensuremath{-}1}. If the left half ever gets a row of zeros, \textit{A} has no inverse.
+
+\begin{workedbox}{Worked example}
+Find the inverse of \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 3 & 7\end{bmatrix}}}, then use it to solve \textit{x} + 2\textit{y} = 4 and 3\textit{x} + 7\textit{y} = 9.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Write \textit{A} next to \textit{I}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & 1 & 0 \\ 3 & 7 & 0 & 1\end{array}\right]}}.
+\item Clear below the first pivot, \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 3\textit{R}\textsubscript{1}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 2 & 1 & 0 \\ 0 & 1 & -3 & 1\end{array}\right]}}.
+\item Clear above the second pivot, \textit{R}\textsubscript{1} ← \textit{R}\textsubscript{1} \ensuremath{-} 2\textit{R}\textsubscript{2}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 0 & 7 & -2 \\ 0 & 1 & -3 & 1\end{array}\right]}}.
+\item The left half is \textit{I}, so the right half is the inverse: \textit{A}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}7 & -2 \\ -3 & 1\end{bmatrix}}}.
+\item Write the system as \textit{A}\textit{x} = \textit{b}, with \textit{b} = (4, 9).
+\item Multiply by the inverse: \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b} = {\ensuremath{\begin{bmatrix}10 \\ -3\end{bmatrix}}}.
+\item So \textit{x} = 10 and \textit{y} = \ensuremath{-}3.
+\item Check: multiplying \textit{A} by \textit{A}\textsuperscript{\ensuremath{-}1} gives {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}; also 10 + 2 \ensuremath{\cdot} (\ensuremath{-}3) = 4 and 30 + 7 \ensuremath{\cdot} (\ensuremath{-}3) = 9.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the inverse of \textit{A} = {\ensuremath{\begin{bmatrix}1 & 3 \\ 2 & 5\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write \textit{A} next to \textit{I}: {\ensuremath{\left[\begin{array}{ccc|c}1 & 3 & 1 & 0 \\ 2 & 5 & 0 & 1\end{array}\right]}}. Then \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} gives {\ensuremath{\left[\begin{array}{ccc|c}1 & 3 & 1 & 0 \\ 0 & -1 & -2 & 1\end{array}\right]}}.
+\item Your turn: multiply row 2 by \ensuremath{-}1, then clear above the second pivot with \textit{R}\textsubscript{1} ← \textit{R}\textsubscript{1} \ensuremath{-} 3\textit{R}\textsubscript{2}.
+\nopagebreak[4]{\small\itshape Answers: see “6.5 Inverses” under Answers at the end.}
+\item Your turn: read off the inverse and check it by multiplying.
+\nopagebreak[4]{\small\itshape Answers: see “6.5 Inverses” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The inverse of a product reverses the order: (\textit{A}\textit{B})\textsuperscript{\ensuremath{-}1} is \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}, not \textit{A}\textsuperscript{\ensuremath{-}1}\textit{B}\textsuperscript{\ensuremath{-}1}. Undo the last step first, as when you take off your shoes before your socks.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Near miss:} The matrix {\ensuremath{\begin{bmatrix}1 & 3 \\ 2 & 6\end{bmatrix}}} is square and looks harmless. Reducing it next to \textit{I} gives {\ensuremath{\left[\begin{array}{ccc|c}1 & 3 & 1 & 0 \\ 0 & 0 & -2 & 1\end{array}\right]}}: a row of zeros on the left. It has no inverse.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Sign check:} Always multiply \textit{A} by your answer. If you do not get \textit{I} exactly, fix the inverse before using it.\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional)}
+Multiply the product by the claimed inverse: (\textit{A}\textit{B})(\textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}) = \textit{A}(\textit{B}\textit{B}\textsuperscript{\ensuremath{-}1})\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{A}\textit{I}\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{A}\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{I}. The first step regroups (product rule 1 of §6.3), the second uses \textit{B}\textit{B}\textsuperscript{\ensuremath{-}1} = \textit{I}, and the last two use the identity rule. The same steps in the other order show (\textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1})(\textit{A}\textit{B}) = \textit{I}.
+\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule solves \textit{A}\textit{x} = \textit{b} with an inverse, and why do you multiply on the left?
+\item If \textit{A} and \textit{B} have inverses, what is the inverse of \textit{A}\textit{B}?
+\item Reducing \textit{A} next to \textit{I} gives a zero row on the left. What does that tell you?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.5 Inverses” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.6 Determinants}
+
+\Needspace{7\baselineskip}
+An inverse can fail to exist. The determinant is one number that tells you at once whether a square matrix has one.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} The \textbf{determinant} is one number found from a square table. Picture the table moving a unit square, a square with sides of length 1. The determinant is the area of the new shape, with a minus sign if it was flipped over. A flat shape has determinant 0.\end{plainbox}
+
+\begin{equationcard}{The 2 \ensuremath{\times} 2 determinant and inverse}
+\[ \begin{gathered} \text{(1) Determinant:}\quad \begin{vmatrix}{a} & {b} \\ {c} & {d}\end{vmatrix}\, =\, {a}{d}\, -\, {b}{c} \\ \text{(2) Inverse:}\quad {A}^{-1}\, =\, \dfrac{1}{{a}{d}\, -\, {b}{c}}\, \begin{bmatrix}{d} & -{b} \\ -{c} & {a}\end{bmatrix},\, \text{for}\, {A}\, =\, \begin{bmatrix}{a} & {b} \\ {c} & {d}\end{bmatrix} \end{gathered} \]
+{\small \emph{Read it as: the determinant of the table with rows a, b and c, d is a times d minus b times c. The inverse swaps a and d, flips the signs of b and c, and divides by the determinant.}\par  Multiply the main diagonal (top left to bottom right), then subtract the product of the other diagonal (top right to bottom left). The inverse formula works only when \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} \ensuremath{\neq} 0, because it divides by that number. For \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 3 & 7\end{bmatrix}}} it gives the inverse found in §6.5.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[Paperblue] (1.757,-2.750) -- (2.585,-2.750) -- (2.585,-1.922) -- (1.757,-1.922) -- (1.757,-2.750) -- cycle;
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (2.585,-2.750);
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (1.757,-1.922);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.585,-2.948) {\textit{u}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.631,-1.922) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The columns u = (1, 0) and w = (0, 1) make the unit square: determinant 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[Paperblue] (1.757,-2.750) -- (2.585,-2.750) -- (3.413,-1.094) -- (2.585,-1.094) -- (1.757,-2.750) -- cycle;
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (2.585,-2.750);
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (2.585,-1.094);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.585,-2.948) {\textit{u}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.585,-0.896) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Move w to (1, 2): the parallelogram has area 2, so the determinant is 2.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[Paperblue] (1.757,-2.750) -- (2.585,-2.750) -- (1.757,-3.578) -- (0.929,-3.578) -- (1.757,-2.750) -- cycle;
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (2.585,-2.750);
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (0.929,-3.578);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.675,-2.588) {\textit{u}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.839,-3.758) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Move w to (\ensuremath{-}1, \ensuremath{-}1): the shape is flipped over, so the determinant is \ensuremath{-}1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[Paperblue] (1.757,-2.750) -- (2.585,-2.750) -- (4.241,-2.750) -- (3.413,-2.750) -- (1.757,-2.750) -- cycle;
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (2.585,-2.750);
+\draw[-{Stealth[length=4pt]},black!80] (1.757,-2.750) -- (3.413,-2.750);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.585,-2.948) {\textit{u}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.413,-2.552) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Move w to (2, 0): both columns lie on one line, the shape is flat and the determinant is 0.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The determinant is signed area.} The columns u and w of a 2 \ensuremath{\times} 2 matrix are the two edges. Press Next to move w and watch the area.\par}
+\end{center}
+
+\begin{equationcard}{Expansion along a row}
+\[ \begin{gathered} \text{(1) Expansion:}\quad \text{det}\, {A}\, =\, \sum_{{j}=1}^{{n}} \, (-1)^{{i}\, +\, {j}}\, {a}_{{i}{j}}{M}_{{i}{j}} \\ \text{(2) Sign pattern:}\quad \begin{bmatrix}+ & - & + \\ - & + & - \\ + & - & +\end{bmatrix} \end{gathered} \]
+{\small \emph{Read it as: to find the determinant, walk along row i. For each entry, take its sign, the entry itself, and the determinant of what is left.}\par  \textit{M}\textsubscript{\textit{i}\textit{j}} is the determinant of the smaller table left when row \textit{i} and column \textit{j} are crossed out. The signs alternate like a chessboard, starting with + at the top left. Any row or any column gives the same answer, so choose the one with the most zeros.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Triangular & det \textit{A} = \textit{a}\textsubscript{11}\textit{a}\textsubscript{22}…\textit{a}\textsubscript{\textit{n}\textit{n}} & all entries on one side of the diagonal are 0: multiply the diagonal \\
+(2) Swap two rows & \textit{R}\textsubscript{\textit{i}} \ensuremath{\leftrightarrow} \textit{R}\textsubscript{\textit{j}} turns det \textit{A} into \ensuremath{-}det \textit{A} & tracking the sign while you reduce \\
+(3) Scale a row & \textit{R}\textsubscript{\textit{i}} ← \textit{k}\textit{R}\textsubscript{\textit{i}} turns det \textit{A} into \textit{k} det \textit{A} & pulling a common factor out of a row \\
+(4) Add a multiple & \textit{R}\textsubscript{\textit{i}} ← \textit{R}\textsubscript{\textit{i}} + \textit{c}\textit{R}\textsubscript{\textit{j}} leaves det \textit{A} alone & clearing a column: this move is free \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{13\baselineskip}
+These four rules give a second way to find a determinant: reduce to a triangular table, keep track of every swap and every scaling, then multiply the diagonal. A table with a row of zeros, or two equal rows, has determinant 0.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Product & det(\textit{A}\textit{B}) = det \textit{A} \ensuremath{\cdot} det \textit{B} & a determinant of a product: multiply the two determinants \\
+(2) Transpose & det \textit{A}\textsuperscript{T} = det \textit{A} & turning a column rule into a row rule \\
+(3) Scalar multiple & det(\textit{k}\textit{A}) = \textit{k}\textsuperscript{n} det \textit{A}, for \textit{A} of size \textit{n} \ensuremath{\times} \textit{n} & all \textit{n} rows are scaled, so the factor \textit{k} appears \textit{n} times \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{12\baselineskip}
+For example, \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 3 & 4\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & 3\end{bmatrix}}} have det \textit{A} = \ensuremath{-}2 and det \textit{B} = 6. Their product is {\ensuremath{\begin{bmatrix}4 & 6 \\ 10 & 12\end{bmatrix}}}, with determinant 4 \ensuremath{\cdot} 12 \ensuremath{-} 6 \ensuremath{\cdot} 10 = \ensuremath{-}12, which is (\ensuremath{-}2) \ensuremath{\cdot} 6.
+
+\begin{workedbox}{Worked example}
+Find det \textit{A} for \textit{A} = {\ensuremath{\begin{bmatrix}2 & 0 & 1 \\ 1 & 3 & -1 \\ 0 & 2 & 4\end{bmatrix}}}.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Choose row 1. It holds a 0, so one term disappears. The signs are + \ensuremath{-} +.
+\item Entry 2, sign +: cross out row 1 and column 1, which leaves {\ensuremath{\begin{vmatrix}3 & -1 \\ 2 & 4\end{vmatrix}}} = 3 \ensuremath{\cdot} 4 \ensuremath{-} (\ensuremath{-}1) \ensuremath{\cdot} 2 = 14. The term is 2 \ensuremath{\cdot} 14 = 28.
+\item Entry 0, sign \ensuremath{-}: the term is 0 whatever is left.
+\item Entry 1, sign +: cross out row 1 and column 3, which leaves {\ensuremath{\begin{vmatrix}1 & 3 \\ 0 & 2\end{vmatrix}}} = 2. The term is 1 \ensuremath{\cdot} 2 = 2.
+\item Add the terms: 28 + 0 + 2 = 30.
+\item Check: expanding down column 1 gives 2 \ensuremath{\cdot} 14 \ensuremath{-} 1 \ensuremath{\cdot} (\ensuremath{-}2) + 0 = 30.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find det \textit{B} for \textit{B} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 1 & 4\end{bmatrix}}} by row operations.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Clear column 1 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}. Adding multiples does not change the determinant: {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & -1 & 3\end{bmatrix}}}.
+\item Your turn: clear column 2 below its pivot with \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} + \textit{R}\textsubscript{2}, then multiply the diagonal.
+\nopagebreak[4]{\small\itshape Answers: see “6.6 Determinants” under Answers at the end.}
+\item Your turn: check by expanding along row 1.
+\nopagebreak[4]{\small\itshape Answers: see “6.6 Determinants” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Only a square matrix has a determinant. A 2 \ensuremath{\times} 3 matrix has none.\end{notebox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Sign check:} Count the row swaps. Each one flips the sign, so an odd number of swaps leaves the determinant with the opposite sign to the diagonal product.\end{notebox}
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Near miss:} det(\textit{A} + \textit{B}) is not det \textit{A} + det \textit{B}. Take \textit{A} = \textit{B} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}: each has determinant 1, but \textit{A} + \textit{B} = {\ensuremath{\begin{bmatrix}2 & 0 \\ 0 & 2\end{bmatrix}}} has determinant 4, not 2.\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional)}
+Take the parallelogram with edges (\textit{a}, \textit{c}) and (\textit{b}, \textit{d}), all four numbers positive and the first edge below the second. Put it inside a rectangle of width \textit{a} + \textit{b} and height \textit{c} + \textit{d}, whose area is (\textit{a} + \textit{b})(\textit{c} + \textit{d}). Outside the parallelogram sit two triangles of area {\small\ensuremath{\dfrac{{a}{c}}{2}}}, two triangles of area {\small\ensuremath{\dfrac{{b}{d}}{2}}} and two rectangles of area \textit{b}\textit{c}. Subtract them: (\textit{a} + \textit{b})(\textit{c} + \textit{d}) \ensuremath{-} \textit{a}\textit{c} \ensuremath{-} \textit{b}\textit{d} \ensuremath{-} 2\textit{b}\textit{c} = \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}. Other positions give the same formula, with a minus sign when the edges swap sides.
+\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule gives a 2 \ensuremath{\times} 2 determinant, and what does it measure?
+\item Compute {\ensuremath{\begin{vmatrix}4 & 1 \\ -2 & 3\end{vmatrix}}}.
+\item Which rule says what swapping two rows does to the determinant, and why does the sign matter?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.6 Determinants” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.7 Cramer’s rule and the invertibility test}
+
+\Needspace{7\baselineskip}
+The determinant now answers three questions at once: is there an inverse, is the answer unique, and what is the answer.
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A square table can be undone only if it never squashes the plane flat. The determinant measures that squashing. When it is not zero, one short formula gives every unknown directly, and every test for an inverse agrees.\end{plainbox}
+
+\begin{equationcard}{Cramer’s rule}
+\[ \begin{gathered} \text{(1) General rule:}\quad {x}_{{j}}\, =\, \dfrac{\text{det}\, {A}_{{j}}}{\text{det}\, {A}},\, \text{where}\, {A}_{{j}}\, \text{is}\, {A}\, \text{with}\, \text{column}\, {j}\, \text{replaced}\, \text{by}\, {b} \\ \text{(2) First unknown:}\quad {x}\, =\, \dfrac{{p}{d}\, -\, {b}{q}}{{a}{d}\, -\, {b}{c}} \\ \text{(3) Second unknown:}\quad {y}\, =\, \dfrac{{a}{q}\, -\, {p}{c}}{{a}{d}\, -\, {b}{c}} \end{gathered} \]
+{\small \emph{Read it as: x j is the determinant of A with column j swapped for b, divided by the determinant of A.}\par  Rules (2) and (3) solve \textit{a}\textit{x} + \textit{b}\textit{y} = \textit{p} and \textit{c}\textit{x} + \textit{d}\textit{y} = \textit{q}. In rule (1) \textit{b} is the whole right-hand column; in (2) and (3), \textit{b} is an entry of the table. Use it only when det \textit{A} \ensuremath{\neq} 0, because it divides by that number. For three unknowns it needs four 3 \ensuremath{\times} 3 determinants, so elimination is usually faster; Cramer’s rule shines for one unknown out of many, or for a formula with letters in it.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.667,-3.068) -- (3.304,-3.068);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.394,-3.248) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.667,-3.068) -- (0.667,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.541,-0.620) {\textit{y}};
+\draw[black!80] (1.374,-0.832) -- (2.786,-2.951);
+\draw[black!80] (0.667,-2.127) -- (3.021,-2.715);
+\fill[FAUblue] (2.550,-2.598) circle (0.063);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Determinant not zero.} The lines for 3x + 2y = 14 and x + 4y = 8 cross once, at (4, 1). Cramer’s rule finds that point.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.667,-3.068) -- (3.304,-3.068);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.394,-3.248) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (0.667,-3.068) -- (0.667,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.541,-0.620) {\textit{y}};
+\draw[black!80] (0.667,-2.598) -- (1.609,-3.068);
+\draw[black!80] (0.667,-2.127) -- (2.550,-3.068);
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Determinant zero.} The lines for x + 2y = 2 and x + 2y = 4 are parallel. Cramer’s rule would divide by 0, so it gives no answer.\par}\end{minipage}
+\end{center}
+
+\begin{equationcard}{One test, many faces}
+\[ \begin{gathered} \text{(1) Inverse:}\quad {A}\, \text{has}\, \text{an}\, \text{inverse} \\ \text{(2) Determinant:}\quad \text{det}\, {A}\, ≠\, 0 \\ \text{(3) Rank:}\quad \text{rank}\, {A}\, =\, {n} \\ \text{(4) Unique answer:}\quad {A}{x}\, =\, {b}\, \text{has}\, \text{exactly}\, \text{one}\, \text{solution}\, \text{for}\, \text{every}\, {b} \end{gathered} \]
+{\small \emph{Read it as: for a square matrix these four statements are all true together or all false together.}\par  Two more say the same thing: \textit{A}\textit{x} = 0 is solved only by \textit{x} = 0, and no column of \textit{A} is a combination of the other columns. Here \textit{A} is \textit{n} \ensuremath{\times} \textit{n}. The list is scattered over several sections of the sources, so the optional proof below links the statements itself.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example}
+Solve 3\textit{x} + 2\textit{y} = 14 and \textit{x} + 4\textit{y} = 8 with Cramer’s rule.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Write \textit{A} = {\ensuremath{\begin{bmatrix}3 & 2 \\ 1 & 4\end{bmatrix}}} and \textit{b} = (14, 8). Then det \textit{A} = 3 \ensuremath{\cdot} 4 \ensuremath{-} 2 \ensuremath{\cdot} 1 = 10, which is not 0, so the rule applies.
+\item Replace column 1 by \textit{b}: {\ensuremath{\begin{vmatrix}14 & 2 \\ 8 & 4\end{vmatrix}}}. Its value is 14 \ensuremath{\cdot} 4 \ensuremath{-} 2 \ensuremath{\cdot} 8 = 40.
+\item So \textit{x} = {\small\ensuremath{\dfrac{40}{10}}} = 4.
+\item Replace column 2 by \textit{b}: {\ensuremath{\begin{vmatrix}3 & 14 \\ 1 & 8\end{vmatrix}}}. Its value is 3 \ensuremath{\cdot} 8 \ensuremath{-} 14 \ensuremath{\cdot} 1 = 10.
+\item So \textit{y} = {\small\ensuremath{\dfrac{10}{10}}} = 1.
+\item Check: 3 \ensuremath{\cdot} 4 + 2 \ensuremath{\cdot} 1 = 14 and 4 + 4 \ensuremath{\cdot} 1 = 8, matching the crossing point in the first picture.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Solve \textit{x} + 2\textit{y} = 5 and 3\textit{x} + 4\textit{y} = 11 with Cramer’s rule.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Here \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 3 & 4\end{bmatrix}}} and det \textit{A} = 1 \ensuremath{\cdot} 4 \ensuremath{-} 2 \ensuremath{\cdot} 3 = \ensuremath{-}2.
+\item Your turn: replace column 1 by (5, 11) and find \textit{x}.
+\nopagebreak[4]{\small\itshape Answers: see “6.7 Cramer’s rule and the invertibility test” under Answers at the end.}
+\item Your turn: replace column 2 by (5, 11), find \textit{y}, then check both equations.
+\nopagebreak[4]{\small\itshape Answers: see “6.7 Cramer’s rule and the invertibility test” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} Replace a \emph{column} by \textit{b}, not a row, and put the new determinant on top. The bottom is always det \textit{A}, the same for every unknown.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} det \textit{A} = 0 does not tell you which of “none” or “infinitely many” you have. For \textit{A} = {\ensuremath{\begin{bmatrix}2 & -4 \\ -1 & 2\end{bmatrix}}}, the right side (2, \ensuremath{-}1) gives infinitely many solutions, but (2, 1) gives none. Row reduction decides.\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional)}
+The row moves of §6.6 only multiply the determinant by \ensuremath{-}1, by a non-zero \textit{k}, or by 1, so det \textit{A} is zero exactly when the determinant of the reduced table is zero. A reduced square table is either \textit{I}, with determinant 1, or has a row of zeros, with determinant 0. So det \textit{A} \ensuremath{\neq} 0 exactly when row reduction never produces a row of zeros, which means every column has a pivot and rank \textit{A} = \textit{n}. Then the reduced form has \textit{n} pivots in \textit{n} columns, so it is \textit{I}. Reducing \textit{A} next to \textit{I} (§6.5) then builds \textit{A}\textsuperscript{\ensuremath{-}1}, and \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b} is the only answer for any \textit{b}. Conversely, a missing pivot gives a zero row, a free parameter or a contradiction, so the other statements all fail together.
+\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule lets you replace “\textit{A} has an inverse” by “det \textit{A} \ensuremath{\neq} 0”, and why?
+\item Use the two-unknown formula on \textit{x} + 2\textit{y} = 4 and \textit{x} \ensuremath{-} \textit{y} = 1.
+\item Does {\ensuremath{\begin{bmatrix}3 & 9 \\ 1 & 3\end{bmatrix}}} have an inverse?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.7 Cramer’s rule and the invertibility test” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{30\baselineskip}
+\section{Formula map}
+
+\Needspace{27\baselineskip}
+Close the page and rebuild this table from memory before you check it.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Row operations & \textit{R}\textsubscript{\textit{i}} \ensuremath{\leftrightarrow} \textit{R}\textsubscript{\textit{j}}; \textit{R}\textsubscript{\textit{i}} ← \textit{c}\textit{R}\textsubscript{\textit{i}} (\textit{c} \ensuremath{\neq} 0); \textit{R}\textsubscript{\textit{i}} ← \textit{R}\textsubscript{\textit{i}} + \textit{c}\textit{R}\textsubscript{\textit{j}} & reducing a system; the solutions never change \\
+Rank and solutions & rank = pivots; unique if rank = \textit{n}; \textit{n} \ensuremath{-} rank free parameters; a row {\ensuremath{\left[\begin{array}{cc|c}0 & 0 & {c}\end{array}\right]}} with \textit{c} \ensuremath{\neq} 0 means none & counting the solutions of a consistent or inconsistent system \\
+Size rule & (\textit{m} \ensuremath{\times} \textit{n}) \ensuremath{\cdot} (\textit{n} \ensuremath{\times} \textit{p}) gives \textit{m} \ensuremath{\times} \textit{p} & before every product \\
+Product entry & \textit{c}\textsubscript{\textit{i}\textit{j}} = $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{i}\textit{k}}\textit{b}\textsubscript{\textit{k}\textit{j}} & one entry of a product: row \textit{i} of \textit{A} with column \textit{j} of \textit{B} \\
+Product and transpose rules & (\textit{A}\textit{B})\textit{C} = \textit{A}(\textit{B}\textit{C}); \textit{A}(\textit{B} + \textit{C}) = \textit{A}\textit{B} + \textit{A}\textit{C}; (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textsuperscript{T}\textit{A}\textsuperscript{T}; \textit{A}\textit{B} \ensuremath{\neq} \textit{B}\textit{A} in general & rearranging products \\
+Inverse & \textit{A}\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{A} = \textit{I}; (\textit{A}\textit{B})\textsuperscript{\ensuremath{-}1} = \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1} & undoing a matrix, or solving \textit{A}\textit{x} = \textit{b} as \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b} \\
+2 \ensuremath{\times} 2 determinant and inverse & {\ensuremath{\begin{vmatrix}{a} & {b} \\ {c} & {d}\end{vmatrix}}} = \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}; the inverse divides by it & areas, and the quickest test for a 2 \ensuremath{\times} 2 inverse \\
+Expansion along a row & det \textit{A} = \ensuremath{\textstyle\sum} (\ensuremath{-}1)\textsuperscript{\textit{i} + \textit{j}} \textit{a}\textsubscript{\textit{i}\textit{j}}\textit{M}\textsubscript{\textit{i}\textit{j}} & 3 \ensuremath{\times} 3 and larger determinants; choose the row with most zeros \\
+Determinant rules & swap: \ensuremath{-}det; scale a row by \textit{k}: \textit{k} det; add a multiple: no change; triangular: diagonal product; det(\textit{A}\textit{B}) = det \textit{A} det \textit{B} & finding a determinant by reducing, and checking it \\
+Cramer’s rule & \textit{x}\textsubscript{\textit{j}} = {\small\ensuremath{\dfrac{\text{det}\, {A}_{{j}}}{\text{det}\, {A}}}} & one unknown of a small system, when det \textit{A} \ensuremath{\neq} 0 \\
+Invertibility test & inverse \ensuremath{\Leftrightarrow} det \ensuremath{\neq} 0 \ensuremath{\Leftrightarrow} rank = \textit{n} \ensuremath{\Leftrightarrow} one solution for every \textit{b} & deciding in one step whether a square system is safe \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} check the sizes before each product; put a solution back into every original equation; multiply an inverse by the matrix and look for \textit{I}; compare a determinant found by rows with one found by expanding; count swaps, because each flips the sign.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{21\baselineskip}
+\section{Derive it cold}
+
+\Needspace{18\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking. The section number tells you where to check.
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Show that the entry formula for a product follows from combining a row with a column, using a 2 \ensuremath{\times} 2 times 2 \ensuremath{\times} 2 example. \hfill{\small\color{FAUblue}§6.3}
+\item Show that each of the three row operations can be undone by another row operation, and explain why that keeps the solutions. \hfill{\small\color{FAUblue}§6.1, 6.4}
+\item Use a reduced echelon form of your own to show that the number of free parameters is the unknowns minus the rank. \hfill{\small\color{FAUblue}§6.4}
+\item Show that (\textit{A}\textit{B})\textsuperscript{\ensuremath{-}1} = \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1} by multiplying. \hfill{\small\color{FAUblue}§6.5}
+\item Reduce {\ensuremath{\begin{bmatrix}{a} & {b} \\ {c} & {d}\end{bmatrix}}} next to \textit{I} to get the 2 \ensuremath{\times} 2 inverse formula. \hfill{\small\color{FAUblue}§6.5, 6.6}
+\item Derive \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} as the area of the parallelogram on the columns, using the rectangle and the cut-off pieces. \hfill{\small\color{FAUblue}§6.6}
+\item Derive Cramer’s rule for two unknowns by eliminating one unknown. \hfill{\small\color{FAUblue}§6.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why can a 2 \ensuremath{\times} 3 matrix and a 3 \ensuremath{\times} 2 matrix not be added?
+\item Why does \textit{A}\textit{B} usually differ from \textit{B}\textit{A}?
+\item Why do row operations keep the solutions of a system?
+\item When does a consistent system have infinitely many solutions?
+\item Why does the inverse of a product reverse the order?
+\item Why does a zero determinant mean there is no inverse?
+\item When is Cramer’s rule a poor choice?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Mixed practice}
+
+\Needspace{7\baselineskip}
+Try these 28 problems without notes, a few from each section in turn. Answer with exact numbers and show each row move.
+
+\begin{enumerate}
+\item Solve \textit{x} + 2\textit{y} = 7 and \textit{x} \ensuremath{-} \textit{y} = 1.
+\item Compute {\ensuremath{\begin{bmatrix}1 & 3 \\ -2 & 4\end{bmatrix}}} + 2{\ensuremath{\begin{bmatrix}2 & -1 \\ 0 & 5\end{bmatrix}}}.
+\item Is the product of a 2 \ensuremath{\times} 3 matrix and a 4 \ensuremath{\times} 2 matrix, in that order, defined? What about the other order?
+\item State the rank of {\ensuremath{\begin{bmatrix}1 & 0 & 2 \\ 0 & 1 & 3 \\ 0 & 0 & 0\end{bmatrix}}}.
+\item Find the inverse of {\ensuremath{\begin{bmatrix}2 & 1 \\ 1 & 1\end{bmatrix}}} by row reduction.
+\item Compute {\ensuremath{\begin{vmatrix}5 & 2 \\ 3 & 4\end{vmatrix}}}.
+\item Solve 2\textit{x} + \textit{y} = 5 and \textit{x} \ensuremath{-} \textit{y} = 1 with Cramer’s rule.
+\item How many solutions do 2\textit{x} + 4\textit{y} = 6 and \textit{x} + 2\textit{y} = 5 have?
+\item Write the transpose of {\ensuremath{\begin{bmatrix}1 & 2 & 3 \\ 4 & 5 & 6\end{bmatrix}}}, and give its size.
+\item Compute {\ensuremath{\begin{bmatrix}1 & 2 \\ 0 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 & 1 \\ 4 & -1\end{bmatrix}}}.
+\item Solve \textit{x} + 3\textit{y} = 10 and 2\textit{x} \ensuremath{-} \textit{y} = 6 by row reduction.
+\item The inverse of {\ensuremath{\begin{bmatrix}1 & 2 \\ 3 & 7\end{bmatrix}}} is {\ensuremath{\begin{bmatrix}7 & -2 \\ -3 & 1\end{bmatrix}}}. Use it to solve \textit{x} + 2\textit{y} = 1 and 3\textit{x} + 7\textit{y} = 2.
+\item A is a 3 \ensuremath{\times} 3 matrix with det \textit{A} = 5. Find det(2\textit{A}) and det(\textit{A}\textsuperscript{T}).
+\item For which values of \textit{k} does {\ensuremath{\begin{bmatrix}1 & {k} \\ {k} & 4\end{bmatrix}}} have an inverse?
+\item Which row operation turns {\ensuremath{\left[\begin{array}{cc|c}1 & 3 & 4 \\ 2 & 5 & 9\end{array}\right]}} into {\ensuremath{\left[\begin{array}{cc|c}1 & 3 & 4 \\ 0 & -1 & 1\end{array}\right]}}?
+\item Is {\ensuremath{\begin{bmatrix}1 & 2 & 3 \\ 4 & 5 & 6\end{bmatrix}}} + its transpose defined? Why or why not?
+\item For \textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 1 & 1\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}3 & 1 \\ 2 & 4\end{bmatrix}}}, find \textit{A}\textit{B} and \textit{B}\textit{A}.
+\item A consistent system has 4 unknowns and rank 3. How many free parameters does it have? What if the rank is 4?
+\item \textit{A} and \textit{B} are invertible \textit{n} \ensuremath{\times} \textit{n} matrices. What is the inverse of \textit{A}\textit{B}? Show that it works.
+\item Find the determinant of {\ensuremath{\begin{vmatrix}1 & 2 \\ 3 & 6\end{vmatrix}}} and say what it tells you about the columns.
+\item Use the two-unknown formula on 3\textit{x} + 2\textit{y} = 8 and \textit{x} \ensuremath{-} \textit{y} = 1.
+\item Compute {\ensuremath{\begin{bmatrix}2 & 0 \\ 1 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 5\end{bmatrix}}}.
+\item Describe every solution of the single equation \textit{x} + 2\textit{y} = 6.
+\item Explain why {\ensuremath{\begin{bmatrix}3 & 1 \\ 6 & 2\end{bmatrix}}} has no inverse.
+\item Find {\ensuremath{\begin{vmatrix}2 & 0 & 0 \\ 7 & 3 & 0 \\ 1 & 4 & 5\end{vmatrix}}} without expanding.
+\item A 3 \ensuremath{\times} 3 matrix \textit{A} has det \textit{A} = 0. Name three other things that must be true.
+\item \textit{A} is a 2 \ensuremath{\times} 5 matrix. What size is \textit{A}\textsuperscript{T}, and what is (\textit{A}\textsuperscript{T})\textsuperscript{T}?
+\item A system of 2 equations in 3 unknowns has every right-hand side equal to 0. Must it have a solution other than all zeros?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A. A system with three unknowns \ensuremath{\cdot} 20 minutes}
+
+\Needspace{9\baselineskip}
+Solve \textit{x} + \textit{y} + \textit{z} = 6, 2\textit{x} \ensuremath{-} \textit{y} + \textit{z} = 3 and \textit{x} + 2\textit{y} \ensuremath{-} \textit{z} = 2.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write the system as \textit{A}\textit{x} = \textit{b}. Give \textit{A} and \textit{b}, and the size of \textit{A}. \hfill{\small\color{FAUblue}§6.3}
+\item Row-reduce the augmented matrix to echelon form and solve. \hfill{\small\color{FAUblue}§6.4}
+\item State the rank of \textit{A}. What does it say about \textit{A}\textit{x} = \textit{c} for every right-hand side \textit{c}? \hfill{\small\color{FAUblue}§6.4, 6.7}
+\item Find det \textit{A} by row operations. Does the result agree with part 3? \hfill{\small\color{FAUblue}§6.6, 6.7}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{B. A matrix with a parameter \ensuremath{\cdot} 20 minutes}
+
+\Needspace{9\baselineskip}
+Let \textit{A} = {\ensuremath{\begin{bmatrix}2 & {k} \\ 3 & 6\end{bmatrix}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Find det \textit{A} in terms of \textit{k}, and the value of \textit{k} for which \textit{A} has no inverse. \hfill{\small\color{FAUblue}§6.6}
+\item For that value of \textit{k}, decide whether \textit{A}\textit{x} = (2, 3) and \textit{A}\textit{x} = (2, 4) have solutions. \hfill{\small\color{FAUblue}§6.4, 6.7}
+\item For \textit{k} = 1, find \textit{A}\textsuperscript{\ensuremath{-}1} with the 2 \ensuremath{\times} 2 formula. \hfill{\small\color{FAUblue}§6.5, 6.6}
+\item For \textit{k} = 1, solve \textit{A}\textit{x} = (3, 9) with the inverse, and check with Cramer’s rule. \hfill{\small\color{FAUblue}§6.5, 6.7}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{38\baselineskip}
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick a skill after solving its problems from memory on a later day.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ You can write a system as an augmented matrix and use the three row operations. (1, 8, 15)
+\item $\mdlgwhtsquare$\ You can add, scale and transpose matrices of the right size. (2, 9, 16, 27)
+\item $\mdlgwhtsquare$\ You can check sizes and compute a matrix product, row by column. (3, 10, 22)
+\item $\mdlgwhtsquare$\ You can use the product rules and know that the order matters. (17)
+\item $\mdlgwhtsquare$\ You can reduce a system to echelon form and solve it by back-substitution. (11)
+\item $\mdlgwhtsquare$\ You can read the rank, the free parameters and the number of solutions. (4, 18, 23, 28)
+\item $\mdlgwhtsquare$\ You can find an inverse by reducing the matrix next to the identity. (5, 24)
+\item $\mdlgwhtsquare$\ You can solve a system with an inverse and invert a product. (12, 19)
+\item $\mdlgwhtsquare$\ You can compute 2 \ensuremath{\times} 2 and 3 \ensuremath{\times} 3 determinants and read their meaning. (6, 20)
+\item $\mdlgwhtsquare$\ You can use row moves, the triangular rule and the product rule on determinants. (13, 25)
+\item $\mdlgwhtsquare$\ You can use Cramer’s rule when the determinant is not zero. (7, 21)
+\item $\mdlgwhtsquare$\ You can use the determinant, rank and unique-solution tests for an inverse. (14, 26)
+\item $\mdlgwhtsquare$\ You can rebuild the seven derivations on blank paper.
+\item $\mdlgwhtsquare$\ You can solve both exam-style problems with working.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item At (3, 2): 3 + 2 = 5 and 3 \ensuremath{-} 2 = 1. Adding the equations gives 2\textit{x} = 6.
+\item Yes, when they are parallel and different. Then no point lies on both.
+\item 6, in 3 rows of 2.
+\item Pair them up and add: 1 \ensuremath{\cdot} 3 + 2 \ensuremath{\cdot} 4 = 11. This is exactly how matrices multiply.
+\item Undo the steps in reverse order: subtract 2, then divide by 3. Inverses always undo in reverse order.
+\item The area is 6. Flipping it over does not change the area, but the determinant records the flip with a minus sign.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.1 Systems of linear equations}
+
+Row 2 becomes {\ensuremath{\left[\begin{array}{cc|c}3 & 0 & 9\end{array}\right]}}, so 3\textit{x} = 9 and \textit{x} = 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.1 Systems of linear equations}
+
+2 \ensuremath{\cdot} 3 + \textit{y} = 7 gives \textit{y} = 1. Check: 6 + 1 = 7 and 3 \ensuremath{-} 1 = 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.1 Systems of linear equations}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Operation (3). A point that fits both original equations also fits the sum, and subtracting the same multiple takes you back, so nothing is gained or lost.
+\item It says 0 = 4, which is never true, so the system has no solution.
+\item None, because no point lies on both lines.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Matrices, sums and the transpose}
+
+3\textit{A} = {\ensuremath{\begin{bmatrix}3 & -6 \\ 0 & 12\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Matrices, sums and the transpose}
+
+3\textit{A} + \textit{B} = {\ensuremath{\begin{bmatrix}2 & -1 \\ 2 & 13\end{bmatrix}}}. Check: 3 \ensuremath{\cdot} 4 + 1 = 13.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.2 Matrices, sums and the transpose}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The sizes must match, because each entry of the answer needs a partner in the same row and column.
+\item {\ensuremath{\begin{bmatrix}1 & 4 \\ 6 & -1\end{bmatrix}}}.
+\item 3 \ensuremath{\times} 1: the single row becomes a single column.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Matrix products and transformations}
+
+Row 1 gives 2 \ensuremath{\cdot} 1 + 1 \ensuremath{\cdot} 2 = 4 and 2 \ensuremath{\cdot} 4 + 1 \ensuremath{\cdot} (\ensuremath{-}1) = 7.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Matrix products and transformations}
+
+Row 2 gives 0 \ensuremath{\cdot} 1 + 3 \ensuremath{\cdot} 2 = 6 and 0 \ensuremath{\cdot} 4 + 3 \ensuremath{\cdot} (\ensuremath{-}1) = \ensuremath{-}3, so the product is {\ensuremath{\begin{bmatrix}4 & 7 \\ 6 & -3\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.3 Matrix products and transformations}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The size rule: the columns of the left matrix must match the rows of the right one, or some row has no partner column.
+\item Yes. The inner numbers are both 3, so the answer is 4 \ensuremath{\times} 5.
+\item {\ensuremath{\begin{bmatrix}3 \\ 10\end{bmatrix}}}: row 1 gives 3 and row 2 gives 2 \ensuremath{\cdot} 3 + 4 = 10.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.4 Row reduction and rank}
+
+The pivots are in columns 1 and 3, so the rank is 2. There are 3 unknowns, so 3 \ensuremath{-} 2 = 1 free parameter: \textit{y}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.4 Row reduction and rank}
+
+Row 2 gives \textit{z} = 1. Row 1 gives \textit{x} = 3 \ensuremath{-} 2\textit{t}. For \textit{t} = 0, (3, 0, 1) fits: 3 + 0 + 1 = 4 and 6 + 0 + 3 = 9.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.4 Row reduction and rank}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Compare the rank with the number of unknowns. If they are equal every unknown has a pivot and is fixed; if the rank is smaller, an unknown with no pivot can be chosen freely.
+\item 5 \ensuremath{-} 3 = 2.
+\item It says 0 = 2, so there is no solution.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.5 Inverses}
+
+Row 2 becomes (0, 1, 2, \ensuremath{-}1). Then row 1 becomes (1, 0, \ensuremath{-}5, 3), so the table is {\ensuremath{\left[\begin{array}{ccc|c}1 & 0 & -5 & 3 \\ 0 & 1 & 2 & -1\end{array}\right]}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.5 Inverses}
+
+\textit{A}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}-5 & 3 \\ 2 & -1\end{bmatrix}}}. Check: {\ensuremath{\begin{bmatrix}1 & 3 \\ 2 & 5\end{bmatrix}}}{\ensuremath{\begin{bmatrix}-5 & 3 \\ 2 & -1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.5 Inverses}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b}. The left product \textit{A}\textsuperscript{\ensuremath{-}1}\textit{A} is \textit{I}, which turns \textit{A}\textit{x} into \textit{x}; on the right the factors would not be next to each other.
+\item \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}: the order reverses.
+\item \textit{A} has no inverse.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.6 Determinants}
+
+The table becomes {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 4\end{bmatrix}}}. The diagonal product is 1 \ensuremath{\cdot} 1 \ensuremath{\cdot} 4 = 4, so det \textit{B} = 4.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.6 Determinants}
+
+1 \ensuremath{\cdot} 17 \ensuremath{-} 2 \ensuremath{\cdot} 5 + 1 \ensuremath{\cdot} (\ensuremath{-}3) = 17 \ensuremath{-} 10 \ensuremath{-} 3 = 4.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.6 Determinants}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}. It measures the area the table makes from a unit square, with a minus sign if the shape is flipped.
+\item 4 \ensuremath{\cdot} 3 \ensuremath{-} 1 \ensuremath{\cdot} (\ensuremath{-}2) = 14.
+\item Swapping two rows multiplies it by \ensuremath{-}1, because the swap flips the shape over.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.7 Cramer’s rule and the invertibility test}
+
+{\ensuremath{\begin{vmatrix}5 & 2 \\ 11 & 4\end{vmatrix}}} = 20 \ensuremath{-} 22 = \ensuremath{-}2, so \textit{x} = {\small\ensuremath{\dfrac{-2}{-2}}} = 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.7 Cramer’s rule and the invertibility test}
+
+{\ensuremath{\begin{vmatrix}1 & 5 \\ 3 & 11\end{vmatrix}}} = 11 \ensuremath{-} 15 = \ensuremath{-}4, so \textit{y} = {\small\ensuremath{\dfrac{-4}{-2}}} = 2. Check: 1 + 4 = 5 and 3 + 8 = 11.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.7 Cramer’s rule and the invertibility test}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The test for an inverse in this section: row moves only multiply the determinant by non-zero numbers, so it is 0 exactly when reduction hits a zero row, which is exactly when the inverse fails.
+\item det = 1 \ensuremath{\cdot} (\ensuremath{-}1) \ensuremath{-} 2 \ensuremath{\cdot} 1 = \ensuremath{-}3. Then \textit{x} = {\small\ensuremath{\dfrac{4\, \cdot \, (-1)\, -\, 2\, \cdot \, 1}{-3}}} = 2 and \textit{y} = {\small\ensuremath{\dfrac{1\, \cdot \, 1\, -\, 4\, \cdot \, 1}{-3}}} = 1.
+\item No: its determinant is 3 \ensuremath{\cdot} 3 \ensuremath{-} 9 \ensuremath{\cdot} 1 = 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item A sum pairs entries in the same row and column. The two tables have different shapes, so some entries have no partner.
+\item \textit{A}\textit{B} means do \textit{B} first, then \textit{A}, and doing two moves in a different order can end in a different place. The sizes may even rule out one of the two products.
+\item Each operation can be undone by another one. So any point that fits the old equations fits the new ones, and the other way round.
+\item When the rank falls short of the number of unknowns. An unknown with no pivot can take any value, and the others follow.
+\item To undo “do \textit{B}, then \textit{A}”, you must undo \textit{A} first and \textit{B} second. That is \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}, applied right to left.
+\item A zero determinant means the shape the matrix makes is flat, so different points land on the same spot. A rule that sends two points to one spot cannot be undone.
+\item When there are three or more unknowns, because it needs many determinants, or when the determinant is 0. Row reduction handles both cases.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item Subtract row 2 from row 1: 3\textit{y} = 6, so \textit{y} = 2 and \textit{x} = 3. Check: 3 + 4 = 7 and 3 \ensuremath{-} 2 = 1. \hfill{\small\color{FAUblue}§6.1}
+\item First scale: 2{\ensuremath{\begin{bmatrix}2 & -1 \\ 0 & 5\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}4 & -2 \\ 0 & 10\end{bmatrix}}}. Then add: {\ensuremath{\begin{bmatrix}5 & 1 \\ -2 & 14\end{bmatrix}}}. \hfill{\small\color{FAUblue}§6.2}
+\item In that order the inner numbers are 3 and 4, which differ, so it is not defined. In the other order they are 2 and 2, so it is defined and is 4 \ensuremath{\times} 3. \hfill{\small\color{FAUblue}§6.3}
+\item Rank 2: the table is already in echelon form with two pivots, in columns 1 and 2. \hfill{\small\color{FAUblue}§6.4}
+\item Write {\ensuremath{\left[\begin{array}{ccc|c}2 & 1 & 1 & 0 \\ 1 & 1 & 0 & 1\end{array}\right]}}. Swap the rows, then do \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1}, \textit{R}\textsubscript{2} ← \ensuremath{-}\textit{R}\textsubscript{2} and \textit{R}\textsubscript{1} ← \textit{R}\textsubscript{1} \ensuremath{-} \textit{R}\textsubscript{2}. The table becomes {\ensuremath{\left[\begin{array}{ccc|c}1 & 0 & 1 & -1 \\ 0 & 1 & -1 & 2\end{array}\right]}}, so the inverse is {\ensuremath{\begin{bmatrix}1 & -1 \\ -1 & 2\end{bmatrix}}}. \hfill{\small\color{FAUblue}§6.5}
+\item 5 \ensuremath{\cdot} 4 \ensuremath{-} 2 \ensuremath{\cdot} 3 = 14. \hfill{\small\color{FAUblue}§6.6}
+\item det \textit{A} = 2 \ensuremath{\cdot} (\ensuremath{-}1) \ensuremath{-} 1 \ensuremath{\cdot} 1 = \ensuremath{-}3. Replacing column 1 by (5, 1) gives {\ensuremath{\begin{vmatrix}5 & 1 \\ 1 & -1\end{vmatrix}}} = \ensuremath{-}6, so \textit{x} = {\small\ensuremath{\dfrac{-6}{-3}}} = 2. Replacing column 2 gives {\ensuremath{\begin{vmatrix}2 & 5 \\ 1 & 1\end{vmatrix}}} = \ensuremath{-}3, so \textit{y} = 1. \hfill{\small\color{FAUblue}§6.7}
+\item None. Doubling the second equation gives 2\textit{x} + 4\textit{y} = 10, which clashes with the first. The lines are parallel. \hfill{\small\color{FAUblue}§6.1}
+\item {\ensuremath{\begin{bmatrix}1 & 4 \\ 2 & 5 \\ 3 & 6\end{bmatrix}}}, which is 3 \ensuremath{\times} 2. \hfill{\small\color{FAUblue}§6.2}
+\item {\ensuremath{\begin{bmatrix}10 & -1 \\ 12 & -3\end{bmatrix}}}: for example, 1 \ensuremath{\cdot} 2 + 2 \ensuremath{\cdot} 4 = 10 and 1 \ensuremath{\cdot} 1 + 2 \ensuremath{\cdot} (\ensuremath{-}1) = \ensuremath{-}1. \hfill{\small\color{FAUblue}§6.3}
+\item Write {\ensuremath{\left[\begin{array}{cc|c}1 & 3 & 10 \\ 2 & -1 & 6\end{array}\right]}}. Then \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} gives {\ensuremath{\left[\begin{array}{cc|c}1 & 3 & 10 \\ 0 & -7 & -14\end{array}\right]}}, so \textit{y} = 2 and \textit{x} = 4. \hfill{\small\color{FAUblue}§6.4}
+\item \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b} = {\ensuremath{\begin{bmatrix}7 & -2 \\ -3 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}1 \\ 2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}3 \\ -1\end{bmatrix}}}, so \textit{x} = 3 and \textit{y} = \ensuremath{-}1. Check: 3 \ensuremath{-} 2 = 1 and 9 \ensuremath{-} 7 = 2. \hfill{\small\color{FAUblue}§6.5}
+\item det(2\textit{A}) = 2³ \ensuremath{\cdot} 5 = 40, because all three rows are doubled. det(\textit{A}\textsuperscript{T}) = 5, because a transpose keeps the determinant. \hfill{\small\color{FAUblue}§6.6}
+\item Its determinant is 4 \ensuremath{-} \textit{k}², which is 0 for \textit{k} = 2 and \textit{k} = \ensuremath{-}2. The matrix has an inverse for every other \textit{k}. \hfill{\small\color{FAUblue}§6.7}
+\item \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1}: 2 \ensuremath{-} 2 \ensuremath{\cdot} 1 = 0, 5 \ensuremath{-} 2 \ensuremath{\cdot} 3 = \ensuremath{-}1 and 9 \ensuremath{-} 2 \ensuremath{\cdot} 4 = 1. \hfill{\small\color{FAUblue}§6.1}
+\item No. The matrix is 2 \ensuremath{\times} 3 and its transpose is 3 \ensuremath{\times} 2, and a sum needs the same size. \hfill{\small\color{FAUblue}§6.2}
+\item \textit{A}\textit{B} = {\ensuremath{\begin{bmatrix}3 & 1 \\ 5 & 5\end{bmatrix}}} and \textit{B}\textit{A} = {\ensuremath{\begin{bmatrix}4 & 1 \\ 6 & 4\end{bmatrix}}}. They differ: from the left, \textit{A} adds row 1 of \textit{B} to row 2; from the right, it adds column 2 of \textit{B} to column 1. \hfill{\small\color{FAUblue}§6.3}
+\item 4 \ensuremath{-} 3 = 1 free parameter. With rank 4 every unknown has a pivot, so there is exactly one solution and no free parameter. \hfill{\small\color{FAUblue}§6.4}
+\item \textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}. Multiplying, (\textit{A}\textit{B})(\textit{B}\textsuperscript{\ensuremath{-}1}\textit{A}\textsuperscript{\ensuremath{-}1}) = \textit{A}(\textit{B}\textit{B}\textsuperscript{\ensuremath{-}1})\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{A}\textit{A}\textsuperscript{\ensuremath{-}1} = \textit{I}. \hfill{\small\color{FAUblue}§6.5}
+\item 1 \ensuremath{\cdot} 6 \ensuremath{-} 2 \ensuremath{\cdot} 3 = 0. The second column (2, 6) is twice the first column (1, 3), so the columns lie on one line and the shape is flat. \hfill{\small\color{FAUblue}§6.6}
+\item The bottom is 3 \ensuremath{\cdot} (\ensuremath{-}1) \ensuremath{-} 2 \ensuremath{\cdot} 1 = \ensuremath{-}5. Then \textit{x} = {\small\ensuremath{\dfrac{8\, \cdot \, (-1)\, -\, 2\, \cdot \, 1}{-5}}} = 2 and \textit{y} = {\small\ensuremath{\dfrac{3\, \cdot \, 1\, -\, 8\, \cdot \, 1}{-5}}} = 1. Check: 6 + 2 = 8 and 2 \ensuremath{-} 1 = 1. \hfill{\small\color{FAUblue}§6.7}
+\item {\ensuremath{\begin{bmatrix}6 \\ 8\end{bmatrix}}}: row 1 gives 2 \ensuremath{\cdot} 3 + 0 \ensuremath{\cdot} 5 = 6 and row 2 gives 1 \ensuremath{\cdot} 3 + 1 \ensuremath{\cdot} 5 = 8. \hfill{\small\color{FAUblue}§6.3}
+\item The rank is 1 and there are 2 unknowns, so 1 free parameter. Put \textit{y} = \textit{t}; then \textit{x} = 6 \ensuremath{-} 2\textit{t}, for every number \textit{t}. \hfill{\small\color{FAUblue}§6.4}
+\item Reduce it next to \textit{I}: \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} leaves a row of zeros on the left, {\ensuremath{\left[\begin{array}{ccc|c}3 & 1 & 1 & 0 \\ 0 & 0 & -2 & 1\end{array}\right]}}, so there is no pivot in column 2. \hfill{\small\color{FAUblue}§6.5}
+\item The matrix is triangular, so multiply the diagonal: 2 \ensuremath{\cdot} 3 \ensuremath{\cdot} 5 = 30. \hfill{\small\color{FAUblue}§6.6}
+\item Its rank is less than 3. It has no inverse. The system \textit{A}\textit{x} = 0 has a solution other than \textit{x} = 0. (Also: \textit{A}\textit{x} = \textit{b} has no solution or infinitely many, for each \textit{b}.) \hfill{\small\color{FAUblue}§6.7}
+\item \textit{A}\textsuperscript{T} is 5 \ensuremath{\times} 2, and (\textit{A}\textsuperscript{T})\textsuperscript{T} is \textit{A} again. \hfill{\small\color{FAUblue}§6.2}
+\item Yes. The rank is at most 2, which is less than 3 unknowns, so there is at least one free parameter, and any non-zero choice gives a non-zero solution. \hfill{\small\color{FAUblue}§6.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textit{A} = {\ensuremath{\begin{bmatrix}1 & 1 & 1 \\ 2 & -1 & 1 \\ 1 & 2 & -1\end{bmatrix}}} and \textit{b} = {\ensuremath{\begin{bmatrix}6 \\ 3 \\ 2\end{bmatrix}}}. \textit{A} is 3 \ensuremath{\times} 3. \hfill{\small\color{FAUblue}§6.3}
+\item Start with {\ensuremath{\left[\begin{array}{ccc|c}1 & 1 & 1 & 6 \\ 2 & -1 & 1 & 3 \\ 1 & 2 & -1 & 2\end{array}\right]}}. Clear column 1 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}. Swap rows 2 and 3. Then \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} + 3\textit{R}\textsubscript{2} gives {\ensuremath{\left[\begin{array}{ccc|c}1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & -7 & -21\end{array}\right]}}. Row 3 gives \textit{z} = 3. Row 2 gives \textit{y} \ensuremath{-} 6 = \ensuremath{-}4, so \textit{y} = 2. Row 1 gives \textit{x} + 2 + 3 = 6, so \textit{x} = 1. Check: 2 \ensuremath{-} 2 + 3 = 3 and 1 + 4 \ensuremath{-} 3 = 2. \hfill{\small\color{FAUblue}§6.4}
+\item There are 3 pivots, so the rank is 3, which equals the number of unknowns. Every column has a pivot, so for every \textit{c} the system has exactly one solution. \hfill{\small\color{FAUblue}§6.4, 6.7}
+\item The first step added multiples, which changes nothing. The swap flips the sign once. The last step adds a multiple again. The final diagonal gives 1 \ensuremath{\cdot} 1 \ensuremath{\cdot} (\ensuremath{-}7) = \ensuremath{-}7, so det \textit{A} = \ensuremath{-}(\ensuremath{-}7) = 7. This is not 0, which agrees with part 3: an inverse exists and the solution is unique. \hfill{\small\color{FAUblue}§6.6, 6.7}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item det \textit{A} = 2 \ensuremath{\cdot} 6 \ensuremath{-} \textit{k} \ensuremath{\cdot} 3 = 12 \ensuremath{-} 3\textit{k}. This is 0 when \textit{k} = 4, so \textit{A} has no inverse for \textit{k} = 4 only. \hfill{\small\color{FAUblue}§6.6}
+\item For \textit{k} = 4, {\ensuremath{\left[\begin{array}{cc|c}2 & 4 & 2 \\ 3 & 6 & 3\end{array}\right]}}. Then \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} {\small\ensuremath{\dfrac{3}{2}}}\textit{R}\textsubscript{1} gives {\ensuremath{\left[\begin{array}{cc|c}2 & 4 & 2 \\ 0 & 0 & 0\end{array}\right]}}: a row of zeros, so (2, 3) has infinitely many solutions, with 1 free parameter. For (2, 4) the same move gives {\ensuremath{\left[\begin{array}{cc|c}2 & 4 & 2 \\ 0 & 0 & 1\end{array}\right]}}, which says 0 = 1: no solution. \hfill{\small\color{FAUblue}§6.4, 6.7}
+\item For \textit{k} = 1, det \textit{A} = 2 \ensuremath{\cdot} 6 \ensuremath{-} 1 \ensuremath{\cdot} 3 = 9. The formula gives \textit{A}\textsuperscript{\ensuremath{-}1} = {\small\ensuremath{\dfrac{1}{9}}} {\ensuremath{\begin{bmatrix}6 & -1 \\ -3 & 2\end{bmatrix}}}. Check: the top-left entry of \textit{A}\textit{A}\textsuperscript{\ensuremath{-}1} is {\small\ensuremath{\dfrac{2\, \cdot \, 6\, +\, 1\, \cdot \, (-3)}{9}}} = 1. \hfill{\small\color{FAUblue}§6.5, 6.6}
+\item \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b} = {\small\ensuremath{\dfrac{1}{9}}} {\ensuremath{\begin{bmatrix}6 & -1 \\ -3 & 2\end{bmatrix}}}{\ensuremath{\begin{bmatrix}3 \\ 9\end{bmatrix}}} = {\small\ensuremath{\dfrac{1}{9}}} {\ensuremath{\begin{bmatrix}9 \\ 9\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 \\ 1\end{bmatrix}}}. Cramer: {\ensuremath{\begin{vmatrix}3 & 1 \\ 9 & 6\end{vmatrix}}} = 9 and {\ensuremath{\begin{vmatrix}2 & 3 \\ 3 & 9\end{vmatrix}}} = 9, both over det \textit{A} = 9, so \textit{x} = 1 and \textit{y} = 1. Check: 2 + 1 = 3 and 3 + 6 = 9. \hfill{\small\color{FAUblue}§6.5, 6.7}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Ken Kuttler, Lyryx edition (KUT; CC BY 4.0, LibreTexts copy; §§1.2–1.5, 2.1, 2.2, 2.4–2.7, 2.9, 3.1, 3.2, 3.4); \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book; §§1.2, 1.4, 2.2, 3.1, 3.4); and \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book; §§9.5–9.8). Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

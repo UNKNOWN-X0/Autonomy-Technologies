@@ -33,7 +33,7 @@ Licence evidence for KUT, checked 2026-12-24 on the public LibreTexts pages (Cha
 
 Two other licence checks are still open. Confirm both before the first page that uses these sources is published:
 
-- **KUT:** the LibreTexts evidence above is enough to use the book. The Lyryx PDF's own licence line could not be checked because lyryx.com was unreachable, so that last check stays open.
+- **KUT:** checked 2026-12-24 (#148): the LibreTexts book page states "shared under a CC BY 4.0 license" (tags `license:ccby`, `licenseversion:40`; author Ken Kuttler, Lyryx edition), and the Lyryx 2023-B-D edition on BCcampus lists CC BY 4.0. The Lyryx PDF's own front matter was not opened, so KUT is used from the LibreTexts copy only. One older Internet Archive record of the 2014 edition carries a different label; we do not use that edition.
 - **SZ:** the 2013 PDF prints no licence line. The evidence is the LibreTexts licence tag and the authors' archived licence badge.
 
 ## Do not adapt
