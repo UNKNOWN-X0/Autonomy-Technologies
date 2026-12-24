@@ -39,7 +39,7 @@ def check():
             errors.append("sw.js SHELL entry does not exist: %s" % path)
 
     pages = [ROOT / "index.html", ROOT / "offline.html"]
-    for folder in ("about", "apdr", "eei"):
+    for folder in ("about", "apdr", "eei", "maths"):
         pages.extend((ROOT / folder).glob("*.html"))
     for page in pages:
         if not re.search(r'<link\b[^>]*rel="manifest"[^>]*>', page.read_text(encoding="utf-8")):
