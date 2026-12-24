@@ -74,6 +74,8 @@ s.save('$out/contact-sheet.png')" && rm -f "$out"/page-*.png && pass "pdf: conta
         [ "${errs:-0}" = 0 ] && [ "${miss:-0}" = 0 ] && pass "pdf: built, no LaTeX errors or missing characters" \
           || fail "pdf: $errs error(s), $miss missing character line(s) (see $out/xelatex.log)"
         [ "${over:-0}" = 0 ] && pass "pdf: no overfull boxes" || warn "pdf: $over overfull box(es); look at those pages on the contact sheet (grep Overfull $out/xelatex.log)"
+        tall=$(grep 'TALL-WORKEDBOX' "$log" 2>/dev/null | sort -u | wc -l | tr -d ' ')
+        [ "${tall:-0}" = 0 ] || warn "pdf: $tall worked box(es) taller than 78% of a page may split; look at them on the contact sheet"
         (cd "$dir" && latexmk -c "$stem.tex" >/dev/null 2>&1)
         if command -v gs >/dev/null; then
           rm -f "$out"/page-*.png

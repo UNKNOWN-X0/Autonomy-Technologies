@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -841,13 +853,14 @@ The significand from §4.1 is a binary fraction, so its place values explain bot
 The first bit after the binary point has weight 2\textsuperscript{\ensuremath{-}1}, and each following bit has half the previous weight.
 
 \begin{keepsection}
-\Needspace{10\baselineskip}
+\begin{keepsection}
 \subsection{Convert binary fractions to decimal}
 
 \begin{equationcard}{Binary fractional place values}
 \[ \begin{gathered} 0.{b}_{1}{b}_{2}…{b}_{{k}}\, =\, {b}_{1}2^{-1}\, +\, {b}_{2}2^{-2}\, +\, …\, +\, {b}_{{k}}2^{-{k}} \end{gathered} \]
 {\small \emph{Read it as: “0.b\textsubscript{1}b\textsubscript{2}…b\textsubscript{k} is b\textsubscript{1} halves plus b\textsubscript{2} quarters plus …”: each bit times its power of one half.}\par Each b\textsubscript{i} is 0 or 1. A leading integer part is evaluated with non-negative powers of 2.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -941,13 +954,14 @@ The exponent and significand must be managed during each operation.
 After the exact operation, the result may need normalisation and rounding to fit the available precision.
 
 \begin{keepsection}
-\Needspace{9\baselineskip}
+\begin{keepsection}
 \subsection{Multiplication}
 
 \begin{equationcard}{Multiply normalised values}
 \[ \begin{gathered} ({M}_{1}\, \times \, β^{{E}_{1}})({M}_{2}\, \times \, β^{{E}_{2}})\, =\, ({M}_{1}{M}_{2})\, \times \, β^{{E}_{1}+{E}_{2}} \end{gathered} \]
 {\small Multiply the significands and add the exponents. Then normalise and round if needed.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{workedbox}{Worked multiplication \ensuremath{\cdot} normalise the result}
 Calculate (2.6\ensuremath{\times}10\textsuperscript{3})(5.4\ensuremath{\times}10\textsuperscript{\ensuremath{-}2}).
@@ -1108,7 +1122,7 @@ The exponent field stores a biased exponent rather than a two’s-complement exp
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Convert decimal to single precision}
 
 \begin{workedbox}{Worked conversion \ensuremath{\cdot} 42.6875}
@@ -1121,6 +1135,7 @@ The exponent field stores a biased exponent rather than a two’s-complement exp
 \item The fields are 0 | 10000100 | 01010101100000000000000, or hexadecimal 422A C000. \hfill{\small\color{FAUblue}§4.4}
 \end{enumerate}
 \end{workedbox}
+\end{keepsection}
 
 \begin{workedbox}{Worked conversion \ensuremath{\cdot} \ensuremath{-}12.25}
 \Needspace{10\baselineskip}
@@ -1136,7 +1151,7 @@ The exponent field stores a biased exponent rather than a two’s-complement exp
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{10\baselineskip}
+\begin{keepsection}
 \subsection{Decode single precision}
 
 \begin{workedbox}{Worked decoding \ensuremath{\cdot} BEC0 0000}
@@ -1148,6 +1163,7 @@ The exponent field stores a biased exponent rather than a two’s-complement exp
 \item Scale: 1.5\ensuremath{\times}2\textsuperscript{\ensuremath{-}2}=0.375. Apply the sign: \ensuremath{-}0.375. \hfill{\small\color{FAUblue}§4.4}
 \end{enumerate}
 \end{workedbox}
+\end{keepsection}
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} restore the hidden leading 1 when decoding a normalised value, but do not apply that rule to a subnormal value.\end{notebox}
@@ -1741,13 +1757,14 @@ A stride-k loop, such as A[i\ensuremath{\cdot}k], touches every kth element. If 
 \begin{notebox}\textbf{Near miss:} two addresses in the same cache set are not necessarily the same address; they are distinct lines competing for a limited number of ways.\end{notebox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Roofline: memory-bound or compute-bound}
 
 \begin{equationcard}{Operational intensity and the Roofline bound}
 \[ \begin{gathered} \mathrm{I}\, =\, \text{FLOPs}\, /\, \text{bytes}\, \text{moved} \\ \text{performance}\, \leq \, \text{min}(\mathrm{P}_{\text{peak}},\, \mathrm{I}\, \times \, β_{\text{peak}}) \end{gathered} \]
 {\small \emph{Read it as: “intensity is floating-point operations per byte; performance cannot exceed the lower of peak compute and intensity times peak bandwidth”.}\par I is in FLOPs per byte; β\textsubscript{peak} is bytes per second, so Iβ has units of FLOPs per second. The bound is an upper limit, not a performance prediction.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{9\baselineskip}
 Low operational intensity tends to be memory-bound; reuse through blocking or tiling can increase useful work per transferred byte. High intensity may instead be limited by peak compute throughput.
@@ -1918,13 +1935,14 @@ relaxed & Atomicity only, no ordering. \\
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Happens-before and data races}
 
 \begin{equationcard}{Data race rule in the lecture’s C++ model}
 \[ \begin{gathered} \text{conflicting}\, \text{non}-\text{atomic}\, \text{accesses}\, +\, \text{at}\, \text{least}\, \text{one}\, \text{write}\, +\, \text{no}\, \text{happens}-\text{before}\, \text{order}\, \Rightarrow \, \text{data}\, \text{race} \end{gathered} \]
 {\small \emph{Read it as: “two conflicting non-atomic accesses, one of them a write, with no happens-before order, form a data race”.}\par The lecture states that a C++ data race gives undefined behaviour. Atomicity alone does not automatically order unrelated ordinary data.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{workedbox}{Producer and consumer with acquire and release}
 Shared: \texttt{std::atomic\ensuremath{<}int\ensuremath{>} flag = 0;} and \texttt{int data\_buffer = 0;}

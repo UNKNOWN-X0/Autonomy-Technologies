@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -246,13 +258,14 @@ The signed magnetic flux from Chapter 4 can now change with time. Its rate of ch
 \begin{plainbox}\textbf{In plain words:} picture a loop as a window facing a magnetic field. Slide one edge, turn the window or change the field itself, and the amount of field threading it can change. That change in \textbf{magnetic flux} gives a voltage. If the loop is closed, the resulting current acts against the change.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{5.1.1 Moving Conductor}
 
 \begin{equationcard}{Charge separation in an open bar}
 \[ \begin{gathered} {F}_{\mathrm{m}}\, =\, {q}({v}\, \times \, {B}) \\ {F}_{\mathrm{e}}\, =\, {q}\, \cdot \, {E} \\ {E}\, =\, -{v}\, \times \, {B} \end{gathered} \]
 {\small \emph{Read it as: the magnetic force is charge times velocity cross flux density. In the open bar, the electric and magnetic forces balance.}\par  \textit{F}\textsubscript{m} and \textit{F}\textsubscript{e} are the magnetic and electric forces in N. The signed charge is \textit{q} in C, bar velocity is \textit{v} in m/s, flux density is \textit{B} in T and electric field is \textit{E} in V/m.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Voltage of the sliding bar}
 \[ \begin{gathered} {U}_{12}\, =\, \int_{1}^{2} \, {E}\, \cdot \, \mathrm{d}{s}\, =\, {B}_{{z}}\, \cdot \, {v}_{{x}}\, \cdot \, {l} \end{gathered} \]
@@ -305,13 +318,14 @@ The signed magnetic flux from Chapter 4 can now change with time. Its rate of ch
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Mechanical power at the bar}
 
 \begin{equationcard}{Power conversion at constant speed}
 \[ \begin{gathered} |{F}_{{x}}|\, =\, {l}\, \cdot \, {B}_{{z}}\, \cdot \, {I} \\ {P}_{\text{mech}}\, =\, |{F}_{{x}}|\, \cdot \, {v}_{{x}}\, =\, {U}_{12}\, \cdot \, {I}\, =\, {P}_{\text{el}} \end{gathered} \]
 {\small \emph{Read it as: the applied force times speed equals electrical power delivered to the load.}\par  \textit{F}\textsubscript{\textit{x}} is the magnetic force component on the loaded bar, \textit{I} the positive load current and \textit{P} power in W. At constant speed the applied force balances the magnetic drag. Ignore friction and resistance in the bar and rails.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{17\baselineskip}
 With constant force along the motion, work equals force times distance. The rate of doing that work is force times speed. Without an applied force, electrical power can come from the bar’s kinetic energy as the bar slows.
@@ -331,13 +345,14 @@ Check the limit by holding the bar still. The motional voltage and the mechanica
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{5.1.2 Stationary Conductor}
 
 \begin{equationcard}{Two moving sides and a fixed loop area}
 \[ \begin{gathered} {U}\, =\, {U}_{1}\, -\, {U}_{2}\, =\, -{v}\, \cdot \, {l}\, \cdot \, [{B}({x}_{2})\, -\, {B}({x}_{1})] \\ {U}\, =\, -{v}\, \cdot \, {A}\, \cdot \, \dfrac{\mathrm{d}{B}}{\mathrm{d}{x}} \end{gathered} \]
 {\small \emph{Read it as: along the loop, subtract the right bar’s voltage from the left bar’s voltage.}\par  \textit{U} is the net voltage, and \textit{U}\textsubscript{1} and \textit{U}\textsubscript{2} are the left and right bar voltages measured top relative to bottom. Both bars move right at speed \textit{v}, keeping the area \textit{A} fixed. The steady field and the loop normal point into the page, so positive circulation is clockwise. \textit{B}(\textit{x}) is the field magnitude at position \textit{x}. The second line assumes it changes linearly with position.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -377,13 +392,14 @@ A stationary loop can also link changing flux when the field itself varies. Coil
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{5.1.3 Faraday’s Law of Induction}
 
 \begin{equationcard}{Flux rule for a thin loop}
 \[ \begin{gathered} {Φ}({t})\, =\, \iint_{{A}({t})} \, {B}\, \cdot \, \mathrm{d}{A} \\ {u}_{\text{CL}}({t})\, =\, -\dfrac{\mathrm{d}{Φ}({t})}{\mathrm{d}{t}} \end{gathered} \]
 {\small \emph{Read it as: add up the field through the surface, then take minus the rate at which that flux changes.}\par  \textit{Φ} is in Wb. \textit{A}(\textit{t}) is a surface bounded by the loop. The vector d\textit{A} represents a small patch and points normal to it. \textit{u}\textsubscript{CL} is the induced loop voltage, also called the electromotive force (emf), in the generator convention. The right-hand rule pairs its reference direction with the surface normal.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Electric-field circulation around a stationary path}
 \[ \begin{gathered} \oint_{{C}} \, {E}\, \cdot \, \mathrm{d}{s}\, =\, -\dfrac{\mathrm{d}{Φ}}{\mathrm{d}{t}} \end{gathered} \]
@@ -460,13 +476,14 @@ A loop can provide its own changing field. Use the Chapter 4 definition of induc
 \begin{plainbox}\textbf{In plain words:} when current starts to rise in a coil, it builds a magnetic field that acts back on the coil. This \textbf{self-induction} makes the current harder to change. An \textbf{inductor} with greater \textbf{inductance} takes more voltage to change its current at the same rate.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{5.2.1 Single Conductor Loop}
 
 \begin{equationcard}{Single-loop voltage with the load convention}
 \[ \begin{gathered} {Φ}\, =\, {K}_{\text{CL}}\, \cdot \, {i} \\ {u}_{\mathrm{L}}\, =\, \dfrac{\mathrm{d}{Φ}}{\mathrm{d}{t}}\, =\, {L}\, \cdot \, \dfrac{\mathrm{d}{i}}{\mathrm{d}{t}} \\ {u}_{0}\, =\, {R}\, \cdot \, {i}\, +\, {u}_{\mathrm{L}} \end{gathered} \]
 {\small \emph{Read it as: the loop’s own flux is proportional to current. Its load-convention voltage is inductance times the current slope. The source voltage is the sum of the two drops.}\par  \textit{i} is the loop current, \textit{K}\textsubscript{CL} is its flux per ampere, and \textit{u}\textsubscript{0} is the source voltage, referenced positive at its top terminal in the diagram. The positive voltage reference for \textit{u}\textsubscript{L} is at the terminal the current arrow enters. This load convention reverses the generator voltage reference in §5.1 for the same flux orientation.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -523,13 +540,14 @@ As a check, the two drops add to the source voltage. Setting the source equal to
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{5.2.2 Arrangements Consisting of Multiple Conductor Loops (Coils)}
 
 \begin{equationcard}{From flux per turn to inductance}
 \[ \begin{gathered} {Φ}_{\text{linkage}}\, =\, {N}\, \cdot \, {Φ}_{\mathrm{A}} \\ {u}_{\mathrm{L}}\, =\, \dfrac{\mathrm{d}{Φ}_{\text{linkage}}}{\mathrm{d}{t}}\, =\, {N}\, \cdot \, \dfrac{\mathrm{d}{Φ}_{\mathrm{A}}}{\mathrm{d}{t}} \\ {Φ}_{\mathrm{A}}\, =\, {K}_{\mathrm{A}}\, \cdot \, {N}\, \cdot \, {i} \\ {L}\, =\, {N}^{2}\, \cdot \, {K}_{\mathrm{A}} \end{gathered} \]
 {\small \emph{Read it as: sum the flux through every turn to get linkage. One factor of the turn count makes the flux and the second counts the turns linking it.}\par  \textit{Φ}\textsubscript{A} is the flux per turn in Wb. \textit{K}\textsubscript{A} gives the per-turn flux per ampere-turn. The turns are closely adjacent, connect in series and link the same flux in this model.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{9\baselineskip}
 \begin{enumerate}
@@ -567,13 +585,14 @@ Check that the voltage would vanish with the same flux linkage held steady.
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{5.2.3 Simple Inductor Networks}
 
 \begin{equationcard}{Uncoupled linear inductors}
 \[ \begin{gathered} {L}_{\text{total}}\, =\, \sum_{{n}=1}^{{k}} \, {L}_{{n}} \\ \dfrac{1}{{L}_{\text{total}}}\, =\, \sum_{{n}=1}^{{k}} \, \dfrac{1}{{L}_{{n}}} \end{gathered} \]
 {\small \emph{Read it as: in series add inductances. In parallel add their reciprocals to get the reciprocal of the equivalent inductance.}\par  \textit{n} indexes the inductors and \textit{k} here counts them. Use the ideal inductive elements with no mutual coupling.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -611,7 +630,7 @@ These are the same combination rules as for resistors and the dual of the capaci
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Compare series and parallel}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} Compare the same two inductors}
@@ -624,6 +643,7 @@ These are the same combination rules as for resistors and the dual of the capaci
 
 Check that the series result exceeds the larger element and the parallel result is below the smaller element.
 \end{workedbox}
+\end{keepsection}
 
 \Needspace{6\baselineskip}
 \begin{notebox}\textbf{Trap:} a finite voltage controls the rate of change of current. A nonzero current can persist through an ideal inductor with zero terminal voltage.\end{notebox}
@@ -655,13 +675,14 @@ The voltage that drives a current change supplies energy to the inductor. This t
 \begin{plainbox}\textbf{In plain words:} pushing current into an initially unenergised coil is like getting a mass moving. The source does work while the current rises, and the coil’s field holds that work as \textbf{magnetic energy}. With an ideal coil the energy can flow back out when the current falls.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Charging a lossless inductor}
 
 \begin{equationcard}{Power and stored energy}
 \[ \begin{gathered} {p}\, =\, {u}_{\mathrm{L}}\, \cdot \, {i} \\ \mathrm{d}{w}_{\mathrm{m}}\, =\, {p}\, \cdot \, \mathrm{d}{t}\, =\, {L}\, \cdot \, {i}\, \cdot \, \mathrm{d}{i} \\ {w}_{\mathrm{m}}\, =\, \dfrac{1}{2}\, {L}\, \cdot \, {i}^{2} \end{gathered} \]
 {\small \emph{Read it as: power absorbed is voltage times current. The magnetic energy is half the inductance times the square of the current.}\par  \textit{p} is in W and \textit{w}\textsubscript{m} in J. Use the load convention and a lossless, constant \textit{L}, with zero energy at zero current.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -742,13 +763,14 @@ A changing current can induce a voltage in a second winding. A transformer uses 
 \begin{plainbox}\textbf{In plain words:} picture two coils wound on the same iron ring. Change the current in one and the field through the other changes too. This is \textbf{inductive coupling}. The input winding is the \textbf{primary} and the output winding is the \textbf{secondary}.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{5.4.1 Inductive Coupling}
 
 \begin{equationcard}{Two coupled windings in the load convention}
 \[ \begin{gathered} {u}_{1}\, =\, {L}_{11}\, \cdot \, \dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\, +\, {M}\, \cdot \, \dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}} \\ {u}_{2}\, =\, {M}\, \cdot \, \dfrac{\mathrm{d}{i}_{1}}{\mathrm{d}{t}}\, +\, {L}_{22}\, \cdot \, \dfrac{\mathrm{d}{i}_{2}}{\mathrm{d}{t}} \end{gathered} \]
 {\small \emph{Read it as: each winding’s voltage is its own inductance times its current slope, plus the signed mutual inductance times the other current slope.}\par  \textit{u}\textsubscript{1} and \textit{u}\textsubscript{2} are the winding voltages. \textit{i}\textsubscript{1} and \textit{i}\textsubscript{2} are their currents. Use the load convention at both windings. \textit{L}\textsubscript{11} and \textit{L}\textsubscript{22} are positive self-inductances in H. \textit{M} is the signed mutual inductance in H. Assume linear materials, fixed geometry and negligible winding resistance.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{11\baselineskip}
 \begin{enumerate}
@@ -761,13 +783,14 @@ If the windings are coupled, changing the current in winding 1 can induce a volt
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Coupling coefficients}
 
 \begin{equationcard}{Normalise the mutual inductance}
 \[ \begin{gathered} {k}_{21}\, =\, \dfrac{{M}}{{L}_{11}} \\ {k}_{12}\, =\, \dfrac{{M}}{{L}_{22}} \\ {k}\, =\, \dfrac{{M}}{\sqrt{{L}_{11}\, \cdot \, {L}_{22}}} \\ |{k}|\, =\, \sqrt{{k}_{12}\, \cdot \, {k}_{21}}\, \leq \, 1 \end{gathered} \]
 {\small \emph{Read it as: divide the mutual inductance by the geometric mean of the self-inductances to get the signed coupling coefficient.}\par  All three coefficients are dimensionless. The geometric mean of the two directional coefficients in the displayed square root gives the magnitude. The sign of \textit{k} comes from \textit{M}.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{10\baselineskip}
 For unchanged winding placement and field geometry, the number of turns does not affect \textit{k}. Each self-inductance contains its own turn count squared. Mutual inductance contains one factor of turns from each winding. These factors cancel in \textit{k}. To use a given \textit{k} in the voltage equations, multiply it by the square root of the product of the self-inductances to find \textit{M}.
@@ -879,13 +902,14 @@ Both sides give 7.20 W. The secondary steps voltage down and has the greater cur
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{5.4.4 Transformation of Resistances}
 
 \begin{equationcard}{Resistance seen at the primary}
 \[ \begin{gathered} {R}_{\mathrm{E}}\, =\, \dfrac{{u}_{1}}{{i}_{1}}\, =\, {a}^{2}\, \cdot \, {R}_{2} \end{gathered} \]
 {\small \emph{Read it as: the input resistance equals the load resistance times the turns ratio squared.}\par  \textit{R}\textsubscript{E} is in Ω and \textit{R}\textsubscript{2} is the ohmic load across the secondary terminals of the ideal transformer. Evaluate the voltage-to-current quotient at nonzero current. A generator’s own series resistance stays outside \textit{R}\textsubscript{E}.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{8\baselineskip}
 \begin{enumerate}
@@ -936,13 +960,14 @@ A rigid loop can keep the same area and still change its projected area. This gi
 \begin{plainbox}\textbf{In plain words:} turn a loop through a steady field and its face presents more or less area to the field as it rotates. This changing flux drives an \textbf{alternator}. In a \textbf{motor}, a supplied current produces a torque and makes the loop turn.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{5.5.1 Alternators}
 
 \begin{equationcard}{Rotation phase and flux}
 \[ \begin{gathered} {f}\, =\, \dfrac{1}{{T}} \\ {ω}\, =\, 2{π}\, \cdot \, {f} \\ {ϕ}({t})\, =\, {ω}\, \cdot \, {t}\, +\, {ϕ}_{0} \\ {Φ}({t})\, =\, {B}_{{x}}\, \cdot \, {A}\, \cdot \, \cos ({ω}{t}\, +\, {ϕ}_{0}) \end{gathered} \]
 {\small \emph{Read it as: the rotation angle advances at a steady rate. The flux is field times area times the cosine of that angle.}\par  The period \textit{T} is the time for one full turn in seconds. The frequency \textit{f} in Hz counts turns per second, and the angular speed \textit{ω} in rad/s counts radians per second. The phase \textit{ϕ}(\textit{t}) is the angle from the field to the loop normal in the direction of rotation. Its initial value is \textit{ϕ}\textsubscript{0}. \textit{B}\textsubscript{\textit{x}} is the steady uniform field magnitude along positive \textit{x}, and \textit{A} is the area of one turn.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -969,13 +994,14 @@ A rigid loop can keep the same area and still change its projected area. This gi
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Generated waveform}
 
 \begin{equationcard}{Generated voltage}
 \[ \begin{gathered} {u}({t})\, =\, {u}_{\text{max}}\, \cdot \, \sin ({ω}{t}\, +\, {ϕ}_{0}) \\ {u}_{\text{max}}\, =\, {N}\, \cdot \, {ω}\, \cdot \, {B}_{{x}}\, \cdot \, {A} \end{gathered} \]
 {\small \emph{Read it as: the output is a sine wave with a peak of turns times angular speed times field times turn area.}\par  \textit{u}\textsubscript{max} is the peak voltage in V. The notes mark peak values with a hat. The flux leads the voltage by a quarter cycle, or {\small\ensuremath{\dfrac{{π}}{2}}} rad. With negligible internal voltage drops in the alternator, the generated voltage appears across the load. For a resistive load, Ohm’s law then gives a current in phase with that voltage.}
 \end{equationcard}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
