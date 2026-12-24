@@ -120,7 +120,7 @@ Quick runs markup, fractions, unit tests, search, offline checks, and fact-check
 
 ```text
 index.html        Home page: review schedule, semesters, subjects
-apdr/ eei/        One folder per subject: each chapter's guide (the HTML is the single source),
+apdr/ eei/ maths/ One folder per subject: each chapter's guide (the HTML is the single source),
                   its generated .tex and .pdf, its lab, and the subject's worked exercises,
                   tutorials, and appendices
 about/            How to use the site, and the version log

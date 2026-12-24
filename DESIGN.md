@@ -28,6 +28,9 @@ colors:
   ml-1: "#fbc0fe"
   ml-2: "#e5a3e8"
   ml-3: "#ca8ace"
+  maths-1: "#bde892"
+  maths-2: "#a4cd79"
+  maths-3: "#8cb460"
   dark-fau-deep: "#021530"
   dark-fau-tint: "#15305a"
   dark-fau-mark: "#3a68ad"
@@ -181,6 +184,12 @@ components:
     typography: "{typography.code-sign}"
     rounded: "{rounded.none}"
     height: "2.75em"
+  code-sign-maths:
+    backgroundColor: "{colors.maths-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.code-sign}"
+    rounded: "{rounded.none}"
+    height: "2.75em"
   code-sign-matlab:
     backgroundColor: "{colors.matlab-1}"
     textColor: "{colors.ink}"
@@ -290,6 +299,7 @@ Each subject owns one OKLCH hue. Steps I, II and III walk down in lightness (L 0
 - **MATLAB Cyan** (matlab-1, matlab-2, matlab-3; hue 200): Introduction to MATLAB.
 - **SYS Rose** (sys-1, sys-2, sys-3; hue 0; L 0.80 / 0.72 / 0.65): System-level Programming (92328), its own family from semester 2.
 - **ML Lilac** (ml-1, ml-2, ml-3; hue 325; L 0.88 / 0.80 / 0.72): Machine Learning for Engineers (95067), from semester 2.
+- **Maths Green** (maths-1, maths-2, maths-3; hue 130; L 0.88 / 0.80 / 0.72): Mathematics, written from open textbooks. Ink labels reach 7.2:1 or better on every step. Mathematics II takes maths-2.
 - **EEII Lab Copper** (eei-lab; oklch 0.64 0.12 45): the Electrical Engineering Laboratory (92319), a darker, warmer sibling of EEII (eei-2) inside the EEI family. Electrical Engineering II carries the code EEII and the eei-2 step.
 
 The semester 2 families were chosen with the Color Expert skill by search, not by eye. Within semester 2 (eei-2, eei-lab, sys-1, ml-1), every pair stays at least 0.073 apart in OKLab under normal, deutan, protan, and tritan vision, and each new colour is at least 0.10 from every semester 1 colour under normal vision. Six families cannot all hold 0.08 under every deficiency at once, so the subject code printed in each square stays the primary cue; colour is never the only one. Ink labels reach at least 4.9:1 on every new step.
