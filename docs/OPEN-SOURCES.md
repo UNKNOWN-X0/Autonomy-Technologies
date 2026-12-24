@@ -29,6 +29,8 @@ The clean-room rules (credit note, approved IDs, register, comparison before pub
 |---|---|---|
 | NIC | Nicholson, *Linear Algebra with Applications* ([LibreTexts](https://math.libretexts.org/Bookshelves/Linear_Algebra/Linear_Algebra_with_Applications_(Nicholson))) | Listed as CC BY-NC-SA 4.0 on LibreTexts only; the publisher's site could not be reached. Needed for one result at most (orthogonal maps preserve length), which we can prove ourselves |
 
+Licence evidence for KUT, checked 2026-12-24 on the public LibreTexts pages (Chapter 5 rebuild, #147): the book's landing page says it is shared under a CC BY 4.0 licence and was authored, remixed or curated by Ken Kuttler (Lyryx), and its metadata tags read `license:ccby` and `licenseversion:40`, with the source given as lyryx.com/first-course-linear-algebra. The section 4.7 page repeats the CC BY 4.0 statement. Only the text is used: the cover image is CC BY-SA 4.0 and is not reused. NIC is not used for Chapter 5; the Cauchy-Schwarz inequality is taken from KUT Theorem 4.7.1 instead.
+
 Two other licence checks are still open. Confirm both before the first page that uses these sources is published:
 
 - **KUT:** checked 2026-12-24 (#148): the LibreTexts book page states "shared under a CC BY 4.0 license" (tags `license:ccby`, `licenseversion:40`; author Ken Kuttler, Lyryx edition), and the Lyryx 2023-B-D edition on BCcampus lists CC BY 4.0. The Lyryx PDF's own front matter was not opened, so KUT is used from the LibreTexts copy only. One older Internet Archive record of the 2014 edition carries a different label; we do not use that edition.
