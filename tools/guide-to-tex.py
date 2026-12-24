@@ -114,6 +114,8 @@ def inline(node):
             out.append(r"\texttt{%s}" % inline(k))
         elif t == "span" and "sqrt" in c:
             out.append(r"\ensuremath{%s}" % sqrt_tex(k))
+        elif t == "span" and "mat" in c:
+            out.append(r"{\ensuremath{%s}}" % mat_tex(k))
         elif t == "span" and "op" in c:
             out.append("$%s$" % big_op(k))
         elif t == "span" and "frac" in c:
@@ -200,6 +202,8 @@ def math(node):
             out.append(r"\texttt{%s}" % tex_text(k.text()))
         elif t == "span" and "sqrt" in c:
             out.append(sqrt_tex(k))
+        elif t == "span" and "mat" in c:
+            out.append(mat_tex(k))
         elif t == "span" and "op" in c:
             out.append(big_op(k))
         elif t == "span" and "frac" in c:
@@ -222,6 +226,16 @@ def big_op(node):
     if "sup" in parts:
         s += "^{%s}" % math(parts["sup"])
     return s + " "
+
+
+def mat_tex(node):
+    """A <span class="mat"> of <span class="mr"> rows of cells: bmatrix; .det gives vmatrix; .aug a bar before the last column."""
+    rows = [[math(cell) for cell in r.kids if isinstance(cell, Node)] for r in node.kids if isinstance(r, Node)]
+    body = r" \\ ".join(" & ".join(r) for r in rows)
+    if "aug" in node.cls:
+        return r"\left[\begin{array}{%s|c}%s\end{array}\right]" % ("c" * (len(rows[0]) - 1), body)
+    env = "vmatrix" if "det" in node.cls else "bmatrix"
+    return r"\begin{%s}%s\end{%s}" % (env, body, env)
 
 
 def sqrt_tex(node):
