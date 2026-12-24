@@ -1,0 +1,2242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 4}
+\fancyhead[R]{\small\sffamily Complex Numbers}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Complex Numbers}
+\author{Mathematics \ensuremath{\cdot} Chapter 4\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large Some equations have no real solution. This chapter adds one new number, whose square is \ensuremath{-}1, and every number then gets a place, a length and a direction in a plane.}
+
+
+\Needspace{9\baselineskip}
+\textbf{20-minute path:} §4.1 (3 min) \ensuremath{\to} §4.2 (3 min) \ensuremath{\to} §4.3 (4 min) \ensuremath{\to} §4.4 (4 min) \ensuremath{\to} §4.5 (3 min) \ensuremath{\to} §4.6 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Before reading, answer these six prompts without notes. A wrong guess is useful: it tells you what to look for while you read.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item A right triangle has two short sides of 8 and 15. How long is the long side?
+\item Expand (2 + \textit{x})(3 \ensuremath{-} \textit{x}).
+\item What are the cosine and sine of a quarter turn, {\small\ensuremath{\dfrac{π}{2}}} radians?
+\item Simplify (\textit{a}\textsuperscript{2})\textsuperscript{3} and \textit{a}\textsuperscript{2} \ensuremath{\cdot} \textit{a}\textsuperscript{3}.
+\item Guess before you read: why does no real number have a square equal to \ensuremath{-}1?
+\item Guess before you read: draw a plane with a horizontal axis and turn the point 1 on it a quarter turn counterclockwise about the origin. Where does it land?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above, then read the seven sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–13 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 6 or 7:} mixed practice 14–26, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{About two weeks later and before the exam:} do the two exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} first decide what the question wants. Adding and subtracting work on the coordinates; scaling or turning (a product, quotient, power or root) works on radius and angle. Sketch the point before you compute an angle, so you know its quadrant. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why. The four on the left are taken as given and the rest follow.
+
+\Needspace{13\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Cartesian form} \hfill{\small\color{FAUblue}§4.1}
+
+\Needspace{5\baselineskip}
+a real part and an imaginary part
+
+\emph{Rests on:} nothing new: the real numbers plus one number whose square is \ensuremath{-}1. A pair of numbers is a point in the plane.
+\item \Needspace{4\baselineskip}
+\textbf{Angle-sum formulas} \hfill{\small\color{FAUblue}§4.4}
+
+\Needspace{4\baselineskip}
+sine and cosine of a sum of angles
+
+\emph{Rests on:} nothing here: the angle-sum formulas of real trigonometry are taken as known.
+\item \Needspace{4\baselineskip}
+\textbf{Fundamental theorem} \hfill{\small\color{FAUblue}§4.7}
+
+\Needspace{5\baselineskip}
+as many roots as the degree
+
+\emph{Rests on:} nothing here: stated without proof. Every non-constant polynomial has a complex root.
+\item \Needspace{4\baselineskip}
+\textbf{Exponential series} \hfill{\small\color{FAUblue}§4.6}
+
+\Needspace{4\baselineskip}
+the exponential as a never-ending sum of powers
+
+\emph{Rests on:} nothing here: the real series is taken over to complex inputs as the definition.
+\end{itemize}
+
+\Needspace{15\baselineskip}
+\textbf{Definitions} \ensuremath{\cdot} built on those
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Arithmetic} \hfill{\small\color{FAUblue}§4.1}
+
+\Needspace{5\baselineskip}
+add, subtract and multiply
+
+\emph{Rests on:} Cartesian form. The distributive law and the rule that the new number squares to \ensuremath{-}1 fix every product.
+\item \Needspace{4\baselineskip}
+\textbf{Conjugate} \hfill{\small\color{FAUblue}§4.2}
+
+\Needspace{4\baselineskip}
+the mirror image
+
+\emph{Rests on:} Cartesian form. It reflects the point in the real axis.
+\item \Needspace{4\baselineskip}
+\textbf{Modulus} \hfill{\small\color{FAUblue}§4.2}
+
+\Needspace{5\baselineskip}
+the length of the arrow from the origin
+
+\emph{Rests on:} Cartesian form and the conjugate. Pythagoras gives the length, and a number times its conjugate is the squared length.
+\item \Needspace{4\baselineskip}
+\textbf{Polar form} \hfill{\small\color{FAUblue}§4.3}
+
+\Needspace{4\baselineskip}
+a radius and an angle
+
+\emph{Rests on:} Modulus. The radius is the modulus, and the angle gives the two coordinates.
+\item \Needspace{4\baselineskip}
+\textbf{Sine and cosine of a complex number} \hfill{\small\color{FAUblue}§4.6}
+
+\Needspace{5\baselineskip}
+defined through exponentials
+
+\emph{Rests on:} Exponential series. They are defined through exponentials so that every real identity carries over.
+\end{itemize}
+
+\Needspace{24\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{22\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Triangle inequality} \hfill{\small\color{FAUblue}§4.2}
+
+\Needspace{4\baselineskip}
+one step is never longer than two
+
+\emph{Rests on:} Modulus, Conjugate. Expand the squared length of a sum and bound the cross term.
+\item \Needspace{4\baselineskip}
+\textbf{Polar product} \hfill{\small\color{FAUblue}§4.4}
+
+\Needspace{5\baselineskip}
+multiply the radii, add the angles
+
+\emph{Rests on:} Polar form, Angle-sum formulas. Multiplying out two polar forms gives the angle of a sum.
+\item \Needspace{4\baselineskip}
+\textbf{De Moivre} \hfill{\small\color{FAUblue}§4.4}
+
+\Needspace{4\baselineskip}
+powers: raise the radius, multiply the angle
+
+\emph{Rests on:} Polar product. It is the product rule applied again and again.
+\item \Needspace{4\baselineskip}
+\textbf{Roots} \hfill{\small\color{FAUblue}§4.5}
+
+\Needspace{5\baselineskip}
+equal steps round a circle
+
+\emph{Rests on:} De Moivre, Polar form. The rule run backwards: take the root of the radius, divide the angle, keep every choice of turn.
+\item \Needspace{4\baselineskip}
+\textbf{Conjugate roots} \hfill{\small\color{FAUblue}§4.7}
+
+\Needspace{5\baselineskip}
+roots come in mirror pairs
+
+\emph{Rests on:} Conjugate, Arithmetic. Conjugation passes through sums and products and leaves real coefficients alone.
+\item \Needspace{4\baselineskip}
+\textbf{Real factorisation} \hfill{\small\color{FAUblue}§4.7}
+
+\Needspace{5\baselineskip}
+real linear and quadratic factors
+
+\emph{Rests on:} Conjugate roots, Fundamental theorem. Pair each non-real root with its conjugate; each pair makes a real quadratic.
+\item \Needspace{4\baselineskip}
+\textbf{Euler's formula} \hfill{\small\color{FAUblue}§4.6}
+
+\Needspace{5\baselineskip}
+the exponential runs round the unit circle
+
+\emph{Rests on:} Exponential series. The even terms of the series form cosine and the odd terms form sine.
+\item \Needspace{4\baselineskip}
+\textbf{Exponential of a complex number} \hfill{\small\color{FAUblue}§4.6}
+
+\Needspace{5\baselineskip}
+size from the real part, direction from the imaginary part
+
+\emph{Rests on:} Euler's formula, Exponential series. The real part of the exponent fixes the size and the imaginary part fixes the direction.
+\end{itemize}
+
+\subsection{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+a sum, a difference or a product of simple numbers & Cartesian form \\
+a quotient in Cartesian form & the conjugate of the bottom, used as a multiplier on top and bottom \\
+a length, a distance or a circle & the modulus of a difference \\
+the angle of a number & the quadrant first, then arctan; principal argument between \ensuremath{-}π and π \\
+a product, a quotient or a power & polar form: multiply radii, add angles; De Moivre \\
+all the roots of a number & the root formula, one root for each whole number from 0 up to one less than the power \\
+the roots of a polynomial with real coefficients & conjugate pairs and real quadratic factors \\
+the exponential, cosine or sine of a complex number & Euler's formula and the exponential definitions \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{4.1 Complex numbers and arithmetic}
+
+\Needspace{7\baselineskip}
+Real numbers cannot solve \textit{x}\textsuperscript{2} = \ensuremath{-}1. One new number fixes that and keeps the usual rules of arithmetic.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Think of a dot on a screen, placed by two numbers. A \textbf{complex number}, one number built from two real numbers, is such a dot. The \textbf{real part} says how far across; the \textbf{imaginary part} says how far up. A dot 3 across and 2 up has real part 3 and imaginary part 2.\end{plainbox}
+
+\begin{equationcard}{Cartesian form}
+\[ \begin{gathered} \text{(1) Form:}\quad {z}\, =\, {a}\, +\, {b}{i} \\ \text{(2) Imaginary unit:}\quad {i}^{2}\, =\, -1 \\ \text{(3) Real part:}\quad {a}\, =\, \text{Re}({z}) \\ \text{(4) Imaginary part:}\quad {b}\, =\, \text{Im}({z}) \end{gathered} \]
+{\small \emph{Read it as: “z is a plus b i; i squared is minus one; a is the real part of z; b is the imaginary part of z”}\par  This way of writing a number is its \textbf{Cartesian form}, because \textit{a} and \textit{b} are coordinates. The \textbf{imaginary unit} is the new number \textit{i}, whose square is \ensuremath{-}1. The \textbf{complex plane} shows \textit{a} across and \textit{b} up, so \textit{z} is the point (\textit{a}, \textit{b}). Here \textit{a} and \textit{b} are real. Writing \textit{a} + \textit{b}\textit{i} = \textit{c} + \textit{d}\textit{i} means \textit{a} = \textit{c} and \textit{b} = \textit{d}. A real number \textit{a} is the complex number \textit{a} + 0\textit{i}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.582,-2.982) -- (4.632,-2.982);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.722,-3.162) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.182,-3.732) -- (1.182,-0.657);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.056,-0.657) {\textit{Im}};
+\draw[black!80] (1.932,-2.910) -- (1.932,-3.054);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.932,-3.180) {1};
+\draw[black!80] (2.682,-2.910) -- (2.682,-3.054);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-3.180) {2};
+\draw[black!80] (3.432,-2.910) -- (3.432,-3.054);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.432,-3.180) {3};
+\draw[black!80] (4.182,-2.910) -- (4.182,-3.054);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.182,-3.180) {4};
+\draw[black!80] (1.110,-2.232) -- (1.254,-2.232);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.056,-2.232) {1};
+\draw[black!80] (1.110,-1.482) -- (1.254,-1.482);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.056,-1.482) {2};
+\draw[black!55,dashed] (3.432,-2.982) -- (3.432,-1.482);
+\draw[black!55,dashed] (1.182,-1.482) -- (3.432,-1.482);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.182,-2.982) -- (3.432,-1.482);
+\fill[FAUblue] (3.432,-1.482) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.522,-1.320) {\textit{3 + 2i}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.307,-2.784) {\textit{3 across}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.558,-2.232) {\textit{2 up}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{The point 3 + 2\textit{i}.} Read 3 along the bottom axis (the real part) and 2 up the side (the imaginary part).\par}\end{minipage}
+\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Sum and difference & (\textit{a} + \textit{b}\textit{i}) \ensuremath{\pm} (\textit{c} + \textit{d}\textit{i}) = (\textit{a} \ensuremath{\pm} \textit{c}) + (\textit{b} \ensuremath{\pm} \textit{d})\textit{i} & adding or subtracting: combine the real parts and the imaginary parts separately \\
+(2) Product & (\textit{a} + \textit{b}\textit{i})(\textit{c} + \textit{d}\textit{i}) = (\textit{a}\textit{c} \ensuremath{-} \textit{b}\textit{d}) + (\textit{a}\textit{d} + \textit{b}\textit{c})\textit{i} & multiplying: expand every term, then replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 \\
+(3) Cycle of powers & \textit{i}\textsuperscript{\textit{n} + 4} = \textit{i}\textsuperscript{\textit{n}} & reducing a high power of \textit{i}: divide the exponent by 4 and keep the remainder \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.558,-3.468) -- (4.922,-3.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.012,-3.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.974) -- (1.064,-0.558);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.558) {\textit{Im}};
+\draw[black!80] (1.697,-3.396) -- (1.697,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.697,-3.666) {1};
+\draw[black!80] (2.329,-3.396) -- (2.329,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.329,-3.666) {2};
+\draw[black!80] (2.962,-3.396) -- (2.962,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.962,-3.666) {3};
+\draw[black!80] (3.594,-3.396) -- (3.594,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.594,-3.666) {4};
+\draw[black!80] (4.227,-3.396) -- (4.227,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.227,-3.666) {5};
+\draw[black!80] (0.992,-2.835) -- (1.136,-2.835);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.835) {1};
+\draw[black!80] (0.992,-2.203) -- (1.136,-2.203);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.203) {2};
+\draw[black!80] (0.992,-1.570) -- (1.136,-1.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-1.570) {3};
+\draw[black!80] (0.992,-0.938) -- (1.136,-0.938);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.938) {4};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.064,-3.468) -- (2.329,-1.570);
+\fill[FAUblue] (2.329,-1.570) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.239,-1.408) {\textit{z}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Draw z = 2 + 3i: 2 across, 3 up.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.558,-3.468) -- (4.922,-3.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.012,-3.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.974) -- (1.064,-0.558);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.558) {\textit{Im}};
+\draw[black!80] (1.697,-3.396) -- (1.697,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.697,-3.666) {1};
+\draw[black!80] (2.329,-3.396) -- (2.329,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.329,-3.666) {2};
+\draw[black!80] (2.962,-3.396) -- (2.962,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.962,-3.666) {3};
+\draw[black!80] (3.594,-3.396) -- (3.594,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.594,-3.666) {4};
+\draw[black!80] (4.227,-3.396) -- (4.227,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.227,-3.666) {5};
+\draw[black!80] (0.992,-2.835) -- (1.136,-2.835);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.835) {1};
+\draw[black!80] (0.992,-2.203) -- (1.136,-2.203);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.203) {2};
+\draw[black!80] (0.992,-1.570) -- (1.136,-1.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-1.570) {3};
+\draw[black!80] (0.992,-0.938) -- (1.136,-0.938);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.938) {4};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.468) -- (2.329,-1.570);
+\fill[FAUblue] (2.329,-1.570) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.239,-1.408) {\textit{z}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.064,-3.468) -- (2.962,-2.835);
+\fill[FAUblue] (2.962,-2.835) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.052,-3.015) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Draw w = 3 + i from the origin: 3 across, 1 up.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.558,-3.468) -- (4.922,-3.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.012,-3.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.974) -- (1.064,-0.558);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.558) {\textit{Im}};
+\draw[black!80] (1.697,-3.396) -- (1.697,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.697,-3.666) {1};
+\draw[black!80] (2.329,-3.396) -- (2.329,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.329,-3.666) {2};
+\draw[black!80] (2.962,-3.396) -- (2.962,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.962,-3.666) {3};
+\draw[black!80] (3.594,-3.396) -- (3.594,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.594,-3.666) {4};
+\draw[black!80] (4.227,-3.396) -- (4.227,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.227,-3.666) {5};
+\draw[black!80] (0.992,-2.835) -- (1.136,-2.835);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.835) {1};
+\draw[black!80] (0.992,-2.203) -- (1.136,-2.203);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.203) {2};
+\draw[black!80] (0.992,-1.570) -- (1.136,-1.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-1.570) {3};
+\draw[black!80] (0.992,-0.938) -- (1.136,-0.938);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.938) {4};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.468) -- (2.329,-1.570);
+\fill[FAUblue] (2.329,-1.570) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.239,-1.408) {\textit{z}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.468) -- (2.962,-2.835);
+\fill[FAUblue] (2.962,-2.835) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.052,-3.015) {\textit{w}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.329,-1.570) -- (4.227,-0.938);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Slide a copy of w so its tail sits on the tip of z.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.558,-3.468) -- (4.922,-3.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.012,-3.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.974) -- (1.064,-0.558);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.558) {\textit{Im}};
+\draw[black!80] (1.697,-3.396) -- (1.697,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.697,-3.666) {1};
+\draw[black!80] (2.329,-3.396) -- (2.329,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.329,-3.666) {2};
+\draw[black!80] (2.962,-3.396) -- (2.962,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.962,-3.666) {3};
+\draw[black!80] (3.594,-3.396) -- (3.594,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.594,-3.666) {4};
+\draw[black!80] (4.227,-3.396) -- (4.227,-3.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.227,-3.666) {5};
+\draw[black!80] (0.992,-2.835) -- (1.136,-2.835);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.835) {1};
+\draw[black!80] (0.992,-2.203) -- (1.136,-2.203);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-2.203) {2};
+\draw[black!80] (0.992,-1.570) -- (1.136,-1.570);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-1.570) {3};
+\draw[black!80] (0.992,-0.938) -- (1.136,-0.938);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.938,-0.938) {4};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.468) -- (2.329,-1.570);
+\fill[FAUblue] (2.329,-1.570) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.239,-1.408) {\textit{z}};
+\draw[-{Stealth[length=4pt]},black!80] (1.064,-3.468) -- (2.962,-2.835);
+\fill[FAUblue] (2.962,-2.835) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.052,-3.015) {\textit{w}};
+\draw[-{Stealth[length=4pt]},black!80] (2.329,-1.570) -- (4.227,-0.938);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.064,-3.468) -- (4.227,-0.938);
+\fill[FAUblue] (4.227,-0.938) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.317,-0.776) {\textit{z + w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ The sum z + w = 5 + 4i runs from the origin to the tip of the copy.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Adding tip to tail.} Press Next to start a copy of \textit{w} where \textit{z} ends (its tip); the sum arrow ends where the copy ends.\par}
+\end{center}
+
+\Needspace{11\baselineskip}
+A product needs more care than a sum, because every term of one bracket meets every term of the other. The first four powers of \textit{i} are 1, \textit{i}, \ensuremath{-}1 and \ensuremath{-}\textit{i}; then the pattern repeats.
+
+\begin{workedbox}{Worked example}
+Compute (3 \ensuremath{-} 2\textit{i})(\ensuremath{-}1 + 4\textit{i}).
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Expand all four products, each term of the first bracket times each term of the second: \ensuremath{-}3 + 12\textit{i} + 2\textit{i} \ensuremath{-} 8\textit{i}\textsuperscript{2}.
+\item Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 (by (2) Imaginary unit): \ensuremath{-}8\textit{i}\textsuperscript{2} becomes +8.
+\item Add the real parts: \ensuremath{-}3 + 8 = 5.
+\item Add the imaginary parts: 12\textit{i} + 2\textit{i} = 14\textit{i}.
+\item Write the result: 5 + 14\textit{i}.
+\item Check: the real part by (2) Product is \textit{a}\textit{c} \ensuremath{-} \textit{b}\textit{d} = (3)(\ensuremath{-}1) \ensuremath{-} (\ensuremath{-}2)(4) = 5.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute (1 + 2\textit{i})(4 \ensuremath{-} 3\textit{i}).
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Expand all four products, each term of the first bracket times each term of the second: 4 \ensuremath{-} 3\textit{i} + 8\textit{i} \ensuremath{-} 6\textit{i}\textsuperscript{2}.
+\item Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 (by (2) Imaginary unit): \ensuremath{-}6\textit{i}\textsuperscript{2} becomes +6.
+\item Your turn: add the real parts, then the imaginary parts, and write the result.
+\nopagebreak[4]{\small\itshape Answers: see “4.1 Complex numbers and arithmetic” under Answers at the end.}
+\item Your turn: check the real part with (2) Product, \textit{a}\textit{c} \ensuremath{-} \textit{b}\textit{d}.
+\nopagebreak[4]{\small\itshape Answers: see “4.1 Complex numbers and arithmetic” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} \textit{i}\textsuperscript{2} is \ensuremath{-}1, not 1. Writing \textit{i}\textsuperscript{2} = 1 turns \ensuremath{-}\textit{b}\textit{d} into +\textit{b}\textit{d} and breaks every product.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} Squaring each term of (2 + \textit{i})\textsuperscript{2} gives 4 + \textit{i}\textsuperscript{2} = 3, which looks reasonable but drops the middle term. The correct square is 4 + 4\textit{i} + \textit{i}\textsuperscript{2} = 3 + 4\textit{i}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule turns \ensuremath{-}8\textit{i}\textsuperscript{2} into +8, and why is it allowed?
+\item Find (2 \ensuremath{-} \textit{i}) + (3 + 4\textit{i}).
+\item Which rule shortens \textit{i}\textsuperscript{10}, and what is its value?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.1 Complex numbers and arithmetic” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{4.2 Mirror image, length and distance}
+
+\Needspace{8\baselineskip}
+The mirror image of a point is its conjugate and its distance from the origin is its modulus. Together they turn division into multiplication.
+
+\begin{plainbox}\textbf{In plain words:} Lay a mirror along the horizontal axis. The \textbf{conjugate} of a point is its reflection, one that keeps the across distance and flips the height. The \textbf{modulus} is the straight-line distance from the origin, and it is never negative. For the point 3 across and 4 up, that distance is 5.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Conjugate and modulus}
+
+\begin{equationcard}{Conjugate and modulus}
+\[ \begin{gathered} \text{(1) Conjugate:}\quad {\overline{z}}\, =\, {a}\, -\, {b}{i} \\ \text{(2) Modulus:}\quad |{z}|\, =\, \sqrt{{a}^{2}\, +\, {b}^{2}} \end{gathered} \]
+{\small \emph{Read it as: “z bar is a minus b i; the modulus of z is the square root of a squared plus b squared”}\par  Here \textit{z} = \textit{a} + \textit{b}\textit{i}. The modulus is a real number with |\textit{z}| \ensuremath{\geq} 0, and |\textit{z}| = 0 only for \textit{z} = 0. Below, conj(\textit{z}) means the same as \textit{z̅}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.573,-2.401) -- (4.721,-2.401);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.811,-2.581) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.135,-4.229) -- (1.135,-0.573);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.573) {\textit{Im}};
+\draw[black!80] (1.838,-2.329) -- (1.838,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.599) {1};
+\draw[black!80] (2.541,-2.329) -- (2.541,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.541,-2.599) {2};
+\draw[black!80] (3.244,-2.329) -- (3.244,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-2.599) {3};
+\draw[black!80] (3.948,-2.329) -- (3.948,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.948,-2.599) {4};
+\draw[black!80] (1.063,-1.698) -- (1.207,-1.698);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-1.698) {1};
+\draw[black!80] (1.063,-0.994) -- (1.207,-0.994);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.994) {2};
+\draw[black!80] (1.063,-3.104) -- (1.207,-3.104);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.104) {\ensuremath{-}1};
+\draw[black!80] (1.063,-3.807) -- (1.207,-3.807);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.807) {\ensuremath{-}2};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.135,-2.401) -- (3.244,-0.994);
+\fill[FAUblue] (3.244,-0.994) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.370,-0.994) {\textit{3 + 2i}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with z = 3 + 2i.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.573,-2.401) -- (4.721,-2.401);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.811,-2.581) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.135,-4.229) -- (1.135,-0.573);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.573) {\textit{Im}};
+\draw[black!80] (1.838,-2.329) -- (1.838,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.599) {1};
+\draw[black!80] (2.541,-2.329) -- (2.541,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.541,-2.599) {2};
+\draw[black!80] (3.244,-2.329) -- (3.244,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-2.599) {3};
+\draw[black!80] (3.948,-2.329) -- (3.948,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.948,-2.599) {4};
+\draw[black!80] (1.063,-1.698) -- (1.207,-1.698);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-1.698) {1};
+\draw[black!80] (1.063,-0.994) -- (1.207,-0.994);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.994) {2};
+\draw[black!80] (1.063,-3.104) -- (1.207,-3.104);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.104) {\ensuremath{-}1};
+\draw[black!80] (1.063,-3.807) -- (1.207,-3.807);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.807) {\ensuremath{-}2};
+\draw[-{Stealth[length=4pt]},black!80] (1.135,-2.401) -- (3.244,-0.994);
+\fill[FAUblue] (3.244,-0.994) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.370,-0.994) {\textit{3 + 2i}};
+\draw[FAUblue,line width=1.6pt] (3.244,-0.994) -- (3.244,-3.807);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Drop a line straight down through the real axis: the real axis is the mirror.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.573,-2.401) -- (4.721,-2.401);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.811,-2.581) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.135,-4.229) -- (1.135,-0.573);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.573) {\textit{Im}};
+\draw[black!80] (1.838,-2.329) -- (1.838,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.838,-2.599) {1};
+\draw[black!80] (2.541,-2.329) -- (2.541,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.541,-2.599) {2};
+\draw[black!80] (3.244,-2.329) -- (3.244,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.244,-2.599) {3};
+\draw[black!80] (3.948,-2.329) -- (3.948,-2.473);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.948,-2.599) {4};
+\draw[black!80] (1.063,-1.698) -- (1.207,-1.698);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-1.698) {1};
+\draw[black!80] (1.063,-0.994) -- (1.207,-0.994);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-0.994) {2};
+\draw[black!80] (1.063,-3.104) -- (1.207,-3.104);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.104) {\ensuremath{-}1};
+\draw[black!80] (1.063,-3.807) -- (1.207,-3.807);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.009,-3.807) {\ensuremath{-}2};
+\draw[-{Stealth[length=4pt]},black!80] (1.135,-2.401) -- (3.244,-0.994);
+\fill[FAUblue] (3.244,-0.994) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.370,-0.994) {\textit{3 + 2i}};
+\draw[black!55,dashed] (3.244,-0.994) -- (3.244,-3.807);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.135,-2.401) -- (3.244,-3.807);
+\fill[FAUblue] (3.244,-3.807) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.370,-3.807) {\textit{3 \ensuremath{-} 2i}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Go the same distance below the axis: the conjugate is 3 \ensuremath{-} 2i. Both arrows have the same length.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{A number and its conjugate.} The two points are mirror images in the real axis, so both arrows have the same length.\par}
+\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.585,-4.112) -- (4.265,-4.112);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.355,-4.292) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.045,-4.572) -- (1.045,-0.662);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-0.662) {\textit{Im}};
+\draw[black!80] (1.812,-4.040) -- (1.812,-4.184);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.812,-4.310) {1};
+\draw[black!80] (2.579,-4.040) -- (2.579,-4.184);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.579,-4.310) {2};
+\draw[black!80] (0.973,-3.345) -- (1.117,-3.345);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-3.345) {1};
+\draw[black!80] (0.973,-2.579) -- (1.117,-2.579);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-2.579) {2};
+\draw[black!80] (0.973,-1.812) -- (1.117,-1.812);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-1.812) {3};
+\draw[black!55,dashed] (3.345,-4.112) -- (3.345,-1.045);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.045,-4.112) -- (3.345,-1.045);
+\fill[FAUblue] (3.345,-1.045) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.435,-0.883) {\textit{3 + 4i}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.195,-3.914) {\textit{3}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.471,-2.579) {\textit{4}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.105,-2.417) {\textit{5}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Length from coordinates.} The arrow is the long side of a right triangle with sides 3 and 4, so its length is 5.\par}\end{minipage}
+\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Squared length & \textit{z}\textit{z̅} = |\textit{z}|\textsuperscript{2} & a product with the conjugate must become a real number \\
+(2) Conjugate of a sum & conj(\textit{z} + \textit{w}) = \textit{z̅} + \textit{w̅} & conjugating a sum: conjugate each term \\
+(3) Conjugate of a product & conj(\textit{z}\textit{w}) = \textit{z̅} \textit{w̅} & conjugating a product: conjugate each factor \\
+(4) Length of a product & |\textit{z}\textit{w}| = |\textit{z}||\textit{w}| & the length of a product: multiply the lengths \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{equationcard}{Triangle inequality}
+\[ \begin{gathered} |{z}\, +\, {w}|\, \leq \, |{z}|\, +\, |{w}| \end{gathered} \]
+{\small \emph{Read it as: “the modulus of z plus w is at most the modulus of z plus the modulus of w”}\par  One step is never longer than two. Equality holds only when the two arrows point the same way.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): the triangle inequality}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Write the squared length with the conjugate (by (1) Squared length): |\textit{z} + \textit{w}|\textsuperscript{2} = (\textit{z} + \textit{w})(\textit{z̅} + \textit{w̅}).
+\item Expand the product: |\textit{z}|\textsuperscript{2} + |\textit{w}|\textsuperscript{2} + \textit{z}\textit{w̅} + \textit{z̅} \textit{w}.
+\item The last two terms add up to 2 Re(\textit{z}\textit{w̅}), because \textit{z̅} \textit{w} is the conjugate of \textit{z}\textit{w̅}.
+\item A real part is never more than the length, Re(\textit{u}) \ensuremath{\leq} |\textit{u}|. With \textit{u} = \textit{z}\textit{w̅}, (4) Length of a product and |\textit{w̅}| = |\textit{w}|, this gives 2 Re(\textit{z}\textit{w̅}) \ensuremath{\leq} 2|\textit{z}||\textit{w}|.
+\item So |\textit{z} + \textit{w}|\textsuperscript{2} \ensuremath{\leq} |\textit{z}|\textsuperscript{2} + |\textit{w}|\textsuperscript{2} + 2|\textit{z}||\textit{w}| = (|\textit{z}| + |\textit{w}|)\textsuperscript{2}. Take square roots of both sides.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Find the conjugate and modulus of \textit{z} = 9 \ensuremath{-} 12\textit{i}, and check them.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Read off the parts: \textit{a} = 9 and \textit{b} = \ensuremath{-}12.
+\item Flip the sign of the imaginary part (by (1) Conjugate): \textit{z̅} = 9 + 12\textit{i}.
+\item Square each part: \textit{a}\textsuperscript{2} = 81 and \textit{b}\textsuperscript{2} = 144.
+\item Add and take the root (by (2) Modulus): |\textit{z}| = \ensuremath{\sqrt{225}} = 15.
+\item Check: \textit{z}\textit{z̅} = (9 \ensuremath{-} 12\textit{i})(9 + 12\textit{i}) = 81 + 144 = 225, which is 15\textsuperscript{2}, as (1) Squared length says.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the conjugate and modulus of \textit{z} = 8 + 6\textit{i}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Read off the parts: \textit{a} = 8 and \textit{b} = 6.
+\item Flip the sign of the imaginary part (by (1) Conjugate): \textit{z̅} = 8 \ensuremath{-} 6\textit{i}.
+\item Your turn: find |\textit{z}| with (2) Modulus.
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\item Your turn: check with (1) Squared length.
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The modulus is not \textit{a} + \textit{b}. For 8 + 15\textit{i} it is \ensuremath{\sqrt{64\, +\, 225}} = 17, not 23. Always put a sum of squares under the root.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} |\textit{z} + \textit{w}| = |\textit{z}| + |\textit{w}| looks like a rule but holds only for arrows pointing the same way. For \textit{z} = 3 and \textit{w} = \ensuremath{-}3\textit{i}, |\textit{z} + \textit{w}| = 3\ensuremath{\sqrt{2}} \ensuremath{\approx} 4.24, while |\textit{z}| + |\textit{w}| = 6.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule gives the length of an arrow from its coordinates, and why are the parts squared?
+\item Find \textit{z̅} and |\textit{z}| for \textit{z} = \ensuremath{-}8 + 6\textit{i}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Quotients and distance}
+
+\begin{equationcard}{Reciprocal and quotient}
+\[ \begin{gathered} \text{(1) Reciprocal:}\quad \dfrac{1}{{z}}\, =\, \dfrac{{\overline{z}}}{|{z}|^{2}} \\ \text{(2) Quotient:}\quad \dfrac{{z}}{{w}}\, =\, \dfrac{{z}{\overline{w}}}{|{w}|^{2}} \end{gathered} \]
+{\small \emph{Read it as: “one over z is z bar over the squared modulus of z; z over w is z times w bar over the squared modulus of w”}\par  Both need a non-zero bottom: \textit{z} \ensuremath{\neq} 0 in (1) and \textit{w} \ensuremath{\neq} 0 in (2). Multiplying top and bottom by the conjugate of the bottom makes the bottom a real number, |\textit{w}|\textsuperscript{2}.}
+\end{equationcard}
+
+\begin{equationcard}{Distance and circles}
+\[ \begin{gathered} \text{(1) Distance:}\quad |{z}\, -\, {w}|\, =\, \sqrt{({a}_{1}\, -\, {a}_{2})^{2}\, +\, ({b}_{1}\, -\, {b}_{2})^{2}} \\ \text{(2) Circle:}\quad |{z}\, -\, {c}|\, =\, {r} \end{gathered} \]
+{\small \emph{Read it as: “the distance between z and w is the modulus of their difference; the points at distance r from c”}\par  In (1), \textit{z} = \textit{a}\textsubscript{1} + \textit{b}\textsubscript{1} \textit{i} and \textit{w} = \textit{a}\textsubscript{2} + \textit{b}\textsubscript{2} \textit{i}. In (2), the points \textit{z} with |\textit{z} \ensuremath{-} \textit{c}| = \textit{r} form the circle with centre \textit{c} and radius \textit{r} \ensuremath{>} 0. Use \ensuremath{<} for the inside and \ensuremath{>} for the outside.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.691,-2.890) -- (4.378,-2.890);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.468,-3.070) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.726,-3.731) -- (1.726,-0.626);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.600,-0.626) {\textit{Im}};
+\draw[black!80] (2.373,-2.818) -- (2.373,-2.962);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.373,-3.088) {1};
+\draw[black!80] (3.019,-2.818) -- (3.019,-2.962);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.019,-3.088) {2};
+\draw[black!80] (3.666,-2.818) -- (3.666,-2.962);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.666,-3.088) {3};
+\draw[black!80] (1.654,-2.243) -- (1.798,-2.243);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.600,-2.243) {1};
+\draw[black!80] (1.654,-1.596) -- (1.798,-1.596);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.600,-1.596) {2};
+\draw[black!80] (1.654,-0.949) -- (1.798,-0.949);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.600,-0.949) {3};
+\draw[draw=black!80] (2.373,-2.243) circle (1.294);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.373,-2.243) -- (3.666,-2.243);
+\fill[FAUblue] (2.373,-2.243) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.283,-2.081) {\textit{c}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.019,-2.441) {\textit{r = 2}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{A circle from a distance.} Every point on the ring is the same distance from the centre \textit{c}; points inside are closer, points outside are farther.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Compute {\small\ensuremath{\dfrac{7\, +\, {i}}{2\, -\, {i}}}}.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Multiply top and bottom by 2 + \textit{i}, the conjugate of the bottom (by (2) Quotient).
+\item Expand the top: (7 + \textit{i})(2 + \textit{i}) = 14 + 7\textit{i} + 2\textit{i} + \textit{i}\textsuperscript{2}.
+\item Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 and add: the top is 13 + 9\textit{i}.
+\item Find the bottom: (2 \ensuremath{-} \textit{i})(2 + \textit{i}) = 4 + 1 = 5, which is |\textit{w}|\textsuperscript{2}.
+\item Divide each part of the top by 5: {\small\ensuremath{\dfrac{13}{5}}} + {\small\ensuremath{\dfrac{9}{5}}}\textit{i}.
+\item Check: multiply back, ({\small\ensuremath{\dfrac{13}{5}}} + {\small\ensuremath{\dfrac{9}{5}}}\textit{i})(2 \ensuremath{-} \textit{i}) = {\small\ensuremath{\dfrac{26\, +\, 9}{5}}} + {\small\ensuremath{\dfrac{-13\, +\, 18}{5}}}\textit{i} = 7 + \textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute {\small\ensuremath{\dfrac{5\, +\, 10{i}}{2\, +\, {i}}}}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Multiply top and bottom by 2 \ensuremath{-} \textit{i}, the conjugate of the bottom (by (2) Quotient).
+\item Expand the top: (5 + 10\textit{i})(2 \ensuremath{-} \textit{i}) = 10 \ensuremath{-} 5\textit{i} + 20\textit{i} \ensuremath{-} 10\textit{i}\textsuperscript{2}.
+\item Your turn: replace \textit{i}\textsuperscript{2} by \ensuremath{-}1, add, and find the bottom.
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\item Your turn: divide by 5 and check by multiplying back.
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Trap:} Multiply the top by the conjugate as well as the bottom. Changing only the bottom changes the value of the fraction.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which method makes the bottom of {\small\ensuremath{\dfrac{3\, +\, {i}}{1\, +\, 2{i}}}} real, and why does it work?
+\item Which points \textit{z} satisfy |\textit{z} \ensuremath{-} 2| = 1?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.2 Mirror image, length and distance” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{4.3 Radius and angle}
+
+\Needspace{8\baselineskip}
+A point can be found by coordinates or by distance and direction from the origin. The second view makes products and powers easy.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Describe a place by how far away it is and which way you turn to face it. The \textbf{radius} is the distance from the origin. The \textbf{angle} is the counterclockwise turn from the positive real axis; a quarter turn is 90 degrees. Adding a full turn of 360 degrees faces the same way.\end{plainbox}
+
+\begin{equationcard}{Polar form}
+\[ \begin{gathered} \text{(1) Polar form:}\quad {z}\, =\, {r}(\cos \, {θ}\, +\, {i}\, \sin \, {θ}) \\ \text{(2) Radius:}\quad {r}\, =\, |{z}| \\ \text{(3) Real part:}\quad {a}\, =\, {r}\, \cos \, {θ} \\ \text{(4) Imaginary part:}\quad {b}\, =\, {r}\, \sin \, {θ} \end{gathered} \]
+{\small \emph{Read it as: “z is r times cosine theta plus i sine theta; r is the modulus; a is r cosine theta; b is r sine theta”}\par  Here \textit{z} \ensuremath{\neq} 0 and \textit{θ} is in radians (π radians is 180 degrees). Any angle \textit{θ} that satisfies (3) Real part and (4) Imaginary part is an \textbf{argument} of \textit{z}, an angle that points at \textit{z}. Two arguments of the same number differ by a multiple of 2π.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.599,-2.682) -- (4.765,-2.682);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-2.862) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.682,-3.015) -- (2.682,-0.599);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-0.599) {\textit{Im}};
+\draw[black!80] (1.015,-2.610) -- (1.015,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.015,-2.880) {\ensuremath{-}2};
+\draw[black!80] (1.849,-2.610) -- (1.849,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.849,-2.880) {\ensuremath{-}1};
+\draw[black!80] (3.515,-2.610) -- (3.515,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.515,-2.880) {1};
+\draw[black!80] (4.349,-2.610) -- (4.349,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.349,-2.880) {2};
+\draw[black!80] (2.610,-1.849) -- (2.754,-1.849);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.849) {1};
+\draw[black!80] (2.610,-1.015) -- (2.754,-1.015);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.015) {2};
+\draw[black!55,dashed] (4.349,-2.682) -- (4.346,-2.594) -- (4.339,-2.508) -- (4.328,-2.421) -- (4.312,-2.335) -- (4.292,-2.250) -- (4.267,-2.167) -- (4.238,-2.084) -- (4.204,-2.004) -- (4.167,-1.925) -- (4.125,-1.849) -- (4.079,-1.774) -- (4.030,-1.702) -- (3.977,-1.633) -- (3.920,-1.567) -- (3.860,-1.504) -- (3.797,-1.444) -- (3.731,-1.387) -- (3.662,-1.334) -- (3.589,-1.284) -- (3.515,-1.239) -- (3.439,-1.197) -- (3.359,-1.159) -- (3.279,-1.126) -- (3.197,-1.097) -- (3.114,-1.072) -- (3.029,-1.052) -- (2.943,-1.036) -- (2.856,-1.024) -- (2.769,-1.018) -- (2.682,-1.015) -- (2.594,-1.018) -- (2.508,-1.024) -- (2.421,-1.036) -- (2.335,-1.052) -- (2.250,-1.072) -- (2.167,-1.097) -- (2.084,-1.126) -- (2.004,-1.159) -- (1.925,-1.197) -- (1.849,-1.239) -- (1.774,-1.284) -- (1.702,-1.334) -- (1.633,-1.387) -- (1.567,-1.444) -- (1.504,-1.504) -- (1.444,-1.567) -- (1.387,-1.633) -- (1.334,-1.702) -- (1.284,-1.774) -- (1.239,-1.849) -- (1.197,-1.925) -- (1.159,-2.004) -- (1.126,-2.084) -- (1.097,-2.167) -- (1.072,-2.250) -- (1.052,-2.335) -- (1.036,-2.421) -- (1.024,-2.508) -- (1.018,-2.594) -- (1.015,-2.682);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.682,-2.682) -- (4.349,-2.682);
+\fill[FAUblue] (4.349,-2.682) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.439,-2.520) {\textit{z}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.425,-2.520) {\textit{r}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ θ = 0: the point is (2, 0), on the real axis.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.599,-2.682) -- (4.765,-2.682);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-2.862) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.682,-3.015) -- (2.682,-0.599);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-0.599) {\textit{Im}};
+\draw[black!80] (1.015,-2.610) -- (1.015,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.015,-2.880) {\ensuremath{-}2};
+\draw[black!80] (1.849,-2.610) -- (1.849,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.849,-2.880) {\ensuremath{-}1};
+\draw[black!80] (3.515,-2.610) -- (3.515,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.515,-2.880) {1};
+\draw[black!80] (4.349,-2.610) -- (4.349,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.349,-2.880) {2};
+\draw[black!80] (2.610,-1.849) -- (2.754,-1.849);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.849) {1};
+\draw[black!80] (2.610,-1.015) -- (2.754,-1.015);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.015) {2};
+\draw[black!55,dashed] (4.349,-2.682) -- (4.346,-2.594) -- (4.339,-2.508) -- (4.328,-2.421) -- (4.312,-2.335) -- (4.292,-2.250) -- (4.267,-2.167) -- (4.238,-2.084) -- (4.204,-2.004) -- (4.167,-1.925) -- (4.125,-1.849) -- (4.079,-1.774) -- (4.030,-1.702) -- (3.977,-1.633) -- (3.920,-1.567) -- (3.860,-1.504) -- (3.797,-1.444) -- (3.731,-1.387) -- (3.662,-1.334) -- (3.589,-1.284) -- (3.515,-1.239) -- (3.439,-1.197) -- (3.359,-1.159) -- (3.279,-1.126) -- (3.197,-1.097) -- (3.114,-1.072) -- (3.029,-1.052) -- (2.943,-1.036) -- (2.856,-1.024) -- (2.769,-1.018) -- (2.682,-1.015) -- (2.594,-1.018) -- (2.508,-1.024) -- (2.421,-1.036) -- (2.335,-1.052) -- (2.250,-1.072) -- (2.167,-1.097) -- (2.084,-1.126) -- (2.004,-1.159) -- (1.925,-1.197) -- (1.849,-1.239) -- (1.774,-1.284) -- (1.702,-1.334) -- (1.633,-1.387) -- (1.567,-1.444) -- (1.504,-1.504) -- (1.444,-1.567) -- (1.387,-1.633) -- (1.334,-1.702) -- (1.284,-1.774) -- (1.239,-1.849) -- (1.197,-1.925) -- (1.159,-2.004) -- (1.126,-2.084) -- (1.097,-2.167) -- (1.072,-2.250) -- (1.052,-2.335) -- (1.036,-2.421) -- (1.024,-2.508) -- (1.018,-2.594) -- (1.015,-2.682);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.682,-2.682) -- (3.515,-1.239);
+\fill[FAUblue] (3.515,-1.239) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.605,-1.077) {\textit{z}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.009,-1.798) {\textit{r}};
+\draw[black!80] (3.140,-2.682) -- (3.138,-2.634) -- (3.130,-2.587) -- (3.118,-2.540) -- (3.100,-2.495) -- (3.079,-2.453) -- (3.053,-2.413) -- (3.023,-2.375) -- (2.989,-2.341) -- (2.951,-2.311) -- (2.911,-2.285);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.331,-2.307) {\textit{θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ θ = π/3 (60°): the point is (1, \ensuremath{\surd}3) \ensuremath{\approx} (1, 1.73).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.599,-2.682) -- (4.765,-2.682);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-2.862) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.682,-3.015) -- (2.682,-0.599);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-0.599) {\textit{Im}};
+\draw[black!80] (1.015,-2.610) -- (1.015,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.015,-2.880) {\ensuremath{-}2};
+\draw[black!80] (1.849,-2.610) -- (1.849,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.849,-2.880) {\ensuremath{-}1};
+\draw[black!80] (3.515,-2.610) -- (3.515,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.515,-2.880) {1};
+\draw[black!80] (4.349,-2.610) -- (4.349,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.349,-2.880) {2};
+\draw[black!80] (2.610,-1.849) -- (2.754,-1.849);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.849) {1};
+\draw[black!80] (2.610,-1.015) -- (2.754,-1.015);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.015) {2};
+\draw[black!55,dashed] (4.349,-2.682) -- (4.346,-2.594) -- (4.339,-2.508) -- (4.328,-2.421) -- (4.312,-2.335) -- (4.292,-2.250) -- (4.267,-2.167) -- (4.238,-2.084) -- (4.204,-2.004) -- (4.167,-1.925) -- (4.125,-1.849) -- (4.079,-1.774) -- (4.030,-1.702) -- (3.977,-1.633) -- (3.920,-1.567) -- (3.860,-1.504) -- (3.797,-1.444) -- (3.731,-1.387) -- (3.662,-1.334) -- (3.589,-1.284) -- (3.515,-1.239) -- (3.439,-1.197) -- (3.359,-1.159) -- (3.279,-1.126) -- (3.197,-1.097) -- (3.114,-1.072) -- (3.029,-1.052) -- (2.943,-1.036) -- (2.856,-1.024) -- (2.769,-1.018) -- (2.682,-1.015) -- (2.594,-1.018) -- (2.508,-1.024) -- (2.421,-1.036) -- (2.335,-1.052) -- (2.250,-1.072) -- (2.167,-1.097) -- (2.084,-1.126) -- (2.004,-1.159) -- (1.925,-1.197) -- (1.849,-1.239) -- (1.774,-1.284) -- (1.702,-1.334) -- (1.633,-1.387) -- (1.567,-1.444) -- (1.504,-1.504) -- (1.444,-1.567) -- (1.387,-1.633) -- (1.334,-1.702) -- (1.284,-1.774) -- (1.239,-1.849) -- (1.197,-1.925) -- (1.159,-2.004) -- (1.126,-2.084) -- (1.097,-2.167) -- (1.072,-2.250) -- (1.052,-2.335) -- (1.036,-2.421) -- (1.024,-2.508) -- (1.018,-2.594) -- (1.015,-2.682);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.682,-2.682) -- (1.849,-1.239);
+\fill[FAUblue] (1.849,-1.239) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.759,-1.077) {\textit{z}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.175,-1.798) {\textit{r}};
+\draw[black!80] (3.140,-2.682) -- (3.138,-2.634) -- (3.130,-2.587) -- (3.118,-2.540) -- (3.100,-2.495) -- (3.079,-2.453) -- (3.053,-2.413) -- (3.023,-2.375) -- (2.989,-2.341) -- (2.951,-2.311) -- (2.911,-2.285) -- (2.869,-2.264) -- (2.824,-2.246) -- (2.777,-2.234) -- (2.729,-2.226) -- (2.682,-2.224) -- (2.634,-2.226) -- (2.587,-2.234) -- (2.540,-2.246) -- (2.495,-2.264) -- (2.453,-2.285);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.057,-2.033) {\textit{θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ θ = 2π/3 (120°): the point is (\ensuremath{-}1, \ensuremath{\surd}3), left of the axis, so a is negative.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.599,-2.682) -- (4.765,-2.682);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.855,-2.862) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.682,-3.015) -- (2.682,-0.599);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-0.599) {\textit{Im}};
+\draw[black!80] (1.015,-2.610) -- (1.015,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.015,-2.880) {\ensuremath{-}2};
+\draw[black!80] (1.849,-2.610) -- (1.849,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.849,-2.880) {\ensuremath{-}1};
+\draw[black!80] (3.515,-2.610) -- (3.515,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.515,-2.880) {1};
+\draw[black!80] (4.349,-2.610) -- (4.349,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.349,-2.880) {2};
+\draw[black!80] (2.610,-1.849) -- (2.754,-1.849);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.849) {1};
+\draw[black!80] (2.610,-1.015) -- (2.754,-1.015);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.556,-1.015) {2};
+\draw[black!55,dashed] (4.349,-2.682) -- (4.346,-2.594) -- (4.339,-2.508) -- (4.328,-2.421) -- (4.312,-2.335) -- (4.292,-2.250) -- (4.267,-2.167) -- (4.238,-2.084) -- (4.204,-2.004) -- (4.167,-1.925) -- (4.125,-1.849) -- (4.079,-1.774) -- (4.030,-1.702) -- (3.977,-1.633) -- (3.920,-1.567) -- (3.860,-1.504) -- (3.797,-1.444) -- (3.731,-1.387) -- (3.662,-1.334) -- (3.589,-1.284) -- (3.515,-1.239) -- (3.439,-1.197) -- (3.359,-1.159) -- (3.279,-1.126) -- (3.197,-1.097) -- (3.114,-1.072) -- (3.029,-1.052) -- (2.943,-1.036) -- (2.856,-1.024) -- (2.769,-1.018) -- (2.682,-1.015) -- (2.594,-1.018) -- (2.508,-1.024) -- (2.421,-1.036) -- (2.335,-1.052) -- (2.250,-1.072) -- (2.167,-1.097) -- (2.084,-1.126) -- (2.004,-1.159) -- (1.925,-1.197) -- (1.849,-1.239) -- (1.774,-1.284) -- (1.702,-1.334) -- (1.633,-1.387) -- (1.567,-1.444) -- (1.504,-1.504) -- (1.444,-1.567) -- (1.387,-1.633) -- (1.334,-1.702) -- (1.284,-1.774) -- (1.239,-1.849) -- (1.197,-1.925) -- (1.159,-2.004) -- (1.126,-2.084) -- (1.097,-2.167) -- (1.072,-2.250) -- (1.052,-2.335) -- (1.036,-2.421) -- (1.024,-2.508) -- (1.018,-2.594) -- (1.015,-2.682);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.682,-2.682) -- (1.239,-1.849);
+\fill[FAUblue] (1.239,-1.849) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.149,-1.687) {\textit{z}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.870,-2.103) {\textit{r}};
+\draw[black!80] (3.140,-2.682) -- (3.138,-2.634) -- (3.130,-2.587) -- (3.118,-2.540) -- (3.100,-2.495) -- (3.079,-2.453) -- (3.053,-2.413) -- (3.023,-2.375) -- (2.989,-2.341) -- (2.951,-2.311) -- (2.911,-2.285) -- (2.869,-2.264) -- (2.824,-2.246) -- (2.777,-2.234) -- (2.729,-2.226) -- (2.682,-2.224) -- (2.634,-2.226) -- (2.587,-2.234) -- (2.540,-2.246) -- (2.495,-2.264) -- (2.453,-2.285) -- (2.413,-2.311) -- (2.375,-2.341) -- (2.341,-2.375) -- (2.311,-2.413) -- (2.285,-2.453);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.876,-1.958) {\textit{θ}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 6.\ θ = 5π/6 (150°): the point is (\ensuremath{-}\ensuremath{\surd}3, 1) \ensuremath{\approx} (\ensuremath{-}1.73, 1).\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Radius and angle.} Drag the slider: the radius stays 2 while the angle \textit{θ} grows and the point moves round the circle.\par}
+\end{center}
+
+\begin{equationcard}{Principal argument}
+\[ \begin{gathered} \text{Arg}({z})\, \in \, (-π,\, π] \end{gathered} \]
+{\small \emph{Read it as: “the principal argument of z lies in the interval from minus pi, not included, to pi, included”}\par  The \textbf{principal argument} is the one argument in the half-open interval from \ensuremath{-}π (not included) to π (included). Two non-zero numbers are equal when their radii agree and their arguments differ by a multiple of 2π. Zero has no argument.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+The two axes cut the plane into four \textbf{quadrants}, numbered I to IV counterclockwise from the top right. In I, \textit{a} \ensuremath{>} 0 and \textit{b} \ensuremath{>} 0; in II, \textit{a} \ensuremath{<} 0 and \textit{b} \ensuremath{>} 0; in III both are negative; in IV, \textit{a} \ensuremath{>} 0 and \textit{b} \ensuremath{<} 0.
+
+\Needspace{15\baselineskip}
+The \textbf{tangent} of an angle is its sine divided by its cosine, so for a point it is {\small\ensuremath{\dfrac{{b}}{{a}}}}. \textbf{arctan} is the calculator button tan\textsuperscript{\ensuremath{-}1}: it turns a ratio back into the angle between \ensuremath{-}{\small\ensuremath{\dfrac{π}{2}}} and {\small\ensuremath{\dfrac{π}{2}}} that has that tangent.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Quadrants I and IV & Arg(\textit{z}) = arctan({\small\ensuremath{\dfrac{{b}}{{a}}}}) & \textit{a} \ensuremath{>} 0: the real part is positive \\
+(2) Quadrant II & Arg(\textit{z}) = arctan({\small\ensuremath{\dfrac{{b}}{{a}}}}) + π & \textit{a} \ensuremath{<} 0 and \textit{b} \ensuremath{\geq} 0: left of the vertical axis, on or above the horizontal one \\
+(3) Quadrant III & Arg(\textit{z}) = arctan({\small\ensuremath{\dfrac{{b}}{{a}}}}) \ensuremath{-} π & \textit{a} \ensuremath{<} 0 and \textit{b} \ensuremath{<} 0: left of the vertical axis and below the horizontal one \\
+(4) Imaginary axis & Arg(\textit{z}) = \ensuremath{\pm}{\small\ensuremath{\dfrac{π}{2}}} & \textit{a} = 0: plus for \textit{b} \ensuremath{>} 0, minus for \textit{b} \ensuremath{<} 0, because {\small\ensuremath{\dfrac{{b}}{{a}}}} does not exist \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Taken on trust here, proved in §4.6:} the shorthand \textit{r}\textit{e}\textsuperscript{\textit{i}\textit{θ}} stands for \textit{r}(cos \textit{θ} + \textit{i} sin \textit{θ}), where \textit{e} \ensuremath{\approx} 2.718 is the base of the exponential. Later sections use it because it is shorter.\end{notebox}
+
+\Needspace{12\baselineskip}
+You will need these values from trigonometry: cos {\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} and sin {\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{1}{2}}}; cos {\small\ensuremath{\dfrac{π}{4}}} = sin {\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}; cos {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{1}{2}}} and sin {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}.
+
+\begin{workedbox}{Worked example}
+Write \textit{z} = \ensuremath{-}2 \ensuremath{-} 2\ensuremath{\sqrt{3}}\textit{i} in polar form with the principal argument.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Find the radius (by (2) Radius): \textit{r} = \ensuremath{\sqrt{4\, +\, 12}} = 4.
+\item Read the quadrant: both parts are negative, so \textit{z} is in quadrant III.
+\item Find arctan of the ratio: {\small\ensuremath{\dfrac{{b}}{{a}}}} = \ensuremath{\sqrt{3}}, and arctan(\ensuremath{\sqrt{3}}) = {\small\ensuremath{\dfrac{π}{3}}}.
+\item Apply the Quadrant III rule, which subtracts π: {\small\ensuremath{\dfrac{π}{3}}} \ensuremath{-} π = \ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}, and this lies in (\ensuremath{-}π, π].
+\item Write the polar form (by (1) Polar form): \textit{z} = 4(cos(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}) + \textit{i} sin(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}})).
+\item Check: by (3) Real part and (4) Imaginary part, 4 cos(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}) = \ensuremath{-}2 and 4 sin(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}) = \ensuremath{-}2\ensuremath{\sqrt{3}}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Write \textit{z} = \ensuremath{-}5 + 5\ensuremath{\sqrt{3}}\textit{i} in polar form with the principal argument.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Find the radius (by (2) Radius): \textit{r} = \ensuremath{\sqrt{25\, +\, 75}} = 10.
+\item Read the quadrant: \textit{a} \ensuremath{<} 0 and \textit{b} \ensuremath{>} 0, so \textit{z} is in quadrant II. The ratio is \ensuremath{-}\ensuremath{\sqrt{3}} and arctan(\ensuremath{-}\ensuremath{\sqrt{3}}) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{3}}}.
+\item Your turn: apply the Quadrant II rule, which adds π, to get the principal argument.
+\nopagebreak[4]{\small\itshape Answers: see “4.3 Radius and angle” under Answers at the end.}
+\item Your turn: check with (3) Real part and (4) Imaginary part.
+\nopagebreak[4]{\small\itshape Answers: see “4.3 Radius and angle” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Do not trust arctan({\small\ensuremath{\dfrac{{b}}{{a}}}}) on its own. Opposite quadrants share the same ratio, so a calculator cannot tell them apart. Read the signs of \textit{a} and \textit{b} first.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} For \ensuremath{-}3 + 3\textit{i} the ratio is \ensuremath{-}1 and arctan(\ensuremath{-}1) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{4}}}, but the point is in quadrant II. Adding π gives the right principal argument, {\small\ensuremath{\dfrac{3π}{4}}}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule finds the argument of \ensuremath{-}4\textit{i}, and why does arctan({\small\ensuremath{\dfrac{{b}}{{a}}}}) fail there?
+\item Write 2(cos{\small\ensuremath{\dfrac{π}{3}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{3}}}) in Cartesian form.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.3 Radius and angle” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{4.4 Products, quotients and powers}
+
+\Needspace{8\baselineskip}
+In polar form, multiplication and division act on the radius and the angle separately. Repeating a product gives powers.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Multiplying by a complex number does two jobs at once: it stretches and it turns. The stretch is the multiplier's radius; the turn is its angle. Multiplying by a number with radius 2 and angle 90 degrees doubles the length and turns a quarter turn left. Doing it twice stretches and turns twice.\end{plainbox}
+
+\begin{equationcard}{Polar product and quotient}
+\[ \begin{gathered} \text{(1) Product:}\quad ({r}_{1}\, {e}^{{i}{θ}_{1}})({r}_{2}\, {e}^{{i}{θ}_{2}})\, =\, {r}_{1}\, {r}_{2}\, {e}^{{i}({θ}_{1}\, +\, {θ}_{2})} \\ \text{(2) Quotient:}\quad \dfrac{{r}_{1}\, {e}^{{i}{θ}_{1}}}{{r}_{2}\, {e}^{{i}{θ}_{2}}}\, =\, \dfrac{{r}_{1}}{{r}_{2}}\, {e}^{{i}({θ}_{1}\, -\, {θ}_{2})} \end{gathered} \]
+{\small \emph{Read it as: “to multiply, multiply the radii and add the angles; to divide, divide the radii and subtract the angles”}\par  These use the shorthand of \hfill{\small\color{FAUblue}§4.3}, taken on trust until \hfill{\small\color{FAUblue}§4.6}. In (2), \textit{r}\textsubscript{2} \ensuremath{\neq} 0. The angle of the result may leave (\ensuremath{-}π, π]; add or subtract 2π to bring it back.}
+\end{equationcard}
+
+\begin{equationcard}{De Moivre's formula}
+\[ \begin{gathered} [{r}(\cos \, {θ}\, +\, {i}\, \sin \, {θ})]^{{n}}\, =\, {r}^{{n}}(\cos \, {n}{θ}\, +\, {i}\, \sin \, {n}{θ}) \end{gathered} \]
+{\small \emph{Read it as: “r times cosine theta plus i sine theta, all to the n, is r to the n times cosine n theta plus i sine n theta”}\par  \textbf{De Moivre's formula} is the rule for whole-number powers: raise the radius to \textit{n} and multiply the angle by \textit{n}. It holds for every whole number \textit{n}, including negative ones. In the shorthand it reads (\textit{r}\textit{e}\textsuperscript{\textit{i}\textit{θ}})\textsuperscript{\textit{n}} = \textit{r}\textsuperscript{\textit{n}} \textit{e}\textsuperscript{\textit{i}\textit{n}\textit{θ}}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.676,-4.328) -- (4.328,-4.328);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-4.508) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.694) -- (2.137,-0.676);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-0.676) {\textit{Im}};
+\draw[black!80] (0.919,-4.256) -- (0.919,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-4.526) {\ensuremath{-}1};
+\draw[black!80] (3.354,-4.256) -- (3.354,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.354,-4.526) {1};
+\draw[black!80] (2.065,-3.111) -- (2.209,-3.111);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-3.111) {1};
+\draw[black!80] (2.065,-1.893) -- (2.209,-1.893);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-1.893) {2};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.137,-4.328) -- (3.354,-3.111);
+\fill[FAUblue] (3.354,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.444,-3.291) {\textit{z}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ z = 1 + i has radius \ensuremath{\surd}2 \ensuremath{\approx} 1.41 and angle 45°.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.676,-4.328) -- (4.328,-4.328);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-4.508) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.694) -- (2.137,-0.676);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-0.676) {\textit{Im}};
+\draw[black!80] (0.919,-4.256) -- (0.919,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-4.526) {\ensuremath{-}1};
+\draw[black!80] (3.354,-4.256) -- (3.354,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.354,-4.526) {1};
+\draw[black!80] (2.065,-3.111) -- (2.209,-3.111);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-3.111) {1};
+\draw[black!80] (2.065,-1.893) -- (2.209,-1.893);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-1.893) {2};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.328) -- (3.354,-3.111);
+\fill[FAUblue] (3.354,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.444,-3.291) {\textit{z}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.137,-4.328) -- (4.246,-3.111);
+\fill[FAUblue] (4.246,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.372,-3.111) {\textit{w}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ w = \ensuremath{\surd}3 + i has radius 2 and angle 30°.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.676,-4.328) -- (4.328,-4.328);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-4.508) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.694) -- (2.137,-0.676);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-0.676) {\textit{Im}};
+\draw[black!80] (0.919,-4.256) -- (0.919,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-4.526) {\ensuremath{-}1};
+\draw[black!80] (3.354,-4.256) -- (3.354,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.354,-4.526) {1};
+\draw[black!80] (2.065,-3.111) -- (2.209,-3.111);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-3.111) {1};
+\draw[black!80] (2.065,-1.893) -- (2.209,-1.893);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-1.893) {2};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.328) -- (3.354,-3.111);
+\fill[FAUblue] (3.354,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.444,-3.291) {\textit{z}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.328) -- (4.246,-3.111);
+\fill[FAUblue] (4.246,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.372,-3.111) {\textit{w}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.137,-4.328) -- (2.582,-2.665);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.492,-2.503) {\textit{turned}};
+\draw[FAUblue,line width=1.6pt] (2.826,-3.639) -- (2.763,-3.582) -- (2.696,-3.531) -- (2.624,-3.485) -- (2.548,-3.446) -- (2.470,-3.413) -- (2.389,-3.387);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.867,-3.111) {\textit{30°}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Turn z by the angle of w, 30°: it now points at 75° and keeps radius \ensuremath{\surd}2.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.676,-4.328) -- (4.328,-4.328);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.418,-4.508) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.694) -- (2.137,-0.676);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-0.676) {\textit{Im}};
+\draw[black!80] (0.919,-4.256) -- (0.919,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.919,-4.526) {\ensuremath{-}1};
+\draw[black!80] (3.354,-4.256) -- (3.354,-4.400);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.354,-4.526) {1};
+\draw[black!80] (2.065,-3.111) -- (2.209,-3.111);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-3.111) {1};
+\draw[black!80] (2.065,-1.893) -- (2.209,-1.893);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.011,-1.893) {2};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.328) -- (3.354,-3.111);
+\fill[FAUblue] (3.354,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.444,-3.291) {\textit{z}};
+\draw[-{Stealth[length=4pt]},black!80] (2.137,-4.328) -- (4.246,-3.111);
+\fill[FAUblue] (4.246,-3.111) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.372,-3.111) {\textit{w}};
+\draw[black!80] (2.826,-3.639) -- (2.763,-3.582) -- (2.696,-3.531) -- (2.624,-3.485) -- (2.548,-3.446) -- (2.470,-3.413) -- (2.389,-3.387);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.867,-3.111) {\textit{30°}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.137,-4.328) -- (3.028,-1.002);
+\fill[FAUblue] (3.028,-1.002) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.118,-0.840) {\textit{zw}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Stretch by the radius of w, 2: zw has radius 2\ensuremath{\surd}2 \ensuremath{\approx} 2.83 and angle 75°.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Multiplying turns and stretches.} The product \textit{zw} is \textit{z} turned by the angle of \textit{w} and stretched by the radius of \textit{w}.\par}
+\end{center}
+
+\Needspace{9\baselineskip}
+Since \textit{i} has radius 1 and angle {\small\ensuremath{\dfrac{π}{2}}}, multiplying by \textit{i} adds a quarter turn and leaves the length unchanged. Multiplying by any number of radius 1 is a pure turn.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.620,-2.498) -- (4.564,-2.498);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.654,-2.678) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.249,-4.846) -- (3.249,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-0.620) {\textit{Im}};
+\draw[black!80] (1.371,-2.426) -- (1.371,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.371,-2.696) {\ensuremath{-}2};
+\draw[black!80] (2.310,-2.426) -- (2.310,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.310,-2.696) {\ensuremath{-}1};
+\draw[black!80] (4.189,-2.426) -- (4.189,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.189,-2.696) {1};
+\draw[black!80] (3.177,-4.376) -- (3.321,-4.376);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-4.376) {\ensuremath{-}2};
+\draw[black!80] (3.177,-3.437) -- (3.321,-3.437);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-3.437) {\ensuremath{-}1};
+\draw[black!80] (3.177,-1.559) -- (3.321,-1.559);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-1.559) {1};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.249,-2.498) -- (4.080,-1.668);
+\fill[FAUblue] (4.080,-1.668) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.170,-1.506) {\textit{1}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with z, radius 1.25 and angle 45°. The point is labelled 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.620,-2.498) -- (4.564,-2.498);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.654,-2.678) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.249,-4.846) -- (3.249,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-0.620) {\textit{Im}};
+\draw[black!80] (1.371,-2.426) -- (1.371,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.371,-2.696) {\ensuremath{-}2};
+\draw[black!80] (2.310,-2.426) -- (2.310,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.310,-2.696) {\ensuremath{-}1};
+\draw[black!80] (4.189,-2.426) -- (4.189,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.189,-2.696) {1};
+\draw[black!80] (3.177,-4.376) -- (3.321,-4.376);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-4.376) {\ensuremath{-}2};
+\draw[black!80] (3.177,-3.437) -- (3.321,-3.437);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-3.437) {\ensuremath{-}1};
+\draw[black!80] (3.177,-1.559) -- (3.321,-1.559);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-1.559) {1};
+\draw[black!80] (4.080,-1.668);
+\fill[FAUblue] (4.080,-1.668) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.170,-1.506) {\textit{1}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.249,-2.498) -- (3.249,-1.031);
+\fill[FAUblue] (3.249,-1.031) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.339,-0.869) {\textit{2}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The point labelled 2 is z to the power 2: radius 1.25 to the power 2 \ensuremath{\approx} 1.562, angle 90°.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.620,-2.498) -- (4.564,-2.498);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.654,-2.678) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.249,-4.846) -- (3.249,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-0.620) {\textit{Im}};
+\draw[black!80] (1.371,-2.426) -- (1.371,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.371,-2.696) {\ensuremath{-}2};
+\draw[black!80] (2.310,-2.426) -- (2.310,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.310,-2.696) {\ensuremath{-}1};
+\draw[black!80] (4.189,-2.426) -- (4.189,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.189,-2.696) {1};
+\draw[black!80] (3.177,-4.376) -- (3.321,-4.376);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-4.376) {\ensuremath{-}2};
+\draw[black!80] (3.177,-3.437) -- (3.321,-3.437);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-3.437) {\ensuremath{-}1};
+\draw[black!80] (3.177,-1.559) -- (3.321,-1.559);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-1.559) {1};
+\draw[black!80] (4.080,-1.668) -- (3.249,-1.031);
+\fill[FAUblue] (4.080,-1.668) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.170,-1.506) {\textit{1}};
+\fill[FAUblue] (3.249,-1.031) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.339,-0.869) {\textit{2}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.249,-2.498) -- (1.952,-1.201);
+\fill[FAUblue] (1.952,-1.201) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.862,-1.039) {\textit{3}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The point labelled 3 is z to the power 3: radius 1.25 to the power 3 \ensuremath{\approx} 1.95, angle 135°.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.620,-2.498) -- (4.564,-2.498);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.654,-2.678) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.249,-4.846) -- (3.249,-0.620);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-0.620) {\textit{Im}};
+\draw[black!80] (1.371,-2.426) -- (1.371,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.371,-2.696) {\ensuremath{-}2};
+\draw[black!80] (2.310,-2.426) -- (2.310,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.310,-2.696) {\ensuremath{-}1};
+\draw[black!80] (4.189,-2.426) -- (4.189,-2.570);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.189,-2.696) {1};
+\draw[black!80] (3.177,-4.376) -- (3.321,-4.376);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-4.376) {\ensuremath{-}2};
+\draw[black!80] (3.177,-3.437) -- (3.321,-3.437);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-3.437) {\ensuremath{-}1};
+\draw[black!80] (3.177,-1.559) -- (3.321,-1.559);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.123,-1.559) {1};
+\draw[black!80] (4.080,-1.668) -- (3.249,-1.031) -- (1.952,-1.201) -- (0.957,-2.498);
+\fill[FAUblue] (4.080,-1.668) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.170,-1.506) {\textit{1}};
+\fill[FAUblue] (3.249,-1.031) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.339,-0.869) {\textit{2}};
+\fill[FAUblue] (1.952,-1.201) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.862,-1.039) {\textit{3}};
+\fill[FAUblue] (0.957,-2.498) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.867,-2.336) {\textit{4}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.249,-2.498) -- (1.223,-4.525);
+\fill[FAUblue] (1.223,-4.525) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.133,-4.705) {\textit{5}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ The point labelled 5 is z to the power 5: radius 1.25 to the power 5 \ensuremath{\approx} 3.05, angle 225°.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Each power turns and stretches once more.} Each power turns the point another 45° and multiplies its distance from the origin by 1.25.\par}
+\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): the product rule}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Write the two numbers as \textit{r}\textsubscript{1}(cos \textit{α} + \textit{i} sin \textit{α}) and \textit{r}\textsubscript{2}(cos \textit{β} + \textit{i} sin \textit{β}).
+\item Multiply out the brackets: the radii give \textit{r}\textsubscript{1} \textit{r}\textsubscript{2}, and the angle parts give (cos \textit{α} cos \textit{β} \ensuremath{-} sin \textit{α} sin \textit{β}) + \textit{i}(sin \textit{α} cos \textit{β} + cos \textit{α} sin \textit{β}), using \textit{i}\textsuperscript{2} = \ensuremath{-}1.
+\item Use the angle-sum formulas for sine and cosine: the first bracket is cos(\textit{α} + \textit{β}) and the second is sin(\textit{α} + \textit{β}).
+\item So the product has radius \textit{r}\textsubscript{1} \textit{r}\textsubscript{2} and angle \textit{α} + \textit{β}, which is (1).
+\item Repeating (1) \textit{n} times gives De Moivre's formula for positive \textit{n}. For negative \textit{n}, use the reciprocal {\small\ensuremath{\dfrac{1}{{z}}}} = {\small\ensuremath{\dfrac{1}{{r}}}}(cos(\ensuremath{-}\textit{θ}) + \textit{i} sin(\ensuremath{-}\textit{θ})).
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Compute (\ensuremath{\sqrt{3}} \ensuremath{-} \textit{i})\textsuperscript{5}.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Find the radius (by (2) Radius of \hfill{\small\color{FAUblue}§4.3}): |\ensuremath{\sqrt{3}} \ensuremath{-} \textit{i}| = \ensuremath{\sqrt{3\, +\, 1}} = 2.
+\item Find the angle: quadrant IV, so Arg = arctan(\ensuremath{-}{\small\ensuremath{\dfrac{1}{\sqrt{3}}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}.
+\item Apply De Moivre to the radius: 2\textsuperscript{5} = 32.
+\item Apply De Moivre to the angle: 5(\ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{5π}{6}}}, which lies in (\ensuremath{-}π, π].
+\item Convert back with \textit{a} = \textit{r} cos \textit{θ} and \textit{b} = \textit{r} sin \textit{θ}. The angle \ensuremath{-}{\small\ensuremath{\dfrac{5π}{6}}} is 150° clockwise from the positive real axis, which points to the lower left, so cos(\ensuremath{-}{\small\ensuremath{\dfrac{5π}{6}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}} and sin(\ensuremath{-}{\small\ensuremath{\dfrac{5π}{6}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}. The real part is 32 \ensuremath{\cdot} (\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}}) = \ensuremath{-}16\ensuremath{\sqrt{3}} and the imaginary part is 32 \ensuremath{\cdot} (\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}) = \ensuremath{-}16.
+\item Check: in Cartesian form (\ensuremath{\sqrt{3}} \ensuremath{-} \textit{i})\textsuperscript{2} = 2 \ensuremath{-} 2\ensuremath{\sqrt{3}}\textit{i}, its square is \ensuremath{-}8 \ensuremath{-} 8\ensuremath{\sqrt{3}}\textit{i}, and times \ensuremath{\sqrt{3}} \ensuremath{-} \textit{i} gives \ensuremath{-}16\ensuremath{\sqrt{3}} \ensuremath{-} 16\textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute (1 + \ensuremath{\sqrt{3}}\textit{i})\textsuperscript{3}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Find the radius: |1 + \ensuremath{\sqrt{3}}\textit{i}| = \ensuremath{\sqrt{1\, +\, 3}} = 2.
+\item Find the angle: quadrant I, so Arg = arctan(\ensuremath{\sqrt{3}}) = {\small\ensuremath{\dfrac{π}{3}}}.
+\item Your turn: apply De Moivre with \textit{n} = 3 to the radius and the angle.
+\nopagebreak[4]{\small\itshape Answers: see “4.4 Products, quotients and powers” under Answers at the end.}
+\item Your turn: convert to Cartesian form and check by multiplying out.
+\nopagebreak[4]{\small\itshape Answers: see “4.4 Products, quotients and powers” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} After a product or a power the angle may fall outside (\ensuremath{-}π, π]. Add or subtract multiples of 2π before you read off the principal argument.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} (2\textit{e}\textsuperscript{\textit{i}π/4})\textsuperscript{4} is not 2\textit{e}\textsuperscript{\textit{i}π}. The radius is raised to the fourth power too: 2\textsuperscript{4} \textit{e}\textsuperscript{\textit{i}π} = \ensuremath{-}16.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which rule combines the angles when two numbers are multiplied, and why do the radii multiply but the angles add?
+\item Multiply 2\textit{e}\textsuperscript{\textit{i}π/5} by 3\textit{e}\textsuperscript{3\textit{i}π/10}.
+\item Evaluate (cos{\small\ensuremath{\dfrac{π}{9}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{9}}})\textsuperscript{6}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.4 Products, quotients and powers” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{4.5 Roots of complex numbers}
+
+\Needspace{7\baselineskip}
+Taking a root runs De Moivre's formula backwards: take the root of the radius and divide the angle.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{root} of a number undoes a power: 3 and \ensuremath{-}3 are both square roots of 9. A number has as many roots as the power says, spaced evenly round a circle like clock hours. The four fourth roots sit a quarter turn apart, at the corners of a square.\end{plainbox}
+
+\begin{equationcard}{Roots of a complex number}
+\[ \begin{gathered} {w}_{{k}}\, =\, {r}^{1/{n}}\, {e}^{{i}({θ}\, +\, 2π{k})/{n}},\, {k}\, =\, 0,\, 1,\, …,\, {n}\, -\, 1 \end{gathered} \]
+{\small \emph{Read it as: “w k is the n-th root of r times e to the i, theta plus two pi k, over n”}\par  Here \textit{z} = \textit{r}\textit{e}\textsuperscript{\textit{i}\textit{θ}} \ensuremath{\neq} 0 and \textit{n} is a positive whole number, and \textit{r}\textsuperscript{1/\textit{n}} is the ordinary positive \textit{n}-th root of \textit{r}. There are exactly \textit{n} roots, on the circle of radius \textit{r}\textsuperscript{1/\textit{n}} and {\small\ensuremath{\dfrac{2π}{{n}}}} apart. For \textit{n} \ensuremath{\geq} 2 they add up to 0. Zero has only the root 0.}
+\end{equationcard}
+
+\begin{equationcard}{Roots of unity}
+\[ \begin{gathered} \text{(1) Roots of 1:}\quad {ω}_{{k}}\, =\, {e}^{2π{i}{k}/{n}},\, {k}\, =\, 0,\, …,\, {n}\, -\, 1 \\ \text{(2) All roots from one:}\quad {w}_{{k}}\, =\, {w}_{0}\, {ω}_{{k}} \end{gathered} \]
+{\small \emph{Read it as: “omega k is e to the two pi i k over n; w k is w zero times omega k”}\par  The \textbf{roots of unity}, the roots of 1, are the corners of a regular \textit{n}-sided shape on the \textbf{unit circle}, the circle of radius 1 round the origin. All roots of any \textit{z} follow from one root \textit{w}\textsubscript{0}, by multiplying it by each root of unity.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.568,-2.468) -- (4.368,-2.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-2.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-4.301) -- (2.468,-0.636);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-0.636) {\textit{Im}};
+\draw[black!80] (1.789,-2.396) -- (1.789,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.789,-2.666) {\ensuremath{-}1};
+\draw[black!80] (3.147,-2.396) -- (3.147,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.147,-2.666) {1};
+\draw[black!80] (2.396,-3.147) -- (2.540,-3.147);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-3.147) {\ensuremath{-}1};
+\draw[black!80] (2.396,-1.789) -- (2.540,-1.789);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-1.789) {1};
+\draw[draw=black!80] (2.468,-2.468) circle (1.357);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.468,-2.468) -- (3.428,-1.508);
+\fill[FAUblue] (3.428,-1.508) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-1.346) {\textit{w\textsubscript{0}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Root 0: radius 2, angle π/4 (45°).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.568,-2.468) -- (4.368,-2.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-2.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-4.301) -- (2.468,-0.636);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-0.636) {\textit{Im}};
+\draw[black!80] (1.789,-2.396) -- (1.789,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.789,-2.666) {\ensuremath{-}1};
+\draw[black!80] (3.147,-2.396) -- (3.147,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.147,-2.666) {1};
+\draw[black!80] (2.396,-3.147) -- (2.540,-3.147);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-3.147) {\ensuremath{-}1};
+\draw[black!80] (2.396,-1.789) -- (2.540,-1.789);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-1.789) {1};
+\draw[draw=black!80] (2.468,-2.468) circle (1.357);
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (3.428,-1.508);
+\fill[FAUblue] (3.428,-1.508) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-1.346) {\textit{w\textsubscript{0}}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.468,-2.468) -- (1.508,-1.508);
+\fill[FAUblue] (1.508,-1.508) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.418,-1.346) {\textit{w\textsubscript{1}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Root 1: add a quarter turn, π/2, for angle 3π/4 (135°).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.568,-2.468) -- (4.368,-2.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-2.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-4.301) -- (2.468,-0.636);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-0.636) {\textit{Im}};
+\draw[black!80] (1.789,-2.396) -- (1.789,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.789,-2.666) {\ensuremath{-}1};
+\draw[black!80] (3.147,-2.396) -- (3.147,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.147,-2.666) {1};
+\draw[black!80] (2.396,-3.147) -- (2.540,-3.147);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-3.147) {\ensuremath{-}1};
+\draw[black!80] (2.396,-1.789) -- (2.540,-1.789);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-1.789) {1};
+\draw[draw=black!80] (2.468,-2.468) circle (1.357);
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (3.428,-1.508);
+\fill[FAUblue] (3.428,-1.508) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-1.346) {\textit{w\textsubscript{0}}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (1.508,-1.508);
+\fill[FAUblue] (1.508,-1.508) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.418,-1.346) {\textit{w\textsubscript{1}}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (1.508,-3.428);
+\fill[FAUblue] (1.508,-3.428) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.418,-3.608) {\textit{w\textsubscript{2}}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.468,-2.468) -- (3.428,-3.428);
+\fill[FAUblue] (3.428,-3.428) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-3.608) {\textit{w\textsubscript{3}}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Root 3: angle 7π/4 (315°).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.568,-2.468) -- (4.368,-2.468);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-2.648) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-4.301) -- (2.468,-0.636);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-0.636) {\textit{Im}};
+\draw[black!80] (1.789,-2.396) -- (1.789,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.789,-2.666) {\ensuremath{-}1};
+\draw[black!80] (3.147,-2.396) -- (3.147,-2.540);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.147,-2.666) {1};
+\draw[black!80] (2.396,-3.147) -- (2.540,-3.147);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-3.147) {\ensuremath{-}1};
+\draw[black!80] (2.396,-1.789) -- (2.540,-1.789);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.342,-1.789) {1};
+\draw[draw=black!80] (2.468,-2.468) circle (1.357);
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (3.428,-1.508);
+\fill[FAUblue] (3.428,-1.508) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-1.346) {\textit{w\textsubscript{0}}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (1.508,-1.508);
+\fill[FAUblue] (1.508,-1.508) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.418,-1.346) {\textit{w\textsubscript{1}}};
+\draw[-{Stealth[length=4pt]},black!80] (2.468,-2.468) -- (1.508,-3.428);
+\fill[FAUblue] (1.508,-3.428) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.418,-3.608) {\textit{w\textsubscript{2}}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.468,-2.468) -- (3.428,-3.428);
+\fill[FAUblue] (3.428,-3.428) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.518,-3.608) {\textit{w\textsubscript{3}}};
+\draw[black!55,dashed] (3.428,-1.508) -- (1.508,-1.508) -- (1.508,-3.428) -- (3.428,-3.428) -- (3.428,-1.508);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ Join the four roots: they are the corners of a square.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The four fourth roots of \ensuremath{-}16.} They lie on a circle of radius 2, a quarter turn apart, so they form a square.\par}
+\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): how the root formula arises}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Suppose \textit{w} = \textit{ρ}\textit{e}\textsuperscript{\textit{i}\textit{φ}} and raise it to the \textit{n}th power: \textit{w}\textsuperscript{\textit{n}} = \textit{ρ}\textsuperscript{\textit{n}} \textit{e}\textsuperscript{\textit{i}\textit{n}\textit{φ}}.
+\item For \textit{w}\textsuperscript{\textit{n}} = \textit{r}\textit{e}\textsuperscript{\textit{i}\textit{θ}} the radii must agree: \textit{ρ}\textsuperscript{\textit{n}} = \textit{r}, so \textit{ρ} = \textit{r}\textsuperscript{1/\textit{n}}.
+\item The angles must agree up to whole turns: \textit{n}\textit{φ} = \textit{θ} + 2π\textit{k} with \textit{k} a whole number.
+\item Divide by \textit{n}: \textit{φ} = {\small\ensuremath{\dfrac{{θ}\, +\, 2π{k}}{{n}}}}.
+\item Raising \textit{k} by \textit{n} adds one full turn, 2π, to \textit{φ} and returns the same root, so the list stops at \textit{k} = \textit{n} \ensuremath{-} 1.
+\end{enumerate}
+\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional): why the roots add up to 0}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Every root is \textit{w}\textsubscript{0} times a power of \textit{ω} = \textit{e}\textsuperscript{2π\textit{i}/\textit{n}}, so the sum is \textit{w}\textsubscript{0}(1 + \textit{ω} + … + \textit{ω}\textsuperscript{\textit{n}\ensuremath{-}1}).
+\item The bracket is a geometric sum. For \textit{q} \ensuremath{\neq} 1 the sum 1 + \textit{q} + … + \textit{q}\textsuperscript{\textit{n}\ensuremath{-}1} equals {\small\ensuremath{\dfrac{1\, -\, {q}^{{n}}}{1\, -\, {q}}}}, so with \textit{q} = \textit{ω} the bracket is {\small\ensuremath{\dfrac{1\, -\, {ω}^{{n}}}{1\, -\, {ω}}}}.
+\item Since \textit{ω}\textsuperscript{\textit{n}} = 1 and \textit{ω} \ensuremath{\neq} 1 for \textit{n} \ensuremath{\geq} 2, the top is 0, so the sum is 0.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Find all fourth roots of \ensuremath{-}16.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Write the number in polar form: \ensuremath{-}16 = 16\textit{e}\textsuperscript{\textit{i}π}, so \textit{r} = 16 and \textit{θ} = π.
+\item Find the radius of every root (by (1) of Roots of a complex number): 16\textsuperscript{1/4} = 2.
+\item Find the angles with \textit{k} = 0, 1, 2, 3: {\small\ensuremath{\dfrac{π\, +\, 2π{k}}{4}}} is {\small\ensuremath{\dfrac{π}{4}}}, {\small\ensuremath{\dfrac{3π}{4}}}, {\small\ensuremath{\dfrac{5π}{4}}}, {\small\ensuremath{\dfrac{7π}{4}}}.
+\item Convert \textit{w}\textsubscript{0} = 2(cos{\small\ensuremath{\dfrac{π}{4}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{4}}}), where cos{\small\ensuremath{\dfrac{π}{4}}} = sin{\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}: \textit{w}\textsubscript{0} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} + 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i} = \ensuremath{\sqrt{2}} + \ensuremath{\sqrt{2}}\textit{i}.
+\item Convert the other three the same way: \textit{w}\textsubscript{1} = \ensuremath{-}\ensuremath{\sqrt{2}} + \ensuremath{\sqrt{2}}\textit{i}, \textit{w}\textsubscript{2} = \ensuremath{-}\ensuremath{\sqrt{2}} \ensuremath{-} \ensuremath{\sqrt{2}}\textit{i}, \textit{w}\textsubscript{3} = \ensuremath{\sqrt{2}} \ensuremath{-} \ensuremath{\sqrt{2}}\textit{i}.
+\item Check: (\ensuremath{\sqrt{2}} + \ensuremath{\sqrt{2}}\textit{i})\textsuperscript{4} = (\ensuremath{\sqrt{2}})\textsuperscript{4} (1 + \textit{i})\textsuperscript{4} = 4(2\textit{i})\textsuperscript{2} = \ensuremath{-}16, because (1 + \textit{i})\textsuperscript{2} = 2\textit{i}. The four roots also add up to 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find all cube roots of 8\textit{i}.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Write the number in polar form: 8\textit{i} = 8\textit{e}\textsuperscript{\textit{i}π/2}, so \textit{r} = 8 and \textit{θ} = {\small\ensuremath{\dfrac{π}{2}}}.
+\item Find the radius of every root: 8\textsuperscript{1/3} = 2. For \textit{k} = 0 the angle is {\small\ensuremath{\dfrac{π}{2}}} divided by 3, which is {\small\ensuremath{\dfrac{π}{6}}}, so \textit{w}\textsubscript{0} = 2(cos{\small\ensuremath{\dfrac{π}{6}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{6}}}) = \ensuremath{\sqrt{3}} + \textit{i}.
+\item Your turn: find the angles for \textit{k} = 1 and \textit{k} = 2 and write \textit{w}\textsubscript{1} and \textit{w}\textsubscript{2}.
+\nopagebreak[4]{\small\itshape Answers: see “4.5 Roots of complex numbers” under Answers at the end.}
+\item Your turn: check one root by cubing it.
+\nopagebreak[4]{\small\itshape Answers: see “4.5 Roots of complex numbers” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Writing one value for a root. The equation \textit{w}\textsuperscript{\textit{n}} = \textit{z} asks for all \textit{n} solutions; the root sign alone picks only one of them.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{w}\textsuperscript{6} = 64 has only two real solutions, \ensuremath{\pm}2, but six solutions in all. The others are \ensuremath{\pm}1 \ensuremath{\pm} \ensuremath{\sqrt{3}}\textit{i}, the points 2\textit{e}\textsuperscript{\textit{i}π\textit{k}/3} for \textit{k} = 1, 2, 4, 5.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule gives the radius of every root of a number of modulus 81 when you take fourth roots, and why do all four share it?
+\item Solve \textit{z}\textsuperscript{2} = \ensuremath{-}25.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.5 Roots of complex numbers” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{4.6 The exponential, sine and cosine}
+
+\Needspace{7\baselineskip}
+Euler's formula links the exponential to sine and cosine. The same exponentials extend sine and cosine to complex inputs.
+
+\begin{plainbox}\textbf{In plain words:} The exponential function is a never-ending sum of powers of its input. Feed it a purely imaginary number and the sum splits into the sums for cosine and sine. So the output runs round a circle of radius 1. An input of half a turn gives \ensuremath{-}1.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{Euler's formula}
+
+\begin{equationcard}{Exponential series}
+\[ \begin{gathered} {e}^{{z}}\, =\, \sum_{{m}=0}^{\infty } \, \dfrac{{z}^{{m}}}{{m}!} \end{gathered} \]
+{\small \emph{Read it as: “e to the z is the sum, for m from zero to infinity, of z to the m over m factorial”}\par  Written out, \textit{e}\textsuperscript{\textit{z}} = 1 + \textit{z} + {\small\ensuremath{\dfrac{{z}^{2}}{2!}}} + {\small\ensuremath{\dfrac{{z}^{3}}{3!}}} + …, so \ensuremath{\textstyle\sum} means “add up these terms”. This is the definition for complex \textit{z}, and it agrees with the real series. Here \textit{m}!, the \textbf{factorial}, is the product 1 \ensuremath{\cdot} 2 \ensuremath{\cdot} 3 \ensuremath{\cdot} … \ensuremath{\cdot} \textit{m}, and 0! = 1.}
+\end{equationcard}
+
+\begin{equationcard}{Euler's formula}
+\[ \begin{gathered} \text{(1) Euler:}\quad {e}^{{i}{θ}}\, =\, \cos \, {θ}\, +\, {i}\, \sin \, {θ} \\ \text{(2) Half turn:}\quad {e}^{{i}π}\, =\, -1 \end{gathered} \]
+{\small \emph{Read it as: “e to the i theta is cosine theta plus i sine theta; e to the i pi is minus one”}\par  This holds for real \textit{θ} in radians, and it proves the shorthand taken on trust in \hfill{\small\color{FAUblue}§4.3}. Put \textit{θ} = π in (1) to get (2).}
+\end{equationcard}
+
+\begin{equationcard}{Exponential of a complex number}
+\[ \begin{gathered} \text{(1) Parts:}\quad {e}^{{x}\, +\, {i}{y}}\, =\, {e}^{{x}}(\cos \, {y}\, +\, {i}\, \sin \, {y}) \\ \text{(2) Length:}\quad |{e}^{{z}}|\, =\, {e}^{{x}} \\ \text{(3) Adding exponents:}\quad {e}^{{z}\, +\, {w}}\, =\, {e}^{{z}}\, {e}^{{w}} \end{gathered} \]
+{\small \emph{Read it as: “e to the x plus i y is e to the x times cosine y plus i sine y; the modulus of e to the z is e to the x”}\par  Here \textit{z} = \textit{x} + \textit{i}\textit{y} with \textit{x} and \textit{y} real. The real part \textit{x} sets the radius and the imaginary part \textit{y} sets the angle: (1) follows from (3) and Euler’s formula, because \textit{e}\textsuperscript{\textit{x} + \textit{i}\textit{y}} = \textit{e}\textsuperscript{\textit{x}} \textit{e}\textsuperscript{\textit{i}\textit{y}}. The angle repeats, so \textit{e}\textsuperscript{\textit{z} + 2π\textit{i}} = \textit{e}\textsuperscript{\textit{z}}, and \textit{e}\textsuperscript{\textit{z}} is never 0.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.592) -- (4.536,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.626,-2.772) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-3.024) -- (2.592,-0.720);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.720) {\textit{Im}};
+\draw[black!80] (1.152,-2.520) -- (1.152,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.152,-2.790) {\ensuremath{-}1};
+\draw[black!80] (4.032,-2.520) -- (4.032,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-2.790) {1};
+\draw[black!80] (2.520,-1.152) -- (2.664,-1.152);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.152) {1};
+\draw[black!55,dashed] (4.032,-2.592) -- (4.031,-2.517) -- (4.025,-2.441) -- (4.015,-2.367) -- (4.000,-2.292) -- (3.983,-2.219) -- (3.961,-2.147) -- (3.937,-2.076) -- (3.908,-2.006) -- (3.875,-1.938) -- (3.839,-1.872) -- (3.800,-1.807) -- (3.757,-1.745) -- (3.711,-1.686) -- (3.662,-1.629) -- (3.610,-1.574) -- (3.555,-1.522) -- (3.498,-1.473) -- (3.439,-1.427) -- (3.377,-1.384) -- (3.312,-1.345) -- (3.246,-1.309) -- (3.178,-1.276) -- (3.108,-1.247) -- (3.037,-1.223) -- (2.965,-1.201) -- (2.892,-1.184) -- (2.817,-1.169) -- (2.743,-1.159) -- (2.667,-1.153) -- (2.592,-1.152) -- (2.517,-1.153) -- (2.441,-1.159) -- (2.367,-1.169) -- (2.292,-1.184) -- (2.219,-1.201) -- (2.147,-1.223) -- (2.076,-1.247) -- (2.006,-1.276) -- (1.938,-1.309) -- (1.872,-1.345) -- (1.807,-1.384) -- (1.745,-1.427) -- (1.686,-1.473) -- (1.629,-1.522) -- (1.574,-1.574) -- (1.522,-1.629) -- (1.473,-1.686) -- (1.427,-1.745) -- (1.384,-1.807) -- (1.345,-1.872) -- (1.309,-1.938) -- (1.276,-2.006) -- (1.247,-2.076) -- (1.223,-2.147) -- (1.201,-2.219) -- (1.184,-2.292) -- (1.169,-2.367) -- (1.159,-2.441) -- (1.153,-2.517) -- (1.152,-2.592);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (4.032,-2.592);
+\fill[FAUblue] (4.032,-2.592) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.122,-2.430) {\textit{0°}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ θ = 0: the point is (1, 0), the number 1.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.592) -- (4.536,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.626,-2.772) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-3.024) -- (2.592,-0.720);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.720) {\textit{Im}};
+\draw[black!80] (1.152,-2.520) -- (1.152,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.152,-2.790) {\ensuremath{-}1};
+\draw[black!80] (4.032,-2.520) -- (4.032,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-2.790) {1};
+\draw[black!80] (2.520,-1.152) -- (2.664,-1.152);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.152) {1};
+\draw[black!55,dashed] (4.032,-2.592) -- (4.031,-2.517) -- (4.025,-2.441) -- (4.015,-2.367) -- (4.000,-2.292) -- (3.983,-2.219) -- (3.961,-2.147) -- (3.937,-2.076) -- (3.908,-2.006) -- (3.875,-1.938) -- (3.839,-1.872) -- (3.800,-1.807) -- (3.757,-1.745) -- (3.711,-1.686) -- (3.662,-1.629) -- (3.610,-1.574) -- (3.555,-1.522) -- (3.498,-1.473) -- (3.439,-1.427) -- (3.377,-1.384) -- (3.312,-1.345) -- (3.246,-1.309) -- (3.178,-1.276) -- (3.108,-1.247) -- (3.037,-1.223) -- (2.965,-1.201) -- (2.892,-1.184) -- (2.817,-1.169) -- (2.743,-1.159) -- (2.667,-1.153) -- (2.592,-1.152) -- (2.517,-1.153) -- (2.441,-1.159) -- (2.367,-1.169) -- (2.292,-1.184) -- (2.219,-1.201) -- (2.147,-1.223) -- (2.076,-1.247) -- (2.006,-1.276) -- (1.938,-1.309) -- (1.872,-1.345) -- (1.807,-1.384) -- (1.745,-1.427) -- (1.686,-1.473) -- (1.629,-1.522) -- (1.574,-1.574) -- (1.522,-1.629) -- (1.473,-1.686) -- (1.427,-1.745) -- (1.384,-1.807) -- (1.345,-1.872) -- (1.309,-1.938) -- (1.276,-2.006) -- (1.247,-2.076) -- (1.223,-2.147) -- (1.201,-2.219) -- (1.184,-2.292) -- (1.169,-2.367) -- (1.159,-2.441) -- (1.153,-2.517) -- (1.152,-2.592);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (3.312,-1.345);
+\fill[FAUblue] (3.312,-1.345) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.402,-1.183) {\textit{60°}};
+\draw[black!80] (3.024,-2.592) -- (3.021,-2.547) -- (3.014,-2.503) -- (3.002,-2.458) -- (2.987,-2.416) -- (2.966,-2.376) -- (2.942,-2.339) -- (2.913,-2.303) -- (2.881,-2.271) -- (2.845,-2.242) -- (2.808,-2.218);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ θ = π/3 (60°): the point is (1/2, \ensuremath{\surd}3/2) \ensuremath{\approx} (0.5, 0.87).\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.592) -- (4.536,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.626,-2.772) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-3.024) -- (2.592,-0.720);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.720) {\textit{Im}};
+\draw[black!80] (1.152,-2.520) -- (1.152,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.152,-2.790) {\ensuremath{-}1};
+\draw[black!80] (4.032,-2.520) -- (4.032,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-2.790) {1};
+\draw[black!80] (2.520,-1.152) -- (2.664,-1.152);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.152) {1};
+\draw[black!55,dashed] (4.032,-2.592) -- (4.031,-2.517) -- (4.025,-2.441) -- (4.015,-2.367) -- (4.000,-2.292) -- (3.983,-2.219) -- (3.961,-2.147) -- (3.937,-2.076) -- (3.908,-2.006) -- (3.875,-1.938) -- (3.839,-1.872) -- (3.800,-1.807) -- (3.757,-1.745) -- (3.711,-1.686) -- (3.662,-1.629) -- (3.610,-1.574) -- (3.555,-1.522) -- (3.498,-1.473) -- (3.439,-1.427) -- (3.377,-1.384) -- (3.312,-1.345) -- (3.246,-1.309) -- (3.178,-1.276) -- (3.108,-1.247) -- (3.037,-1.223) -- (2.965,-1.201) -- (2.892,-1.184) -- (2.817,-1.169) -- (2.743,-1.159) -- (2.667,-1.153) -- (2.592,-1.152) -- (2.517,-1.153) -- (2.441,-1.159) -- (2.367,-1.169) -- (2.292,-1.184) -- (2.219,-1.201) -- (2.147,-1.223) -- (2.076,-1.247) -- (2.006,-1.276) -- (1.938,-1.309) -- (1.872,-1.345) -- (1.807,-1.384) -- (1.745,-1.427) -- (1.686,-1.473) -- (1.629,-1.522) -- (1.574,-1.574) -- (1.522,-1.629) -- (1.473,-1.686) -- (1.427,-1.745) -- (1.384,-1.807) -- (1.345,-1.872) -- (1.309,-1.938) -- (1.276,-2.006) -- (1.247,-2.076) -- (1.223,-2.147) -- (1.201,-2.219) -- (1.184,-2.292) -- (1.169,-2.367) -- (1.159,-2.441) -- (1.153,-2.517) -- (1.152,-2.592);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (2.592,-1.152);
+\fill[FAUblue] (2.592,-1.152) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-0.990) {\textit{90°}};
+\draw[black!80] (3.024,-2.592) -- (3.021,-2.547) -- (3.014,-2.503) -- (3.002,-2.458) -- (2.987,-2.416) -- (2.966,-2.376) -- (2.942,-2.339) -- (2.913,-2.303) -- (2.881,-2.271) -- (2.845,-2.242) -- (2.808,-2.218) -- (2.768,-2.197) -- (2.726,-2.182) -- (2.681,-2.170) -- (2.637,-2.163) -- (2.592,-2.160);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ θ = π/2 (90°): the point is (0, 1), the number i.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.720,-2.592) -- (4.536,-2.592);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.626,-2.772) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.592,-3.024) -- (2.592,-0.720);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-0.720) {\textit{Im}};
+\draw[black!80] (1.152,-2.520) -- (1.152,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.152,-2.790) {\ensuremath{-}1};
+\draw[black!80] (4.032,-2.520) -- (4.032,-2.664);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.032,-2.790) {1};
+\draw[black!80] (2.520,-1.152) -- (2.664,-1.152);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.152) {1};
+\draw[black!55,dashed] (4.032,-2.592) -- (4.031,-2.517) -- (4.025,-2.441) -- (4.015,-2.367) -- (4.000,-2.292) -- (3.983,-2.219) -- (3.961,-2.147) -- (3.937,-2.076) -- (3.908,-2.006) -- (3.875,-1.938) -- (3.839,-1.872) -- (3.800,-1.807) -- (3.757,-1.745) -- (3.711,-1.686) -- (3.662,-1.629) -- (3.610,-1.574) -- (3.555,-1.522) -- (3.498,-1.473) -- (3.439,-1.427) -- (3.377,-1.384) -- (3.312,-1.345) -- (3.246,-1.309) -- (3.178,-1.276) -- (3.108,-1.247) -- (3.037,-1.223) -- (2.965,-1.201) -- (2.892,-1.184) -- (2.817,-1.169) -- (2.743,-1.159) -- (2.667,-1.153) -- (2.592,-1.152) -- (2.517,-1.153) -- (2.441,-1.159) -- (2.367,-1.169) -- (2.292,-1.184) -- (2.219,-1.201) -- (2.147,-1.223) -- (2.076,-1.247) -- (2.006,-1.276) -- (1.938,-1.309) -- (1.872,-1.345) -- (1.807,-1.384) -- (1.745,-1.427) -- (1.686,-1.473) -- (1.629,-1.522) -- (1.574,-1.574) -- (1.522,-1.629) -- (1.473,-1.686) -- (1.427,-1.745) -- (1.384,-1.807) -- (1.345,-1.872) -- (1.309,-1.938) -- (1.276,-2.006) -- (1.247,-2.076) -- (1.223,-2.147) -- (1.201,-2.219) -- (1.184,-2.292) -- (1.169,-2.367) -- (1.159,-2.441) -- (1.153,-2.517) -- (1.152,-2.592);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.592,-2.592) -- (1.152,-2.592);
+\fill[FAUblue] (1.152,-2.592) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.062,-2.430) {\textit{180°}};
+\draw[black!80] (3.024,-2.592) -- (3.021,-2.547) -- (3.014,-2.503) -- (3.002,-2.458) -- (2.987,-2.416) -- (2.966,-2.376) -- (2.942,-2.339) -- (2.913,-2.303) -- (2.881,-2.271) -- (2.845,-2.242) -- (2.808,-2.218) -- (2.768,-2.197) -- (2.726,-2.182) -- (2.681,-2.170) -- (2.637,-2.163) -- (2.592,-2.160) -- (2.547,-2.163) -- (2.503,-2.170) -- (2.458,-2.182) -- (2.416,-2.197) -- (2.376,-2.218) -- (2.339,-2.242) -- (2.303,-2.271) -- (2.271,-2.303) -- (2.242,-2.339) -- (2.218,-2.376) -- (2.197,-2.416) -- (2.182,-2.458) -- (2.170,-2.503) -- (2.163,-2.547) -- (2.160,-2.592);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ θ = π (180°): the point is (\ensuremath{-}1, 0), so e to the power iπ equals \ensuremath{-}1.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The exponential runs round the unit circle.} For a real angle \textit{θ} the number \textit{e}\textsuperscript{\textit{i}\textit{θ}} is the point at angle \textit{θ} on the circle of radius 1.\par}
+\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): Euler's formula from the series}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Put \textit{z} = \textit{i}\textit{θ} in the series for \textit{e}\textsuperscript{\textit{z}}.
+\item The powers of \textit{i} repeat, \textit{i}\textsuperscript{2} = \ensuremath{-}1, \textit{i}\textsuperscript{3} = \ensuremath{-}\textit{i}, \textit{i}\textsuperscript{4} = 1, so the signs alternate.
+\item The even-power terms are 1 \ensuremath{-} {\small\ensuremath{\dfrac{{θ}^{2}}{2!}}} + {\small\ensuremath{\dfrac{{θ}^{4}}{4!}}} \ensuremath{-} …, the series of cos \textit{θ}.
+\item The odd-power terms are \textit{i}(\textit{θ} \ensuremath{-} {\small\ensuremath{\dfrac{{θ}^{3}}{3!}}} + {\small\ensuremath{\dfrac{{θ}^{5}}{5!}}} \ensuremath{-} …), which is \textit{i} times the series of sin \textit{θ}.
+\item Add the two groups: \textit{e}\textsuperscript{\textit{i}\textit{θ}} = cos \textit{θ} + \textit{i} sin \textit{θ}.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Write \textit{e}\textsuperscript{ln 3 + \textit{i}π/6} in Cartesian form.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Split the exponent into \textit{x} = ln 3 and \textit{y} = {\small\ensuremath{\dfrac{π}{6}}}.
+\item Apply (1) Parts: \textit{e}\textsuperscript{ln 3}(cos{\small\ensuremath{\dfrac{π}{6}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{6}}}).
+\item Replace \textit{e}\textsuperscript{ln 3} by 3, because ln 3 is the power of \textit{e} that gives 3.
+\item Insert the values cos{\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} and sin{\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{1}{2}}}: 3({\small\ensuremath{\dfrac{\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{1}{2}}}\textit{i}).
+\item Multiply out: {\small\ensuremath{\dfrac{3\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{3}{2}}}\textit{i}.
+\item Check: by (2) Length the modulus must be \textit{e}\textsuperscript{ln 3} = 3, and ({\small\ensuremath{\dfrac{3\sqrt{3}}{2}}})\textsuperscript{2} + ({\small\ensuremath{\dfrac{3}{2}}})\textsuperscript{2} = {\small\ensuremath{\dfrac{27}{4}}} + {\small\ensuremath{\dfrac{9}{4}}} = 9.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Write \textit{e}\textsuperscript{ln 2 + \textit{i}π/3} in Cartesian form.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Split the exponent into \textit{x} = ln 2 and \textit{y} = {\small\ensuremath{\dfrac{π}{3}}}.
+\item Apply (1) Parts: \textit{e}\textsuperscript{ln 2}(cos{\small\ensuremath{\dfrac{π}{3}}} + \textit{i} sin{\small\ensuremath{\dfrac{π}{3}}}).
+\item Your turn: replace \textit{e}\textsuperscript{ln 2}, insert the values of cosine and sine, and multiply out.
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\item Your turn: check the modulus with (2) Length.
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} Euler's formula takes radians. The angle π means a half turn, so convert degrees first.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{e}\textsuperscript{\textit{z}} = 1 looks as if it forces \textit{z} = 0, but \textit{e}\textsuperscript{2π\textit{i}} = 1 as well. All solutions are \textit{z} = 2π\textit{i}\textit{k} with \textit{k} a whole number, because the angle repeats.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule gives the size of \textit{e}\textsuperscript{\ensuremath{-}3 + 4\textit{i}}, and why does the 4 not change it?
+\item Evaluate \textit{e}\textsuperscript{3π\textit{i}/2}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{Sine and cosine of a complex input}
+
+\begin{equationcard}{Cosine and sine of z}
+\[ \begin{gathered} \text{(1) Cosine:}\quad \cos \, {z}\, =\, \dfrac{{e}^{{i}{z}}\, +\, {e}^{-{i}{z}}}{2} \\ \text{(2) Sine:}\quad \sin \, {z}\, =\, \dfrac{{e}^{{i}{z}}\, -\, {e}^{-{i}{z}}}{2{i}} \\ \text{(3) Identity:}\quad \cos ^{2}\, {z}\, +\, \sin ^{2}\, {z}\, =\, 1 \end{gathered} \]
+{\small \emph{Read it as: “cosine z is e to the i z plus e to the minus i z, over two; sine z is the same with a minus, over two i”}\par  For real \textit{z} these agree with the usual functions, by Euler's formula. The identity holds for every complex \textit{z}.}
+\end{equationcard}
+
+\begin{workedbox}{Worked example}
+Compute cos(\textit{i} ln 2) and sin(\textit{i} ln 2).
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Set \textit{z} = \textit{i} ln 2, so \textit{i}\textit{z} = \ensuremath{-}ln 2 and \ensuremath{-}\textit{i}\textit{z} = ln 2.
+\item Evaluate the exponentials: \textit{e}\textsuperscript{\textit{i}\textit{z}} = {\small\ensuremath{\dfrac{1}{2}}} and \textit{e}\textsuperscript{\ensuremath{-}\textit{i}\textit{z}} = 2.
+\item Apply (1) Cosine: cos \textit{z} = {\small\ensuremath{\dfrac{1}{2}}}({\small\ensuremath{\dfrac{1}{2}}} + 2) = {\small\ensuremath{\dfrac{5}{4}}}.
+\item Apply (2) Sine: sin \textit{z} = {\small\ensuremath{\dfrac{\dfrac{1}{2}\, -\, 2}{2{i}}}} = \ensuremath{-}{\small\ensuremath{\dfrac{3}{4{i}}}}.
+\item Use {\small\ensuremath{\dfrac{1}{{i}}}} = \ensuremath{-}\textit{i}, because \textit{i} \ensuremath{\cdot} (\ensuremath{-}\textit{i}) = 1: sin \textit{z} = {\small\ensuremath{\dfrac{3}{4}}}\textit{i}.
+\item Check with (3) Identity: {\small\ensuremath{\dfrac{25}{16}}} + ({\small\ensuremath{\dfrac{3}{4}}}\textit{i})\textsuperscript{2} = {\small\ensuremath{\dfrac{25}{16}}} \ensuremath{-} {\small\ensuremath{\dfrac{9}{16}}} = 1.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Compute cos(\textit{i} ln 4) and sin(\textit{i} ln 4).
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Set \textit{z} = \textit{i} ln 4, so \textit{i}\textit{z} = \ensuremath{-}ln 4 and \ensuremath{-}\textit{i}\textit{z} = ln 4.
+\item Evaluate the exponentials: \textit{e}\textsuperscript{\textit{i}\textit{z}} = {\small\ensuremath{\dfrac{1}{4}}} and \textit{e}\textsuperscript{\ensuremath{-}\textit{i}\textit{z}} = 4.
+\item Your turn: apply (1) Cosine and (2) Sine.
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\item Your turn: check with (3) Identity.
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{9\baselineskip}
+\begin{notebox}\textbf{Trap:} |cos \textit{z}| \ensuremath{\leq} 1 holds only for real \textit{z}. Above, cos(\textit{i} ln 2) = {\small\ensuremath{\dfrac{5}{4}}} is already larger than 1.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule lets you compute the cosine of a complex number, and why does it agree with the real cosine?
+\item Find cos(\textit{i} ln 5).
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.6 The exponential, sine and cosine” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{4.7 Polynomials and conjugate roots}
+
+\Needspace{8\baselineskip}
+Complex numbers give every polynomial equation its full set of roots. Conjugate pairs explain why real polynomials split into real linear and quadratic factors.
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{polynomial} adds up multiples of powers, such as three times a number cubed, plus 5. The \textbf{fundamental theorem of algebra} says an equation whose highest power is 4 has exactly 4 roots, counting repeats. If every coefficient, the number in front of a power, is real, roots come in mirror pairs. A root 3 across and 2 up arrives with a partner 3 across and 2 down.\end{plainbox}
+
+\begin{equationcard}{Fundamental theorem of algebra}
+\[ \begin{gathered} {p}({z})\, =\, {a}_{{n}}({z}\, -\, {z}_{1})({z}\, -\, {z}_{2})\, …\, ({z}\, -\, {z}_{{n}}) \end{gathered} \]
+{\small \emph{Read it as: “p of z equals a n times z minus z one, times z minus z two, and so on up to z minus z n”}\par  Here \textit{p} has degree \textit{n} \ensuremath{\geq} 1 (its highest power), complex coefficients (the numbers in front of the powers) and leading coefficient \textit{a}\textsubscript{\textit{n}} \ensuremath{\neq} 0, the one in front of the highest power. The roots \textit{z}\textsubscript{1}, …, \textit{z}\textsubscript{\textit{n}} need not differ; a root that appears \textit{m} times has \textbf{multiplicity} \textit{m}, the count of its repeats. Taken on trust here: the theorem is stated without proof.}
+\end{equationcard}
+
+\begin{equationcard}{Conjugate root rule}
+\[ \begin{gathered} \text{(1) Partner root:}\quad {p}({z}_{0})\, =\, 0\, \Rightarrow \, {p}({\overline{z}}_{0})\, =\, 0 \\ \text{(2) Real quadratic:}\quad ({x}\, -\, {z}_{0})({x}\, -\, {\overline{z}}_{0})\, =\, {x}^{2}\, -\, 2\, \text{Re}({z}_{0})\, {x}\, +\, |{z}_{0}|^{2} \end{gathered} \]
+{\small \emph{Read it as: “if p of z zero is zero then p of z zero bar is zero; the pair of factors multiplies to a real quadratic”}\par  These need every coefficient of \textit{p} to be real. Each pair gives a quadratic with real coefficients. A real polynomial of odd degree therefore has at least one real root.}
+\end{equationcard}
+
+\begin{equationcard}{Quadratic with negative discriminant}
+\[ \begin{gathered} {x}\, =\, \dfrac{-{b}\, \pm \, {i}\sqrt{4{a}{c}\, -\, {b}^{2}}}{2{a}} \end{gathered} \]
+{\small \emph{Read it as: “x is minus b plus or minus i times the square root of four a c minus b squared, over two a”}\par  For real \textit{a} \ensuremath{\neq} 0, \textit{b} and \textit{c} with \textit{b}\textsuperscript{2} \ensuremath{-} 4\textit{a}\textit{c} \ensuremath{<} 0; this number is called the \textbf{discriminant}. The two roots are a conjugate pair.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.629,-2.206) -- (4.375,-2.206);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.465,-2.386) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.418,-3.685) -- (1.418,-0.728);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.292,-0.728) {\textit{Im}};
+\draw[black!80] (3.389,-2.134) -- (3.389,-2.278);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.389,-2.404) {2};
+\draw[black!80] (1.346,-1.221) -- (1.490,-1.221);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.292,-1.221) {1};
+\draw[black!80] (1.346,-3.192) -- (1.490,-3.192);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.292,-3.192) {\ensuremath{-}1};
+\draw[black!55,dashed] (2.403,-3.192) -- (2.403,-1.221);
+\fill[FAUblue] (2.403,-1.221) circle (0.063);
+\fill[FAUblue] (2.403,-3.192) circle (0.063);
+\fill[FAUblue] (2.403,-2.206) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.493,-1.059) {\textit{1 + i}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.493,-3.372) {\textit{1 \ensuremath{-} i}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.493,-2.386) {\textit{1}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Roots of a real polynomial.} The two non-real roots are mirror images in the real axis; the third root is on the axis.\par}\end{minipage}
+\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): why conjugate roots exist}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Conjugating a sum or a product conjugates each term or factor (by (2) and (3) of the rules in \hfill{\small\color{FAUblue}§4.2}).
+\item A real coefficient is its own conjugate, so it passes through unchanged.
+\item Together these give conj(\textit{p}(\textit{z}\textsubscript{0})) = \textit{p}(\textit{z̅}\textsubscript{0}).
+\item If \textit{p}(\textit{z}\textsubscript{0}) = 0, the left side is the conjugate of 0, which is 0. So \textit{p}(\textit{z̅}\textsubscript{0}) = 0.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+The real polynomial \textit{p}(\textit{x}) = \textit{x}\textsuperscript{3} \ensuremath{-} 3\textit{x}\textsuperscript{2} + 4\textit{x} \ensuremath{-} 2 has the root 1 + \textit{i}. Find all roots and factor \textit{p} over the real numbers.
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Square the root: (1 + \textit{i})\textsuperscript{2} = 2\textit{i}.
+\item Cube the root: (1 + \textit{i})\textsuperscript{3} = 2\textit{i}(1 + \textit{i}) = \ensuremath{-}2 + 2\textit{i}.
+\item Substitute into \textit{p}: (\ensuremath{-}2 + 2\textit{i}) \ensuremath{-} 3(2\textit{i}) + 4(1 + \textit{i}) \ensuremath{-} 2. The real parts give \ensuremath{-}2 + 4 \ensuremath{-} 2 = 0 and the imaginary parts give 2 \ensuremath{-} 6 + 4 = 0, so 1 + \textit{i} is a root.
+\item The coefficients are real, so 1 \ensuremath{-} \textit{i} is also a root (by (1) Partner root).
+\item Build the real quadratic (by (2) Real quadratic): \textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} + 2, from 2 Re(1 + \textit{i}) = 2 and |1 + \textit{i}|\textsuperscript{2} = 2.
+\item Divide: \textit{x} times the quadratic is \textit{x}\textsuperscript{3} \ensuremath{-} 2\textit{x}\textsuperscript{2} + 2\textit{x}, and subtracting it from \textit{p} leaves \ensuremath{-}\textit{x}\textsuperscript{2} + 2\textit{x} \ensuremath{-} 2, which is \ensuremath{-}1 times the quadratic. So \textit{x}\textsuperscript{3} \ensuremath{-} 3\textit{x}\textsuperscript{2} + 4\textit{x} \ensuremath{-} 2 = (\textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} + 2)(\textit{x} \ensuremath{-} 1), and the third root is 1.
+\item Check: multiplying out (\textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} + 2)(\textit{x} \ensuremath{-} 1) returns \textit{x}\textsuperscript{3} \ensuremath{-} 3\textit{x}\textsuperscript{2} + 4\textit{x} \ensuremath{-} 2.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+The real polynomial \textit{p}(\textit{x}) = \textit{x}\textsuperscript{3} \ensuremath{-} 2\textit{x}\textsuperscript{2} + 9\textit{x} \ensuremath{-} 18 has the root 3\textit{i}. Find all roots.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The coefficients are real, so \ensuremath{-}3\textit{i} is also a root (by (1) Partner root).
+\item Build the real quadratic (by (2) Real quadratic): \textit{x}\textsuperscript{2} \ensuremath{-} 2 Re(3\textit{i}) \textit{x} + |3\textit{i}|\textsuperscript{2} = \textit{x}\textsuperscript{2} + 9.
+\item Your turn: divide \textit{p} by \textit{x}\textsuperscript{2} + 9 to find the third root.
+\nopagebreak[4]{\small\itshape Answers: see “4.7 Polynomials and conjugate roots” under Answers at the end.}
+\item Your turn: check by multiplying out.
+\nopagebreak[4]{\small\itshape Answers: see “4.7 Polynomials and conjugate roots” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The conjugate rule needs real coefficients. A polynomial with a complex coefficient can have a lone non-real root.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{x}\textsuperscript{2} \ensuremath{-} (1 + \textit{i})\textit{x} + \textit{i} = (\textit{x} \ensuremath{-} 1)(\textit{x} \ensuremath{-} \textit{i}) has the root \textit{i}, but at \ensuremath{-}\textit{i} it gives \ensuremath{-}2 + 2\textit{i}, not 0. Its coefficient \ensuremath{-}(1 + \textit{i}) is not real, so no partner is forced.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule gives more roots of a real polynomial of degree 6 that has the non-real roots 4\textit{i} and 1 + \textit{i}, each once, and how many real roots are left?
+\item Solve \textit{x}\textsuperscript{2} + 2\textit{x} + 5 = 0.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “4.7 Polynomials and conjugate roots” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{29\baselineskip}
+\section{Formula map}
+
+\Needspace{26\baselineskip}
+Close the page and rebuild this table from memory before you check it. Complex numbers here are pure numbers, so no unit appears; angles are in radians.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Cartesian form & \textit{z} = \textit{a} + \textit{b}\textit{i}, \textit{i}\textsuperscript{2} = \ensuremath{-}1 & every number \textit{a} + \textit{b}\textit{i}; check that \textit{a} and \textit{b} are real \\
+Product & (\textit{a} + \textit{b}\textit{i})(\textit{c} + \textit{d}\textit{i}) = (\textit{a}\textit{c} \ensuremath{-} \textit{b}\textit{d}) + (\textit{a}\textit{d} + \textit{b}\textit{c})\textit{i} & multiplying; replace every \textit{i}\textsuperscript{2} by \ensuremath{-}1 \\
+Conjugate and modulus & \textit{z̅} = \textit{a} \ensuremath{-} \textit{b}\textit{i}, |\textit{z}| = \ensuremath{\sqrt{{a}^{2}\, +\, {b}^{2}}}, \textit{z}\textit{z̅} = |\textit{z}|\textsuperscript{2} & a length or a real number from a product; |\textit{z}| \ensuremath{\geq} 0 \\
+Quotient & {\small\ensuremath{\dfrac{{z}}{{w}}}} = {\small\ensuremath{\dfrac{{z}{\overline{w}}}{|{w}|^{2}}}} & dividing; the bottom must come out real \\
+Polar form & \textit{z} = \textit{r}(cos \textit{θ} + \textit{i} sin \textit{θ}), \textit{a} = \textit{r} cos \textit{θ}, \textit{b} = \textit{r} sin \textit{θ} & changing form; find the quadrant first, then Arg in (\ensuremath{-}π, π] \\
+Polar product & radii multiply, angles add; for a quotient, radii divide and angles subtract & products; bring the angle back into (\ensuremath{-}π, π] \\
+De Moivre & \textit{z}\textsuperscript{\textit{n}} = \textit{r}\textsuperscript{\textit{n}}(cos \textit{n}\textit{θ} + \textit{i} sin \textit{n}\textit{θ}) & powers; the radius is raised to the power too \\
+Roots & \textit{w}\textsubscript{\textit{k}} = \textit{r}\textsuperscript{1/\textit{n}} \textit{e}\textsuperscript{\textit{i}(\textit{θ} + 2π\textit{k})/\textit{n}}, \textit{k} = 0, …, \textit{n} \ensuremath{-} 1 & all roots; \textit{n} roots, {\small\ensuremath{\dfrac{2π}{{n}}}} apart, sum 0 for \textit{n} \ensuremath{\geq} 2 \\
+Exponential & \textit{e}\textsuperscript{\textit{x} + \textit{i}\textit{y}} = \textit{e}\textsuperscript{\textit{x}}(cos \textit{y} + \textit{i} sin \textit{y}) & \textit{e}\textsuperscript{\textit{z}}; |\textit{e}\textsuperscript{\textit{z}}| = \textit{e}\textsuperscript{\textit{x}} \ensuremath{>} 0 and the period is 2π\textit{i} \\
+Cosine and sine & cos \textit{z} = {\small\ensuremath{\dfrac{{e}^{{i}{z}}\, +\, {e}^{-{i}{z}}}{2}}}, sin \textit{z} = {\small\ensuremath{\dfrac{{e}^{{i}{z}}\, -\, {e}^{-{i}{z}}}{2{i}}}} & complex inputs; cos\textsuperscript{2} \textit{z} + sin\textsuperscript{2} \textit{z} = 1 \\
+Conjugate roots & \textit{p}(\textit{z}\textsubscript{0}) = 0 \ensuremath{\Rightarrow} \textit{p}(\textit{z̅}\textsubscript{0}) = 0 & real coefficients; non-real roots come in conjugate pairs \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} draw the number to see its quadrant; test a quotient by multiplying it by the bottom again; turn a polar result back into \textit{a} + \textit{b}\textit{i}; put every root back into its equation; compare the number of roots with the degree and, for real coefficients, look for conjugate pairs; keep angles in radians.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Derive it cold}
+
+\Needspace{7\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking. The section number tells you where to check.
+
+\begin{enumerate}
+\item The reciprocal {\small\ensuremath{\dfrac{1}{{z}}}} = {\small\ensuremath{\dfrac{{\overline{z}}}{|{z}|^{2}}}} and the quotient formula that follows from it. \hfill{\small\color{FAUblue}§4.2}
+\item The triangle inequality, starting from |\textit{z} + \textit{w}|\textsuperscript{2}. \hfill{\small\color{FAUblue}§4.2}
+\item (cos \textit{α} + \textit{i} sin \textit{α})(cos \textit{β} + \textit{i} sin \textit{β}) = cos(\textit{α} + \textit{β}) + \textit{i} sin(\textit{α} + \textit{β}). \hfill{\small\color{FAUblue}§4.4}
+\item The formula for \textit{z}\textsuperscript{\ensuremath{-}\textit{n}}, and hence De Moivre's formula for every whole number. \hfill{\small\color{FAUblue}§4.4}
+\item All \textit{n} roots of \textit{w}\textsuperscript{\textit{n}} = \textit{z}: the radius equation, the angle equation, and why the list stops at \textit{k} = \textit{n} \ensuremath{-} 1. \hfill{\small\color{FAUblue}§4.5}
+\item Why the roots of unity add up to 0 for \textit{n} \ensuremath{\geq} 2. \hfill{\small\color{FAUblue}§4.5}
+\item Euler's formula from the exponential series. \hfill{\small\color{FAUblue}§4.6}
+\item cos\textsuperscript{2} \textit{z} + sin\textsuperscript{2} \textit{z} = 1, starting from the two exponential definitions. \hfill{\small\color{FAUblue}§4.6}
+\item The conjugate-root theorem for real polynomials. \hfill{\small\color{FAUblue}§4.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why can |\textit{z} + \textit{w}| never exceed |\textit{z}| + |\textit{w}|, and when is it equal?
+\item Why does multiplying by \textit{i} turn a point instead of stretching it?
+\item Why does the principal argument use the half-open interval (\ensuremath{-}π, π] instead of a closed one?
+\item Why are the \textit{n} roots of a number placed at equal angles on one circle instead of clustering?
+\item Why must a polynomial of odd degree with real coefficients have a real root?
+\item Why does \textit{e}\textsuperscript{\textit{i}\textit{θ}} stay on the unit circle when \textit{θ} is real?
+\item When can |cos \textit{z}| exceed 1, and why?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Mixed practice}
+
+\Needspace{8\baselineskip}
+The 26 problems are shuffled across sections, so first decide which idea a problem needs, then solve it. Give angles in radians and arguments in (\ensuremath{-}π, π]. Each answer names the section to revisit.
+
+\begin{enumerate}
+\item Write 5 \ensuremath{-} 5\textit{i} in polar form with the principal argument.
+\item Find (4 \ensuremath{-} 3\textit{i})(2 + 5\textit{i}).
+\item Solve \textit{x}\textsuperscript{2} + 4\textit{x} + 13 = 0.
+\item Find the conjugate and the modulus of 2 \ensuremath{-} 3\textit{i}.
+\item Find both square roots of 7 + 24\textit{i}.
+\item Find |\textit{e}\textsuperscript{4 \ensuremath{-} 7\textit{i}}| and say whether \textit{e}\textsuperscript{4 \ensuremath{-} 7\textit{i}} is a real number.
+\item Evaluate ({\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i})\textsuperscript{12}.
+\item Compute {\small\ensuremath{\dfrac{9\, +\, 2{i}}{1\, -\, 2{i}}}}.
+\item Where do the seven seventh roots of 1 lie, and what is their sum?
+\item Write 3\textit{e}\textsuperscript{5π\textit{i}/6} in Cartesian form.
+\item A real polynomial of degree 7 has the roots 3 + \textit{i} (twice) and \ensuremath{-}2\textit{i}. How many real roots does it have, counted with multiplicity?
+\item Find \textit{i}\textsuperscript{47}.
+\item Multiply 4\textit{e}\textsuperscript{2π\textit{i}/3} by {\small\ensuremath{\dfrac{1}{2}}}\textit{e}\textsuperscript{\ensuremath{-}π\textit{i}/2} and also divide the first by the second. Give principal arguments.
+\item Find all complex \textit{z} with \textit{e}\textsuperscript{\textit{z}} = \ensuremath{-}1.
+\item Give the principal argument of 6, \ensuremath{-}6, 6\textit{i} and \ensuremath{-}6\textit{i}.
+\item Describe the set |\textit{z} + 1 \ensuremath{-} 2\textit{i}| \ensuremath{<} 3, and decide whether 1 belongs to it.
+\item Find all solutions of \textit{w}\textsuperscript{3} = 27.
+\item Show that 2 + \textit{i} is a root of \textit{x}\textsuperscript{3} \ensuremath{-} 5\textit{x}\textsuperscript{2} + 9\textit{x} \ensuremath{-} 5 and find the other roots.
+\item Find the real numbers \textit{x} and \textit{y} with (\textit{x} + \textit{y}\textit{i})(2 \ensuremath{-} \textit{i}) = 5 + 5\textit{i}.
+\item What does multiplying by {\small\ensuremath{\dfrac{1\, +\, {i}}{\sqrt{2}}}} do to a point of the plane?
+\item Is |cos \textit{z}| \ensuremath{\leq} 1 for every complex \textit{z}? Test \textit{z} = \textit{i} ln 3.
+\item If |\textit{z}| = 2 and |\textit{w}| = 5, find |\textit{zw}|, |{\small\ensuremath{\dfrac{{z}}{{w}}}}| and \textit{z}\textit{z̅}.
+\item A number \textit{z} has radius 2 and argument {\small\ensuremath{\dfrac{5π}{6}}}. Write \textit{z̅} and \ensuremath{-}\textit{z} in polar form with principal arguments.
+\item The five fifth roots of 32\textit{i} are drawn in the plane. What is their sum, and what is the modulus of each root?
+\item Compute (1 + \textit{i})\textsuperscript{20}.
+\item (a) Let \textit{z} = 3 + 4\textit{i} and \textit{w} = \ensuremath{-}5 + 12\textit{i}. Find |\textit{z}|, |\textit{w}| and |\textit{z} + \textit{w}|, and check that |\textit{z} + \textit{w}| \ensuremath{\leq} |\textit{z}| + |\textit{w}|. (b) If |\textit{u}| = 6 and |\textit{v}| = 2, between which two values must |\textit{u} + \textit{v}| lie, and when is each extreme reached?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes each, closed book. Each one chains several sections together.
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{A. A quartic with no real roots}
+
+\Needspace{10\baselineskip}
+Let \textit{p}(\textit{x}) = \textit{x}\textsuperscript{4} + 64.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write \ensuremath{-}64 in polar form and find all four solutions of \textit{z}\textsuperscript{4} = \ensuremath{-}64 in Cartesian form.
+\item Show that the solutions form two conjugate pairs, and say why that had to happen.
+\item Write \textit{p}(\textit{x}) as a product of two real quadratic factors.
+\item Check the factorisation by multiplying out, and check that 2 + 2\textit{i} satisfies the first quadratic factor.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{B. Powers, roots and the exponential of one number}
+
+\Needspace{10\baselineskip}
+Let \textit{z} = 3 \ensuremath{-} 3\ensuremath{\sqrt{3}}\textit{i}.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Find |\textit{z}| and Arg(\textit{z}), and write \textit{z} in exponential form.
+\item Compute \textit{z}\textsuperscript{4} in Cartesian form with de Moivre’s formula, and check it by squaring twice.
+\item Find all cube roots of \textit{z} in exponential form with principal arguments, and show that they add up to 0.
+\item Find the modulus and the argument of \textit{e}\textsuperscript{\textit{z}/6}.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{34\baselineskip}
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a skill only when you have done its problems without notes on a later day than you studied it. These are chapter learning goals, not an official exam specification.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ Calculate sums, products and quotients of numbers \textit{a} + \textit{b}\textit{i}, and reduce powers of \textit{i}. (2, 12, 19)
+\item $\mdlgwhtsquare$\ Use the conjugate and the modulus: \textit{z}\textit{z̅} = |\textit{z}|\textsuperscript{2} and the triangle inequality. (4, 8, 22, 26)
+\item $\mdlgwhtsquare$\ Describe a disc or a circle from a condition on |\textit{z} \ensuremath{-} \textit{c}|. (16)
+\item $\mdlgwhtsquare$\ Convert between \textit{a} + \textit{b}\textit{i} and \textit{r}\textit{e}\textsuperscript{\textit{i}\textit{θ}}, choosing the quadrant correctly. (1, 10, 15, 23)
+\item $\mdlgwhtsquare$\ Multiply and divide with radii and angles, and say what the operation does to a point. (13, 20)
+\item $\mdlgwhtsquare$\ Use de Moivre’s formula for integer powers. (7, 25)
+\item $\mdlgwhtsquare$\ List all \textit{n} roots of a number and say where they lie. (5, 9, 17, 24)
+\item $\mdlgwhtsquare$\ Use conjugate pairs to complete the roots and the real factors of a real polynomial. (3, 11, 18)
+\item $\mdlgwhtsquare$\ Evaluate \textit{e}\textsuperscript{\textit{z}}, find its modulus and solve \textit{e}\textsuperscript{\textit{z}} = \textit{c}. (6, 14)
+\item $\mdlgwhtsquare$\ Compute complex cosine and sine from the exponential definitions. (21)
+\item $\mdlgwhtsquare$\ Rebuild every derivation in Derive it cold on blank paper.
+\item $\mdlgwhtsquare$\ Solve both exam-style problems in about 20 minutes each.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item 17, because 8\textsuperscript{2} + 15\textsuperscript{2} = 64 + 225 = 289 = 17\textsuperscript{2}.
+\item 6 \ensuremath{-} 2\textit{x} + 3\textit{x} \ensuremath{-} \textit{x}\textsuperscript{2} = 6 + \textit{x} \ensuremath{-} \textit{x}\textsuperscript{2}.
+\item Cosine is 0 and sine is 1: a quarter turn from the positive horizontal axis points straight up.
+\item (\textit{a}\textsuperscript{2})\textsuperscript{3} = \textit{a}\textsuperscript{6} because the exponents multiply, and \textit{a}\textsuperscript{2} \ensuremath{\cdot} \textit{a}\textsuperscript{3} = \textit{a}\textsuperscript{5} because the exponents add.
+\item A real number squared is never negative. A new kind of number is needed, and this chapter builds it.
+\item It lands one step up from the origin, on the vertical axis. That point is the new number of this chapter.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.1 Complex numbers and arithmetic}
+
+Real parts: 4 + 6 = 10. Imaginary parts: \ensuremath{-}3\textit{i} + 8\textit{i} = 5\textit{i}. The product is 10 + 5\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.1 Complex numbers and arithmetic}
+
+(1)(4) \ensuremath{-} (2)(\ensuremath{-}3) = 4 + 6 = 10, which matches.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.1 Complex numbers and arithmetic}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The rule \textit{i}\textsuperscript{2} = \ensuremath{-}1 (Imaginary unit). It is the definition of \textit{i}, so \ensuremath{-}8 \ensuremath{\cdot} (\ensuremath{-}1) = 8.
+\item Add real parts and imaginary parts separately: 5 + 3\textit{i}.
+\item Cycle of powers: \textit{i}\textsuperscript{10} = \textit{i}\textsuperscript{8} \ensuremath{\cdot} \textit{i}\textsuperscript{2} and \textit{i}\textsuperscript{8} = 1, so \textit{i}\textsuperscript{10} = \ensuremath{-}1.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+|\textit{z}| = \ensuremath{\sqrt{64\, +\, 36}} = \ensuremath{\sqrt{100}} = 10.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+\textit{z}\textit{z̅} = (8 + 6\textit{i})(8 \ensuremath{-} 6\textit{i}) = 64 + 36 = 100 = 10\textsuperscript{2}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item (2) Modulus. The arrow is the long side of a right triangle with sides |\textit{a}| and |\textit{b}|, so Pythagoras adds their squares.
+\item \textit{z̅} = \ensuremath{-}8 \ensuremath{-} 6\textit{i} and |\textit{z}| = \ensuremath{\sqrt{64\, +\, 36}} = 10.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+The top is 10 + 10 + 15\textit{i} = 20 + 15\textit{i}. The bottom is (2 + \textit{i})(2 \ensuremath{-} \textit{i}) = 4 + 1 = 5.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+{\small\ensuremath{\dfrac{20\, +\, 15{i}}{5}}} = 4 + 3\textit{i}. Check: (4 + 3\textit{i})(2 + \textit{i}) = 8 + 4\textit{i} + 6\textit{i} + 3\textit{i}\textsuperscript{2} = 5 + 10\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.2 Mirror image, length and distance}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Multiply top and bottom by the conjugate 1 \ensuremath{-} 2\textit{i}. The bottom becomes (1 + 2\textit{i})(1 \ensuremath{-} 2\textit{i}) = 1 + 4 = 5, a real number, by (1) Squared length.
+\item The circle with centre 2 and radius 1.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.3 Radius and angle}
+
+\ensuremath{-}{\small\ensuremath{\dfrac{π}{3}}} + π = {\small\ensuremath{\dfrac{2π}{3}}}, which lies in (\ensuremath{-}π, π].
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.3 Radius and angle}
+
+10 cos{\small\ensuremath{\dfrac{2π}{3}}} = \ensuremath{-}5 and 10 sin{\small\ensuremath{\dfrac{2π}{3}}} = 5\ensuremath{\sqrt{3}}, which match.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.3 Radius and angle}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The Imaginary axis rule. Here \textit{a} = 0, so {\small\ensuremath{\dfrac{{b}}{{a}}}} does not exist. The point is a quarter turn clockwise from the positive real axis, so Arg(\ensuremath{-}4\textit{i}) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{2}}}, and the radius is 4.
+\item 2({\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}) = 1 + \ensuremath{\sqrt{3}}\textit{i}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.4 Products, quotients and powers}
+
+The radius is 2\textsuperscript{3} = 8 and the angle is 3 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{3}}} = π.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.4 Products, quotients and powers}
+
+8(cos π + \textit{i} sin π) = \ensuremath{-}8. Check: (1 + \ensuremath{\sqrt{3}}\textit{i})\textsuperscript{2} = \ensuremath{-}2 + 2\ensuremath{\sqrt{3}}\textit{i}, and times 1 + \ensuremath{\sqrt{3}}\textit{i} gives \ensuremath{-}2 \ensuremath{-} 6 = \ensuremath{-}8.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.4 Products, quotients and powers}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item (1) Product. Multiplying out multiplies the radii, and the angle-sum formulas turn the sine and cosine terms into cos(\textit{α} + \textit{β}) and sin(\textit{α} + \textit{β}).
+\item The radii give 6 and the angles give {\small\ensuremath{\dfrac{π}{5}}} + {\small\ensuremath{\dfrac{3π}{10}}} = {\small\ensuremath{\dfrac{π}{2}}}, so the product is 6\textit{e}\textsuperscript{\textit{i}π/2} = 6\textit{i}.
+\item By De Moivre the angle becomes {\small\ensuremath{\dfrac{6π}{9}}} = {\small\ensuremath{\dfrac{2π}{3}}}, where cos is \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} and sin is {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}, so the result is \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.5 Roots of complex numbers}
+
+Adding 2π to {\small\ensuremath{\dfrac{π}{2}}} gives {\small\ensuremath{\dfrac{5π}{2}}}, and dividing by 3 gives {\small\ensuremath{\dfrac{5π}{6}}}. Adding 4π gives {\small\ensuremath{\dfrac{9π}{2}}}, and dividing by 3 gives {\small\ensuremath{\dfrac{3π}{2}}}. So \textit{w}\textsubscript{1} = \ensuremath{-}\ensuremath{\sqrt{3}} + \textit{i} and \textit{w}\textsubscript{2} = \ensuremath{-}2\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.5 Roots of complex numbers}
+
+(\ensuremath{-}2\textit{i})\textsuperscript{3} = \ensuremath{-}8\textit{i}\textsuperscript{3} = \ensuremath{-}8(\ensuremath{-}\textit{i}) = 8\textit{i}. The three roots are {\small\ensuremath{\dfrac{2π}{3}}} apart and add up to (\ensuremath{\sqrt{3}} + \textit{i}) + (\ensuremath{-}\ensuremath{\sqrt{3}} + \textit{i}) + (\ensuremath{-}2\textit{i}) = 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.5 Roots of complex numbers}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The radius part of Roots of a complex number: 81\textsuperscript{1/4} = 3. Each root raised to the fourth power must have modulus 81, so every root has the same radius.
+\item \textit{z} = 5\textit{i} and \textit{z} = \ensuremath{-}5\textit{i}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+2({\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}) = 1 + \ensuremath{\sqrt{3}}\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+It must be \textit{e}\textsuperscript{ln 2} = 2, and \ensuremath{\sqrt{1\, +\, 3}} = 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item (2) Length of Exponential of a complex number: |\textit{e}\textsuperscript{\textit{z}}| = \textit{e}\textsuperscript{\textit{x}} = \textit{e}\textsuperscript{\ensuremath{-}3} \ensuremath{\approx} 0.0498. The imaginary part 4 only turns the number.
+\item cos{\small\ensuremath{\dfrac{3π}{2}}} + \textit{i} sin{\small\ensuremath{\dfrac{3π}{2}}} = 0 \ensuremath{-} \textit{i} = \ensuremath{-}\textit{i}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+cos \textit{z} = {\small\ensuremath{\dfrac{1}{2}}}({\small\ensuremath{\dfrac{1}{4}}} + 4) = {\small\ensuremath{\dfrac{17}{8}}} and sin \textit{z} = {\small\ensuremath{\dfrac{\dfrac{1}{4}\, -\, 4}{2{i}}}} = \ensuremath{-}{\small\ensuremath{\dfrac{15}{8{i}}}} = {\small\ensuremath{\dfrac{15}{8}}}\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+{\small\ensuremath{\dfrac{289}{64}}} + ({\small\ensuremath{\dfrac{15}{8}}}\textit{i})\textsuperscript{2} = {\small\ensuremath{\dfrac{289}{64}}} \ensuremath{-} {\small\ensuremath{\dfrac{225}{64}}} = 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.6 The exponential, sine and cosine}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item (1) Cosine. For real \textit{z}, Euler's formula gives {\small\ensuremath{\dfrac{(\cos \, {z}\, +\, {i}\, \sin \, {z})\, +\, (\cos \, {z}\, -\, {i}\, \sin \, {z})}{2}}} = cos \textit{z}, so the definition extends the real function.
+\item \textit{e}\textsuperscript{\textit{i}\textit{z}} = {\small\ensuremath{\dfrac{1}{5}}} and \textit{e}\textsuperscript{\ensuremath{-}\textit{i}\textit{z}} = 5, so cos \textit{z} = {\small\ensuremath{\dfrac{1}{2}}}({\small\ensuremath{\dfrac{1}{5}}} + 5) = {\small\ensuremath{\dfrac{13}{5}}}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.7 Polynomials and conjugate roots}
+
+\textit{x} times the quadratic is \textit{x}\textsuperscript{3} + 9\textit{x}, and subtracting it from \textit{p} leaves \ensuremath{-}2\textit{x}\textsuperscript{2} \ensuremath{-} 18, which is \ensuremath{-}2 times the quadratic. So \textit{x}\textsuperscript{3} \ensuremath{-} 2\textit{x}\textsuperscript{2} + 9\textit{x} \ensuremath{-} 18 = (\textit{x}\textsuperscript{2} + 9)(\textit{x} \ensuremath{-} 2), and the third root is 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.7 Polynomials and conjugate roots}
+
+(\textit{x}\textsuperscript{2} + 9)(\textit{x} \ensuremath{-} 2) = \textit{x}\textsuperscript{3} \ensuremath{-} 2\textit{x}\textsuperscript{2} + 9\textit{x} \ensuremath{-} 18.
+
+\end{keepsection}
+\begin{keepsection}\subsection{4.7 Polynomials and conjugate roots}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item (1) Partner root adds \ensuremath{-}4\textit{i} and 1 \ensuremath{-} \textit{i}, which makes four non-real roots. The other 6 \ensuremath{-} 4 = 2 roots are real.
+\item The discriminant is 4 \ensuremath{-} 20 = \ensuremath{-}16, so \textit{x} = {\small\ensuremath{\dfrac{-2\, \pm \, 4{i}}{2}}} = \ensuremath{-}1 \ensuremath{\pm} 2\textit{i}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item One step from 0 to \textit{z} + \textit{w} is never longer than the two steps through \textit{z}, because a straight line is the shortest path. Equality needs the two arrows to point the same way, so that \textit{z}\textit{w̅} is a non-negative real number.
+\item The number \textit{i} has modulus 1 and angle {\small\ensuremath{\dfrac{π}{2}}}. Multiplying adds {\small\ensuremath{\dfrac{π}{2}}} to the angle and multiplies the radius by 1, so the point makes a quarter turn at the same distance.
+\item Every direction needs exactly one angle. The angles \ensuremath{-}π and π point the same way, so only one of them may be included; the convention keeps π.
+\item All roots share the radius \textit{r}\textsuperscript{1/\textit{n}}. Their angles are {\small\ensuremath{\dfrac{{θ}\, +\, 2π{k}}{{n}}}}, so neighbours differ by the fixed step {\small\ensuremath{\dfrac{2π}{{n}}}}, which is equal spacing.
+\item The non-real roots pair off with their conjugates, so they use up an even number of the \textit{n} roots. If \textit{n} is odd, at least one root is left over, and it must be real.
+\item Its squared modulus is cos\textsuperscript{2} \textit{θ} + sin\textsuperscript{2} \textit{θ} = 1. Changing \textit{θ} only changes the direction.
+\item Only for non-real inputs, and not for all of them. On the real line |cos \textit{z}| \ensuremath{\leq} 1, but cos(\textit{i}\textit{y}) = {\small\ensuremath{\dfrac{{e}^{-{y}}\, +\, {e}^{{y}}}{2}}} grows without bound as \textit{y} grows.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item The radius is \ensuremath{\sqrt{25\, +\, 25}} = 5\ensuremath{\sqrt{2}}. The point is in quadrant IV and arctan(\ensuremath{-}1) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{4}}}, which is in (\ensuremath{-}π, π], so 5\ensuremath{\sqrt{2}}\textit{e}\textsuperscript{\ensuremath{-}π\textit{i}/4}. \hfill{\small\color{FAUblue}§4.3}
+\item 8 + 20\textit{i} \ensuremath{-} 6\textit{i} \ensuremath{-} 15\textit{i}\textsuperscript{2} = 8 + 14\textit{i} + 15 = 23 + 14\textit{i}. \hfill{\small\color{FAUblue}§4.1}
+\item The discriminant is 16 \ensuremath{-} 52 = \ensuremath{-}36, so \textit{x} = {\small\ensuremath{\dfrac{-4\, \pm \, 6{i}}{2}}} = \ensuremath{-}2 \ensuremath{\pm} 3\textit{i}, a conjugate pair. \hfill{\small\color{FAUblue}§4.7}
+\item The conjugate is 2 + 3\textit{i} and the modulus is \ensuremath{\sqrt{4\, +\, 9}} = \ensuremath{\sqrt{13}} \ensuremath{\approx} 3.61. \hfill{\small\color{FAUblue}§4.2}
+\item Put (\textit{x} + \textit{y}\textit{i})\textsuperscript{2} = 7 + 24\textit{i}: then \textit{x}\textsuperscript{2} \ensuremath{-} \textit{y}\textsuperscript{2} = 7 and 2\textit{xy} = 24, so \textit{xy} = 12. Try whole-number pairs with product 12: \textit{x} = 4, \textit{y} = 3 works, since 16 \ensuremath{-} 9 = 7. The roots are \ensuremath{\pm}(4 + 3\textit{i}). Their modulus is 5, the square root of |7 + 24\textit{i}| = 25. \hfill{\small\color{FAUblue}§4.1, 4.5}
+\item The modulus is \textit{e}\textsuperscript{4} \ensuremath{\approx} 54.6. The imaginary part of \textit{e}\textsuperscript{4 \ensuremath{-} 7\textit{i}} is \ensuremath{-}\textit{e}\textsuperscript{4} sin 7, and 7 is not a multiple of π (7 ÷ π \ensuremath{\approx} 2.23), so sin 7 \ensuremath{\neq} 0 and the number is not real. \hfill{\small\color{FAUblue}§4.6}
+\item Since cos {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{1}{2}}} and sin {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}, the base is cos {\small\ensuremath{\dfrac{π}{3}}} + \textit{i} sin {\small\ensuremath{\dfrac{π}{3}}}, so by de Moivre the power has angle 12 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{3}}} = 4π, which is two full turns. The result is 1. \hfill{\small\color{FAUblue}§4.4}
+\item Use 1 + 2\textit{i} as the multiplier above and below. Top: (9 + 2\textit{i})(1 + 2\textit{i}) = 9 + 18\textit{i} + 2\textit{i} \ensuremath{-} 4 = 5 + 20\textit{i}. Bottom: 1 + 4 = 5. The quotient is 1 + 4\textit{i}. Check: (1 + 4\textit{i})(1 \ensuremath{-} 2\textit{i}) = 1 \ensuremath{-} 2\textit{i} + 4\textit{i} + 8 = 9 + 2\textit{i}. \hfill{\small\color{FAUblue}§4.2}
+\item On the unit circle, as the corners of a regular heptagon with one corner at 1, neighbours {\small\ensuremath{\dfrac{2π}{7}}} apart. For \textit{n} \ensuremath{\geq} 2 the roots add up to 0. \hfill{\small\color{FAUblue}§4.5}
+\item 3(cos {\small\ensuremath{\dfrac{5π}{6}}} + \textit{i} sin {\small\ensuremath{\dfrac{5π}{6}}}) = 3(\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{1}{2}}}\textit{i}) = \ensuremath{-}{\small\ensuremath{\dfrac{3\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{3}{2}}}\textit{i}. \hfill{\small\color{FAUblue}§4.3}
+\item The conjugates 3 \ensuremath{-} \textit{i} (twice) and 2\textit{i} are roots too. That is 2 + 2 + 1 + 1 = 6 non-real roots, so exactly 7 \ensuremath{-} 6 = 1 real root. \hfill{\small\color{FAUblue}§4.7}
+\item Divide 47 by 4: 47 = 4 \ensuremath{\cdot} 11 + 3, so \textit{i}\textsuperscript{47} = \textit{i}\textsuperscript{3} = \ensuremath{-}\textit{i}. \hfill{\small\color{FAUblue}§4.1}
+\item Product: radius 4 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = 2, angle {\small\ensuremath{\dfrac{2π}{3}}} \ensuremath{-} {\small\ensuremath{\dfrac{π}{2}}} = {\small\ensuremath{\dfrac{π}{6}}}, so 2\textit{e}\textsuperscript{π\textit{i}/6}. Quotient: radius 4 ÷ {\small\ensuremath{\dfrac{1}{2}}} = 8, angle {\small\ensuremath{\dfrac{2π}{3}}} + {\small\ensuremath{\dfrac{π}{2}}} = {\small\ensuremath{\dfrac{7π}{6}}}, which is outside (\ensuremath{-}π, π]; subtract 2π to get \ensuremath{-}{\small\ensuremath{\dfrac{5π}{6}}}. So 8\textit{e}\textsuperscript{\ensuremath{-}5π\textit{i}/6}. \hfill{\small\color{FAUblue}§4.4}
+\item Write \textit{z} = \textit{x} + \textit{i}\textit{y}. The modulus \textit{e}\textsuperscript{\textit{x}} = 1 gives \textit{x} = 0. Then cos \textit{y} = \ensuremath{-}1 and sin \textit{y} = 0 give \textit{y} = π + 2π\textit{k}. So \textit{z} = (2\textit{k} + 1)π\textit{i} for every integer \textit{k}. \hfill{\small\color{FAUblue}§4.6}
+\item From the picture: 0, π, {\small\ensuremath{\dfrac{π}{2}}} and \ensuremath{-}{\small\ensuremath{\dfrac{π}{2}}}. Zero is the only number with no argument. \hfill{\small\color{FAUblue}§4.3}
+\item Since \textit{z} + 1 \ensuremath{-} 2\textit{i} = \textit{z} \ensuremath{-} (\ensuremath{-}1 + 2\textit{i}), the set is the open disc with centre \ensuremath{-}1 + 2\textit{i} and radius 3. For \textit{z} = 1, |2 \ensuremath{-} 2\textit{i}| = 2\ensuremath{\sqrt{2}} \ensuremath{\approx} 2.83 \ensuremath{<} 3, so 1 is inside. \hfill{\small\color{FAUblue}§4.2}
+\item 27 = 27\textit{e}\textsuperscript{0}, so the radius is 27\textsuperscript{1/3} = 3 and the angles are {\small\ensuremath{\dfrac{2π{k}}{3}}} for \textit{k} = 0, 1, 2: 0, {\small\ensuremath{\dfrac{2π}{3}}} and {\small\ensuremath{\dfrac{4π}{3}}}. The solutions are 3, 3(cos{\small\ensuremath{\dfrac{2π}{3}}} + \textit{i} sin{\small\ensuremath{\dfrac{2π}{3}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{3}{2}}} + {\small\ensuremath{\dfrac{3\sqrt{3}}{2}}}\textit{i}, and \ensuremath{-}{\small\ensuremath{\dfrac{3}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{3\sqrt{3}}{2}}}\textit{i}. They add up to 0. \hfill{\small\color{FAUblue}§4.5}
+\item (2 + \textit{i})\textsuperscript{2} = 3 + 4\textit{i} and (2 + \textit{i})\textsuperscript{3} = 2 + 11\textit{i}, so the polynomial gives (2 + 11\textit{i}) \ensuremath{-} 5(3 + 4\textit{i}) + 9(2 + \textit{i}) \ensuremath{-} 5 = 0. The conjugate 2 \ensuremath{-} \textit{i} is also a root; the pair gives \textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 5. Dividing, the polynomial is (\textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 5)(\textit{x} \ensuremath{-} 1), so the third root is 1. \hfill{\small\color{FAUblue}§4.7}
+\item \textit{x} + \textit{y}\textit{i} = {\small\ensuremath{\dfrac{5\, +\, 5{i}}{2\, -\, {i}}}} = {\small\ensuremath{\dfrac{(5\, +\, 5{i})(2\, +\, {i})}{5}}} = {\small\ensuremath{\dfrac{5\, +\, 15{i}}{5}}} = 1 + 3\textit{i}, so \textit{x} = 1 and \textit{y} = 3. Check: (1 + 3\textit{i})(2 \ensuremath{-} \textit{i}) = 2 \ensuremath{-} \textit{i} + 6\textit{i} + 3 = 5 + 5\textit{i}. \hfill{\small\color{FAUblue}§4.1, 4.2}
+\item {\small\ensuremath{\dfrac{1\, +\, {i}}{\sqrt{2}}}} = \textit{e}\textsuperscript{π\textit{i}/4} has radius 1, so it does not change distances. It rotates every point by {\small\ensuremath{\dfrac{π}{4}}} counterclockwise about the origin. \hfill{\small\color{FAUblue}§4.3, 4.4}
+\item No. cos(\textit{i} ln 3) = {\small\ensuremath{\dfrac{{e}^{-\ln \, 3}\, +\, {e}^{\ln \, 3}}{2}}} = {\small\ensuremath{\dfrac{\dfrac{1}{3}\, +\, 3}{2}}} = {\small\ensuremath{\dfrac{5}{3}}} \ensuremath{>} 1. The bound holds only for real \textit{z}. \hfill{\small\color{FAUblue}§4.6}
+\item |\textit{zw}| = 2 \ensuremath{\cdot} 5 = 10, |{\small\ensuremath{\dfrac{{z}}{{w}}}}| = {\small\ensuremath{\dfrac{2}{5}}}, and \textit{z}\textit{z̅} = |\textit{z}|\textsuperscript{2} = 4. \hfill{\small\color{FAUblue}§4.2}
+\item The conjugate reverses the angle: \textit{z̅} = 2\textit{e}\textsuperscript{\ensuremath{-}5π\textit{i}/6}. Negation turns by π: {\small\ensuremath{\dfrac{5π}{6}}} \ensuremath{-} π = \ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}, so \ensuremath{-}\textit{z} = 2\textit{e}\textsuperscript{\ensuremath{-}π\textit{i}/6}. \hfill{\small\color{FAUblue}§4.3}
+\item For \textit{n} \ensuremath{\geq} 2 the roots add up to 0. Each has modulus 32\textsuperscript{1/5} = 2. \hfill{\small\color{FAUblue}§4.5}
+\item (1 + \textit{i})\textsuperscript{2} = 2\textit{i}, so (1 + \textit{i})\textsuperscript{20} = (2\textit{i})\textsuperscript{10} = 1024 \textit{i}\textsuperscript{10} = \ensuremath{-}1024. Polar check: radius (\ensuremath{\sqrt{2}})\textsuperscript{20} = 1024 and angle 20 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{4}}} = 5π, equivalent to π: 1024 \ensuremath{\cdot} (\ensuremath{-}1). \hfill{\small\color{FAUblue}§4.4}
+\item (a) |\textit{z}| = \ensuremath{\sqrt{9\, +\, 16}} = 5 and |\textit{w}| = \ensuremath{\sqrt{25\, +\, 144}} = 13. The sum is \textit{z} + \textit{w} = \ensuremath{-}2 + 16\textit{i}, so |\textit{z} + \textit{w}| = \ensuremath{\sqrt{4\, +\, 256}} = 2\ensuremath{\sqrt{65}} \ensuremath{\approx} 16.12. This is below |\textit{z}| + |\textit{w}| = 18, strictly, because \textit{z} and \textit{w} do not point the same way. (b) The triangle inequality gives |\textit{u} + \textit{v}| \ensuremath{\leq} 6 + 2 = 8. For the other side, \textit{u} = (\textit{u} + \textit{v}) \ensuremath{-} \textit{v}, so |\textit{u}| \ensuremath{\leq} |\textit{u} + \textit{v}| + |\textit{v}|, which gives |\textit{u} + \textit{v}| \ensuremath{\geq} 6 \ensuremath{-} 2 = 4. So 4 \ensuremath{\leq} |\textit{u} + \textit{v}| \ensuremath{\leq} 8. The value 8 is reached when \textit{v} points the same way as \textit{u} (\textit{v} = {\small\ensuremath{\dfrac{{u}}{3}}}) and the value 4 when it points the opposite way (\textit{v} = \ensuremath{-}{\small\ensuremath{\dfrac{{u}}{3}}}). \hfill{\small\color{FAUblue}§4.2}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \ensuremath{-}64 = 64\textit{e}\textsuperscript{π\textit{i}}, so the radius of each root is 64\textsuperscript{1/4} = 2\ensuremath{\sqrt{2}}. The angles are {\small\ensuremath{\dfrac{π\, +\, 2π{k}}{4}}} = {\small\ensuremath{\dfrac{π}{4}}}, {\small\ensuremath{\dfrac{3π}{4}}}, {\small\ensuremath{\dfrac{5π}{4}}}, {\small\ensuremath{\dfrac{7π}{4}}}. With cos and sin of {\small\ensuremath{\dfrac{π}{4}}} equal to {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}, the roots are 2 + 2\textit{i}, \ensuremath{-}2 + 2\textit{i}, \ensuremath{-}2 \ensuremath{-} 2\textit{i} and 2 \ensuremath{-} 2\textit{i}. \hfill{\small\color{FAUblue}§4.3, 4.5}
+\item 2 + 2\textit{i} and 2 \ensuremath{-} 2\textit{i} are conjugates, and so are \ensuremath{-}2 + 2\textit{i} and \ensuremath{-}2 \ensuremath{-} 2\textit{i}. This had to happen because \textit{p} has real coefficients. \hfill{\small\color{FAUblue}§4.7}
+\item The pair 2 \ensuremath{\pm} 2\textit{i} has sum 4 and product |2 + 2\textit{i}|\textsuperscript{2} = 8, giving \textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 8. The pair \ensuremath{-}2 \ensuremath{\pm} 2\textit{i} gives \textit{x}\textsuperscript{2} + 4\textit{x} + 8. So \textit{p}(\textit{x}) = (\textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 8)(\textit{x}\textsuperscript{2} + 4\textit{x} + 8). \hfill{\small\color{FAUblue}§4.2, 4.7}
+\item (\textit{x}\textsuperscript{2} + 8 \ensuremath{-} 4\textit{x})(\textit{x}\textsuperscript{2} + 8 + 4\textit{x}) = (\textit{x}\textsuperscript{2} + 8)\textsuperscript{2} \ensuremath{-} 16\textit{x}\textsuperscript{2} = \textit{x}\textsuperscript{4} + 64. Substituting: (2 + 2\textit{i})\textsuperscript{2} \ensuremath{-} 4(2 + 2\textit{i}) + 8 = 8\textit{i} \ensuremath{-} 8 \ensuremath{-} 8\textit{i} + 8 = 0. \hfill{\small\color{FAUblue}§4.7, 4.1}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item |\textit{z}| = \ensuremath{\sqrt{9\, +\, 27}} = 6. The point is in quadrant IV and arctan(\ensuremath{-}\ensuremath{\sqrt{3}}) = \ensuremath{-}{\small\ensuremath{\dfrac{π}{3}}}, so \textit{z} = 6\textit{e}\textsuperscript{\ensuremath{-}π\textit{i}/3}. \hfill{\small\color{FAUblue}§4.2, 4.3}
+\item \textit{z}\textsuperscript{4} = 6\textsuperscript{4}\textit{e}\textsuperscript{\ensuremath{-}4π\textit{i}/3} = 1296\textit{e}\textsuperscript{2π\textit{i}/3} (add 2π to the angle) = 1296(\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}) = \ensuremath{-}648 + 648\ensuremath{\sqrt{3}}\textit{i}. Check: \textit{z}\textsuperscript{2} = 9 \ensuremath{-} 18\ensuremath{\sqrt{3}}\textit{i} \ensuremath{-} 27 = \ensuremath{-}18 \ensuremath{-} 18\ensuremath{\sqrt{3}}\textit{i}, and squaring gives 324(1 + \ensuremath{\sqrt{3}}\textit{i})\textsuperscript{2} = 324(\ensuremath{-}2 + 2\ensuremath{\sqrt{3}}\textit{i}) = \ensuremath{-}648 + 648\ensuremath{\sqrt{3}}\textit{i}. \hfill{\small\color{FAUblue}§4.4}
+\item The radius is 6\textsuperscript{1/3} \ensuremath{\approx} 1.82 and, with \textit{θ} = \ensuremath{-}{\small\ensuremath{\dfrac{π}{3}}}, the angles {\small\ensuremath{\dfrac{{θ}\, +\, 2π{k}}{3}}} = {\small\ensuremath{\dfrac{-π\, +\, 6π{k}}{9}}} are \ensuremath{-}{\small\ensuremath{\dfrac{π}{9}}}, {\small\ensuremath{\dfrac{5π}{9}}}, {\small\ensuremath{\dfrac{11π}{9}}}; the last is \ensuremath{-}{\small\ensuremath{\dfrac{7π}{9}}} as a principal argument. The roots are 6\textsuperscript{1/3}\textit{e}\textsuperscript{\ensuremath{-}π\textit{i}/9}, 6\textsuperscript{1/3}\textit{e}\textsuperscript{5π\textit{i}/9} and 6\textsuperscript{1/3}\textit{e}\textsuperscript{\ensuremath{-}7π\textit{i}/9}. They are {\small\ensuremath{\dfrac{2π}{3}}} apart, so they form an equilateral triangle centred on the origin and add up to 0. \hfill{\small\color{FAUblue}§4.5, 4.3}
+\item {\small\ensuremath{\dfrac{{z}}{6}}} = {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}, so \textit{e}\textsuperscript{\textit{z}/6} = \textit{e}\textsuperscript{1/2}(cos {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} \ensuremath{-} \textit{i} sin {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}). The modulus is \textit{e}\textsuperscript{1/2} \ensuremath{\approx} 1.65 and the argument is \ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}} \ensuremath{\approx} \ensuremath{-}0.866, inside (\ensuremath{-}π, π]. \hfill{\small\color{FAUblue}§4.6, 4.3}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book); \emph{A First Course in Complex Analysis} by Beck, Marchesi, Pixton and Sabalka, v1.6 (BEC), for the complex exponential, sine and cosine in §4.6 (CC BY 4.0, book); and \emph{Calculus Volume 2} by Gilbert Strang, Edwin Herman et al., OpenStax (OSC2), for the Taylor series behind Euler’s formula in §4.6 (CC BY-NC-SA 4.0, book). Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
