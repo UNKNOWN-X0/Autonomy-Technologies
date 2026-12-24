@@ -702,7 +702,8 @@ def frames_strip(f):
         raise SystemExit("a figure.viz with data-frames has no key frame to print")
     w = "%.3f" % (0.97 / len(picks) - 0.02)
     cells = ["\\begin{minipage}[t]{%s\\linewidth}\\centering\n%s\\par\\smallskip{\\small\\raggedright %d.\\ %s\\par}\\end{minipage}"
-             % (w, viz_tikz(frame_figure(f, frames[i][2])), i + 1, tex_text(frames[i][0])) for i in picks]
+             % (w, "\\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{%\n" + viz_tikz(frame_figure(f, frames[i][2])) + "}",
+                i + 1, tex_text(frames[i][0])) for i in picks]
     cap = find(f, lambda n: n.tag == "figcaption")
     return "\\hfill\n".join(cells) + ("\n\\par\\smallskip{\\small\\raggedright %s\\par}" % inline(cap) if cap else "")
 
@@ -1230,6 +1231,11 @@ class Conv:
     def li(self, k):
         if any(isinstance(x, Node) and x.tag in ("ol", "ul", "div", "p") for x in k.kids):
             return self.blocks(k)
+        det = [x for x in k.kids if isinstance(x, Node) and x.tag == "details"]
+        if det:  # a faded step ("Your turn: ...") keeps its text and sends its answer to the Answers section
+            rest = Node("li", {}, None)
+            rest.kids = [x for x in k.kids if x not in det]
+            return inline(rest) + "".join(self.block(d) for d in det)
         return inline(k)
 
     def block(self, k):
@@ -1279,6 +1285,16 @@ class Conv:
             if "checks" in c:
                 return "\n\\begin{itemize}[label={}]\n%s\\end{itemize}\n" % self.items(k)
             return self.keep(k) + "\n\\begin{itemize}\n%s\\end{itemize}\n" % self.items(k)
+        if t == "details" and "answers" not in c:
+            summ = find(k, lambda n: n.tag == "summary")
+            title = summ.text().strip() if summ else ""
+            keep_section = self.section
+            if "why-works" not in c:
+                self.section = title
+            body = "".join(self.block(x) for x in k.kids if isinstance(x, Node) and x.tag != "summary")
+            if "why-works" in c:
+                return "\n\\begin{notebox}\\textbf{%s}%s\\end{notebox}\n" % (tex_text(title), body)
+            return "\n\\section{%s}\n%s" % (tex_text(title), body)
         if t == "details":
             summ = find(k, lambda n: n.tag == "summary")
             body = "".join(self.block(x) for x in k.kids if isinstance(x, Node) and x.tag != "summary")
@@ -1290,7 +1306,10 @@ class Conv:
             forms = [n for n in k.kids if isinstance(n, Node) and "formula" in n.cls]
             photo = find(k, lambda n: n.tag == "figure" and find(n, lambda m: m.tag == "img"))
             note = find(k, lambda n: "eq-note" in n.cls)
-            formula_lines = r" \\ ".join(grow_delims(math(form)) for form in forms)
+            def labelled(form):
+                n, nm = form.attrs.get("data-n"), form.attrs.get("data-name")
+                return (r"\text{(%s) %s:}\quad " % (n, tex_text(nm)) if n and nm else "") + grow_delims(math(form))
+            formula_lines = r" \\ ".join(labelled(form) for form in forms)
             s = "\n\\begin{equationcard}{%s}\n\\[ \\begin{gathered} %s \\end{gathered} \\]\n" % (inline(title) if title else "", formula_lines)
             if photo:
                 image = find(photo, lambda n: n.tag == "img")

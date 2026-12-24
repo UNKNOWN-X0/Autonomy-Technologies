@@ -112,7 +112,7 @@ FILES = {
     "tools/page-check.sh": "the one-command page check: regenerate the print copy, check the page, probe it in the browser",
     "tools/stack-fractions.py": "the tool that turns a/b quotients into stacked fractions",
     "apdr/ch2-computers.html": "the APDR Chapter 2 study guide",
-    "maths/ch1-complex-numbers.html": "the Mathematics Chapter 1 study guide (complex numbers)",
+    "maths/ch4-complex-numbers.html": "the Mathematics Chapter 4 study guide (complex numbers)",
     ".github/workflows/jekyll-docker.yml": "the GitHub workflow that builds the site",
     ".agents/skills/autonomy-course-site/SKILL.md": "the agent skill notes for this site",
     ".impeccable/surfaces/index-html.md": "the design brief for the home page",
