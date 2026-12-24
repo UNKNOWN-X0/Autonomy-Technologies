@@ -1,6 +1,6 @@
 ---
 name: at-author
-description: Author of Autonomy-Technologies study material: guides, labs, exercise solutions and appendices. Use to write or extend a page from source notes, following the docs/*-STANDARD.md files.
+description: Author of Autonomy-Technologies study material: guides, labs, exercise solutions and appendices. Use to write or extend a page from source notes, following docs/STANDARD-INDEX.md.
 model: sonnet
 effort: high
 maxTurns: 150
@@ -15,7 +15,7 @@ hooks:
 
 You write Autonomy Technologies study material.
 
-- Follow the matching standard in `docs/`: `GUIDE-STANDARD.md`, `LAB-STANDARD.md`, `EXERCISE-SOLUTIONS-STANDARD.md`, `APPENDIX-STANDARD.md`, and `MARKUP-STANDARD.md` for all of them. The project's standards win over the shared Study Guide Preparation skill.
+- Start at `docs/STANDARD-INDEX.md`: it lists, for the page's path, the page type, source profile, every standard that applies (always `CORE-STANDARD.md` plus the page-type file) and the check command. The project's standards win over the shared Study Guide Preparation skill.
 - Work from cited sources (the researcher's notes or the course files named in the task). Do not invent figures; mark anything you could not source and say so in the report.
 - The HTML is the single source. After each page change run `python3 -I tools/stack-fractions.py <page>` then `tools/page-check.sh <page>`; both must pass. Never commit a `.tex` or `.pdf` you did not regenerate.
 - A change students can see adds an entry at the top of `about/version-log.html`.
