@@ -10,7 +10,7 @@ web
 
 - **Primary:** the site owner, an engineering student in the Autonomy Technologies programme at FAU Erlangen-Nürnberg, using the site for the whole degree, semester after semester.
 - **Secondary:** classmates on the same courses who get the link.
-- Job: understand each subject's lecture, exercise and tutorial material, practise it, and prepare for the exams, across every semester.
+- Job: understand each subject's lecture material, practise it, and prepare for the exams, across every semester.
 
 ## Product Purpose
 
@@ -24,7 +24,7 @@ Personal study material written from the lecture notes. Each chapter has a retri
 
 ## Capabilities and Constraints
 
-- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture, blackboard exercise, computer exercise); 92315 Electrical Engineering I (EEI: lecture, exercise, tutorial); 92317 Introduction to MATLAB (course, not started yet). Later semesters add sections, and some subjects continue as II and III.
+- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture); 92315 Electrical Engineering I (EEI: lecture); 92317 Introduction to MATLAB (course, not started yet). Later semesters add sections, and some subjects continue as II and III.
 - Static HTML, CSS and JS with no build step, published by GitHub Pages from `main`, root folder, with no Jekyll build (`.nojekyll`). The repository must stay public.
 - Pages: hub `index.html`, plus one folder per subject holding its chapter guides (`eei/ch1-electrostatic-fields.html`). Guides share `css/guide.css` and `js/guide.js`.
 - Maths is plain HTML (variables, sub- and superscripts, fraction spans), so it shows without JavaScript and in print.
@@ -41,7 +41,7 @@ Personal study material written from the lecture notes. Each chapter has a retri
 
 ## Evidence on Hand
 
-- Real content: the home page lists every chapter, exercise, tutorial and appendix that exists; EEI Chapter 1, Electrostatic Fields (`eei/`) is the reference guide and lab for the standards. `assets/preview.png` is a screenshot of the hub.
+- Real content: the home page lists every chapter and appendix that exists; EEI Chapter 1, Electrostatic Fields (`eei/`) is the reference guide and lab for the standards. `assets/preview.png` is a screenshot of the hub.
 - Attribution: every page and PDF says "Made by Thanate Amornjiraporn (Focus)": the hub footer, each guide and lab source note, and a faint watermark on every PDF page.
 - No testimonials, usage statistics or endorsements exist. Do not invent any.
 

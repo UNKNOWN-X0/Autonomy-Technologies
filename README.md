@@ -15,7 +15,7 @@ Study guides and interactive labs for the Autonomy Technologies programme at FAU
 
 - **Study guides:** one per chapter, each with practice problems, an exam checklist, and a printable PDF whose answers move to the end so the questions can be tried first.
 - **Interactive labs:** predict, say how sure you are, then reveal; after four fixed challenges, **New challenge** keeps generating fresh ones in most experiments, and **Explore freely** opens the sandbox.
-- **Worked solutions:** exercises and tutorials with private per-problem “Worked it” or “Redo” progress, summarized on the course hub; appendices for reference.
+- **Appendices:** reference sheets that belong to no single chapter.
 - **Search:** find sections, definitions, examples and exercises from the hub or any page; search loads its local index only when opened.
 - **Spaced review:** **Review today** on the home page lists every chapter you have started, most overdue first; the gap grows from 1 day to 1 week to 1 month.
 - **Progress you keep:** checklist ticks, worked-solution states, and review days are saved in your browser, and Settings exports or imports them as a file.
@@ -40,12 +40,12 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### Subjects
 
-The home page has one section per semester. Each subject shows its module number, its course parts and, once they exist, its chapters with a study guide and a lab, plus worked exercises, tutorials, and appendices.
+The home page has one section per semester. Each subject shows its module number, its course parts and, once they exist, its chapters with a study guide and a lab, plus appendices.
 
 | Semester | Code | Subject | Module | Course parts |
 | --- | --- | --- | --- | --- |
-| 1 | APDR | Algorithms, programming, and data representation | 92313 | Lecture, blackboard exercise, computer exercise |
-| 1 | EEI | Electrical Engineering I | 92315 | Lecture, exercise, tutorial |
+| 1 | APDR | Algorithms, programming, and data representation | 92313 | Lecture |
+| 1 | EEI | Electrical Engineering I | 92315 | Lecture, appendices |
 | 1 | MATLAB | Introduction to MATLAB | 92317 | Course (not started yet) |
 
 What exists for each subject is listed on the home page; every guide also has a printable PDF.
@@ -90,7 +90,7 @@ Every PDF carries a faint author watermark, and every answer block moves to an A
 
 ### Adding pages
 
-- **A study guide, lab, appendix, or worked-solutions page:** start at [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md), which names its standards, the reference page to copy and the check to pass. Copy the reference page's `<head>` whole, then point its `og:title`, `og:description` and `og:url` share tags at the new page, so a pasted link shows the page's own preview card. Its hub entry carries `data-added` with the day it goes online, so it shows in the "Recently added" notice for two weeks; the [markup standard](docs/MARKUP-STANDARD.md) says how maths, signs, and diagrams are written.
+- **A study guide, lab, or appendix page:** start at [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md), which names its standards, the reference page to copy and the check to pass. Copy the reference page's `<head>` whole, then point its `og:title`, `og:description` and `og:url` share tags at the new page, so a pasted link shows the page's own preview card. Its hub entry carries `data-added` with the day it goes online, so it shows in the "Recently added" notice for two weeks; the [markup standard](docs/MARKUP-STANDARD.md) says how maths, signs, and diagrams are written.
 - **A new semester or subject:** in `index.html`, copy the `<section class="semester">` or `<li class="subject">` block (the templates are in comments there); a new subject also needs its colour family in `css/system.css`. A course part with material gets the class `has`.
 - **A release:** add an entry at the top of [about/version-log.html](about/version-log.html) and update [about/how-to-use.html](about/how-to-use.html) if a feature works differently. Commit; once the checks pass on `main`, GitHub Pages updates the site within a minute or two.
 
@@ -112,7 +112,7 @@ tools/check --level standard --changed
 
 Quick runs markup, fractions, unit tests, search, offline checks, and fact-check hash warnings. CI runs quick with `--no-cache`. Standard adds TeX and PDF builds for changed print pages, browser probes, and the phone lab player. Full adds contact sheets, a wider browser matrix, the WebKit reload probe, and the desktop lab player. Use `tools/check --list` to see the registry and presets.
 
-`--changed` defaults to `origin/main` and includes working-tree changes and untracked files. For shared CSS or JavaScript edits, standard probes the hub plus one guide, lab, and worked-solutions page per course and runs the phone lab player on the sampled labs. Full covers every page and lab after a shared edit. Use `--only` and `--skip` with comma-separated check IDs and `--pages 'eei/ch2-*.html'` to narrow page checks. Reports, timings, logs, and generated artifacts live under `check-out/`. See the [tooling standard](docs/TOOLING-STANDARD.md#batch-checks) for browser setup and cache details.
+`--changed` defaults to `origin/main` and includes working-tree changes and untracked files. For shared CSS or JavaScript edits, standard probes the hub plus one guide and one lab per course and runs the phone lab player on the sampled labs. Full covers every page and lab after a shared edit. Use `--only` and `--skip` with comma-separated check IDs and `--pages 'eei/ch2-*.html'` to narrow page checks. Reports, timings, logs, and generated artifacts live under `check-out/`. See the [tooling standard](docs/TOOLING-STANDARD.md#batch-checks) for browser setup and cache details.
 
 `tools/page-check.sh` still runs the per-page authoring pipeline. It will become a wrapper around the runner later.
 
@@ -121,15 +121,14 @@ Quick runs markup, fractions, unit tests, search, offline checks, and fact-check
 ```text
 index.html        Home page: review schedule, semesters, subjects
 apdr/ eei/ maths/ One folder per subject: each chapter's guide (the HTML is the single source),
-                  its generated .tex and .pdf, its lab, and the subject's worked exercises,
-                  tutorials, and appendices
+                  its generated .tex and .pdf, its lab, and the subject's appendices
 about/            How to use the site, and the version log
 css/  js/         Shared by every page of a kind; chapter scripts live in js/<subject>/
 tests/            Physics, lab-challenge, generator, and progress tests (node --test)
 tools/            Offline helpers, not loaded by the site: check, page-check.sh, check-guide.py,
                   guide-to-tex.py, print-sheet.cjs, stack-fractions.py, graph-describe.py,
                   graph-orb.py
-docs/             The standards: MARKUP, GUIDE, LAB, APPENDIX, EXERCISE-SOLUTIONS, TOOLING
+docs/             The standards: MARKUP, GUIDE, LAB, APPENDIX, EXERCISE-SOLUTIONS (withdrawn), TOOLING
 assets/           preview.png (the screenshot above), graph-orb.json (written by graph-orb.py)
 ```
 
@@ -144,7 +143,7 @@ No build step: plain HTML, CSS, and JavaScript, with self-hosted Hanken Grotesk,
 | [DESIGN.md](DESIGN.md) | The sign system: tokens, type, components, motion |
 | [STANDARDS.md](STANDARDS.md) | The rules every change meets |
 | [ROADMAP.md](ROADMAP.md) | What is planned next, with an issue per item |
-| [docs/](docs/) | What each kind of page contains: markup, guide, lab, appendix, worked solutions, tooling |
+| [docs/](docs/) | What each kind of page contains: markup, guide, lab, appendix, tooling |
 | [docs/TEAM-ROLES.md](docs/TEAM-ROLES.md) | Shared agent roles and cross-session handoffs |
 | [about/version-log.html](about/version-log.html) | Release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a mistake or send a change |

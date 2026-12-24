@@ -11,7 +11,7 @@ The rules every change to the course site has to meet, and how to check them. Ea
 | [docs/CORE-STANDARD.md](docs/CORE-STANDARD.md) | The rules every study page shares (files, hub, markup, readability, visuals, acceptance), each with an ID, a level and a check |
 | [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md) | Where content may come from: the `notes` and `open` profiles, their source notes and the clean-room rules ([docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md) is the book list) |
 | [docs/MARKUP-STANDARD.md](docs/MARKUP-STANDARD.md) | How maths, signs and diagrams are written (reference for CORE) |
-| [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md) · [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md) · [docs/APPENDIX-STANDARD.md](docs/APPENDIX-STANDARD.md) · [docs/EXERCISE-SOLUTIONS-STANDARD.md](docs/EXERCISE-SOLUTIONS-STANDARD.md) | What only a study guide, a lab, an appendix, and a worked-solutions page must contain |
+| [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md) · [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md) · [docs/APPENDIX-STANDARD.md](docs/APPENDIX-STANDARD.md) | What only a study guide, a lab, and an appendix must contain |
 | [docs/TOOLING-STANDARD.md](docs/TOOLING-STANDARD.md) | The authoring and verification tools and how to change them |
 | [README.md](README.md) | What a visitor or contributor needs first: what is inside, how to study, how to add a page |
 | [AGENTS.md](AGENTS.md) | Agent-only facts: index locations, refresh and test commands, boundaries |
@@ -56,11 +56,11 @@ How the hub, the rail, and the labs are built, and what a change must respect.
 
 In this order, for the parts a change touches:
 
-1. **Page:** `tools/page-check.sh <page>` for every guide, lab, appendix, exercise, or tutorial page changed, with the acceptance steps of [CORE-Q](docs/CORE-STANDARD.md#acceptance-q) and its page-type file (the index names both).
+1. **Page:** `tools/page-check.sh <page>` for every guide, lab, or appendix page changed, with the acceptance steps of [CORE-Q](docs/CORE-STANDARD.md#acceptance-q) and its page-type file (the index names both).
 2. **Project:** `scripts/verify.sh Education/Autonomy-Technologies` from the workspace: the tests, scaffold drift, graph freshness, and the smoke tests for this project.
 3. **Labs:** after a lab change, the lab player from the workspace `BrowserTests`: `npm run labs` (about 40 minutes for every lab in both engines; `npx playwright test --project labs-chromium --grep <lab file>` for one lab in one engine). Not part of verify.sh.
 4. **Graph:** `scripts/refresh-graph.sh --changed` from the workspace after code changes; then the Graph section above.
-5. **Hub or shared code** (`js/`, `css/`): probe `index.html` and one guide, one lab and one worked page, because every page shares them.
+5. **Hub or shared code** (`js/`, `css/`): probe `index.html` and one guide and one lab, because every page shares them.
 
 ## Source clearance
 

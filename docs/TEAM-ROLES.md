@@ -6,7 +6,7 @@ This file defines shared roles, ownership, and handoffs for Autonomy Technologie
 
 - **Chief of Staff:** Routes work, tracks handoffs and owner decisions, and keeps this map current. Does not replace independent review or the owner's authority.
 - **Course Materials Researcher:** Finds and organizes course sources, records provenance and relevant locations, and flags gaps or conflicts. Does not present unsupported claims as course facts.
-- **Content Accuracy Reviewer:** Independently checks new or changed guides, labs, worked solutions, and appendices against sources and recomputes answers. Logs findings per file in `FACT-CHECK-LOG.md` and raises actionable issues for the Issue Resolution Lead.
+- **Content Accuracy Reviewer:** Independently checks new or changed guides, labs, and appendices against sources and recomputes answers. Logs findings per file in `FACT-CHECK-LOG.md` and raises actionable issues for the Issue Resolution Lead.
 - **Issue Resolution Lead:** Triages issues, posts a plan in the issue, implements fixes, verifies under `AGENTS.md`, and reports outcomes. Commits, pushes, or closes issues only within the user's standing authorization for this role.
 
 ## Handoffs

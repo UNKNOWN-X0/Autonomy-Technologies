@@ -1,7 +1,7 @@
 #!/bin/bash
 # One command for a page's acceptance: the authoring pipeline and every check a script can run.
 #   tools/page-check.sh <subject>/<page>.html [--no-pdf] [--no-probe]
-# For a guide, appendix, exercise or tutorial page it regenerates the .tex and .pdf from the HTML (the HTML is
+# For a guide or appendix page it regenerates the .tex and .pdf from the HTML (the HTML is
 # the single source), scans the LaTeX log, renders a contact sheet of the PDF pages, runs tools/check-guide.py
 # (which fails on errors; a quotient still written with "/" also fails here), then the workspace browser probe.
 # For a lab page it checks the lab through its guide and probes the lab. About pages only run the browser probe.

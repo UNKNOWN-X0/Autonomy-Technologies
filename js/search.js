@@ -68,7 +68,7 @@
     list.textContent = "";
     active = -1;
     var q = input.value.trim();
-    if (!q) { status.textContent = "Search guides, definitions, examples and exercises."; return; }
+    if (!q) { status.textContent = "Search guides, definitions, examples and practice problems."; return; }
     var cls = (doc.body.className.match(/\bs-([a-z]+)-\d/) || [])[1] || "",
       results = search(index, q, cls.toUpperCase()).slice(0, 30),
       previous = "";

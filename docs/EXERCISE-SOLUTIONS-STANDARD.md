@@ -1,5 +1,7 @@
 # Exercise solutions standard
 
+**Withdrawn 2026-12-25.** No worked-solutions pages are published and `tools/check-guide.py` no longer checks them. The file stays because [APPENDIX-STANDARD.md](APPENDIX-STANDARD.md) takes its page frame from here; the worked-page rules below apply only if such pages are ever reinstated, with their checks.
+
 What "done" means for a worked-solutions page: an exercise sheet, a tutorial handout or a Blackboard exercise, solved step by step beside the study guides. Shared rules are in [CORE-STANDARD.md](CORE-STANDARD.md); how things are written is in [MARKUP-STANDARD.md](MARKUP-STANDARD.md); start at the [index](STANDARD-INDEX.md). This file keeps its original name because tools and agent files link it; the index calls it the worked-page standard.
 
 **Check:** `tools/page-check.sh <subject>/exercise-<N>-worked-solutions.html`. Pages are `exercise-<N>-…`, `tutorial-<N>-…` (listed in the subject's Tutorial part) or `blackboard-exercise-<N>-…` (its own prefix, because a course may also have computer exercises with the same number), each ending `-worked-solutions.html`, with the `.tex` and `.pdf` beside it.

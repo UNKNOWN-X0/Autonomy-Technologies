@@ -1,6 +1,6 @@
 # Core standard
 
-Rules every study page shares: guide, lab, worked solutions and appendix. A page-type file ([guide](GUIDE-STANDARD.md), [lab](LAB-STANDARD.md), [worked](EXERCISE-SOLUTIONS-STANDARD.md), [appendix](APPENDIX-STANDARD.md)) adds only what differs and points here for the rest. Start at the [index](STANDARD-INDEX.md) for the page type, profile and check command; it also explains the Level and Status columns. How things are written is in [MARKUP-STANDARD.md](MARKUP-STANDARD.md); the tools are in [TOOLING-STANDARD.md](TOOLING-STANDARD.md).
+Rules every study page shares: guide, lab and appendix. A page-type file ([guide](GUIDE-STANDARD.md), [lab](LAB-STANDARD.md), [appendix](APPENDIX-STANDARD.md)) adds only what differs and points here for the rest. Start at the [index](STANDARD-INDEX.md) for the page type, profile and check command; it also explains the Level and Status columns. How things are written is in [MARKUP-STANDARD.md](MARKUP-STANDARD.md); the tools are in [TOOLING-STANDARD.md](TOOLING-STANDARD.md).
 
 **Sections:** [Files and hub](#files-and-hub-h) · [Markup and signs](#markup-and-signs-m) · [Print copy](#print-copy-p) · [Readability](#readability-a) · [Visuals](#visuals-v) · [Acceptance](#acceptance-q)
 

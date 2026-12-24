@@ -1,6 +1,6 @@
 # Markup and notation standard
 
-The one way to write maths, signs, diagrams and structure on every page of this site: guides, labs, appendices, worked solutions and tutorials. The page and the PDF then draw each thing the same way. This file is reference: how a thing is written. The rules that require it, with IDs and checks, are in [CORE-STANDARD.md](CORE-STANDARD.md) (M for markup and signs, P for the print copy); the [index](STANDARD-INDEX.md) says which files apply to a page.
+The one way to write maths, signs, diagrams and structure on every page of this site: guides, labs and appendices. The page and the PDF then draw each thing the same way. This file is reference: how a thing is written. The rules that require it, with IDs and checks, are in [CORE-STANDARD.md](CORE-STANDARD.md) (M for markup and signs, P for the print copy); the [index](STANDARD-INDEX.md) says which files apply to a page.
 
 **Reference page:** [EEI Chapter 1, Electrostatic Fields](../eei/ch1-electrostatic-fields.html). **Check:** `tools/page-check.sh <page>` (runs the checker, regenerates the print copy, probes the page).
 

@@ -1,6 +1,6 @@
 ---
 name: at-fact-checker
-description: Content Accuracy Reviewer (docs/TEAM-ROLES.md). Use to verify new or changed guides, labs, worked solutions and appendices: recompute every number, run every code example, check every answer against its question. Logs results in docs/FACT-CHECK-LOG.md.
+description: Content Accuracy Reviewer (docs/TEAM-ROLES.md). Use to verify new or changed guides, labs and appendices: recompute every number, run every code example, check every answer against its question. Logs results in docs/FACT-CHECK-LOG.md.
 model: sonnet
 effort: xhigh
 maxTurns: 150

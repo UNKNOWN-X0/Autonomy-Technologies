@@ -1,6 +1,6 @@
 ---
 name: at-researcher
-description: Course Materials Researcher (docs/TEAM-ROLES.md). Use to find and organise course sources for a guide, lab or worked solution: provenance, page or slide locations, gaps and conflicts. Writes source notes; does not write course pages.
+description: Course Materials Researcher (docs/TEAM-ROLES.md). Use to find and organise course sources for a guide or lab: provenance, page or slide locations, gaps and conflicts. Writes source notes; does not write course pages.
 model: sonnet
 effort: high
 maxTurns: 80
