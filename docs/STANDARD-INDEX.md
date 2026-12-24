@@ -9,14 +9,13 @@ The one entry point to the page standards. Find your page in the first table, re
 | `{apdr,eei,matlab}/ch<N>-<topic>.html` | Guide | `notes` | [CORE](CORE-STANDARD.md) · [MARKUP](MARKUP-STANDARD.md) · [GUIDE](GUIDE-STANDARD.md) · [SOURCE-PROFILES](SOURCE-PROFILES.md) | `tools/page-check.sh <page>` |
 | `maths/ch<N>-<topic>.html` | Guide | `open` | same four files | `tools/page-check.sh <page>` |
 | `<subject>/ch<N>-<topic>-lab.html` | Lab | its guide's | CORE · MARKUP · [LAB](LAB-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <lab>`, then `npm run labs` from the workspace `BrowserTests` |
-| `<subject>/{exercise,blackboard-exercise,tutorial}-<N>-worked-solutions.html` | Worked solutions | `notes` | CORE · MARKUP · [EXERCISE-SOLUTIONS](EXERCISE-SOLUTIONS-STANDARD.md) (the worked-page rules; the file keeps its old name because tools and agent files link it) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
 | `<subject>/appendix-<letter>-<topic>.html` | Appendix | its subject's | CORE · MARKUP · [APPENDIX](APPENDIX-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
 | `<subject>/appendix-<letter>-exam-sheet-<roman>.html` | Exam sheet (an appendix) | its subject's | the appendix files, section "Exam sheets" | `tools/page-check.sh <page>` (prints the PDF with `tools/print-sheet.cjs`) |
 | `about/*.html`, `index.html` | Site page | none | [DESIGN.md](../DESIGN.md) · [STANDARDS.md](../STANDARDS.md) | `tools/page-check.sh <page>` (probe only) |
 | `js/`, `css/`, `tools/`, `tests/` | Code | none | [STANDARDS.md](../STANDARDS.md) · [TOOLING](TOOLING-STANDARD.md) | `tools/check --level quick --no-cache`, then `scripts/verify.sh Education/Autonomy-Technologies` |
 | `docs/SOURCES.json`, `docs/OPEN-SOURCES.md` | Source register | none | SOURCE-PROFILES | `python3 -I tools/check-sources.py` |
 
-A new page type needs a row here and its own standard before its first page ships. Maths has no worked-solutions page yet; when one is added it takes profile `open` and a row in this table.
+A new page type needs a row here and its own standard before its first page ships. No worked-solutions pages are published (withdrawn 2026-12-25); the standard file stays because the appendix frame is defined there.
 
 ## Source profile
 
@@ -42,7 +41,7 @@ The reviewer's checklist for a page is its `review` rows in CORE plus those of i
 | `CORE` | [CORE-STANDARD](CORE-STANDARD.md) | H files and hub · M markup and signs · P print copy · A readability · V visuals · Q acceptance |
 | `GUIDE` | [GUIDE-STANDARD](GUIDE-STANDARD.md) | S structure · T topic section · P practice · C content |
 | `LAB` | [LAB-STANDARD](LAB-STANDARD.md) | F files · E experiments · C challenges · G generated · I interaction · L layout · M motion · T tests · Q acceptance |
-| `WORKED` | [EXERCISE-SOLUTIONS-STANDARD](EXERCISE-SOLUTIONS-STANDARD.md) | F frame · S solutions · Q acceptance |
+| `WORKED` | [EXERCISE-SOLUTIONS-STANDARD](EXERCISE-SOLUTIONS-STANDARD.md) (withdrawn; kept for the appendix frame) | F frame · S solutions · Q acceptance |
 | `APPX`, `SHEET` | [APPENDIX-STANDARD](APPENDIX-STANDARD.md) | appendix · exam sheet |
 | `SRC`, `OS` | [SOURCE-PROFILES](SOURCE-PROFILES.md) | notes profile · open profile |
 

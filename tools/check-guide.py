@@ -1,7 +1,6 @@
-"""Check a study guide (docs/GUIDE-STANDARD.md) and its lab, if any (docs/LAB-STANDARD.md), or a worked exercise
-page (docs/EXERCISE-SOLUTIONS-STANDARD.md).
+"""Check a study guide (docs/GUIDE-STANDARD.md) and its lab, if any (docs/LAB-STANDARD.md), or an appendix page.
 
-Usage: python3 -I tools/check-guide.py eei/ch1-electrostatic-fields.html eei/exercise-1-worked-solutions.html [...]
+Usage: python3 -I tools/check-guide.py eei/ch1-electrostatic-fields.html eei/ch1-electrostatic-fields-lab.html [...]
 Prints every problem found and exits 1 if any errors remain. Warnings do not fail the check.
 """
 import importlib.util
@@ -73,9 +72,6 @@ def check_smoke(path, rep):
     smoke = os.path.join(ROOT, "..", "..", "BrowserTests", "tests", "smoke.spec.js")
     if os.path.exists(smoke) and os.path.basename(path) not in open(smoke, encoding="utf-8").read():
         rep.warn("BrowserTests smoke.spec.js does not list %s (pages outside apdr/, eei/, maths/ need a staticPages row)" % os.path.basename(path))
-
-
-WORKED_PAGE = re.compile(r"([a-z]+)/(blackboard-exercise|exercise|tutorial)-(\d+)-worked-solutions\.html")
 
 
 ICONS = ('href="../assets/favicon.svg"', 'href="../assets/favicon-32.png"', 'href="../assets/apple-touch-icon.png"')
@@ -248,104 +244,11 @@ def check_viz(root, html, rep):
                     % ("section #" + sec.attrs["id"] if sec.attrs.get("id") else "<%s>" % sec.tag))
 
 
-def check_exercise(path, rel, rep, kind="Exercise"):
-    """Worked exercise/tutorial pages: shared shell, topic links, try-first prompts and step-by-step answers."""
-    html = open(path, encoding="utf-8").read()
-    t = Tree()
-    t.feed(html)
-    root, page_dir = t.root, os.path.dirname(os.path.abspath(path))
-    check_viz(root, html, rep)
-    for need in ('<html lang="en">', 'name="viewport"', 'name="description"', "<title>"):
-        if need not in html:
-            rep.err("head is missing %s" % need)
-    for asset in ("../css/system.css", "../css/guide.css", "../js/settings.js", "../js/progress.js", "../js/guide.js", "../js/tooltip.js", "../js/nav.js"):
-        if asset not in html:
-            rep.err("page does not load %s" % asset)
-    body = find(root, lambda n: n.tag == "body")
-    if not body or not re.search(r"\bs-[a-z]+-\d\b", body.attrs.get("class", "")):
-        rep.err('<body> needs a subject class such as class="s-eei-1"')
-    page_type = WORKED_PAGE.fullmatch(rel)
-    problem_key = None
-    if page_type:
-        course, kind_name, number = page_type.groups()
-        problem_key = "%s1-%s%s" % (course, "bb" if kind_name == "blackboard-exercise" else "tut" if kind_name == "tutorial" else "ex", number)
-        if not body or body.attrs.get("data-key") != problem_key:
-            rep.err('<body> needs data-key="%s" for per-problem progress' % problem_key)
-    toc = find(root, lambda n: n.tag == "nav" and "toc" in n.cls)
-    if not toc or not find(toc, lambda n: "brand" in n.cls and find(n, lambda m: m.tag == "svg")):
-        rep.err("the rail needs the site brand with its mark, as on the guides")
-    if toc and find(toc, lambda n: "chapter-switch" in n.cls):
-        rep.err("worked pages have no Guide | Lab switch; nav.js adds the course list and pager")
-    main = find(root, lambda n: n.tag == "main")
-    head = find(main, lambda n: n.tag == "header" and "sign" in n.cls)
-    for part in ("h1", "code", "course"):
-        if not head or not find(head, lambda n, p=part: n.tag == p or p in n.cls):
-            rep.err("sign header is missing its %s" % part)
-    tasks = [s for s in all_nodes(main, lambda n: n.tag == "section") if re.fullmatch(r"task-\d+", s.attrs.get("id", ""))]
-    problem_heads = all_nodes(main, lambda n: n.tag == "h3")
-    if problem_key:
-        seen = set()
-        for heading in problem_heads:
-            pid, data_p = heading.attrs.get("id", ""), heading.attrs.get("data-p", "")
-            if not data_p or pid != "p-" + data_p:
-                rep.err("every problem h3 needs matching id=\"p-…\" and data-p")
-            if data_p in seen:
-                rep.err("problem progress key %s is duplicated" % data_p)
-            seen.add(data_p)
-    if not tasks:
-        rep.err("no task sections (#task-N) found")
-    for s in tasks:
-        sid = s.attrs["id"]
-        if not find(s, lambda n: n.tag == "h2"):
-            rep.err("#%s has no h2" % sid)
-        if not find(s, lambda n: "topic-link" in n.cls):
-            rep.err("#%s needs a Connected topic link (p.topic-link)" % sid)
-        kids = [k for k in s.kids if isinstance(k, Node)]
-        subs = [i for i, k in enumerate(kids) if k.tag == "h3"]
-        if not subs:
-            rep.err("#%s has no subparts (h3)" % sid)
-        for n, i in enumerate(subs):
-            end = subs[n + 1] if n + 1 < len(subs) else len(kids)
-            block = kids[i + 1:end]
-            name = kids[i].text().strip()
-            if not any(k.tag == "p" and "try first" in k.text().lower() for k in block):
-                rep.err("#%s %r needs a “Try first” prompt before its answer" % (sid, name))
-            det = [k for k in block if k.tag == "details" and "answers" in k.cls]
-            if len(det) != 1:
-                rep.err("#%s %r needs exactly one details.answers" % (sid, name))
-            elif not find(det[0], lambda m: m.tag == "ol" and "method-list" in m.cls):
-                rep.err("#%s %r: its answer needs .worked > ol.method-list for step-by-step reveal" % (sid, name))
-    lists = [[a.attrs.get("href") for a in all_nodes(o, lambda n: n.tag == "a")] for o in all_nodes(toc, lambda n: n.tag == "ol")] if toc else []
-    if len(lists) == 2 and lists[0] != lists[1]:
-        rep.err("the mobile and desktop contents lists differ")
-    ids = {s.attrs["id"] for s in tasks}
-    for href in set(sum(lists, [])):
-        if href.startswith("#") and href[1:] not in ids:
-            rep.err("contents link %s has no target" % href)
-    for sid in ids - {h[1:] for h in sum(lists, []) if h.startswith("#")}:
-        rep.warn("#%s is not in the contents" % sid)
-    check_files(root, html, path, page_dir, rep)
-    if not find(main, lambda n: "source-note" in n.cls):
-        rep.err("missing the source note (personal material, not an official FAU publication)")
-    hub = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    link = re.search(r'<a href="%s"([^>]*)>' % re.escape(rel), hub)
-    if not link:
-        rep.err("index.html does not link to %s from its subject's %s tab" % (rel, kind))
-    elif "data-note=" not in link.group(1) or "data-no=" not in link.group(1):
-        rep.err("the hub link to %s needs data-no and data-note (its row number and what it covers)" % rel)
-    elif problem_key and (('data-key="%s"' % problem_key) not in link.group(1) or ('data-total="%s"' % len(problem_heads)) not in link.group(1)):
-        rep.err("the hub link to %s needs matching data-key and data-total for its problem progress badge" % rel)
-    if link and not re.search(r'data-added="\d{4}-\d\d-\d\d"', link.group(1)):
-        rep.err("the hub link to %s needs data-added=\"YYYY-MM-DD\", the day it went online (js/whatsnew.js)" % rel)
-    check_smoke(path, rep)
-    return rep
-
-
 APPENDIX = re.compile(r"([a-z]+)/appendix-([a-z])-[a-z0-9-]+\.html")
 
 
 def check_appendix(path, rel, rep):
-    """Reference appendix pages (docs/GUIDE-STANDARD.md, Appendix pages): the worked pages' frame, then sections
+    """Reference appendix pages (docs/GUIDE-STANDARD.md, Appendix pages): the shared page frame, then sections
     #sec-a1, #sec-a2, … of formula cards and figures, no hidden answers, and a hub link in the subject's Appendix tab."""
     html = open(path, encoding="utf-8").read()
     t = Tree()
@@ -416,10 +319,6 @@ def check(path):
         return rep
     if APPENDIX.fullmatch(rel):
         return check_appendix(path, rel, rep)
-    worked = WORKED_PAGE.fullmatch(rel)
-    if worked:
-        kind = "Blackboard exercise" if worked.group(2) == "blackboard-exercise" else worked.group(2).capitalize()
-        return check_exercise(path, os.path.relpath(path, ROOT), rep, kind)
     html = open(path, encoding="utf-8").read()
     t = Tree()
     t.feed(html)
@@ -646,7 +545,7 @@ def check(path):
 
 
 def is_study_page(rel):
-    return bool(APPENDIX.fullmatch(rel) or WORKED_PAGE.fullmatch(rel)
+    return bool(APPENDIX.fullmatch(rel)
                 or re.fullmatch(r"[a-z]+/ch\d+[a-z]?-[a-z0-9-]+(?:-lab)?\.html", rel))
 
 

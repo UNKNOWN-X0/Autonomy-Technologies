@@ -27,5 +27,5 @@ not a separate workflow guide.
 This project's specialists live in `.claude/agents/` and run on the tiers in the workspace [ROLES.md](../../ROLES.md); the department lead hands them work.
 
 - `at-author`: Author of Autonomy-Technologies study material: guides, labs, exercise solutions and appendices. Use to write or extend a page from source notes, following [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md).
-- `at-fact-checker`: Content Accuracy Reviewer (docs/TEAM-ROLES.md). Use to verify new or changed guides, labs, worked solutions and appendices: recompute every number, run every code example, check every answer against its question.
-- `at-researcher`: Course Materials Researcher (docs/TEAM-ROLES.md). Use to find and organise course sources for a guide, lab or worked solution: provenance, page or slide locations, gaps and conflicts.
+- `at-fact-checker`: Content Accuracy Reviewer (docs/TEAM-ROLES.md). Use to verify new or changed guides, labs and appendices: recompute every number, run every code example, check every answer against its question.
+- `at-researcher`: Course Materials Researcher (docs/TEAM-ROLES.md). Use to find and organise course sources for a guide or lab: provenance, page or slide locations, gaps and conflicts.

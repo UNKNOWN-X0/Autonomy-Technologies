@@ -1,6 +1,6 @@
 # Appendix standard
 
-What "done" means for an appendix: reference material that belongs to no chapter, such as a formula collection or a coordinate-system summary, as a web page with a generated PDF. Shared rules are in [CORE-STANDARD.md](CORE-STANDARD.md); the frame is the worked pages' ([EXERCISE-SOLUTIONS-STANDARD.md](EXERCISE-SOLUTIONS-STANDARD.md)); start at the [index](STANDARD-INDEX.md).
+What "done" means for an appendix: reference material that belongs to no chapter, such as a formula collection or a coordinate-system summary, as a web page with a generated PDF. Shared rules are in [CORE-STANDARD.md](CORE-STANDARD.md); the frame is defined in [EXERCISE-SOLUTIONS-STANDARD.md](EXERCISE-SOLUTIONS-STANDARD.md); start at the [index](STANDARD-INDEX.md).
 
 **Reference page:** [EEI Appendix A, Coordinate systems](../eei/appendix-a-coordinate-systems.html). **Check:** `tools/page-check.sh <subject>/appendix-<letter>-<topic>.html`.
 
@@ -8,7 +8,7 @@ What "done" means for an appendix: reference material that belongs to no chapter
 
 | ID | Rule | Level | Check | Status | Good | Bad |
 |---|---|---|---|---|---|---|
-| APPX-1 | The page is `<subject>/appendix-<letter>-<topic>.html`. It uses the worked pages' frame (rail with the brand, sign header, downloads, source note; no Guide, Lab switch) and sections `#sec-a1`, `#sec-a2`, … of formula cards, tables and figures | error | `check-guide.py` | now | `eei/appendix-a-coordinate-systems.html` | a Guide, Lab switch |
+| APPX-1 | The page is `<subject>/appendix-<letter>-<topic>.html`. It uses the frame in EXERCISE-SOLUTIONS-STANDARD.md (rail with the brand, sign header, downloads, source note; no Guide, Lab switch) and sections `#sec-a1`, `#sec-a2`, … of formula cards, tables and figures | error | `check-guide.py` | now | `eei/appendix-a-coordinate-systems.html` | a Guide, Lab switch |
 | APPX-2 | It has formula cards (`div.eq`), no recall checks, no practice and no hidden answers, so its PDF has no Answers section | error | `check-guide.py` | now | cards only | a `details.answers` |
 | APPX-3 | The source is rearranged and explained in your own words and its figures are redrawn; its table or pictures are never reproduced ([SRC-B1](SOURCE-PROFILES.md#both-profiles)) | review | reviewer | review | — | — |
 | APPX-4 | On the hub it is a row in the subject's Appendix tab: `<a href="…" data-added="YYYY-MM-DD" data-no="A" data-note="what it covers">Appendix A: Topic</a>` | error | `check-guide.py` | now | `data-no="A"` | no `data-note` |
