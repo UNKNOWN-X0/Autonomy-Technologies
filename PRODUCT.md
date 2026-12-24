@@ -24,7 +24,7 @@ Personal study material written from the lecture notes. Each chapter has a retri
 
 ## Capabilities and Constraints
 
-- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture, blackboard exercise, computer exercise); 62765 Mathematics for Engineers I (MEI: lecture, exercise); 92315 Electrical Engineering I (EEI: lecture, exercise, tutorial); 92317 Introduction to MATLAB (course, not started yet). Later semesters add sections, and some subjects continue as II and III.
+- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture, blackboard exercise, computer exercise); 92315 Electrical Engineering I (EEI: lecture, exercise, tutorial); 92317 Introduction to MATLAB (course, not started yet). Later semesters add sections, and some subjects continue as II and III.
 - Static HTML, CSS and JS with no build step, published by GitHub Pages from `main`, root folder, with no Jekyll build (`.nojekyll`). The repository must stay public.
 - Pages: hub `index.html`, plus one folder per subject holding its chapter guides (`eei/ch1-electrostatic-fields.html`). Guides share `css/guide.css` and `js/guide.js`.
 - Maths is plain HTML (variables, sub- and superscripts, fraction spans), so it shows without JavaScript and in print.
@@ -36,7 +36,7 @@ Personal study material written from the lecture notes. Each chapter has a retri
 ## Brand Commitments
 
 - **FAU university blue `#04316A` is the main colour** of the site. (Confirmed 2026-10-27, steer on the first direction round.)
-- **Subject colour families:** each subject owns one hue, and its follow-on courses (I, II, III) use lighter-to-darker steps of that hue: APDR violet, MEI green, EEI amber, MATLAB cyan. Values live in `css/system.css` (chosen with the Color Expert skill in OKLCH and checked for ink-label contrast and colour-blind separation). (Confirmed 2026-10-27; replaces the earlier faculty colour coding.)
+- **Subject colour families:** each subject owns one hue, and its follow-on courses (I, II, III) use lighter-to-darker steps of that hue: APDR violet, EEI amber, MATLAB cyan. Values live in `css/system.css` (chosen with the Color Expert skill in OKLCH and checked for ink-label contrast and colour-blind separation). (Confirmed 2026-10-27; replaces the earlier faculty colour coding.)
 - Disclaimer stays: personal material, check anything exam-relevant against the official course materials.
 
 ## Evidence on Hand

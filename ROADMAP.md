@@ -18,7 +18,7 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Later
 
-**Semester 2** (stated 2026-11-19, [#13](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/13)). System-level Programming (92328), Mathematics II (62767), Machine Learning for Engineers I (95067), Electrical Engineering II (92316), and the Electrical Engineering Laboratory (92319). Mathematics II and Electrical Engineering II continue their semester 1 colour families. *Done when* each subject has a hub row and pages for its supplied material.
+**Semester 2** (stated 2026-11-19, [#13](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/13)). System-level Programming (92328), Mathematics II (62767), Machine Learning for Engineers I (95067), Electrical Engineering II (92316), and the Electrical Engineering Laboratory (92319). Electrical Engineering II continues its semester 1 colour family. *Done when* each subject has a hub row and pages for its supplied material.
 
 ## Not planned
 

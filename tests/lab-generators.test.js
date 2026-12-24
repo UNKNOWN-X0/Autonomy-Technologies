@@ -26,7 +26,7 @@ function context(extra) {
 }
 
 function labPages() {
-  return ["apdr", "eei", "mei"].flatMap((dir) =>
+  return ["apdr", "eei"].flatMap((dir) =>
     fs
       .readdirSync(path.join(ROOT, dir))
       .filter((f) => f.endsWith("-lab.html"))
@@ -45,7 +45,7 @@ function defsOf(page, random = Math.random) {
   return defs;
 }
 
-const labs = ["apdr", "eei", "mei"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith("-lab.html")).map((f) => d + "/" + f));
+const labs = ["apdr", "eei"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith("-lab.html")).map((f) => d + "/" + f));
 
 for (const page of labs) {
   test("generated challenges are well formed: " + page, () => {
@@ -62,14 +62,6 @@ for (const page of labs) {
     }
   });
 }
-
-test("MEI 2 binary practice answers are the place-value sums", () => {
-  const d = defsOf("mei/ch2-real-numbers-lab.html").find((x) => x.id === "binary");
-  for (let n = 0; n < 200; n++) {
-    const c = d.generate(), bits = /\[([01]+)\]/.exec(c.prompt)[1];
-    assert.strictEqual(c.answer, String(parseInt(bits, 2)), c.prompt);
-  }
-});
 
 test("APDR 3 practice answers are computed correctly", () => {
   const defs = defsOf("apdr/ch3-data-representation-lab.html"), by = (id) => defs.find((x) => x.id === id);

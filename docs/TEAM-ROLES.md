@@ -24,7 +24,7 @@ Every open issue carries one or more labels from each group that applies. Set th
 | Group | Labels | Meaning |
 |---|---|---|
 | Type | `type: content` · `type: accuracy` · `type: feature` · `type: bug` · `type: docs` | New study material · a re-check or fact check of existing material · a site feature, tool or check · something broken · project docs |
-| Course | `course: APDR` · `course: EEI` · `course: MEI` · `course: MATLAB` | The course whose pages change |
+| Course | `course: APDR` · `course: EEI` · `course: MATLAB` | The course whose pages change |
 | Area | `area: site` · `area: accessibility` | Hub, shared CSS/JS, service worker, tooling or CI · a barrier for readers with disabilities |
 | Plan | `roadmap: now` · `roadmap: next` · `roadmap: later` | Where the item sits in ROADMAP.md; keep the two in step |
 | Blocked | `waiting: material` · `needs decision` | Waits for course material from the owner · waits for an owner decision in the workspace DECISIONS.md |
