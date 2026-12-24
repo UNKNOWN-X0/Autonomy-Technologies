@@ -38,23 +38,23 @@ test("matrix arithmetic: apply, mul, det, trace, transpose, inverse", () => {
   assert.deepEqual(P.mul([[0, -1], [1, 0]], [[2, 0], [0, 1]]), [[0, -1], [2, 0]]); // S∘T, T first
   assert.equal(P.det([[2, 3], [4, 6]]), 0); // guide §7.3 near miss
   assert.equal(P.trace([[1, 3], [2, 2]]), 3);
-  assert.deepEqual(P.transpose([[2, -1], [1, 3]]), [[2, 1], [-1, 3]]);
+  assert.deepEqual(P.transpose([[3, 1], [-2, 4]]), [[3, -2], [1, 4]]);
   const Q = [[0.6, -0.8], [0.8, 0.6]];
   assert.ok(P.nearMat(P.mul(Q, P.transpose(Q)), P.I)); // an orthogonal matrix: Q Qᵀ = I
   assert.ok(P.nearMat(P.mul(P.inverse([[2, 1], [1, 1]]), [[2, 1], [1, 1]]), P.I));
-  assert.equal(P.inverse([[1, 2], [2, 4]]), null);
+  assert.equal(P.inverse([[3, -3], [2, -2]]), null);
 });
 
 test("rank, kernel and image directions", () => {
-  assert.equal(P.rank([[1, 2], [2, 4]]), 1);
+  assert.equal(P.rank([[3, -3], [2, -2]]), 1);
   assert.equal(P.rank([[2, 1], [1, 1]]), 2);
   assert.equal(P.rank([[0, 0], [0, 0]]), 0);
   assert.equal(P.nullity([[1, -2], [-3, 6]]), 1);
-  assert.deepEqual(P.kernelDir([[1, 2], [2, 4]]), [2, -1]);
+  assert.deepEqual(P.kernelDir([[3, -3], [2, -2]]), [1, 1]);
   assert.deepEqual(P.kernelDir([[2, 3], [4, 6]]), [3, -2]); // guide §7.3: (3, −2) is in the kernel
   assert.deepEqual(P.imageDir([[3, -1], [-6, 2]]), [1, -2]);
   assert.equal(P.kernelDir([[2, 1], [1, 1]]), null);
-  for (const A of [[[1, 2], [2, 4]], [[3, -1], [-6, 2]], [[2, -6], [-1, 3]], [[4, 6], [-2, -3]]]) closeVec(mv(A, P.kernelDir(A)), [0, 0]);
+  for (const A of [[[3, -3], [2, -2]], [[3, -1], [-6, 2]], [[2, -6], [-1, 3]], [[4, 6], [-2, -3]]]) closeVec(mv(A, P.kernelDir(A)), [0, 0]);
 });
 
 test("eigenvalues, eigenvectors and the stretch factor", () => {
@@ -96,7 +96,7 @@ test("text for the page", () => {
   assert.equal(P.num(1 / 3), "0.33");
   assert.equal(P.num(-0), "0");
   assert.equal(P.vec([2, -1]), "(2, \u22121)");
-  assert.equal(P.rows([[2, -1], [1, 3]]), "rows (2, \u22121) and (1, 3)");
+  assert.equal(P.rows([[3, 1], [-2, 4]]), "rows (3, 1) and (\u22122, 4)");
   assert.equal(P.lineText({ c: -1, m: 2.5 }), "y = \u22121 + 2.5x");
   assert.equal(P.lineText({ c: 1, m: 1 }), "y = 1 + x");
   assert.equal(P.lineText({ c: 0, m: 0.5 }), "y = 0.5x");
@@ -239,8 +239,8 @@ function truth(c) {
       return only((l) => Math.abs(Number(unminus(l).replace("\u00b0", "")) - deg) < 0.01);
     }
     case "qdqt": {
-      const m = /entries (-?\d+) and (-?\d+)/.exec(unminus(c.prompt)), l1 = Number(m[1]), l2 = Number(m[2]), s = 1 / Math.sqrt(2);
-      const u = [s, s], w = [-s, s];
+      const m = /entries (-?\d+) and (-?\d+)/.exec(unminus(c.prompt)), l1 = Number(m[1]), l2 = Number(m[2]), s = 1 / Math.sqrt(5);
+      const u = [s, 2 * s], w = [-2 * s, s];
       const T = [[l1 * u[0] * u[0] + l2 * w[0] * w[0], l1 * u[0] * u[1] + l2 * w[0] * w[1]], [l1 * u[1] * u[0] + l2 * w[1] * w[0], l1 * u[1] * u[1] + l2 * w[1] * w[1]]];
       return only((l) => { const M = rowsOf(l); return same(M[0], T[0]) && same(M[1], T[1]); });
     }
@@ -284,11 +284,11 @@ function truth(c) {
 }
 
 const FIXED = {
-  "matrix-cols": "rows (2, \u22121) and (1, 3)", "matrix-apply": "(4, 6)", "matrix-scale": "(\u22121, 5)", "matrix-subtract": "(2, 3)",
-  "kernel-vector": "(\u22122, 1)", "kernel-rank": "rank 1, nullity 1", "kernel-fibre": "a whole line of inputs", "kernel-zerocol": "The kernel is the line through (3, 1)",
+  "matrix-cols": "rows (3, 1) and (\u22122, 4)", "matrix-apply": "(4, 6)", "matrix-scale": "(\u22121, 5)", "matrix-subtract": "(2, 3)",
+  "kernel-vector": "(1, 1)", "kernel-rank": "rank 1, nullity 1", "kernel-fibre": "a whole line of inputs", "kernel-zerocol": "The kernel is the line through (3, 1)",
   "compose-order": "(\u22121, 2)", "compose-inverse": "Turn a quarter turn clockwise, then halve every x-coordinate", "compose-orth": "rows (0.6, 0.8) and (\u22120.8, 0.6)", "compose-collapse": "No: inputs such as (0, 1) and (0, 2) land on the same output",
   "eigen-which": "(1, 0)", "eigen-ratio": "2", "eigen-none": "none", "eigen-values": "4 and \u22121",
-  "symmetric-axis": "Along (2, 1)", "symmetric-angle": "45\u00b0", "symmetric-qdqt": "rows (2, 1) and (1, 2)", "symmetric-definite": "No: q(1, \u22121) = \u22124",
+  "symmetric-axis": "Along (2, 1)", "symmetric-angle": "45\u00b0", "symmetric-qdqt": "rows (3, 2) and (2, 6)", "symmetric-definite": "No: q(1, \u22121) = \u22124",
   "least-proj": "(2, 2)", "least-fit": "y = \u22121 + 2.5x", "least-unique": "infinitely many: every pair with c + m = 2", "least-sum": "0",
 };
 

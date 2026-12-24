@@ -183,6 +183,13 @@
           left = x - (ctx.textAlign === "left" ? 0 : ctx.textAlign === "right" ? w : w / 2);
         left = Math.min(Math.max(left, 4), Math.max(4, 2 * cx - 4 - w));
         x = left + (ctx.textAlign === "left" ? 0 : ctx.textAlign === "right" ? w : w / 2);
+        if (o.bg) {
+          // a paper backing, so grid lines and tick numbers do not run through the words
+          ctx.fillStyle = c.paper;
+          ctx.globalAlpha = 0.94;
+          ctx.fillRect(left - 4, y - 10, w + 8, 20);
+          ctx.globalAlpha = 1;
+        }
         ctx.strokeText(str, x, y);
         ctx.fillStyle = o.col || c.ink;
         ctx.fillText(str, x, y);
@@ -299,7 +306,7 @@
           g.line([-xmax, gh.c - gh.m * xmax], [xmax, gh.c + gh.m * xmax], { col: col, dash: [6, 4], w: 2 });
           g.text("your guess", [xmax * 0.55, gh.c + gh.m * xmax * 0.55], { dy: 16, size: 11, col: col });
         } else if (gh.t === "note") {
-          g.text("Your guess: " + gh.s, [-xmax, -ymax], { align: "left", dx: 10, dy: -14, size: 12, col: c.ink, weight: 700 });
+          g.text("Your guess: " + gh.s, [-xmax, -ymax], { align: "left", dx: 10, dy: -14, size: 12, col: c.ink, weight: 700, bg: true });
         } else if (cfg && cfg.ghostDraw) cfg.ghostDraw(g, st, gh, col);
       },
     };
@@ -802,7 +809,7 @@
     return v < 0 ? "(" + num(v) + ")" : num(v);
   }
   function matrixFixed() {
-    var a = matrixSpec("cols", { A: [[2, -1], [1, 3]] }),
+    var a = matrixSpec("cols", { A: [[3, 1], [-2, 4]] }),
       b = matrixSpec("apply", { A: [[2, 1], [0, 3]], x: [1, 2] }),
       c = matrixSpec("scale", { A: [[1, 3], [2, -1]], x: [2, -1] }),
       d = matrixSpec("subtract", { A: [[1, 2], [1, 3]] });
@@ -833,7 +840,7 @@
   /* ================= 7.2 Kernel and image: the lattice collapses ================= */
   var KER_PRESETS = {
     full: [[2, 1], [1, 1]],
-    one: [[1, 2], [2, 4]],
+    one: [[3, -3], [2, -2]],
     other: [[3, -1], [-6, 2]],
     zero: [[0, 0], [0, 0]],
   };
@@ -989,7 +996,7 @@
     return [[w[0] * k[0], w[0] * k[1]], [w[1] * k[0], w[1] * k[1]]];
   }
   function kernelFixed() {
-    var a = kernelSpec("kvec", { A: [[1, 2], [2, 4]] }),
+    var a = kernelSpec("kvec", { A: [[3, -3], [2, -2]] }),
       b = kernelSpec("rank", { A: [[1, -2], [-3, 6]] }),
       c = kernelSpec("fibre", { A: [[3, -1], [-6, 2]], x: [1, 0] }),
       d = kernelSpec("zerocol", { A: [[2, -6], [-1, 3]] });
@@ -1228,7 +1235,7 @@
   /* ================= 7.5 Eigenvalues and eigenvectors: a sweeping arrow ================= */
   var EIG_PRESETS = {
     a: [[3, 1], [0, 2]],
-    b: [[2, 1], [1, 2]],
+    b: [[2, 2], [2, -1]],
     c: [[1, 2], [-1, 4]],
     d: [[1, 3], [2, 2]],
     e: [[0, -1], [1, 0]],
@@ -1369,7 +1376,7 @@
         opt("exactly one", { t: "note", s: "exactly one line" }, false),
       ];
       s.why =
-        "det(A " + MINUS + " " + V("\u03bb") + "I) = (" + num(A[0][0]) + " " + MINUS + " " + V("\u03bb") + ")<sup>2</sup> + " + num(A[1][0] * A[1][0]) + " is at least " + num(A[1][0] * A[1][0]) + ", so it is never 0 for a real " + V("\u03bb") + ". No real eigenvalue exists, and every arrow is turned off its line. The axes are swapped or moved, not kept: A(1, 0) = " + vec(P.apply(A, [1, 0])) + ".";
+        "det(A " + MINUS + " " + V("\u03bb") + "I) = (" + num(A[0][0]) + " " + MINUS + " " + V("\u03bb") + ")<sup>2</sup> + " + num(A[1][0] * A[1][0]) + " is at least " + num(A[1][0] * A[1][0]) + ", so it is never 0 for a real " + V("\u03bb") + ". No real eigenvalue exists, and every arrow is turned off its line. Even the axes are moved off themselves: A(1, 0) = " + vec(P.apply(A, [1, 0])) + ".";
       s.rule = rule("Finding eigenvalues", ["Inverse", "Least squares"], 1);
     } else {
       var tr = P.trace(A),
@@ -1405,7 +1412,7 @@
   function eigenFixed() {
     var a = eigenSpec("which", { A: [[3, 1], [0, 2]], v: [1, 0] }),
       b = eigenSpec("ratio", { A: [[1, 2], [-1, 4]], v: [2, 1] }),
-      c = eigenSpec("none", { A: [[0, -1], [1, 0]] }),
+      c = eigenSpec("none", { A: [[2, -1], [1, 2]] }),
       d = eigenSpec("values", { A: [[1, 3], [2, 2]] });
     return [place(a, 3), place(b, 2), place(c, 2), place(d, 3)];
   }
@@ -1434,7 +1441,7 @@
   /* ================= 7.7 Symmetric matrices: a circle turns into an ellipse ================= */
   var SYM_PRESETS = {
     a: [[5, 2], [2, 2]],
-    b: [[2, 1], [1, 2]],
+    b: [[2, 2], [2, -1]],
     c: [[1, 3], [3, 1]],
     d: [[1, 2], [0, 3]],
   };
@@ -1542,7 +1549,7 @@
     },
   });
   function symSpec(kind, p) {
-    var A = p.A || [[(p.l[0] + p.l[1]) / 2, (p.l[0] - p.l[1]) / 2], [(p.l[0] - p.l[1]) / 2, (p.l[0] + p.l[1]) / 2]],
+    var A = p.A || [[(p.l[0] + 4 * p.l[1]) / 5, (2 * p.l[0] - 2 * p.l[1]) / 5], [(2 * p.l[0] - 2 * p.l[1]) / 5, (4 * p.l[0] + p.l[1]) / 5]],
       s = { ref: "7.7", scene: { kind: kind, A: A, span: 6 } },
       ev = P.eigenvalues(A);
     if (kind === "axis") {
@@ -1579,15 +1586,17 @@
     } else if (kind === "qdqt") {
       var l1 = p.l[0],
         l2 = p.l[1],
-        truth = [[(l1 + l2)/2, (l1 - l2)/2], [(l1 - l2)/2, (l1 + l2)/2]],
-        unscaled = [[l1 + l2, l1 - l2], [l1 - l2, l1 + l2]],
-        swapped = [[(l1 + l2)/2, (l2 - l1)/2], [(l2 - l1)/2, (l1 + l2)/2]];
+        // u = (1, 2)/√5 and w = (−2, 1)/√5: A = l1 uu^T + l2 ww^T, whole numbers when l1 and l2 differ by a multiple of 5
+        mix = function (a, b) { return [[(a + 4 * b) / 5, (2 * a - 2 * b) / 5], [(2 * a - 2 * b) / 5, (4 * a + b) / 5]]; },
+        truth = mix(l1, l2),
+        unscaled = [[5 * truth[0][0], 5 * truth[0][1]], [5 * truth[1][0], 5 * truth[1][1]]],
+        swapped = mix(l2, l1);
       s.id = "qdqt";
       s.short = "Orthogonal diagonalisation";
-      s.prompt = "Q has the orthonormal columns (1, 1) and (" + MINUS + "1, 1), each scaled to length 1, and D has diagonal entries " + num(l1) + " and " + num(l2) + ". What is A = QDQ\u1d40?";
+      s.prompt = "The columns of Q are (1, 2) and (" + MINUS + "2, 1), each divided by \u221a5, and D has diagonal entries " + num(l1) + " and " + num(l2) + ". What is A = QDQ\u1d40?";
       s.opts = [matO(unscaled, truth), matO(swapped, truth), matO(truth, truth)];
       s.why =
-        "A = " + num(l1) + "\u00b7uu<sup>T</sup> + " + num(l2) + "\u00b7ww<sup>T</sup> with unit vectors u and w. Here uu<sup>T</sup> has rows (0.5, 0.5) and (0.5, 0.5), and ww<sup>T</sup> has rows (0.5, " + MINUS + "0.5) and (" + MINUS + "0.5, 0.5), so A has " + rowsText(truth) + ". Leaving the columns at length \u221a2 doubles every term and gives " + rowsText(unscaled) + ".";
+        "A = " + num(l1) + "\u00b7uu<sup>T</sup> + " + num(l2) + "\u00b7ww<sup>T</sup> with unit vectors u = (1, 2)/\u221a5 and w = (" + MINUS + "2, 1)/\u221a5. Here uu<sup>T</sup> has rows (0.2, 0.4) and (0.4, 0.8), and ww<sup>T</sup> has rows (0.8, " + MINUS + "0.4) and (" + MINUS + "0.4, 0.2), so A has " + rowsText(truth) + ". Skipping the division by \u221a5 multiplies every term by 5 and gives " + rowsText(unscaled) + "; putting " + num(l1) + " on the other column gives " + rowsText(swapped) + ".";
       s.rule = rule("Spectral theorem", ["Inverse", "Projection onto a line"], 1);
       s.scene.l = [l1, l2];
       s.scene.A = truth;
@@ -1613,7 +1622,7 @@
   function symFixed() {
     var a = symSpec("axis", { A: [[5, 2], [2, 2]] }),
       b = symSpec("angle", { A: [[1, 2], [0, 3]] }),
-      c = symSpec("qdqt", { l: [3, 1] }),
+      c = symSpec("qdqt", { l: [7, 2] }),
       d = symSpec("definite", { A: [[1, 3], [3, 1]], x: [1, -1] });
     return [place(a, 3), place(b, 2), place(c, 1), place(d, 2)];
   }
@@ -1637,9 +1646,8 @@
       return symSpec("angle", { A: [[a, b], [0, dd]] });
     }
     if (kind === "qdqt") {
-      var x = pick([0, 1, 2, 3, 4]),
-        y = x + pick([2, 4]);
-      return symSpec("qdqt", { l: rnd(2) ? [y, x] : [y + 1, x + 1] });
+      var x = pick([-2, -1, 1, 2, 3, 4]);
+      return symSpec("qdqt", { l: rnd(2) ? [x + 5, x] : [x, x + 5] });
     }
     var m2 = pick([1, 2, 3]),
       n2 = m2 + pick([1, 2, 3]);
@@ -1709,7 +1717,22 @@
         g.longLine(u, { col: c.ink, w: 2.5 });
         g.arrow([0, 0], u, { col: c.blue, w: 3 });
         var side = Math.hypot(r[0], r[1]) > 1e-9 ? P.normalise(r) : [-n[1], n[0]];
-        g.text(st.kind === "unique" ? "both columns " + vec(u) : "u = " + vec(u), [u[0] * 0.5, u[1] * 0.5], { dx: -side[0] * 46, dy: side[1] * 30, col: c.blue, weight: 800 });
+        // The name of u goes beside the arrow, off the axes: try both sides at two points along it and keep the clearest
+        var uText = st.kind === "unique" ? "both columns " + vec(u) : "u = " + vec(u),
+          o0 = g.px([0, 0]),
+          best = null;
+        [0.5, 0.85].forEach(function (f) {
+          [1, -1].forEach(function (sg) {
+            var nx = -n[1] * sg,
+              ny = n[0] * sg,
+              at = g.px([u[0] * f, u[1] * f]),
+              lx = at[0] + nx * 44,
+              ly = at[1] - ny * 26,
+              score = (Math.abs(ly - o0[1]) < 11 ? -100 : 0) + (Math.abs(lx - o0[0]) < uText.length * 3.5 + 2 ? -40 : 0) + (nx * side[0] + ny * side[1] < 0 ? 6 : 0) - (f > 0.6 ? 1 : 0);
+            if (!best || score > best.score) best = { score: score, f: f, dx: nx * 44, dy: -ny * 26 };
+          });
+        });
+        g.text(uText, [u[0] * best.f, u[1] * best.f], { dx: best.dx, dy: best.dy, col: c.blue, weight: 800 });
         g.line(b, q, { col: c.act, w: 2.5, dash: t < 1 ? [6, 4] : [] });
         g.dot(q, { r: 6, col: c.blue });
         g.dot(b, { r: 7, col: c.ink });
