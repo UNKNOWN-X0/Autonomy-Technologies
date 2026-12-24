@@ -60,7 +60,8 @@
   }
   // The inverse of y = m x + b, for m ≠ 0
   function linInv(m, b, y) {
-    return (y - b) / m;
+    var undone = y - b;
+    return undone / m;
   }
   // "2x + 1", "−3x − 4", "x + 2", "−x"
   function linText(m, b) {
@@ -113,7 +114,7 @@
 
   /* ---------- §3.2 polynomials and rational functions ---------- */
   function disc(a, b, c) {
-    return b * b - 4 * a * c;
+    return Math.pow(b, 2) - 4 * (a * c);
   }
   // The real zeros of a x² + b x + c, in increasing order
   function zeros(a, b, c) {
@@ -266,7 +267,7 @@
   function waveText(A, B, D) {
     return (A === 1 ? "" : A === -1 ? MINUS : num(A) + " ") + "sin(" + (B === 1 ? "" : B) + "x)" + plus(D);
   }
-  // Arc length s on a circle of radius r turns through s ÷ r radians
+  // An arc of length s along a circle with radius r turns through s ÷ r radians
   function arcAngle(s, r) {
     return s / r;
   }
@@ -281,9 +282,8 @@
     y = clean(y);
     if (x === 0 && y === 0) return [0, null];
     var t = Math.atan2(y, x);
-    if (t < 0) t += TAU;
-    if (Math.abs(t - TAU) < 1e-12) t = 0;
-    return [Math.hypot(x, y), clean(t)];
+    t = t < 0 ? t + TAU : t;
+    return [Math.hypot(x, y), clean(TAU - t < 1e-12 ? 0 : t)];
   }
   // The acute angle between the ray and the horizontal axis, and the value a calculator gives for arctan(y ÷ x)
   function refAngle(x, y) {

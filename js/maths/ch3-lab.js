@@ -1,6 +1,6 @@
 /* Mathematics Chapter 3 lab: functions. Needs js/maths/ch3-physics.js (MATHS3) and js/lab.js (Lab).
    Every number on the page (the pictures, the options, the explanations) comes from MATHS3. Each experiment draws and
-   animates its own mechanism: a reflection in y = x, a parabola meeting the axis, a logarithm as a mirror image of an
+   animates its own mechanism: a reflection across y = x, a parabola meeting the axis, a logarithm as a mirror image of an
    exponential, a point turning round the unit circle, a rod swinging about a pin. */
 (function () {
   "use strict";
@@ -972,7 +972,7 @@
     s.prompt = "The graph of f(x) = " + P.linText(m, b) + " passes through the point " + P.pt([a, fa]) + ". Which point must lie on the graph of the inverse function f\u207b\u00b9?";
     s.opts = [opt(ptLabel(neg), gpts([neg]), samePt(neg, truth)), opt(ptLabel(truth), gpts([truth]), samePt(truth, truth)), opt(recText, gpts([rec]), samePt(rec, truth))];
     s.why =
-      "The inverse sends each output back to its input, so every point (" + V("a") + ", " + V("b") + ") of the graph of " + V("f") + " gives the point (" + V("b") + ", " + V("a") + ") on the graph of " + V("f") + "<sup>\u22121</sup>: the picture is a reflection in the line " + V("y") + " = " + V("x") + ". Here " + P.pt([a, fa]) + " becomes " + P.pt(truth) + "; check: " + V("f") + "(" + P.num(a) + ") = " + P.num(fa) + " and " + V("f") + "<sup>\u22121</sup>(" + P.num(fa) + ") = " + P.num(a) + ". " +
+      "The inverse sends each output back to its input, so every point (" + V("a") + ", " + V("b") + ") of the graph of " + V("f") + " gives the point (" + V("b") + ", " + V("a") + ") on the graph of " + V("f") + "<sup>\u22121</sup>: the picture is a reflection across the diagonal " + V("y") + " = " + V("x") + ". Here " + P.pt([a, fa]) + " becomes " + P.pt(truth) + "; check: " + V("f") + "(" + P.num(a) + ") = " + P.num(fa) + " and " + V("f") + "<sup>\u22121</sup>(" + P.num(fa) + ") = " + P.num(a) + ". " +
       P.pt(neg) + " changes the sign of both numbers instead of swapping them, and " + recText + " treats the inverse as 1 \u00f7 " + V("f") + ".";
     s.rule = rule("Function and inverse", ["Rational function", "Logarithm and its inverse"], 0);
     return s;
@@ -1036,7 +1036,7 @@
       opt(both, gpts([[v, q], [v, -q]]), false),
     ];
     s.why =
-      "The inputs of " + V("f") + " are now " + (side > 0 ? "0 or positive" : "0 or negative") + ", so the inverse must return a value on that side: " + V("f") + "(" + P.num(side * q) + ") = " + v + ", hence " + V("f") + "<sup>\u22121</sup>(" + v + ") = " + P.num(side * q) + ". The value " + P.num(-side * q) + " lies on the removed half of the graph, and " + both + " would be two outputs for one input, which no function gives.";
+      "The inputs of " + V("f") + " are now " + (side > 0 ? "0 or positive" : "0 or negative") + ", so the inverse must return a value on that side: " + V("f") + "(" + P.num(side * q) + ") = " + v + ", hence " + V("f") + "<sup>\u22121</sup>(" + v + ") = " + P.num(side * q) + ". The value " + P.num(-side * q) + " lies on the removed half of the graph, and " + both + " would hand back two numbers for a single input, which a function never does.";
     s.rule = rule("Function and inverse", ["Logarithm and its inverse", "Zeros of a polynomial"], 0);
     return s;
   }
@@ -1924,7 +1924,7 @@
       [["I", 1, 1], ["II", -1, 1], ["III", -1, -1], ["IV", 1, -1]].forEach(function (q) {
         g.text(q[0], [q[1] * 1.08, q[2] * 1.08], { size: 12, col: c.muted, weight: 700 });
       });
-      var line1 = st.mode === "signs" ? "The point (cos \u03b8, sin \u03b8) at \u03b8 = " + P.radText(th) : st.arc ? "An arc of length " + st.arc.s + " on a circle of radius " + st.arc.r : "\u03b8 = " + P.num(degOf(th)) + "\u00b0 is a turn of the point along the circle";
+      var line1 = st.mode === "signs" ? "The point (cos \u03b8, sin \u03b8) at \u03b8 = " + P.radText(th) : st.arc ? "An arc of length " + st.arc.s + " along a circle with radius " + st.arc.r : "\u03b8 = " + P.num(degOf(th)) + "\u00b0 is a turn of the point along the circle";
       var line2 = st.mode === "signs" ? (fin ? "Press Reveal to see the two legs" : "Press Reveal to see the two legs") : fin ? (st.arc ? "\u03b8 = " + st.arc.s + " \u00f7 " + st.arc.r + " = " + P.num(th) + " radians" : "Arc length on a unit circle = angle in radians") : "The arc is traced from the start of the circle";
       if (st.mode === "signs" && fin) {
         var sg = P.signs(th);
@@ -2044,7 +2044,7 @@
     var th = arcLen / r,
       s = { id: id, short: "Arc and radius", ref: "3.4", scene: { mode: "angle", th: th, arc: { r: r, s: arcLen } } },
       vals = [arcLen * r, th, r / arcLen];
-    s.prompt = "An arc of length " + arcLen + " is cut on a circle of radius " + r + ". What angle does it make at the centre, in radians?";
+    s.prompt = "A circle has radius " + r + ", and an arc of length " + arcLen + " is marked along its edge. What angle does the arc make at the centre, in radians?";
     s.opts = vals.map(function (v) { return opt(P.num(v), { t: "ang", a: v, panel: 0 }, same(v, th)); });
     s.why =
       "A radian counts how many radii fit along the arc: " + V("\u03b8") + " = " + FR(V("s"), V("r")) + " = " + FR(arcLen, r) + " = " + P.num(th) + ". Check: " + P.num(th) + " radii of length " + r + " make " + arcLen + ". Multiplying, " + P.num(arcLen * r) + ", measures the wrong thing, and " + P.num(r / arcLen) + " turns the quotient upside down.";
