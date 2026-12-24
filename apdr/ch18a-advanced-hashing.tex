@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -592,7 +604,7 @@ Slides 58–60 prove the bound in three steps. Step 1 (slide 58) is right: for f
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{The lecture’s numbers, edge cases and comparison}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} slides 9 and 63}
@@ -605,6 +617,7 @@ Slides 58–60 prove the bound in three steps. Step 1 (slide 58) is right: for f
 \item Check: reducing 6 172 839 459 by 10\textsuperscript{6} first gives 839 459, a different number; the order “mod \textit{p}, then mod \textit{m}” matters.
 \end{enumerate}
 \end{workedbox}
+\end{keepsection}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} small numbers, \texttt{x mod m} against Carter–Wegman (own example)}
 \Needspace{9\baselineskip}
@@ -660,7 +673,7 @@ Linear probing leaves some keys far from home and others close; Robin Hood keeps
 \end{equationcard}
 
 \begin{keepsection}
-\Needspace{13\baselineskip}
+\begin{keepsection}
 \subsection{One swap, and the full insertion}
 
 \begin{workedbox}{Worked example \ensuremath{\cdot} the swap of slides 72 and 73}
@@ -672,6 +685,7 @@ Linear probing leaves some keys far from home and others close; Robin Hood keeps
 \item Check: the slide text says B stays in bucket 3 and A moves to bucket 4, while the figure on slide 73 draws the same swap one bucket earlier (A in 2, then 3). The rule and the PSLs are identical; only the bucket numbers differ (see the slips list).
 \end{enumerate}
 \end{workedbox}
+\end{keepsection}
 
 \Needspace{14\baselineskip}
 \begin{center}
@@ -1234,13 +1248,14 @@ SMHasher gives comparative evidence (“hash A passed everything, hash B failed 
 \end{keepsection}
 
 \begin{keepsection}
-\Needspace{14\baselineskip}
+\begin{keepsection}
 \section{Formula map and checks}
 
 \begin{equationcard}{Relations to retain}
 \[ \begin{gathered} \text{Universal}:\, \text{Pr}_{{h}\in {H}}[{h}({x})\, =\, {h}({y})]\, \leq \, \dfrac{1}{{m}}\, \text{for}\, {x}\, ≠\, {y} \\ {E}[\text{collisions}\, \text{of}\, \text{one}\, \text{key}]\, \leq \, \dfrac{{n}\, -\, 1}{{m}}\, \leq \, α \\ \text{Matrix}:\, {h}_{{M}}({x})\, =\, {M}{x}\, (\text{mod}\, 2),\, {m}\, =\, 2^{{b}},\, \text{family}\, \text{size}\, 2^{{bu}},\, \text{Pr}[\text{collision}]\, =\, \dfrac{1}{2^{{b}}} \\ \text{Carter}–\text{Wegman}:\, (({a}\, \cdot \, {x}\, +\, {b})\, \text{mod}\, {p})\, \text{mod}\, {m},\, {p}({p}\, -\, 1)\, \text{functions} \\ \text{Carter}–\text{Wegman}\, \text{collision}\, \text{count}\, \text{for}\, \mathrm{a}\, \text{pair}\, \leq \, {p}\left(\text{ceil}\left(\dfrac{{p}}{{m}}\right)\, -\, 1\right) \\ \text{PSL}({k})\, =\, ({i}\, -\, \text{home}({k})\, +\, {m})\, \text{mod}\, {m};\, \text{swap}\, \text{if}\, {d}_{\text{new}}\, >\, {d}_{\text{resident}};\, \text{stop}\, \mathrm{a}\, \text{search}\, \text{if}\, \text{PSL}(\text{resident})\, <\, {d} \\ \text{Hopscotch}\, \text{bucket}\, =\, ({i}\, +\, {d})\, \text{mod}\, {m},\, 0\, \leq \, {d}\, <\, {H};\, \mathrm{a}\, \text{lookup}\, \text{reads}\, \text{at}\, \text{most}\, {H}\, \text{buckets} \\ \text{Avalanche}:\, \text{Pr}[\text{output}\, \text{bit}\, {j}\, \text{flips}\, \text{when}\, \text{input}\, \text{bit}\, {i}\, \text{flips}]\, \approx \, \dfrac{1}{2};\, \text{test}\, \text{calls}\, =\, \text{samples}\, \cdot \, (\text{bits}\, +\, 1) \\ \text{Sparse}\, \text{keys}\, \text{with}\, {k}\, \text{bits}\, \text{set}:\, \mathrm{C}({u},\, {k});\, \text{permutations}\, \text{of}\, {k}\, \text{values}:\, {k}! \end{gathered} \]
 {\small Use the corrected collision count of §18.3, not slide 59.}
 \end{equationcard}
+\end{keepsection}
 
 \textbf{Check every answer:} keep modular values in range and reduce modulo \textit{p} before \textit{m}; label the output-bit order; use circular distances at the wrap of the table; compare PSLs strictly; state whether a quality result is a theorem or an empirical test.
 \end{keepsection}

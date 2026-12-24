@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -603,13 +615,14 @@ Boolean laws let you transform an expression while preserving its output. Each i
 \begin{plainbox}\textbf{In plain words:} Boolean laws are rewriting rules: each swaps an expression for another that gives the same output for every input, which a truth table can confirm. They shorten formulas, and a shorter formula means a circuit with fewer gates.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{11\baselineskip}
+\begin{keepsection}
 \subsection{Core identities}
 
 \begin{equationcard}{Negation, identity, and idempotence}
 \[ \begin{gathered} ({A}')'\, =\, {A} \\ {A}\, \cdot \, {A}'\, =\, 0 \\ {A}\, +\, {A}'\, =\, 1 \\ {A}\, \cdot \, {A}\, =\, {A} \\ {A}\, +\, {A}\, =\, {A} \\ {A}\, \cdot \, 0\, =\, 0 \\ {A}\, \cdot \, 1\, =\, {A} \\ {A}\, +\, 0\, =\, {A} \\ {A}\, +\, 1\, =\, 1 \end{gathered} \]
 {\small \emph{Read it as: “A or not A is always 1” and “A and not A is always 0”: a statement and its opposite are never both true and never both false.}\par The slides use \ensuremath{\cdot} for AND and + for OR. A and B may themselves be compound Boolean expressions. (A\ensuremath{{}^{\prime}})\ensuremath{{}^{\prime}} = A is listed under “Negation”, and the NAND slides call it the Involution law.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Commutative, associative, and distributive}
 \[ \begin{gathered} {A}\, \cdot \, {B}\, =\, {B}\, \cdot \, {A} \\ {A}\, +\, {B}\, =\, {B}\, +\, {A} \\ ({A}\, \cdot \, {B})\, \cdot \, {C}\, =\, {A}\, \cdot \, ({B}\, \cdot \, {C}) \\ ({A}\, +\, {B})\, +\, {C}\, =\, {A}\, +\, ({B}\, +\, {C}) \\ {A}\, \cdot \, ({B}\, +\, {C})\, =\, {A}\, \cdot \, {B}\, +\, {A}\, \cdot \, {C} \\ {A}\, +\, ({B}\, \cdot \, {C})\, =\, ({A}\, +\, {B})\, \cdot \, ({A}\, +\, {C}) \end{gathered} \]

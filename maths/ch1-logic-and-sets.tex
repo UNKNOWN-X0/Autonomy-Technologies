@@ -34,9 +34,21 @@
 \preto\section{\Needspace{8\baselineskip}}
 \preto\subsection{\Needspace{6\baselineskip}}
 \newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
-\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
 \usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
 \newsavebox\measurebox
 % Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
 \makeatletter
@@ -717,13 +729,14 @@ Quantifiers range over a domain. A set makes that domain precise, and the connec
 \begin{plainbox}\textbf{In plain words:} A \textbf{set} is a group of distinct objects, called its members, where you can always tell whether a given object belongs. Listing \{2, 4, 6\} describes one; shuffling the list or repeating an entry changes nothing. The \textbf{union} of two sets pools their members, and the \textbf{intersection} keeps only the members they share.\end{plainbox}
 
 \begin{keepsection}
-\Needspace{12\baselineskip}
+\begin{keepsection}
 \subsection{Membership, subsets and operations}
 
 \begin{equationcard}{Membership and subsets}
 \[ \begin{gathered} \text{(1) Membership:}\quad {x}\, \in \, {A} \\ \text{(2) Subset:}\quad {A}\, ⊆\, {B}\, \Leftrightarrow \, \forall {x},\, ({x}\, \in \, {A}\, \Rightarrow \, {x}\, \in \, {B}) \\ \text{(3) Equality:}\quad {A}\, =\, {B}\, \Leftrightarrow \, {A}\, ⊆\, {B}\, \land \, {B}\, ⊆\, {A} \\ \text{(4) Empty set:}\quad \emptyset \, ⊆\, {A} \end{gathered} \]
 {\small \emph{Read it as: “x belongs to A; A is a subset of B when nothing in A is missing from B; A equals B when each sits inside the other; the empty set sits inside every set”}\par  \ensuremath{\emptyset} is the \textbf{empty set}, the set with no members. Write \ensuremath{\notin} for “does not belong to”. A set can be given by a list, \{2, 4, 6\}, or by a rule, \{\textit{x} : \textit{x} is an even whole number below 8\}, where the colon reads “such that”.}
 \end{equationcard}
+\end{keepsection}
 
 \begin{equationcard}{Set operations}
 \[ \begin{gathered} \text{(1) Union:}\quad {A}\, \cup \, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \lor \, {x}\, \in \, {B}\} \\ \text{(2) Intersection:}\quad {A}\, \cap \, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \land \, {x}\, \in \, {B}\} \\ \text{(3) Difference:}\quad {A}\, -\, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \land \, {x}\, \notin \, {B}\} \\ \text{(4) Complement:}\quad {A}^{\mathrm{c}}\, =\, \{{x}\, \in \, {U}\, :\, {x}\, \notin \, {A}\} \end{gathered} \]
