@@ -776,7 +776,7 @@ def viz_tikz(f):
             v = f4[0][1:] if hot else f4[0]
             if f4[3]:
                 out.append(T(X + w / 2, 14, f4[3], r"\scriptsize"))
-            out.append(r"\filldraw[draw=black!50,fill=%s] %s rectangle %s;" % ("FAUblue!25" if hot else "Paperblue", P(X, 20), P(X + w, 50)))
+            out.append(r"\filldraw[draw=black!50,fill=%s] %s rectangle %s;" % ("FAUblue!25" if hot else "Paperblue", P(X + 2, 20), P(X + w - 2, 50)))
             out.append(T(X + w / 2, 35, v, r"\small"))
             if f4[1]:
                 out.append(T(X + w / 2, 66, f4[1], r"\scriptsize"))
