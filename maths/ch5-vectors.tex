@@ -1,0 +1,1188 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 5}
+\fancyhead[R]{\small\sffamily Vectors}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Vectors}
+\author{Mathematics \ensuremath{\cdot} Chapter 5\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large Vectors encode direction and size. Build their geometry in three dimensions, then connect it to span, independence and coordinates.}
+
+
+\Needspace{7\baselineskip}
+\textbf{20-minute path:} §§5.1–5.7, three minutes each except §5.7 (two minutes).
+
+\begin{keepsection}
+\section{Start from memory}
+
+Try four prompts before reading.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item What does a vector describe?
+\item Find the length of (3,4,0).
+\item What does zero dot product mean?
+\item How many independent directions span R³?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Retrieve before rereading. Tick each skill after solving it cold on a later day.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} read all seven sections and answer each recall check.
+\item \textbf{Day 1:} rebuild the derivations.
+\item \textbf{Day 3:} solve mixed practice 1–10.
+\item \textbf{Day 7:} solve 11–20 and answer Explain it aloud.
+\item \textbf{Day 14:} solve both exam problems without notes.
+\item \textbf{Before the exam:} redo misses and reconstruct the formula map.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} sketch the arrows, identify what the question asks for, then choose a rule and check direction separately from size.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+\Needspace{6\baselineskip}
+\textbf{Operations}
+
+\Needspace{4\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Components} \hfill{\small\color{FAUblue}§5.1}
+
+\Needspace{4\baselineskip}
+add and scale arrows
+
+\emph{Rests on:} real coordinates and arithmetic.
+\item \Needspace{4\baselineskip}
+\textbf{Dot product} \hfill{\small\color{FAUblue}§5.2}
+
+\Needspace{4\baselineskip}
+alignment and projection
+
+\emph{Rests on:} component products and sums.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+\textbf{Geometry}
+
+\Needspace{4\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Cross product} \hfill{\small\color{FAUblue}§5.3}
+
+\Needspace{4\baselineskip}
+area and normal
+
+\emph{Rests on:} oriented area.
+\item \Needspace{4\baselineskip}
+\textbf{Plane} \hfill{\small\color{FAUblue}§5.5}
+
+\Needspace{4\baselineskip}
+point and normal
+
+\emph{Rests on:} perpendicularity.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+\textbf{Structure}
+
+\Needspace{4\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Span} \hfill{\small\color{FAUblue}§5.6}
+
+\Needspace{4\baselineskip}
+all linear combinations
+
+\emph{Rests on:} addition and scaling.
+\item \Needspace{4\baselineskip}
+\textbf{Basis} \hfill{\small\color{FAUblue}§5.7}
+
+\Needspace{4\baselineskip}
+independent spanning list
+
+\emph{Rests on:} span and independence.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+length or angle & norm or dot product \\
+area or normal & cross product \\
+line or plane & point plus direction or normal \\
+reachable vectors & span \\
+unique coordinates & basis \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{5.1 Vector operations}
+
+\Needspace{5\baselineskip}
+A vector is an arrow with size and direction.
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{vector}, an arrow is described by components. Its tail can slide without changing it.\end{plainbox}
+
+\begin{equationcard}{Addition rule}
+\[ \begin{gathered} \text{(1) Rule:}\quad \mathrm{u}\, +\, \mathrm{v}\, =\, ({u}_{1}\, +\, {v}_{1},\, {u}_{2}\, +\, {v}_{2},\, {u}_{3}\, +\, {v}_{3}) \end{gathered} \]
+{\small \emph{Read it as: “Addition rule.”}\par  In words: Adding arrows tip to tail gives the same displacement as the resultant.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The first arrow starts at the origin.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.412,-2.412) -- (1.752,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The second arrow begins at the first arrow tip.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-1.092);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The resultant joins the initial and final points.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Add tip to tail.} The resultant has the same displacement as the two successive arrows.\par}
+\medskip
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Start with the original arrow.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.732,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Scaling by two doubles its length.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (-0.228,-3.732);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Scaling by minus one reverses its direction.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Scaling.} Positive factors stretch or shrink; a negative factor also reverses direction.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+Adding arrows tip to tail gives the same displacement as the resultant.
+
+\begin{workedbox}{Worked example}
+(1,2,0) + (2,1,1) = (3,3,1)
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: Adding (1,2,0) and (2,1,1) gives (3,3,1).
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.1 Vector operations” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+Adding (1,2,0) and (2,1,1) gives (3,3,1).
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A negative scale reverses direction.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} A zero vector has no direction.\end{notebox}
+
+\begin{recallbox}{Recall §5.1}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{5.2 Dot product and projection}
+
+\Needspace{4\baselineskip}
+The dot product turns two arrows into a number that measures alignment.
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{dot}, a shadow keeps the component of an arrow along a chosen direction.\end{plainbox}
+
+\begin{equationcard}{Dot product rule}
+\[ \begin{gathered} \text{(1) Rule:}\quad \mathrm{u}\, \cdot \, \mathrm{v}\, =\, {u}_{1}{v}_{1}\, +\, {u}_{2}{v}_{2}\, +\, {u}_{3}{v}_{3} \end{gathered} \]
+{\small \emph{Read it as: “Dot product rule.”}\par  In words: A zero dot product signals perpendicularity.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.732,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The target arrow is above the direction axis.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.732,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-1.752);
+\draw[black!55,dashed] (3.072,-1.752) -- (3.072,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ A perpendicular drop locates its shadow.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.732,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-1.752);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The shadow arrow is the projection along the axis.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Projection.} The scalar projection gives the signed length of the shadow.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+A zero dot product signals perpendicularity.
+
+\begin{workedbox}{Worked example}
+(2,1,0) \ensuremath{\cdot} (1,3,0) = 5
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: Dot product is symmetric and linear in each argument.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.2 Dot product and projection” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+Dot product is symmetric and linear in each argument.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Projection onto zero is undefined.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} A small dot product does not itself mean the vectors are perpendicular.\end{notebox}
+
+\begin{recallbox}{Recall §5.2}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{5.3 Cross product and area}
+
+\Needspace{5\baselineskip}
+The cross product gives a perpendicular arrow whose length measures area.
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{cross}, two sides make a parallelogram. Their cross product points normal to it.\end{plainbox}
+
+\begin{equationcard}{Cross product magnitude}
+\[ \begin{gathered} \text{(1) Rule:}\quad |\mathrm{u}\, \times \, \mathrm{v}|\, =\, \text{parallelogram}\, \text{area} \end{gathered} \]
+{\small \emph{Read it as: “Cross product magnitude.”}\par  In words: Its length equals base times perpendicular height.}
+\end{equationcard}
+
+\begin{equationcard}{Cross product components}
+\[ \begin{gathered} \text{(1) Components:}\quad \mathrm{u}\, \times \, \mathrm{v}\, =\, ({u}_{2}{v}_{3}\, -\, {u}_{3}{v}_{2},\, {u}_{3}{v}_{1}\, -\, {u}_{1}{v}_{3},\, {u}_{1}{v}_{2}\, -\, {u}_{2}{v}_{1}) \end{gathered} \]
+{\small The resulting vector is perpendicular to both inputs.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (1.092,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Two perpendicular sides set the base and height.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (1.092,-1.752);
+\draw[None] (1.092,-3.072) -- (3.072,-3.072) -- (3.072,-1.752) -- (1.092,-1.752) -- (1.092,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Together they bound a parallelogram of area six.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (1.092,-1.752);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (1.092,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The normal points out of the parallelogram plane.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Area and normal.} For these perpendicular sides, the parallelogram area is base times height.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+Its length equals base times perpendicular height.
+
+\begin{workedbox}{Worked example}
+(1,0,0) \ensuremath{\times} (0,2,0) = (0,0,2)
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: The parallelogram area is 2.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.3 Cross product and area” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+The parallelogram area is 2.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} Swapping inputs reverses the normal.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} Parallel sides enclose zero area.\end{notebox}
+
+\begin{recallbox}{Recall §5.3}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{5.4 Lines in space}
+
+\Needspace{4\baselineskip}
+A line is fixed by a point and a direction.
+
+\Needspace{7\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{lines}, a parameter moves from an anchor point along a direction arrow.\end{plainbox}
+
+\begin{equationcard}{Parametric line}
+\[ \begin{gathered} \text{(1) Rule:}\quad \mathrm{r}(\mathrm{t})\, =\, \mathrm{p}\, +\, \text{td} \end{gathered} \]
+{\small \emph{Read it as: “Parametric line.”}\par  In words: Every real t gives a point on the line.}
+\end{equationcard}
+
+\begin{equationcard}{Point-to-line distance}
+\[ \begin{gathered} \text{(1) Perpendicular distance:}\quad \text{dist}(\mathrm{q},\mathrm{L})\, =\, ‖(\mathrm{q}-\mathrm{p})\, -\, ((\mathrm{q}-\mathrm{p})\cdot \mathrm{d}\, /\, ‖\mathrm{d}‖²)\mathrm{d}‖ \end{gathered} \]
+{\small Remove the component parallel to the line direction.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\fill[FAUblue] (1.752,-2.412) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.752,-2.412) -- (2.412,-2.412);
+\draw[black!55,dashed] (1.092,-3.072) -- (3.732,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The anchor point fixes one point on the line.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\fill[FAUblue] (1.752,-2.412) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.752,-2.412) -- (2.412,-2.412);
+\draw[black!55,dashed] (1.092,-3.072) -- (3.732,-1.752);
+\fill[FAUblue] (3.072,-1.752) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.752,-2.412) -- (3.072,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ A positive parameter moves along the direction.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\fill[FAUblue] (1.752,-2.412) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.752,-2.412) -- (2.412,-2.412);
+\draw[black!55,dashed] (1.092,-3.072) -- (3.732,-1.752);
+\fill[FAUblue] (0.432,-3.072) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.752,-2.412) -- (0.432,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ A negative parameter moves the other way.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Parameter traces a line.} Changing t moves the point along the same fixed direction.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+Every real t gives a point on the line.
+
+\begin{workedbox}{Worked example}
+p=(1,0,0), d=(0,1,1), t=2 gives (1,2,4).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: The parameter can be any real number.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.4 Lines in space” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+The parameter can be any real number.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A zero direction does not define a line.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} The point p is on the line at t=0.\end{notebox}
+
+\begin{recallbox}{Recall §5.4}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{5.5 Planes in space}
+
+\Needspace{4\baselineskip}
+A plane can be specified by one point and a normal.
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{planes}, a normal is perpendicular to every direction lying in the plane.\end{plainbox}
+
+\begin{equationcard}{Normal form}
+\[ \begin{gathered} \text{(1) Rule:}\quad \mathrm{n}\, \cdot \, (\mathrm{r}\, -\, \mathrm{p})\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: “Normal form.”}\par  In words: Every plane point has displacement perpendicular to n.}
+\end{equationcard}
+
+\begin{equationcard}{Point-to-plane distance}
+\[ \begin{gathered} \text{(1) Normal distance:}\quad \text{dist}(\mathrm{q},Π)\, =\, |\mathrm{n}\cdot (\mathrm{q}-\mathrm{p})|\, /\, ‖\mathrm{n}‖ \end{gathered} \]
+{\small Take the absolute normal component of the displacement.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[black!80] (1.092,-3.072) -- (3.072,-3.072) -- (3.072,-1.752) -- (1.092,-1.752) -- (1.092,-3.072);
+\fill[FAUblue] (2.082,-2.412) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.082,-2.412) -- (2.082,-1.092);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ A point anchors the plane patch.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[black!80] (1.092,-3.072) -- (3.072,-3.072) -- (3.072,-1.752) -- (1.092,-1.752) -- (1.092,-3.072);
+\fill[FAUblue] (2.082,-2.412) circle (0.063);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.082,-2.412) -- (2.082,-1.092);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.082,-2.412) -- (2.742,-1.092);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The normal is perpendicular to directions in the plane.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Point and normal.} The patch represents the plane; its normal tests whether a point lies on it.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+Every plane point has displacement perpendicular to n.
+
+\begin{workedbox}{Worked example}
+p=(0,0,2), n=(1,1,0) gives x+y=0.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: Scale n by any nonzero number and the plane stays fixed.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.5 Planes in space” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+Scale n by any nonzero number and the plane stays fixed.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A zero normal defines no plane.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} The point p must satisfy the equation.\end{notebox}
+
+\begin{recallbox}{Recall §5.5}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\section{5.6 Span and independence}
+
+\Needspace{5\baselineskip}
+Linear combinations describe every vector reachable from a list.
+
+\Needspace{9\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{span}, span is the set of all combinations. independence means no listed vector is redundant.\end{plainbox}
+
+\begin{equationcard}{Linear combination}
+\[ \begin{gathered} \text{(1) Rule:}\quad {c}_{1}{v}_{1}\, +\, …\, +\, {c}_{\mathrm{k}}{v}_{\mathrm{k}} \end{gathered} \]
+{\small \emph{Read it as: “Linear combination.”}\par  In words: A nontrivial combination equal to zero proves dependence.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+A \textbf{subspace} is a subset containing zero and closed under addition and scalar multiplication. A span is always a subspace. In R³, the span may be a point, line, plane or all of R³.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ One nonzero vector spans a line.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-3.072);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (1.092,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ An independent vector adds a new direction.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-3.072);
+\draw[None] (1.092,-3.072) -- (2.412,-3.072) -- (2.412,-1.752) -- (1.092,-1.752) -- (1.092,-3.072);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The combinations fill a plane patch.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Span expands.} A second independent direction grows a line into a plane.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+A nontrivial combination equal to zero proves dependence.
+
+\begin{workedbox}{Worked example}
+Two nonparallel vectors in R³ span a plane through zero.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: Adding an independent direction enlarges the span.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.6 Span and independence” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+Adding an independent direction enlarges the span.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A nonzero list can still be dependent.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} A single nonzero vector spans a line, not a plane.\end{notebox}
+
+\begin{recallbox}{Recall §5.6}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{5.7 Bases and coordinates}
+
+\Needspace{4\baselineskip}
+A basis spans a space without redundancy.
+
+\Needspace{8\baselineskip}
+\begin{plainbox}\textbf{In plain words:} \textbf{bases}, every vector has one unique list of coefficients in a basis.\end{plainbox}
+
+\begin{equationcard}{Basis criterion}
+\[ \begin{gathered} \text{(1) Rule:}\quad \text{independent}\, \text{and}\, \text{spanning} \end{gathered} \]
+{\small \emph{Read it as: “Basis criterion.”}\par  In words: In R³, three independent vectors make a basis.}
+\end{equationcard}
+
+\Needspace{8\baselineskip}
+The \textbf{dimension} is the number of vectors in any basis. Thus dim(R³)=3, and a basis gives one unique coordinate triple for each vector.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ The starting vector is shown.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.412,-2.412) -- (1.752,-1.752);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ The operation adds or extends a direction.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.303\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-3.072) -- (4.392,-3.072);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.482,-3.252) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.092,-3.732) -- (1.092,-0.432);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.966,-0.432) {\textit{y}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (2.412,-2.412);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.092,-3.072) -- (3.072,-1.092);
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ The final arrow shows the resulting direction.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Geometric view.} Follow how the vector idea changes across frames.\par}
+\end{center}
+
+\Needspace{8\baselineskip}
+In R³, three independent vectors make a basis.
+
+\begin{workedbox}{Worked example}
+Coordinates of (2,\ensuremath{-}1,4) in the standard basis are (2,\ensuremath{-}1,4).
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Identify the object or requested quantity.
+\item Apply the displayed rule to its components.
+\item Check: Coordinates depend on the chosen basis and its order.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Try the same idea with new components before opening the answer.
+
+\nopagebreak[4]{\small\itshape Answers: see “5.7 Bases and coordinates” under Answers at the end.}
+\end{workedbox}
+
+\section{Why it works (optional)}
+
+Coordinates depend on the chosen basis and its order.
+
+\Needspace{4\baselineskip}
+\begin{notebox}\textbf{Memory hook:} A spanning list with repeated directions is not independent.\end{notebox}
+
+\Needspace{8\baselineskip}
+\begin{notebox}\textbf{Near miss:} Two vectors cannot form a basis for R³.\end{notebox}
+
+\begin{recallbox}{Recall §5.7}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item State the rule in words.
+\item Name one check or limitation.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Why it works (optional)” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\section{Formula map}
+
+\Needspace{11\baselineskip}
+Rebuild these relations, then check signs and units where applicable.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Norm & ‖v‖ = \ensuremath{\sqrt{{v}_{1}^{2}\, +\, {v}_{2}^{2}\, +\, {v}_{3}^{2}}} & length \\
+Dot product & u \ensuremath{\cdot} v = \textit{u}\textsubscript{1}\textit{v}\textsubscript{1} + \textit{u}\textsubscript{2}\textit{v}\textsubscript{2} + \textit{u}\textsubscript{3}\textit{v}\textsubscript{3} & angle and projection \\
+Line & r(t) = p + td & point and direction \\
+Plane & n \ensuremath{\cdot} (r \ensuremath{-} p) = 0 & point and normal \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} substitute points, test perpendicularity with a dot product, and compare area with a base-height estimate.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Derive it cold}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Projection formula from a right triangle. \hfill{\small\color{FAUblue}§5.2}
+\item Cross product and parallelogram area. \hfill{\small\color{FAUblue}§5.3}
+\item Point-to-line and point-to-plane distance by perpendicular components. \hfill{\small\color{FAUblue}§5.4} \hfill{\small\color{FAUblue}§5.5}
+\item Why basis coordinates are unique. \hfill{\small\color{FAUblue}§5.7}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Explain it}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Why does zero dot product detect perpendicularity?
+\item Why does a negative scale reverse an arrow?
+\item Why does swapping cross-product inputs reverse its direction?
+\item When is projection undefined?
+\item Why does an independent vector enlarge a span?
+\item Why does a basis give unique coordinates?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+20 problems. Work cold; each answer points to a section to revisit.
+
+\begin{enumerate}
+\item Add (1,2,0)+(3,\ensuremath{-}1,4).
+\item Line through (1,0,2) with direction (0,1,1)?
+\item Are three independent vectors in R³ a basis?
+\item Are (1,1,0),(1,\ensuremath{-}1,0) perpendicular?
+\item Does (1,2,3) lie on (1,0,0)+t(0,1,1)?
+\item Are (1,0,0),(0,1,0),(1,1,0) independent?
+\item Describe span of (1,0,0).
+\item Compute (1,2,0)\ensuremath{\cdot}(3,0,\ensuremath{-}1).
+\item Distance from (0,0,3) to xy-plane?
+\item Scale (2,\ensuremath{-}1,3) by \ensuremath{-}2.
+\item Find the area for sides (2,0,0),(0,3,0).
+\item Plane through (1,0,0), normal (0,0,2)?
+\item Coordinates of (2,\ensuremath{-}1,4) in standard basis?
+\item If one vector is a combination of others, is the list independent?
+\item Find (1,0,0)\ensuremath{\times}(0,2,0).
+\item Do (1,0,0),(2,0,0) span a plane?
+\item Find ‖(2,3,6)‖.
+\item Can two vectors span R³?
+\item Distance for displacement (3,4,0)?
+\item Project (2,3,0) onto (1,0,0).
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Budget 20 minutes for each problem.
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\subsection{A. Products and geometry}
+
+\Needspace{2\baselineskip}
+\begin{enumerate}
+\item For u=(1,2,0), v=(2,0,1), find the dot product, cross product and parallelogram area.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{B. A plane and distance}
+
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item Find the plane through p=(1,\ensuremath{-}1,2) with normal n=(2,1,\ensuremath{-}1), then find the distance from q=(3,1,0).
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Self-check}
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\ Add and scale vectors (1, 2).
+\item $\mdlgwhtsquare$\ Find vector lengths (3, 20).
+\item $\mdlgwhtsquare$\ Use dot products (4, 5).
+\item $\mdlgwhtsquare$\ Project vectors (6).
+\item $\mdlgwhtsquare$\ Use cross products and areas (7, 8).
+\item $\mdlgwhtsquare$\ Write and test lines (9, 10).
+\item $\mdlgwhtsquare$\ Write planes and distances (11, 12).
+\item $\mdlgwhtsquare$\ Describe spans (13, 15, 16).
+\item $\mdlgwhtsquare$\ Test independence (14, 19).
+\item $\mdlgwhtsquare$\ Find basis coordinates (17, 18).
+\item $\mdlgwhtsquare$\ Rebuild each derivation.
+\item $\mdlgwhtsquare$\ Solve both exam problems.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Direction and magnitude.
+\item 5.
+\item Perpendicular vectors, unless one is zero.
+\item Three.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.1 Vector operations}
+
+Adding (1,2,0) and (2,1,1) gives (3,3,1).
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Adding arrows tip to tail gives the same displacement as the resultant.
+\item A zero vector has no direction.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.2 Dot product and projection}
+
+Dot product is symmetric and linear in each argument.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item A zero dot product signals perpendicularity.
+\item A small dot product does not itself mean the vectors are perpendicular.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.3 Cross product and area}
+
+The parallelogram area is 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Its length equals base times perpendicular height.
+\item Parallel sides enclose zero area.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.4 Lines in space}
+
+The parameter can be any real number.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Every real t gives a point on the line.
+\item The point p is on the line at t=0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.5 Planes in space}
+
+Scale n by any nonzero number and the plane stays fixed.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Every plane point has displacement perpendicular to n.
+\item The point p must satisfy the equation.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.6 Span and independence}
+
+Adding an independent direction enlarges the span.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item A nontrivial combination equal to zero proves dependence.
+\item A single nonzero vector spans a line, not a plane.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{5.7 Bases and coordinates}
+
+Coordinates depend on the chosen basis and its order.
+
+\end{keepsection}
+\begin{keepsection}\subsection{Why it works (optional)}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item In R³, three independent vectors make a basis.
+\item Two vectors cannot form a basis for R³.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The angle relation has cosine zero at a right angle.
+\item Multiplication by a negative scalar changes the direction sign.
+\item The oriented normal follows the right-hand convention.
+\item When the direction vector is zero.
+\item It adds a direction unreachable by earlier combinations.
+\item Independence rules out two different coefficient lists for one vector.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item (4,1,4). \hfill{\small\color{FAUblue}§5.1}
+\item r(t)=(1,0,2)+t(0,1,1). \hfill{\small\color{FAUblue}§5.2}
+\item Yes. \hfill{\small\color{FAUblue}§5.3}
+\item Yes; dot product is 0. \hfill{\small\color{FAUblue}§5.4}
+\item Yes, t=2. \hfill{\small\color{FAUblue}§5.5}
+\item No; the third is their sum. \hfill{\small\color{FAUblue}§5.6}
+\item All multiples of (1,0,0). \hfill{\small\color{FAUblue}§5.7}
+\item 3. \hfill{\small\color{FAUblue}§5.1}
+\item 3. \hfill{\small\color{FAUblue}§5.2}
+\item (\ensuremath{-}4,2,\ensuremath{-}6). \hfill{\small\color{FAUblue}§5.3}
+\item 6. \hfill{\small\color{FAUblue}§5.4}
+\item z=1. \hfill{\small\color{FAUblue}§5.5}
+\item (2,\ensuremath{-}1,4). \hfill{\small\color{FAUblue}§5.6}
+\item No, dependent. \hfill{\small\color{FAUblue}§5.7}
+\item (0,0,2). \hfill{\small\color{FAUblue}§5.1}
+\item No; they span a line. \hfill{\small\color{FAUblue}§5.2}
+\item 7. \hfill{\small\color{FAUblue}§5.6}
+\item No, at most a plane. \hfill{\small\color{FAUblue}§5.6}
+\item 5. \hfill{\small\color{FAUblue}§5.1}
+\item (2,0,0). \hfill{\small\color{FAUblue}§5.6}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item u\ensuremath{\cdot}v=2. The cross product is (2,\ensuremath{-}1,\ensuremath{-}4), so its norm and the parallelogram area are \ensuremath{\sqrt{21}}. \hfill{\small\color{FAUblue}§5.2} \hfill{\small\color{FAUblue}§5.3}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{3\baselineskip}
+\begin{enumerate}
+\item Use n\ensuremath{\cdot}(r\ensuremath{-}p)=0: 2(x\ensuremath{-}1)+(y+1)\ensuremath{-}(z\ensuremath{-}2)=0, hence 2x+y\ensuremath{-}z=\ensuremath{-}1. At q, the signed numerator is 8 and ‖n‖ = \ensuremath{\sqrt{6}}, so distance is {\small\ensuremath{\dfrac{8}{\sqrt{6}}}} = {\small\ensuremath{\dfrac{4\sqrt{6}}{3}}}. \hfill{\small\color{FAUblue}§5.5} \hfill{\small\color{FAUblue}§5.1}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Jeffrey R. Kuttler (KUT; CC BY 4.0, book), with \emph{Calculus Volume 3} by OpenStax (OSC3; CC BY-NC-SA 4.0, book) and \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book). Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
