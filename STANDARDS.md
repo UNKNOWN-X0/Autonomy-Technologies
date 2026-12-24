@@ -7,22 +7,24 @@ The rules every change to the course site has to meet, and how to check them. Ea
 | [PRODUCT.md](PRODUCT.md) | What the site is, who it serves, what it must never claim |
 | [DESIGN.md](DESIGN.md) | The visual system: tokens, type, components, motion, named rules |
 | **STANDARDS.md** (this file) | Engineering rules, lessons from past mistakes, checks, definition of done |
-| [docs/MARKUP-STANDARD.md](docs/MARKUP-STANDARD.md) | How maths, signs, diagrams and structure are written on every page, and the PDF pipeline |
-| [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md) · [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md) · [docs/APPENDIX-STANDARD.md](docs/APPENDIX-STANDARD.md) · [docs/EXERCISE-SOLUTIONS-STANDARD.md](docs/EXERCISE-SOLUTIONS-STANDARD.md) | What a study guide, a lab, an appendix, and a worked-solutions page must contain |
+| [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md) | The entry point for any page: its type, source profile, the standards that apply and the check command |
+| [docs/CORE-STANDARD.md](docs/CORE-STANDARD.md) | The rules every study page shares (files, hub, markup, readability, visuals, acceptance), each with an ID, a level and a check |
+| [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md) | Where content may come from: the `notes` and `open` profiles, their source notes and the clean-room rules ([docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md) is the book list) |
+| [docs/MARKUP-STANDARD.md](docs/MARKUP-STANDARD.md) | How maths, signs and diagrams are written (reference for CORE) |
+| [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md) · [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md) · [docs/APPENDIX-STANDARD.md](docs/APPENDIX-STANDARD.md) · [docs/EXERCISE-SOLUTIONS-STANDARD.md](docs/EXERCISE-SOLUTIONS-STANDARD.md) | What only a study guide, a lab, an appendix, and a worked-solutions page must contain |
 | [docs/TOOLING-STANDARD.md](docs/TOOLING-STANDARD.md) | The authoring and verification tools and how to change them |
 | [README.md](README.md) | What a visitor or contributor needs first: what is inside, how to study, how to add a page |
 | [AGENTS.md](AGENTS.md) | Agent-only facts: index locations, refresh and test commands, boundaries |
 
-When two files disagree, the owner above wins and the other is fixed. The workspace [Code change](../../STANDARDS.md#code-change-standard) and [Interface change](../../STANDARDS.md#interface-change-standard) standards apply underneath these.
+When two files disagree, the owner above wins and the other is fixed. For any page, start at the [standard index](docs/STANDARD-INDEX.md); this file does not restate page rules. The workspace [Code change](../../STANDARDS.md#code-change-standard) and [Interface change](../../STANDARDS.md#interface-change-standard) standards apply underneath these.
 
 ## Invariants
 
 - **The HTML is the single source.** Every `.tex` and `.pdf` is generated from its page by `tools/guide-to-tex.py` and `latexmk`; never edit them by hand, and never commit one you did not regenerate.
 - **Static and dependency-free.** Plain HTML, CSS, and classic JavaScript served as files; no build step or package install. Tests run on Node's own runner.
 - **Progress stays in the browser.** Checklist progress and settings live in `localStorage` under the page's `data-key`; nothing is sent anywhere.
-- **Every page links the site icon** in its `<head>`: `assets/favicon.svg` (SVG), `assets/favicon-32.png` (32px PNG, which Safari uses for the tab) and `assets/apple-touch-icon.png`, with `../` from a subject or `about/` folder. A GitHub Pages project site has no `/favicon.ico` at the domain root, so a page without them shows the browser's blank globe; `tools/check-guide.py` fails a guide, lab, appendix or worked page that misses one. Redraw the icon by editing `assets/favicon.svg` and rendering the PNGs and `favicon.ico` from it.
-- **Every page carries a share card** in its `<head>`, after the icon links: Open Graph tags (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` with width, height and alt) and `twitter:card` `summary_large_image`. `og:title` and `og:description` repeat the page's `<title>` and description meta, `og:url` is the page's absolute address under `https://unknown-x0.github.io/Autonomy-Technologies/`, and `og:image` is always the absolute `assets/og-image.png` (crawlers ignore relative image paths). `tools/check-guide.py` fails a guide, lab, appendix or worked page whose tags are missing or disagree; when a page's title or description changes, change its `og:` copy too. `offline.html` has none because it is never shared.
-- **Every student-facing page has a smoke row** in the workspace `BrowserTests/tests/smoke.spec.js` (study pages under `apdr/`, `eei/`, `maths/` are found on disk; anything elsewhere is listed by hand).
+- **Every page carries the site icon links and a share card** in its `<head>`, and `tools/check-guide.py` fails a page that misses or contradicts them ([CORE-H2 and CORE-H3](docs/CORE-STANDARD.md#files-and-hub-h)). A GitHub Pages project site has no `/favicon.ico` at the domain root, so a page without the links shows a blank globe. Redraw the icon by editing `assets/favicon.svg` and rendering the PNGs and `favicon.ico` from it. `offline.html` has no share card because it is never shared.
+- **Every student-facing page has a smoke row** ([CORE-H7](docs/CORE-STANDARD.md#files-and-hub-h)).
 
 ## Code
 
@@ -34,11 +36,11 @@ How the hub, the rail, and the labs are built, and what a change must respect.
 - **Hub tabs and folding.** `js/index.js` builds the course-part tabs first, then the subject folds, which fold `.part-panels` (whatever tab is open) and relabel on the `parttab` event. Only subjects with more than one part get tabs. Exercise rows use `li.part-item`, never `li.chapter`: progress, the radar, and the route count every `li.chapter`.
 - **Rail Chapters list.** `js/nav.js` reads the hub and builds the list as nested `details`: this page's subject first and open, one fold per kind (`chapter` shows as Lectures, then each `data-tab` kind) with a count, and only the fold holding this page open. Open folds are saved in localStorage `nav-folds` only when the reader toggles them (opening a fold in code fires its own `toggle`, which is skipped), and `reveal()` scrolls the rail or sheet, never the page. A field added to the parsed list needs a new `nav-chapters-<n>` cache key, or old tabs keep the stale shape.
 - **Rail instrument.** The readout, stations, reticle, and group counts (`instrument()` in `js/nav.js`) count only the links inside the rail's own `ol` (`stations`): `links` also holds a second copy of the entries elsewhere in the rail, which doubled every count once. The reticle is an `li.rail-lock` appended to that `ol` and placed from `lit()`, so anything that moves an entry (folding, resizing) must call `lit()`.
-- **Recently added.** `js/whatsnew.js` (loaded by `js/settings.js`, like `hud.js`) fetches `index.html` itself, never the live hub document, because `js/index.js` rebuilds the exercise links into rows and drops their attributes. It lists every chapter row and hub link with `data-added` from the last 14 days that `whats-new-seen` (localStorage, the hrefs dismissed) does not hold, newest first, five at most (three on a phone). `tools/check-guide.py` fails a page whose hub entry has no `data-added`; set it to the day the page goes online. The lab player in BrowserTests hides the notice, which would otherwise cover controls at phone width.
+- **Recently added.** `js/whatsnew.js` (loaded by `js/settings.js`, like `hud.js`) fetches `index.html` itself, never the live hub document, because `js/index.js` rebuilds the exercise links into rows and drops their attributes. It lists every chapter row and hub link with `data-added` from the last 14 days that `whats-new-seen` (localStorage, the hrefs dismissed) does not hold, newest first, five at most (three on a phone). `data-added` is the day the page goes online ([CORE-H6](docs/CORE-STANDARD.md#files-and-hub-h)). The lab player in BrowserTests hides the notice, which would otherwise cover controls at phone width.
 - **Lab engine in Node.** `tests/` run `js/lab.js` and the lab scripts in a stand-in DOM without timers, so top-level code in them guards browser-only calls (`typeof setTimeout === "function"`) and must not throw when an element is missing.
 - **Wrapped controls.** `js/lab.js` wraps each `.controls select` in `span.cselect`, so CSS written as `.field-row > select` or `:has(> select)` must also name `> .cselect`. Lab code keeps reading and setting the hidden native select; set `.value` and the button label follows.
 - **One control style.** Control boxes are styled once in the shared block at the end of `css/lab.css`; an older, more specific rule (such as `.controls .own input`) silently wins over it, so delete old box styles instead of adding overrides.
-- **Stacked fractions.** Every quotient is a `span.frac`, in running text too ([MARKUP-STANDARD Signs](docs/MARKUP-STANDARD.md#signs)). After writing or changing a page, run `python3 -I tools/stack-fractions.py <page>` (it skips exponents, limits, units, words, and code), stack the function quotients it lists by hand (sin x/cos x, ln x/ln a, tan α₁/tan α₂: the whole function goes into each side), then regenerate the `.tex` and `.pdf`. `tools/check-guide.py` warns about any slash quotient left.
+- **Stacked fractions.** Every quotient is a `span.frac` ([CORE-M1](docs/CORE-STANDARD.md#markup-and-signs-m)); `python3 -I tools/stack-fractions.py <page>` converts what it can and lists function quotients (sin x/cos x, ln x/ln a) to stack by hand, whole function into each side.
 
 ## Graph
 
@@ -54,7 +56,7 @@ How the hub, the rail, and the labs are built, and what a change must respect.
 
 In this order, for the parts a change touches:
 
-1. **Page:** `tools/page-check.sh <page>` for every guide, lab, appendix, exercise, or tutorial page changed. It regenerates the `.tex` and `.pdf`, scans the LaTeX log, renders a contact sheet, runs `tools/check-guide.py` (errors and a quotient written with "/" fail; review the warnings), and probes the page in both engines at three widths and two themes. Then look at the contact sheet and the screenshots.
+1. **Page:** `tools/page-check.sh <page>` for every guide, lab, appendix, exercise, or tutorial page changed, with the acceptance steps of [CORE-Q](docs/CORE-STANDARD.md#acceptance-q) and its page-type file (the index names both).
 2. **Project:** `scripts/verify.sh Education/Autonomy-Technologies` from the workspace: the tests, scaffold drift, graph freshness, and the smoke tests for this project.
 3. **Labs:** after a lab change, the lab player from the workspace `BrowserTests`: `npm run labs` (about 40 minutes for every lab in both engines; `npx playwright test --project labs-chromium --grep <lab file>` for one lab in one engine). Not part of verify.sh.
 4. **Graph:** `scripts/refresh-graph.sh --changed` from the workspace after code changes; then the Graph section above.
@@ -64,7 +66,7 @@ In this order, for the parts a change touches:
 
 New subject material starts private. Publish it only when it is original, covered by a compatible licence, or supported by written permission. Register each published path in [docs/SOURCES.json](docs/SOURCES.json) before it reaches the Pages build. The register's `enforce` setting is `warn` while existing course material is audited; change it to `block` after those audits, so any uncleared published file fails the quick checks.
 
-New maths pages may be written only from the books in [docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md), at the versions listed there, using its credit template. Changing that list takes its own PR, after the licence is checked on the publisher's site.
+Which sources a page may use depends on its profile: `notes` pages follow the lecture notes, and new `maths/` pages are written only from the books in [docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md), under the clean-room rules OS-1 to OS-6 in [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md). Changing the book list takes its own PR, after the licence is checked on the publisher's site.
 
 ## Definition of done
 
