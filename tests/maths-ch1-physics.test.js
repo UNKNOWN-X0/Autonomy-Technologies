@@ -65,7 +65,7 @@ test("quantified claims over a finite domain stop at the deciding value", () => 
 });
 
 test("set operations agree with JavaScript's own Set", () => {
-  const U = [1, 2, 3, 4, 5, 6], A = [1, 2, 4], B = [2, 3, 5];
+  const U = [1, 2, 3, 4, 5, 6], A = [2, 3, 6], B = [3, 4, 6];
   const a = new Set(A), b = new Set(B), u = new Set(U);
   const want = {
     union: [...new Set([...a, ...b])], intersection: [...a].filter((x) => b.has(x)), difference: [...a].filter((x) => !b.has(x)),
@@ -73,8 +73,8 @@ test("set operations agree with JavaScript's own Set", () => {
     complementUnion: [...u].filter((x) => !a.has(x) && !b.has(x)), unionOfComplements: [...u].filter((x) => !a.has(x) || !b.has(x))
   };
   for (const [op, list] of Object.entries(want)) assert.deepStrictEqual(P.setOp(op, U, A, B), list.sort((x, y) => x - y), op);
-  assert.deepStrictEqual(P.setOp("union", U, A, B), [1, 2, 3, 4, 5]);
-  assert.deepStrictEqual(P.setOp("complementUnion", U, A, B), [6]);
+  assert.deepStrictEqual(P.setOp("union", U, A, B), [2, 3, 4, 6]);
+  assert.deepStrictEqual(P.setOp("complementUnion", U, A, B), [1, 5]);
   // De Morgan: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ, and (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ
   assert.deepStrictEqual(P.setOp("unionOfComplements", U, A, B), U.filter((x) => !(a.has(x) && b.has(x))));
   assert.strictEqual(P.fmtSet([]), "∅");
@@ -157,8 +157,8 @@ test("the fixed answers are the worked values", () => {
     "logic/false-antecedent": "True", "logic/broken-promise": "False", "logic/inclusive-or": "True", "logic/iff-both-false": "True",
     "equivalent/converse": "True", "equivalent/negated-and": "False", "equivalent/or-form": "True", "equivalent/negated-conditional": "True",
     "quantifiers/all-pass": "True", "quantifiers/one-counterexample": "False", "quantifiers/no-witness": "False", "quantifiers/negated-every": "True",
-    "sets/union": "{1, 2, 3, 4, 5}", "sets/intersection": "{2}", "sets/difference": "{1, 4}", "sets/de-morgan-union": "{6}",
-    "counting/subsets-three": "8", "counting/pairs-two-three": "6", "counting/subsets-five": "32", "counting/pairs-three-four": "12"
+    "sets/union": "{2, 3, 4, 6}", "sets/intersection": "{3, 6}", "sets/difference": "{2}", "sets/de-morgan-union": "{1, 5}",
+    "counting/subsets-four": "16", "counting/pairs-two-three": "6", "counting/subsets-five": "32", "counting/pairs-three-four": "12"
   });
 });
 
@@ -188,10 +188,10 @@ test("every fixed challenge recomputes, and its wrong options are real slips", (
     const a = new Set(x.a), b = new Set(x.b);
     assert.ok(x.a.some((v) => b.has(v)) && x.a.some((v) => !b.has(v)) && x.b.some((v) => !a.has(v)), c.id + ": A and B overlap and each has its own members");
   }
-  // counting: the slips are 2n, n² for subsets and n + m, n^m for pairs, and n = 2 or 4 is never used for subsets (n² would equal 2ⁿ)
+  // counting: the slips are 2n and n² for subsets (n = 4 uses 2n and 2ⁿ − 2, because n² would equal 2ⁿ), and n + m and n^m for pairs; n = 2 is never used for subsets
   for (const c of byId("counting").challenges) {
     const { kind, n, m } = c.data, wrong = Array.from(c.options, (o) => +o[0]).filter((v) => String(v) !== c.answer).sort((p, q) => p - q);
-    if (kind === "subsets") { assert.ok(n !== 2 && n !== 4); assert.deepStrictEqual(wrong, [2 * n, n * n].sort((p, q) => p - q)); }
+    if (kind === "subsets") { assert.ok(n !== 2); assert.deepStrictEqual(wrong, (n === 4 ? [2 * n, 2 ** n - 2] : [2 * n, n * n]).sort((p, q) => p - q)); }
     else assert.deepStrictEqual(wrong, [n + m, n ** m].sort((p, q) => p - q));
   }
   // the correct answer is not always option 1

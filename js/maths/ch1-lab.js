@@ -24,7 +24,7 @@
     complement: "x ∉ A", complementUnion: "x ∉ A and x ∉ B", unionOfComplements: "x ∉ A or x ∉ B"
   };
   var U = [1, 2, 3, 4, 5, 6];
-  var MEMBERS_A = ["a", "b", "c", "d", "e"], FIRST = [1, 2, 3, 4, 5], SECOND = ["w", "x", "y", "z"];
+  var MEMBERS_A = ["p", "q", "r", "s", "t"], FIRST = [1, 2, 3, 4, 5], SECOND = ["w", "x", "y", "z"];
 
   /* ---------- helpers ---------- */
   function el(tag, cls, text, parent) {
@@ -103,8 +103,8 @@
   }
   function quantModel(d) {
     var res = P.quantify(d.kind, d.domain, d.pred), universal = d.kind === "all" || d.kind === "notall", at = d.domain[res.stop], line;
-    if (universal) line = res.decided ? "x = " + at + " fails the test: one counterexample is enough, so “for every” is false." : "Every value passes, so “for every” is true.";
-    else line = res.decided ? "x = " + at + " passes the test: one witness is enough, so “for some” is true." : "No value passes, so “for some” is false.";
+    if (universal) line = res.decided ? "x = " + at + " fails the test. That single failure breaks “for every”, so the scan stops." : "No value fails, so “for every” stands.";
+    else line = res.decided ? "x = " + at + " passes the test. That single success settles “for some”, so the scan stops." : "No value passes, so “for some” fails.";
     if (d.kind === "notall" || d.kind === "notsome") line += " Its negation is " + word(res.truth).toLowerCase() + ".";
     return { lead: "D = " + P.fmtSet(d.domain) + " · test: " + d.pred, domain: d.domain, res: res, result: line + " The claim is " + word(res.truth).toLowerCase() + "." };
   }
@@ -184,8 +184,8 @@
     var v = P.truthRow(d.target, d.p, d.q), lesson = {
       "P ⇒ Q": d.p && !d.q ? "This is the one row that breaks the promise: the hypothesis happens and the conclusion fails." : d.p ? "The hypothesis happens and the conclusion holds, so the promise is kept." : "The hypothesis is false, so the promise is never tested and the conditional stays true, whatever " + V("Q") + " is.",
       "P ∧ Q": "“And” is true only when both parts are true.",
-      "P ∨ Q": d.p && d.q ? "This is the inclusive “or”: it accepts both parts being true, and is false only when both are false." : "“Or” is false only when both parts are false.",
-      "P ⇔ Q": d.p === d.q ? "A biconditional is true whenever the two sides match, including when both are false." : "A biconditional is false when the two sides differ."
+      "P ∨ Q": d.p && d.q ? "This “or” is inclusive: when both parts hold it still holds, and it fails only when both parts fail." : "“Or” fails only when both parts fail.",
+      "P ⇔ Q": d.p === d.q ? "A biconditional is true whenever the two sides match, even when both are false." : "A biconditional is false when the two sides differ."
     }[d.target];
     return rowText(d) + " " + lesson;
   }
@@ -211,10 +211,10 @@
   var LOGIC_RULES = ["Conditional", "Connectives"];
   function logicFixed() {
     return [
-      logicSpec("false-antecedent", "P ⇒ Q with P false", "P: “it rains”. Q: “the match is cancelled”. It does not rain and the match is not cancelled. Is the promise P ⇒ Q true or false?", "P ⇒ Q", false, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 0)),
-      logicSpec("broken-promise", "P ⇒ Q with P true, Q false", "Same promise P ⇒ Q. It rains, but the match is not cancelled. Is P ⇒ Q true or false?", "P ⇒ Q", true, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 1)),
-      logicSpec("inclusive-or", "P ∨ Q with both true", "P: “the soup is hot”. Q: “the soup is salty”. Both are true. Is P ∨ Q true or false?", "P ∨ Q", true, true, TRUE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 1)),
-      logicSpec("iff-both-false", "P ⇔ Q with both false", "P: “the door is open”. Q: “the alarm is on”. Neither is true. Is P ⇔ Q true or false?", "P ⇔ Q", false, false, FALSE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 0))
+      logicSpec("false-antecedent", "P ⇒ Q with P false", "The promise P ⇒ Q reads “If you finish the form, you get a receipt.” You never finish the form and you get no receipt. Is P ⇒ Q true or false?", "P ⇒ Q", false, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 0)),
+      logicSpec("broken-promise", "P ⇒ Q with P true, Q false", "Same promise: “If you finish the form, you get a receipt.” This time you finish the form and no receipt arrives. Is P ⇒ Q true or false?", "P ⇒ Q", true, false, FALSE_FIRST, rule("Conditional", LOGIC_RULES.slice(1), 1)),
+      logicSpec("inclusive-or", "P ∨ Q with both true", "P: “the soup is hot”. Q: “the soup is salty”. The soup is both hot and salty. Is P ∨ Q, “hot or salty”, true or false?", "P ∨ Q", true, true, TRUE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 1)),
+      logicSpec("iff-both-false", "P ⇔ Q with both false", "P: “the door is open”. Q: “the alarm is on”. The door is shut and the alarm is off. Is P ⇔ Q true or false?", "P ⇔ Q", false, false, FALSE_FIRST, rule("Connectives", LOGIC_RULES.slice(0, 1), 0))
     ];
   }
   function logicGen() {
@@ -235,11 +235,11 @@
   function equivFixed() {
     return [
       equivSpec("converse", "the converse at P = T, Q = F", "P ⇒ Q is false when P = T and Q = F. At that same row, is the converse Q ⇒ P true or false?", ["P ⇒ Q", "Q ⇒ P"], "Q ⇒ P", true, false, TRUE_FIRST,
-        "Swapping the parts made a different claim: the converse is not equivalent to the conditional. The contrapositive " + V("¬Q ⇒ ¬P") + " is the reversed form that always agrees.", eqRule("Contrapositive rule", 0)),
+        "Here the conditional is false but its converse is true, so reversing a conditional changes the claim. Only the contrapositive " + V("¬Q ⇒ ¬P") + ", which reverses and negates, always matches " + V("P ⇒ Q") + ".", eqRule("Contrapositive rule", 0)),
       equivSpec("negated-and", "¬(P ∧ Q) at P = T, Q = T", "At P = T and Q = T, is ¬(P ∧ Q) true or false?", ["P ∧ Q", "¬(P ∧ Q)", "¬P ∨ ¬Q"], "¬(P ∧ Q)", true, true, TRUE_FIRST,
-        "De Morgan: ¬(P ∧ Q) agrees with " + V("¬P ∨ ¬Q") + " in every row. Negating each part but keeping “and” would be the slip.", eqRule("De Morgan, and", 1)),
+        "¬(P ∧ Q) is true as soon as one part is false, which is what " + V("¬P ∨ ¬Q") + " says (De Morgan). With both parts true it is false. Negating each part but keeping “and” is the slip.", eqRule("De Morgan, and", 1)),
       equivSpec("or-form", "¬P ∨ Q at P = F, Q = F", "At P = F and Q = F, is ¬P ∨ Q true or false?", ["¬P ∨ Q", "P ⇒ Q"], "¬P ∨ Q", false, false, TRUE_FIRST,
-        "Here ¬P is true, so the “or” is true whatever " + V("Q") + " is. It agrees with " + V("P ⇒ Q") + " in all four rows, which is why the conditional can be written with “or”.", eqRule("Conditional as “or”", 0)),
+        "With P false, ¬P is true, so the “or” is true whatever " + V("Q") + " is. Its column matches " + V("P ⇒ Q") + " row for row, so a conditional can be rewritten as “not P, or Q”.", eqRule("Conditional as “or”", 0)),
       equivSpec("negated-conditional", "¬(P ⇒ Q) at P = T, Q = F", "At P = T and Q = F, is ¬(P ⇒ Q) true or false?", ["P ⇒ Q", "¬(P ⇒ Q)", "P ∧ ¬Q"], "¬(P ⇒ Q)", true, false, FALSE_FIRST,
         "The conditional is false in that row, so its negation is true. The negation is " + V("P ∧ ¬Q") + ", the one row where the promise breaks, not another conditional.", eqRule("Negated conditional", 2))
     ];
@@ -248,7 +248,7 @@
   function equivGen() {
     var f = pick(EQ_FORMULAS), p = Math.random() < 0.5, q = Math.random() < 0.5, same = P.sameFormula(f, "P ⇒ Q");
     return equivSpec("gen-equivalent", "generated " + f, "At P = " + tv(p) + " and Q = " + tv(q) + ", is " + f + " true or false?", ["P ⇒ Q", f], f, p, q, shuffle(TRUE_FIRST),
-      same ? f + " is equivalent to " + V("P ⇒ Q") + ", so the two columns agree in every row." : f + " is not equivalent to " + V("P ⇒ Q") + ": the columns differ in at least one row.",
+      same ? f + " is equivalent to " + V("P ⇒ Q") + ": its column matches row for row." : f + " is not equivalent to " + V("P ⇒ Q") + ": the columns differ in at least one row.",
       eqRule(EQ_RULE_OF[f], rnd(3)));
   }
 
@@ -262,7 +262,7 @@
   function quantWhy(d, res, at) {
     var universal = d.kind === "all" || d.kind === "notall";
     var scan = res.decided ? "The scan stops at " + V("x") + " = " + at + "." : "The scan checks all " + d.domain.length + " values.";
-    var core = universal ? (res.decided ? "A single counterexample makes “for every” false." : "“For every” is true only when no value fails.") : (res.decided ? "A single witness makes “for some” true." : "“For some” is false when every value fails.");
+    var core = universal ? (res.decided ? "“For every” needs all values to pass, so one failing value breaks it." : "“For every” holds when no value fails.") : (res.decided ? "“For some” needs one value to pass, and this one does." : "“For some” fails when every value fails.");
     var neg = d.kind === "notall" ? " The negation of “for every” is “for some value the test fails”, so it holds exactly when a counterexample exists." : d.kind === "notsome" ? " The negation of “for some” is “for every value the test fails”." : "";
     return scan + " " + core + neg;
   }
@@ -284,7 +284,7 @@
   function setPrompt(d) { return "U = " + P.fmtSet(d.u) + ", A = " + P.fmtSet(d.a) + ", B = " + P.fmtSet(d.b) + ". Which set is " + P.SETOP[d.op][0] + "?"; }
   function setWhy(d, wrong) {
     var out = P.setOp(d.op, d.u, d.a, d.b), name = P.SETOP[d.op][0];
-    return "Keep " + V("x") + " when " + TEST[d.op] + ": " + name + " = " + P.fmtSet(out) + ". The nearby slips are " + wrong.map(function (w) { return P.SETOP[w][0] + " = " + P.fmtSet(P.setOp(w, d.u, d.a, d.b)); }).join(" and ") + ".";
+    return "Go through U and keep " + V("x") + " when " + TEST[d.op] + ". That keeps " + name + " = " + P.fmtSet(out) + ". The other two options are the results of " + wrong.map(function (w) { return P.SETOP[w][0] + " (" + P.fmtSet(P.setOp(w, d.u, d.a, d.b)) + ")"; }).join(" and ") + ", which test something else.";
   }
   function setSpec(id, short, d, wrong, at, rl) {
     var answer = P.fmtSet(P.setOp(d.op, d.u, d.a, d.b)), sets = place(d.op, wrong, at).map(function (op) { return P.fmtSet(P.setOp(op, d.u, d.a, d.b)); });
@@ -292,7 +292,7 @@
   }
   var S_RULES = ["Set operations", "De Morgan, union"];
   function setsFixed() {
-    var A = [1, 2, 4], B = [2, 3, 5];
+    var A = [2, 3, 6], B = [3, 4, 6];
     return [
       setSpec("union", "A ∪ B", { u: U, a: A, b: B, op: "union" }, ["intersection", "difference"], 1, rule("Set operations", ["De Morgan, union"], 0)),
       setSpec("intersection", "A ∩ B", { u: U, a: A, b: B, op: "intersection" }, ["union", "difference"], 2, rule("Set operations", ["De Morgan, union"], 1)),
@@ -317,29 +317,31 @@
     return setsFixed()[0];
   }
 
+  // wrong: [[value, what the slip did], ...]; the explanation names each slip beside its number
   function countSpec(id, short, d, wrong, at) {
-    var c = P.counts(d.n, d.m), total = d.kind === "subsets" ? c.subsets : c.pairs, subsets = d.kind === "subsets";
-    var list = place(total, wrong, at);
-    var prompt = subsets ? "A = " + P.fmtSet(MEMBERS_A.slice(0, d.n)) + ". How many subsets does A have, counting ∅ and A itself?"
+    var c = P.counts(d.n, d.m), subsets = d.kind === "subsets", total = subsets ? c.subsets : c.pairs;
+    var list = place(total, wrong.map(function (w) { return w[0]; }), at);
+    var prompt = subsets ? "A = " + P.fmtSet(MEMBERS_A.slice(0, d.n)) + ". How many subsets does A have?"
       : "A = " + P.fmtSet(FIRST.slice(0, d.n)) + " and B = " + P.fmtSet(SECOND.slice(0, d.m)) + ". How many ordered pairs are in A × B?";
-    var why = subsets ? "Each of the " + d.n + " members is in or out: " + new Array(d.n).fill(2).join(" × ") + " = " + total + " subsets. Doubling the count with each member is not " + V("n") + "² = " + d.n * d.n + " or 2" + V("n") + " = " + 2 * d.n + "."
-      : "Each of the " + d.n + " first coordinates pairs with all " + d.m + " second coordinates: " + d.n + " × " + d.m + " = " + total + ". Adding the sizes gives " + (d.n + d.m) + ", which counts members, not pairs.";
+    var slips = " The other options come from " + wrong.map(function (w) { return w[1] + " (" + w[0] + ")"; }).join(" and ") + ".";
+    var why = subsets ? "Each of the " + d.n + " members either goes into a subset or stays out, and the choices multiply: " + new Array(d.n).fill(2).join(" × ") + " = " + total + ", counting ∅ and A itself." + slips
+      : "Each of the " + d.n + " first coordinates pairs with all " + d.m + " second coordinates: " + d.n + " × " + d.m + " = " + total + "." + slips;
     return { id: id, short: short, ref: "1.6", prompt: prompt, data: d, options: pairs(list.map(String)), answer: String(total), why: why,
       rule: rule(subsets ? "Power set count" : "Product count", [subsets ? "Product count" : "Power set count"], at === 0 ? 1 : 0) };
   }
   function countFixed() {
     return [
-      countSpec("subsets-three", "subsets of a 3-member set", { kind: "subsets", n: 3, m: 0 }, [6, 9], 1),
-      countSpec("pairs-two-three", "pairs from 2 and 3 members", { kind: "pairs", n: 2, m: 3 }, [8, 5], 2),
-      countSpec("subsets-five", "subsets of a 5-member set", { kind: "subsets", n: 5, m: 0 }, [25, 10], 0),
-      countSpec("pairs-three-four", "pairs from 3 and 4 members", { kind: "pairs", n: 3, m: 4 }, [7, 81], 1)
+      countSpec("subsets-four", "subsets of a 4-member set", { kind: "subsets", n: 4, m: 0 }, [[8, "adding 2 per member"], [14, "leaving out ∅ and A"]], 1),
+      countSpec("pairs-two-three", "pairs from 2 and 3 members", { kind: "pairs", n: 2, m: 3 }, [[8, "raising 2 to the power 3"], [5, "adding the sizes"]], 2),
+      countSpec("subsets-five", "subsets of a 5-member set", { kind: "subsets", n: 5, m: 0 }, [[25, "squaring the number of members"], [10, "adding 2 per member"]], 0),
+      countSpec("pairs-three-four", "pairs from 3 and 4 members", { kind: "pairs", n: 3, m: 4 }, [[7, "adding the sizes"], [81, "raising 3 to the power 4"]], 1)
     ];
   }
   function countGen() {
-    if (Math.random() < 0.5) { var n = pick([3, 5]); return countSpec("gen-subsets", "generated subsets", { kind: "subsets", n: n, m: 0 }, [2 * n, n * n], rnd(3)); }
+    if (Math.random() < 0.5) { var n = pick([3, 5]); return countSpec("gen-subsets", "generated subsets", { kind: "subsets", n: n, m: 0 }, [[2 * n, "adding 2 per member"], [n * n, "squaring the number of members"]], rnd(3)); }
     var a = 2 + rnd(3), b = 2 + rnd(3);
     if (a === b) b = a === 4 ? 2 : a + 1;
-    return countSpec("gen-pairs", "generated pairs", { kind: "pairs", n: a, m: b }, [a + b, Math.pow(a, b)], rnd(3));
+    return countSpec("gen-pairs", "generated pairs", { kind: "pairs", n: a, m: b }, [[a + b, "adding the sizes"], [Math.pow(a, b), "raising " + a + " to the power " + b]], rnd(3));
   }
 
   /* ---------- sandboxes: buttons only, so touch, mouse and keyboard all work ---------- */
