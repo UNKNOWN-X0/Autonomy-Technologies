@@ -1,0 +1,1464 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 1}
+\fancyhead[R]{\small\sffamily Logic and Sets}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{workedbox}[1]{breakable,colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Logic and Sets}
+\author{Mathematics \ensuremath{\cdot} Chapter 1\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{6\baselineskip}
+{\large Mathematics begins with claims that are exactly true or exactly false. This chapter shows how to combine and negate such claims, and how to describe collections of numbers with sets.}
+
+
+\Needspace{9\baselineskip}
+\textbf{20-minute path:} §1.1 (3 min) \ensuremath{\to} §1.2 (3 min) \ensuremath{\to} §1.3 (3 min) \ensuremath{\to} §1.4 (4 min) \ensuremath{\to} §1.5 (4 min) \ensuremath{\to} §1.6 (3 min)
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Before reading, answer these five prompts without notes. A wrong guess is useful: it tells you what to look for while you read.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Which of these can be called true or false: “8 is even”, “Is 8 even?”
+\item A friend promises: “If it rains, I bring an umbrella.” It stays dry and she brings an umbrella anyway. Did she break the promise?
+\item List the numbers from 1 to 10 that are multiples of 3.
+\item Guess before you read: three toys, and for each one you choose “keep” or “give away”. How many different choices are there?
+\item Guess before you read: a shop has 2 shirts and 3 pairs of trousers. How many different outfits (one shirt, one pair of trousers) can you make?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it. With only 20 minutes, follow the path at the top.
+
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the five prompts above, then read the six sections in order. After each section, close the page and answer its recall check. Mark every miss.
+\item \textbf{Day 1:} rebuild the derivations in Derive it cold on blank paper. Compare, then redo only the ones that broke.
+\item \textbf{Day 3:} mixed practice 1–12 without notes. Mark misses, read the section named in each answer, take a break, then redo only the marked problems.
+\item \textbf{Day 6 or 7:} mixed practice 13–24, then answer the Explain it questions aloud in full sentences. Cover the chapter map and say what each idea rests on.
+\item \textbf{About two weeks later and before the exam:} do the two exam-style problems against the clock, mixed with problems from other chapters. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} first decide whether the question is about statements or about sets. For statements, write every possible case in a truth table and read off the answer. For sets, pick one object and ask whether it belongs, then say the answer for every object in the same way. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+\subsection{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Question} & \textbf{Tool} \\ \midrule
+Is a combined claim true in a given case? & A truth table with one row for every case (§1.2) \\
+Do two statements say the same thing? & Compare their columns, or use a rule such as the contrapositive (§1.3) \\
+What is the opposite of a “for every” or “some” claim? & Switch the quantifier and negate what follows (§1.4) \\
+Which objects belong to two collections at once, or to either? & Intersection, or union (§1.5) \\
+How do I show two set expressions are equal? & Pick one object and follow its membership on both sides (§1.5) \\
+How many subsets, or how many pairs? & Two choices for each member, or first choices times second choices (§1.6) \\
+\bottomrule\end{tabularx}\end{center}
+
+Every idea rests on others. Choose one to see what it is built on and why. The two on the left are taken as given and the rest follow.
+
+\Needspace{8\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} taken as given
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Statements} \hfill{\small\color{FAUblue}§1.1}
+
+\Needspace{5\baselineskip}
+true or false, and “if … then …”
+
+\emph{Rests on:} nothing new: ordinary sentences whose truth can be decided, such as claims about whole numbers.
+\item \Needspace{4\baselineskip}
+\textbf{Sets} \hfill{\small\color{FAUblue}§1.5}
+
+\Needspace{4\baselineskip}
+collections with a membership test
+
+\emph{Rests on:} nothing new: a collection is given by a rule that says, for each object, in or out.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Built from these}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Connectives} \hfill{\small\color{FAUblue}§1.2}
+
+\Needspace{4\baselineskip}
+not, and, or, if and only if
+
+\emph{Rests on:} statements, because each connective builds a new statement from truth values.
+\item \Needspace{4\baselineskip}
+\textbf{Equivalent statements} \hfill{\small\color{FAUblue}§1.3}
+
+\Needspace{4\baselineskip}
+same truth value in every row
+
+\emph{Rests on:} the connectives, because equivalence is checked row by row.
+\item \Needspace{4\baselineskip}
+\textbf{Quantifiers} \hfill{\small\color{FAUblue}§1.4}
+
+\Needspace{4\baselineskip}
+every and some, over a domain
+
+\emph{Rests on:} statements and on a domain, which is a set of allowed values.
+\end{itemize}
+
+\Needspace{8\baselineskip}
+\textbf{Applications}
+
+\Needspace{6\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Set operations and laws} \hfill{\small\color{FAUblue}§1.5}
+
+\Needspace{5\baselineskip}
+union, intersection, complement
+
+\emph{Rests on:} sets and on the logic laws: “or”, “and” and “not” become union, intersection and complement.
+\item \Needspace{4\baselineskip}
+\textbf{Power sets and products} \hfill{\small\color{FAUblue}§1.6}
+
+\Needspace{4\baselineskip}
+all subsets, all ordered pairs
+
+\emph{Rests on:} sets and membership, because both are new sets built from given ones.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{1.1 Statements and conditionals}
+
+\Needspace{8\baselineskip}
+Every later idea needs claims that are definitely true or definitely false. This section fixes what counts as such a claim and how an “if … then …” claim is judged.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{statement} is a claim that is definitely true or definitely false, never both. “12 is a multiple of 3” is a statement; “Close the door” is not. A \textbf{conditional} is an “if … then …” statement, like a promise. It is broken only when the “if” part happens and the “then” part fails.\end{plainbox}
+
+\begin{equationcard}{Conditional statement}
+\[ \begin{gathered} \text{(1) Conditional:}\quad {P}\, \Rightarrow \, {Q} \end{gathered} \]
+{\small \emph{Read it as: “if P, then Q”}\par  \textit{P} and \textit{Q} stand for statements. \textit{P} is the \textbf{hypothesis}, the “if” part, and \textit{Q} is the \textbf{conclusion}, the “then” part. The conditional is false in exactly one case: \textit{P} true and \textit{Q} false. Many books draw the arrow as \ensuremath{\to}.}
+\end{equationcard}
+
+\Needspace{12\baselineskip}
+A \textbf{truth table} lists every combination of true (T) and false (F) for the inputs, and the value of the result in each row. Four rows cover the two inputs \textit{P} and \textit{Q}. Being true or false is a statement’s \textbf{truth value}.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Row} & \textbf{\textit{P}} & \textbf{\textit{Q}} & \textbf{\textit{P} \ensuremath{\Rightarrow} \textit{Q}} \\ \midrule
+1 & T & T & T \\
+2 & T & F & F \\
+3 & F & T & T \\
+4 & F & F & T \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Row 1: P true, Q true. The promise is kept, so P \ensuremath{\Rightarrow} Q is T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Row 2: P true, Q false. The promise is broken, so P \ensuremath{\Rightarrow} Q is F.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Row 3: P false, Q true. Nothing is broken, so P \ensuremath{\Rightarrow} Q is T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Row 4: P false, Q false. The promise is never tested, so P \ensuremath{\Rightarrow} Q is T.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The four rows of P \ensuremath{\Rightarrow} Q.} Press Next and watch the boxed result: only row 2 turns it false.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Decide whether “if \textit{n} is a multiple of 3, then \textit{n} is a multiple of 6” is true when \textit{n} = 12, \textit{n} = 9 and \textit{n} = 5.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item For \textit{n} = 12: 12 = 3 \ensuremath{\cdot} 4, so \textit{P} is true, and 12 = 6 \ensuremath{\cdot} 2, so \textit{Q} is true.
+\item This is row 1 of the table (T, T), so the conditional is true.
+\item For \textit{n} = 9: 9 = 3 \ensuremath{\cdot} 3, so \textit{P} is true, but 9 is not 6 times a whole number, so \textit{Q} is false.
+\item This is row 2 (T, F), the one false row, so the conditional is false at \textit{n} = 9.
+\item For \textit{n} = 5: 5 is not a multiple of 3, so \textit{P} is false and the conditional is true, whatever \textit{Q} is (rows 3 and 4).
+\item Check: \textit{n} = 9 is one case where the promise breaks, so the rule cannot be trusted for every \textit{n}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Decide whether “if \textit{n} is a multiple of 10, then \textit{n} is a multiple of 5” is true when \textit{n} = 20, \textit{n} = 15 and \textit{n} = 7.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item For \textit{n} = 20: 20 = 10 \ensuremath{\cdot} 2, so \textit{P} is true, and 20 = 5 \ensuremath{\cdot} 4, so \textit{Q} is true. Row 1 gives true.
+\item Your turn: decide \textit{n} = 15, then \textit{n} = 7, and name the row each time.
+\nopagebreak[4]{\small\itshape Answers: see “1.1 Statements and conditionals” under Answers at the end.}
+\item Your turn: is there any \textit{n} that makes this conditional false?
+\nopagebreak[4]{\small\itshape Answers: see “1.1 Statements and conditionals” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} “If \textit{P} then \textit{Q}” does not say that \textit{P} is true, or that \textit{P} causes \textit{Q}. A false “if” part makes the whole conditional true.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Near miss:} “\textit{x} + 2 = 7” looks like a statement but is not: it is true when \textit{x} = 5 and false when \textit{x} = 6, so it needs a value for \textit{x} before it can be judged. “Is 15 a multiple of 3?” is also not a statement: it is a question.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule tells you when \textit{P} \ensuremath{\Rightarrow} \textit{Q} is false, and why can it fail in no other row?
+\item Is “Switch off the light” a statement? Is “9 is a multiple of 3”?
+\item \textit{P} is false. What is the value of \textit{P} \ensuremath{\Rightarrow} \textit{Q}, whatever \textit{Q} is?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.1 Statements and conditionals” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{1.2 Connectives and truth tables}
+
+\Needspace{7\baselineskip}
+The conditional is one way to join statements. Three more joiners, and the table that tests any mixture of them, complete the toolkit.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} “And” needs both parts to hold. “Or” is satisfied by one part or by both. “Not” flips true to false. To test a longer claim, list every case and work out one column at a time.\end{plainbox}
+
+\begin{equationcard}{Connectives}
+\[ \begin{gathered} \text{(1) Negation:}\quad \neg {P} \\ \text{(2) Conjunction:}\quad {P}\, \land \, {Q} \\ \text{(3) Disjunction:}\quad {P}\, \lor \, {Q} \\ \text{(4) Biconditional:}\quad {P}\, \Leftrightarrow \, {Q} \end{gathered} \]
+{\small \emph{Read it as: “not P; P and Q; P or Q; P if and only if Q”}\par  \ensuremath{\neg}\textit{P} has the opposite value of \textit{P}. \textit{P} \ensuremath{\land} \textit{Q} is true only when both are true. \textit{P} \ensuremath{\lor} \textit{Q} is false only when both are false. This is the \textbf{inclusive or}, which also accepts both being true. \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} is true exactly when \textit{P} and \textit{Q} have the same value.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{\textit{P}} & \textbf{\textit{Q}} & \textbf{\ensuremath{\neg}\textit{P}} & \textbf{\textit{P} \ensuremath{\land} \textit{Q}} & \textbf{\textit{P} \ensuremath{\lor} \textit{Q}} & \textbf{\textit{P} \ensuremath{\Leftrightarrow} \textit{Q}} \\ \midrule
+T & T & F & T & T & T \\
+T & F & F & F & T & F \\
+F & T & T & F & T & F \\
+F & F & T & F & F & T \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\land} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {P \ensuremath{\lor} Q};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {P \ensuremath{\Leftrightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Row 1: both true. All three results are T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\land} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {P \ensuremath{\lor} Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {P \ensuremath{\Leftrightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Row 2: P true, Q false. Only P \ensuremath{\lor} Q stays T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\land} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {P \ensuremath{\lor} Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {P \ensuremath{\Leftrightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Row 3: P false, Q true. Again only P \ensuremath{\lor} Q stays T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\land} Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.944,-0.360) rectangle (2.880,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.412,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (2.412,-1.188) {P \ensuremath{\lor} Q};
+\filldraw[draw=black!50,fill=Paperblue] (2.880,-0.360) rectangle (3.816,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.348,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (3.348,-1.188) {P \ensuremath{\Leftrightarrow} Q};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Row 4: both false. Only P \ensuremath{\Leftrightarrow} Q is T, because the two values match.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Three connectives on the same four rows.} Press Next and watch which boxed results are false.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Find the four values of (\textit{P} \ensuremath{\lor} \textit{Q}) \ensuremath{\land} \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}), in the row order TT, TF, FT, FF (first letter \textit{P}, second letter \textit{Q}).
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Work out \textit{P} \ensuremath{\lor} \textit{Q} by (3) Disjunction: T, T, T, F.
+\item Work out \textit{P} \ensuremath{\land} \textit{Q} by (2) Conjunction: T, F, F, F.
+\item Negate that column by (1) Negation: F, T, T, T.
+\item Combine the two columns T, T, T, F and F, T, T, T by (2) Conjunction: F, T, T, F.
+\item Check: the result is true exactly when one of \textit{P} and \textit{Q} is true but not both, the everyday “either … or”.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the four values of \ensuremath{\neg}\textit{P} \ensuremath{\lor} \textit{Q}, in the row order TT, TF, FT, FF.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Work out \ensuremath{\neg}\textit{P} by (1) Negation: F, F, T, T.
+\item Your turn: combine \ensuremath{\neg}\textit{P} with \textit{Q} (T, F, T, F) by (3) Disjunction.
+\nopagebreak[4]{\small\itshape Answers: see “1.2 Connectives and truth tables” under Answers at the end.}
+\item Your turn: compare it with the \textit{P} \ensuremath{\Rightarrow} \textit{Q} column of §1.1.
+\nopagebreak[4]{\small\itshape Answers: see “1.2 Connectives and truth tables” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} In everyday speech “or” often means one or the other but not both. In mathematics \textit{P} \ensuremath{\lor} \textit{Q} is also true when both are true.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}) is not \ensuremath{\neg}\textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{Q}. At \textit{P} = T and \textit{Q} = F the first is T, because \textit{P} \ensuremath{\land} \textit{Q} is F, but the second is F \ensuremath{\land} T = F.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule says when \textit{P} \ensuremath{\lor} \textit{Q} is false, and why does “both true” still count as true?
+\item Find \textit{P} \ensuremath{\land} \textit{Q} when \textit{P} is true and \textit{Q} is false.
+\item In which rows is \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} true?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.2 Connectives and truth tables” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{1.3 Equivalent statements}
+
+\Needspace{7\baselineskip}
+Different wordings can carry the same claim. Truth tables decide when, and they show why a conditional and its contrapositive are interchangeable.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Two statements are \textbf{equivalent} when they are true in exactly the same rows. The \textbf{converse} of “if P then Q” swaps the two parts, and it is a new claim. The \textbf{contrapositive} swaps them and negates both, and it says the same as the original.\end{plainbox}
+
+\begin{equationcard}{Converse and contrapositive}
+\[ \begin{gathered} \text{(1) Converse:}\quad {Q}\, \Rightarrow \, {P} \\ \text{(2) Contrapositive:}\quad \neg {Q}\, \Rightarrow \, \neg {P} \end{gathered} \]
+{\small \emph{Read it as: “Q implies P; not Q implies not P”}\par  Both are built from the conditional \textit{P} \ensuremath{\Rightarrow} \textit{Q}. In words: the converse reverses the direction; the contrapositive reverses the direction and negates both parts. We write \textit{X} \ensuremath{\equiv} \textit{Y} when \textit{X} and \textit{Y} are equivalent.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {\ensuremath{\neg}Q \ensuremath{\Rightarrow} \ensuremath{\neg}P};
+\filldraw[draw=black!50,fill=Paperblue] (3.348,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.816,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (3.816,-1.188) {Q \ensuremath{\Rightarrow} P};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Row 1: both true. The conditional, its contrapositive and its converse are all T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\filldraw[draw=black!50,fill=FAUblue!25] (1.944,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {\ensuremath{\neg}Q \ensuremath{\Rightarrow} \ensuremath{\neg}P};
+\filldraw[draw=black!50,fill=Paperblue] (3.348,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.816,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (3.816,-1.188) {Q \ensuremath{\Rightarrow} P};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Row 2: P true, Q false. The conditional and its contrapositive are F together; the converse is T.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {\ensuremath{\neg}Q \ensuremath{\Rightarrow} \ensuremath{\neg}P};
+\filldraw[draw=black!50,fill=FAUblue!25] (3.348,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.816,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (3.816,-1.188) {Q \ensuremath{\Rightarrow} P};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Row 3: P false, Q true. The first two are T together; now the converse is F.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\filldraw[draw=black!50,fill=Paperblue] (0.072,-0.360) rectangle (0.540,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.306,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.306,-1.188) {P};
+\filldraw[draw=black!50,fill=Paperblue] (0.540,-0.360) rectangle (1.008,-0.900);
+\node[,inner sep=1pt,font=\small] at (0.774,-0.630) {F};
+\node[,inner sep=1pt,font=\scriptsize] at (0.774,-1.188) {Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.008,-0.360) rectangle (1.944,-0.900);
+\node[,inner sep=1pt,font=\small] at (1.476,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (1.476,-1.188) {P \ensuremath{\Rightarrow} Q};
+\filldraw[draw=black!50,fill=Paperblue] (1.944,-0.360) rectangle (3.348,-0.900);
+\node[,inner sep=1pt,font=\small] at (2.646,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (2.646,-1.188) {\ensuremath{\neg}Q \ensuremath{\Rightarrow} \ensuremath{\neg}P};
+\filldraw[draw=black!50,fill=Paperblue] (3.348,-0.360) rectangle (4.284,-0.900);
+\node[,inner sep=1pt,font=\small] at (3.816,-0.630) {T};
+\node[,inner sep=1pt,font=\scriptsize] at (3.816,-1.188) {Q \ensuremath{\Rightarrow} P};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Row 4: both false. All three are T again.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Contrapositive and converse side by side.} The first two results always match; the third does not.\par}
+\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Contrapositive rule & \textit{P} \ensuremath{\Rightarrow} \textit{Q} \ensuremath{\equiv} \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P} & a conditional is easier to test or prove in the reversed form \\
+(2) Conditional as “or” & \textit{P} \ensuremath{\Rightarrow} \textit{Q} \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \textit{Q} & you want “if … then” written with not and or \\
+(3) Negated conditional & \ensuremath{\neg}(\textit{P} \ensuremath{\Rightarrow} \textit{Q}) \ensuremath{\equiv} \textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{Q} & you want the opposite of a conditional: the one false row \\
+(4) De Morgan, and & \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \ensuremath{\neg}\textit{Q} & you want the opposite of an “and” \\
+(5) De Morgan, or & \ensuremath{\neg}(\textit{P} \ensuremath{\lor} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{Q} & you want the opposite of an “or” \\
+(6) Biconditional rule & \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} \ensuremath{\equiv} (\textit{P} \ensuremath{\Rightarrow} \textit{Q}) \ensuremath{\land} (\textit{Q} \ensuremath{\Rightarrow} \textit{P}) & you want to prove “if and only if” in two directions \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{5\baselineskip}
+A statement that is true in every row is a \textbf{tautology}, for example \textit{P} \ensuremath{\lor} \ensuremath{\neg}\textit{P}. One that is false in every row is a \textbf{contradiction}, for example \textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{P}. Two statements are equivalent exactly when joining them with \ensuremath{\Leftrightarrow} gives a tautology.
+
+\begin{notebox}\textbf{Why it works (optional): the contrapositive rule}
+The conditional \textit{P} \ensuremath{\Rightarrow} \textit{Q} fails in one row only: \textit{P} true and \textit{Q} false. The contrapositive \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P} fails only when \ensuremath{\neg}\textit{Q} is true and \ensuremath{\neg}\textit{P} is false. That means \textit{Q} false and \textit{P} true, the same row. Two statements that fail in the same single row agree in every row, so they are equivalent.
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Write the converse and the contrapositive of “if a shape is a square, then it has four sides”, and decide which of the three statements are true.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Name the parts: \textit{P} is “the shape is a square” and \textit{Q} is “it has four sides”.
+\item Swap the parts by (1) Converse: “if a shape has four sides, then it is a square”.
+\item Swap and negate by (2) Contrapositive: “if a shape does not have four sides, then it is not a square”.
+\item Test the converse: a rectangle with sides 2 and 3 has four sides and is not a square, so a true “if” part meets a false “then” part and the converse is false.
+\item The original is true, because every square has four sides, so by (1) Contrapositive rule the contrapositive is true too.
+\item Check: a triangle does not have four sides and is not a square, as the contrapositive says.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Do the same for “if a number ends in 0, then it is a multiple of 5”.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Name the parts: \textit{P} is “the number ends in 0” and \textit{Q} is “it is a multiple of 5”. The original is true, because a number ending in 0 is 10 \ensuremath{\cdot} \textit{k} = 5 \ensuremath{\cdot} (2\textit{k}).
+\item Your turn: write the converse and the contrapositive.
+\nopagebreak[4]{\small\itshape Answers: see “1.3 Equivalent statements” under Answers at the end.}
+\item Your turn: decide which of the three holds, and give a counterexample for any that fails.
+\nopagebreak[4]{\small\itshape Answers: see “1.3 Equivalent statements” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The converse looks like the original with the parts swapped, but it is a different claim. A true conditional can have a false converse.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} “If a shape has four sides, then it is a square” looks like a contrapositive of the square example, but it only swaps. The contrapositive needs the swap and both negations.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule says \textit{P} \ensuremath{\Rightarrow} \textit{Q} and \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P} agree, and why do they fail in the same row?
+\item State the converse of “if \textit{x} = 2, then \textit{x}\textsuperscript{2} = 4”. Is it true?
+\item Which rule gives the opposite of \textit{P} \ensuremath{\land} \textit{Q}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.3 Equivalent statements” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{1.4 Predicates and quantifiers}
+
+\Needspace{7\baselineskip}
+Until now every statement was about one fixed claim. Mathematics often speaks about a whole collection of numbers at once, and needs words for “every” and “some”.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{predicate} is a sentence with a blank, such as “n is even”. It becomes a statement once you fill the blank or add “every” or “some”. The \textbf{domain} is the list of values allowed in the blank.\end{plainbox}
+
+\begin{equationcard}{Quantified statements}
+\[ \begin{gathered} \text{(1) Universal:}\quad \forall {x}\, \in \, {D},\, {P}({x}) \\ \text{(2) Existential:}\quad \exists {x}\, \in \, {D},\, {P}({x}) \end{gathered} \]
+{\small \emph{Read it as: “for every x in D, P of x; there exists an x in D such that P of x”}\par  \textit{D} is the domain and \textit{P}(\textit{x}) is the predicate. The sign \ensuremath{\in} means “belongs to”. Taken on trust here, sets and \ensuremath{\in} are explained in §1.5. Common domains are \ensuremath{\mathbb{Z}}, the integers …, \ensuremath{-}2, \ensuremath{-}1, 0, 1, 2, …, and \ensuremath{\mathbb{R}}, the real numbers. A universal statement is true when each \textit{x} in \textit{D} satisfies \textit{P}; one failing \textit{x}, a \textbf{counterexample}, makes it false. An existential statement is true as soon as one \textit{x}, a \textbf{witness}, works.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Negating “for every” & \ensuremath{\neg}(\ensuremath{\forall}\textit{x} \ensuremath{\in} \textit{D}, \textit{P}(\textit{x})) \ensuremath{\equiv} \ensuremath{\exists}\textit{x} \ensuremath{\in} \textit{D}, \ensuremath{\neg}\textit{P}(\textit{x}) & you want the opposite of a “for every” claim: look for a counterexample \\
+(2) Negating “there exists” & \ensuremath{\neg}(\ensuremath{\exists}\textit{x} \ensuremath{\in} \textit{D}, \textit{P}(\textit{x})) \ensuremath{\equiv} \ensuremath{\forall}\textit{x} \ensuremath{\in} \textit{D}, \ensuremath{\neg}\textit{P}(\textit{x}) & you want the opposite of a “some” claim: every value must fail \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{workedbox}{Worked example}
+The statement says: for every whole number \textit{n} from 1 to 6, \textit{n}\textsuperscript{2} \ensuremath{>} \textit{n}. Decide whether it is true, then write and test its negation.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Name the parts: the domain \textit{D} is \{1, 2, 3, 4, 5, 6\} and \textit{P}(\textit{n}) is \textit{n}\textsuperscript{2} \ensuremath{>} \textit{n}.
+\item Try \textit{n} = 1: 1\textsuperscript{2} = 1, and 1 \ensuremath{>} 1 is false. By (1) Universal, one failing value is a counterexample, so the statement is false.
+\item Negate with (1) Negating “for every”: switch \ensuremath{\forall} to \ensuremath{\exists} and negate the predicate. “There is an \textit{n} from 1 to 6 with \textit{n}\textsuperscript{2} \ensuremath{\leq} \textit{n}.”
+\item The negation is true: \textit{n} = 1 is a witness, because 1 \ensuremath{\leq} 1.
+\item Check: a statement and its negation always have opposite values, and here they are false and true.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Negate “there is a real number \textit{x} with \textit{x}\textsuperscript{2} + 1 = 0”, and say which one holds.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Name the parts: the domain is \ensuremath{\mathbb{R}} and \textit{P}(\textit{x}) is \textit{x}\textsuperscript{2} + 1 = 0.
+\item Your turn: negate with (2) Negating “there exists”.
+\nopagebreak[4]{\small\itshape Answers: see “1.4 Predicates and quantifiers” under Answers at the end.}
+\item Your turn: decide which of the original and the negation is true.
+\nopagebreak[4]{\small\itshape Answers: see “1.4 Predicates and quantifiers” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} Negating “for every” does not give “for every … not”. “Not every student passed” leaves room for students who passed; it says only that at least one did not.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} “For every \textit{n} from 1 to 6, \textit{n}\textsuperscript{2} \ensuremath{>} \textit{n}” holds for \textit{n} = 2, 3, 4, 5, 6 and still fails. Five successes prove nothing about “for every”; one failure disproves it.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Which rule gives the opposite of “for every \textit{x}, \textit{P}(\textit{x})”, and why does one counterexample prove it?
+\item Write “\textit{n} + 3 = 10 has an integer solution \textit{n}” in symbols.
+\item Is “\textit{n} is even” a statement?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.4 Predicates and quantifiers” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{1.5 Sets and operations}
+
+\Needspace{8\baselineskip}
+Quantifiers range over a domain. A set makes that domain precise, and the connectives of §1.2 return as operations on sets.
+
+\begin{plainbox}\textbf{In plain words:} A \textbf{set} is a group of distinct objects, called its members, where you can always tell whether a given object belongs. Listing \{2, 4, 6\} describes one; shuffling the list or repeating an entry changes nothing. The \textbf{union} of two sets pools their members, and the \textbf{intersection} keeps only the members they share.\end{plainbox}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{Membership, subsets and operations}
+
+\begin{equationcard}{Membership and subsets}
+\[ \begin{gathered} \text{(1) Membership:}\quad {x}\, \in \, {A} \\ \text{(2) Subset:}\quad {A}\, ⊆\, {B}\, \Leftrightarrow \, \forall {x},\, ({x}\, \in \, {A}\, \Rightarrow \, {x}\, \in \, {B}) \\ \text{(3) Equality:}\quad {A}\, =\, {B}\, \Leftrightarrow \, {A}\, ⊆\, {B}\, \land \, {B}\, ⊆\, {A} \\ \text{(4) Empty set:}\quad \emptyset \, ⊆\, {A} \end{gathered} \]
+{\small \emph{Read it as: “x belongs to A; A is a subset of B when nothing in A is missing from B; A equals B when each sits inside the other; the empty set sits inside every set”}\par  \ensuremath{\emptyset} is the \textbf{empty set}, the set with no members. Write \ensuremath{\notin} for “does not belong to”. A set can be given by a list, \{2, 4, 6\}, or by a rule, \{\textit{x} : \textit{x} is an even whole number below 8\}, where the colon reads “such that”.}
+\end{equationcard}
+
+\begin{equationcard}{Set operations}
+\[ \begin{gathered} \text{(1) Union:}\quad {A}\, \cup \, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \lor \, {x}\, \in \, {B}\} \\ \text{(2) Intersection:}\quad {A}\, \cap \, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \land \, {x}\, \in \, {B}\} \\ \text{(3) Difference:}\quad {A}\, -\, {B}\, =\, \{{x}\, :\, {x}\, \in \, {A}\, \land \, {x}\, \notin \, {B}\} \\ \text{(4) Complement:}\quad {A}^{\mathrm{c}}\, =\, \{{x}\, \in \, {U}\, :\, {x}\, \notin \, {A}\} \end{gathered} \]
+{\small \emph{Read it as: “A union B; A intersect B; A minus B; the complement of A”}\par  \textit{U} is the \textbf{universal set}, the set of all objects under discussion. Each rule borrows a word from §1.2: “or” gives union, “and” gives intersection, “not” gives complement. Two sets with no common member are \textbf{disjoint}: \textit{A} \ensuremath{\cap} \textit{B} = \ensuremath{\emptyset}.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (1.404,-1.224) circle (0.792);
+\fill[FAUblue!25] (2.196,-1.224) circle (0.792);
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Shade B as well: A \ensuremath{\cup} B is everything in A or in B.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\begin{scope}\clip (1.404,-1.224) circle (0.792); \fill[FAUblue!25] (2.196,-1.224) circle (0.792); \end{scope}
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Keep only the overlap: A \ensuremath{\cap} B is in both A and B.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (1.404,-1.224) circle (0.792);
+\fill[white] (2.196,-1.224) circle (0.792);
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Shade A and remove the overlap: A \ensuremath{-} B is in A but not in B.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (0.072,-0.072) rectangle (3.528,-2.268);
+\fill[white] (1.404,-1.224) circle (0.792);
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ Shade everything outside A: the complement of A, taken inside U.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{Regions for the four operations.} Press Next to move from one operation to the next and watch the shaded region change.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Let \textit{U} = \{1, 2, 3, 4, 5, 6, 7, 8, 9\}, \textit{A} = \{1, 3, 5, 7, 9\} (the odd numbers) and \textit{B} = \{3, 6, 9\} (the multiples of 3). Find \textit{A} \ensuremath{\cup} \textit{B}, \textit{A} \ensuremath{\cap} \textit{B}, \textit{A} \ensuremath{-} \textit{B} and \textit{A}\textsuperscript{c}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item By (1) Union, collect each number that is in \textit{A} or in \textit{B}, once: \textit{A} \ensuremath{\cup} \textit{B} = \{1, 3, 5, 6, 7, 9\}.
+\item By (2) Intersection, keep the numbers in both: \textit{A} \ensuremath{\cap} \textit{B} = \{3, 9\}.
+\item By (3) Difference, keep what is left of \textit{A} after removing \textit{B}: \textit{A} \ensuremath{-} \textit{B} = \{1, 5, 7\}.
+\item By (4) Complement, take the numbers of \textit{U} that are not in \textit{A}: \textit{A}\textsuperscript{c} = \{2, 4, 6, 8\}.
+\item Check: take one number from each region of the picture. 9 is in both sets, so it appears in \textit{A} \ensuremath{\cap} \textit{B} and is missing from \textit{A} \ensuremath{-} \textit{B}. 6 belongs to \textit{B} alone, so it appears in \textit{A} \ensuremath{\cup} \textit{B} and in \textit{A}\textsuperscript{c}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Let \textit{U} = \{1, 2, …, 12\}, \textit{C} = \{4, 8, 12\} and \textit{D} = \{2, 4, 6, 8, 10, 12\}. Find \textit{C} \ensuremath{\cup} \textit{D}, \textit{C} \ensuremath{\cap} \textit{D} and \textit{D} \ensuremath{-} \textit{C}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item By (1) Union, every member of \textit{C} is already in \textit{D}, so \textit{C} \ensuremath{\cup} \textit{D} = \{2, 4, 6, 8, 10, 12\}.
+\item Your turn: find \textit{C} \ensuremath{\cap} \textit{D} and \textit{D} \ensuremath{-} \textit{C}.
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Sets and operations” under Answers at the end.}
+\item Your turn: which of (2) Subset and (3) Equality describes \textit{C} and \textit{D}?
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Sets and operations” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Memory hook:} union is “or”, intersection is “and”, complement is “not”, exactly as in §1.2.\end{notebox}
+
+\Needspace{12\baselineskip}
+\begin{notebox}\textbf{Near miss:} \{2, 5\} is not a subset of \{2, 4, 6\}. Every member of \{2, 5\} would have to be in \{2, 4, 6\}, and 5 is not; a single missing member ends the test. The complement of \textit{A} also changes when \textit{U} changes, so name \textit{U} before listing it.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which operation keeps the members that belong to both sets, and which connective is it?
+\item With \textit{U} = \{1, 2, 3, 4, 5\} and \textit{A} = \{2, 4\}, find \textit{A}\textsuperscript{c}.
+\item Is \ensuremath{\emptyset} a subset of every set, and why?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Sets and operations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{Laws of set algebra}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Commutative laws & \textit{A} \ensuremath{\cup} \textit{B} = \textit{B} \ensuremath{\cup} \textit{A}, \textit{A} \ensuremath{\cap} \textit{B} = \textit{B} \ensuremath{\cap} \textit{A} & the order of the two sets does not matter \\
+(2) Associative laws & (\textit{A} \ensuremath{\cap} \textit{B}) \ensuremath{\cap} \textit{C} = \textit{A} \ensuremath{\cap} (\textit{B} \ensuremath{\cap} \textit{C}), and the same with \ensuremath{\cup} & a chain of one operation can be regrouped \\
+(3) Distributive law, \ensuremath{\cap} over \ensuremath{\cup} & \textit{A} \ensuremath{\cap} (\textit{B} \ensuremath{\cup} \textit{C}) = (\textit{A} \ensuremath{\cap} \textit{B}) \ensuremath{\cup} (\textit{A} \ensuremath{\cap} \textit{C}) & an intersection meets a union \\
+(4) Distributive law, \ensuremath{\cup} over \ensuremath{\cap} & \textit{A} \ensuremath{\cup} (\textit{B} \ensuremath{\cap} \textit{C}) = (\textit{A} \ensuremath{\cup} \textit{B}) \ensuremath{\cap} (\textit{A} \ensuremath{\cup} \textit{C}) & a union meets an intersection \\
+(5) Double complement & (\textit{A}\textsuperscript{c})\textsuperscript{c} = \textit{A} & two complements in a row cancel \\
+(6) Difference as intersection & \textit{A} \ensuremath{-} \textit{B} = \textit{A} \ensuremath{\cap} \textit{B}\textsuperscript{c} & you want a difference written with a complement \\
+(7) De Morgan, union & (\textit{A} \ensuremath{\cup} \textit{B})\textsuperscript{c} = \textit{A}\textsuperscript{c} \ensuremath{\cap} \textit{B}\textsuperscript{c} & you take the complement of a union \\
+(8) De Morgan, intersection & (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} = \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c} & you take the complement of an intersection \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (1.404,-1.224) circle (0.792);
+\fill[FAUblue!25] (2.196,-1.224) circle (0.792);
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Shade A \ensuremath{\cup} B: everything inside either circle.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (0.072,-0.072) rectangle (3.528,-2.268);
+\fill[white] (1.404,-1.224) circle (0.792);
+\fill[white] (2.196,-1.224) circle (0.792);
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Its complement: everything outside both circles. This is the intersection of the complement of A and the complement of B.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\begin{scope}\clip (1.404,-1.224) circle (0.792); \fill[FAUblue!25] (2.196,-1.224) circle (0.792); \end{scope}
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Shade A \ensuremath{\cap} B: the overlap only.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\fill[FAUblue!25] (0.072,-0.072) rectangle (3.528,-2.268);
+\begin{scope}\clip (1.404,-1.224) circle (0.792); \fill[white] (2.196,-1.224) circle (0.792); \end{scope}
+\draw[black!70] (0.072,-0.072) rectangle (3.528,-2.268);
+\draw[black!80] (1.404,-1.224) circle (0.792);
+\draw[black!80] (2.196,-1.224) circle (0.792);
+\node[,inner sep=1pt,font=\small] at (0.504,-0.576) {\textit{A}};
+\node[,inner sep=1pt,font=\small] at (3.096,-0.576) {\textit{B}};
+\node[anchor=west,inner sep=1pt,font=\footnotesize] at (0.216,-2.088) {\textit{U}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Its complement: everything except the overlap. This is the union of the complement of A and the complement of B.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{De Morgan for sets.} Compare frames 1 and 2, then frames 3 and 4: taking the complement swaps union and intersection.\par}
+\end{center}
+
+\begin{notebox}\textbf{Why it works (optional): De Morgan, union}
+Take an object \textit{x} of \textit{U} and follow it through both sides. It lies in (\textit{A} \ensuremath{\cup} \textit{B})\textsuperscript{c} exactly when it is not in \textit{A} \ensuremath{\cup} \textit{B}, that is, when “\textit{x} \ensuremath{\in} \textit{A} or \textit{x} \ensuremath{\in} \textit{B}” is false. By De Morgan for statements, (5) De Morgan, or, this says \textit{x} \ensuremath{\notin} \textit{A} and \textit{x} \ensuremath{\notin} \textit{B}, which means \textit{x} \ensuremath{\in} \textit{A}\textsuperscript{c} \ensuremath{\cap} \textit{B}\textsuperscript{c}. Both sets have exactly the same members, so by (3) Equality they are equal.
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+With \textit{U}, \textit{A} and \textit{B} of the first worked example, check both De Morgan laws.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item From the earlier example, \textit{A} \ensuremath{\cup} \textit{B} = \{1, 3, 5, 6, 7, 9\}, so (\textit{A} \ensuremath{\cup} \textit{B})\textsuperscript{c} = \{2, 4, 8\}.
+\item Find the complements: \textit{A}\textsuperscript{c} = \{2, 4, 6, 8\} and \textit{B}\textsuperscript{c} = \{1, 2, 4, 5, 7, 8\}.
+\item By (7) De Morgan, union, intersect them: \textit{A}\textsuperscript{c} \ensuremath{\cap} \textit{B}\textsuperscript{c} = \{2, 4, 8\}, which matches step 1.
+\item For the second law, \textit{A} \ensuremath{\cap} \textit{B} = \{3, 9\}, so (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} = \{1, 2, 4, 5, 6, 7, 8\}.
+\item By (8) De Morgan, intersection, unite the complements: \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c} = \{2, 4, 6, 8\} \ensuremath{\cup} \{1, 2, 4, 5, 7, 8\} = \{1, 2, 4, 5, 6, 7, 8\}.
+\item Check: 3 and 9 are the only members of \textit{U} missing from both lists in step 4, and they are the members of \textit{A} \ensuremath{\cap} \textit{B}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Let \textit{U} = \{1, 2, …, 10\}, \textit{E} = \{2, 3, 5, 7\} and \textit{F} = \{1, 4, 9\}. Check (\textit{E} \ensuremath{\cup} \textit{F})\textsuperscript{c} = \textit{E}\textsuperscript{c} \ensuremath{\cap} \textit{F}\textsuperscript{c}.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Join the sets: \textit{E} \ensuremath{\cup} \textit{F} = \{1, 2, 3, 4, 5, 7, 9\}, so (\textit{E} \ensuremath{\cup} \textit{F})\textsuperscript{c} = \{6, 8, 10\}.
+\item Your turn: find \textit{E}\textsuperscript{c} and \textit{F}\textsuperscript{c}, then their intersection.
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Sets and operations” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} \textit{A} \ensuremath{-} \textit{B} and \textit{B} \ensuremath{-} \textit{A} are usually different sets. With \textit{A} = \{1, 2\} and \textit{B} = \{2, 3\}, the first is \{1\} and the second is \{3\}: always start from the set on the left of the minus sign.\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} (\textit{A} \ensuremath{\cup} \textit{B})\textsuperscript{c} = \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c} looks like a natural guess, but it is false. Take \textit{U} = \{1, 2, 3\}, \textit{A} = \{1\} and \textit{B} = \{2\}: the left side is \{3\}, the right side is \{2, 3\} \ensuremath{\cup} \{1, 3\} = \{1, 2, 3\}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which law turns (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} into a union, and why does it hold?
+\item Which logic rule from §1.3 sits behind the De Morgan laws for sets?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.5 Sets and operations” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{1.6 Power sets and Cartesian products}
+
+\Needspace{7\baselineskip}
+Sets can be built from other sets in two more ways: collect all the subsets of one set, or pair up members of two sets.
+
+\Needspace{12\baselineskip}
+\begin{plainbox}\textbf{In plain words:} The \textbf{power set} of a set is the set of all its subsets, even the empty set. A \textbf{Cartesian product} is the set of all ordered pairs, first from one set, second from the other. Order matters, so (1, 2) and (2, 1) are different pairs.\end{plainbox}
+
+\begin{equationcard}{Power set}
+\[ \begin{gathered} \text{(1) Power set:}\quad \mathcal{P}({A})\, =\, \{{X}\, :\, {X}\, ⊆\, {A}\} \\ \text{(2) Counting subsets:}\quad |\mathcal{P}({A})|\, =\, 2^{{n}} \end{gathered} \]
+{\small \emph{Read it as: “the power set of A is the set of all X that are subsets of A; it has 2 to the n members”}\par  In (2), \textit{n} is the number of members of \textit{A}, and the bars |\ensuremath{\cdot}| count the members of a finite set. Each of the \textit{n} members is either in a subset or out of it: two choices, made \textit{n} times, give 2 \ensuremath{\cdot} 2 \ensuremath{\cdot} … \ensuremath{\cdot} 2 = 2\textsuperscript{\textit{n}}. The empty set and \textit{A} itself are always among the subsets.}
+\end{equationcard}
+
+\begin{equationcard}{Cartesian product}
+\[ \begin{gathered} \text{(1) Equal pairs:}\quad ({a},\, {b})\, =\, ({c},\, {d})\, \Leftrightarrow \, {a}\, =\, {c}\, \land \, {b}\, =\, {d} \\ \text{(2) Product:}\quad {A}\, \times \, {B}\, =\, \{({a},\, {b})\, :\, {a}\, \in \, {A}\, \land \, {b}\, \in \, {B}\} \\ \text{(3) Counting pairs:}\quad |{A}\, \times \, {B}|\, =\, |{A}|\, \cdot \, |{B}| \end{gathered} \]
+{\small \emph{Read it as: “two pairs are equal when both coordinates match; A cross B is the set of all pairs with a first coordinate from A and a second from B; the number of pairs is the product of the two counts”}\par  Each of the |\textit{A}| first coordinates pairs with each of the |\textit{B}| second coordinates. The two entries of a pair are its \textbf{coordinates}. In general \textit{A} \ensuremath{\times} \textit{B} and \textit{B} \ensuremath{\times} \textit{A} are different sets.}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.639,-5.607) -- (4.054,-5.607);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.144,-5.787) {\textit{A}};
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-5.400) -- (0.432,-0.846);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-0.846) {\textit{B}};
+\draw[black!80] (1.467,-5.535) -- (1.467,-5.679);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.467,-5.805) {s};
+\draw[black!80] (2.502,-5.535) -- (2.502,-5.679);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.502,-5.805) {t};
+\draw[black!80] (0.360,-4.572) -- (0.504,-4.572);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-4.572) {1};
+\draw[black!80] (0.360,-3.537) -- (0.504,-3.537);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-3.537) {2};
+\draw[black!80] (0.360,-2.502) -- (0.504,-2.502);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-2.502) {3};
+\draw[black!80] (0.360,-1.467) -- (0.504,-1.467);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-1.467) {4};
+\fill[FAUblue] (1.467,-4.572) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-4.410) {\textit{(s, 1)}};
+\fill[FAUblue] (1.467,-3.537) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-3.375) {\textit{(s, 2)}};
+\fill[FAUblue] (1.467,-2.502) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-2.340) {\textit{(s, 3)}};
+\fill[FAUblue] (1.467,-1.467) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-1.305) {\textit{(s, 4)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 1.\ Fix the first coordinate s. It pairs with each member of B, giving four pairs.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.639,-5.607) -- (4.054,-5.607);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.144,-5.787) {\textit{A}};
+\draw[-{Stealth[length=4pt]},black!80] (0.432,-5.400) -- (0.432,-0.846);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-0.846) {\textit{B}};
+\draw[black!80] (1.467,-5.535) -- (1.467,-5.679);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.467,-5.805) {s};
+\draw[black!80] (2.502,-5.535) -- (2.502,-5.679);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.502,-5.805) {t};
+\draw[black!80] (0.360,-4.572) -- (0.504,-4.572);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-4.572) {1};
+\draw[black!80] (0.360,-3.537) -- (0.504,-3.537);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-3.537) {2};
+\draw[black!80] (0.360,-2.502) -- (0.504,-2.502);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-2.502) {3};
+\draw[black!80] (0.360,-1.467) -- (0.504,-1.467);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.306,-1.467) {4};
+\fill[FAUblue] (1.467,-4.572) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-4.410) {\textit{(s, 1)}};
+\fill[FAUblue] (1.467,-3.537) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-3.375) {\textit{(s, 2)}};
+\fill[FAUblue] (1.467,-2.502) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-2.340) {\textit{(s, 3)}};
+\fill[FAUblue] (1.467,-1.467) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.557,-1.305) {\textit{(s, 4)}};
+\fill[FAUblue] (2.502,-4.572) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-4.410) {\textit{(t, 1)}};
+\fill[FAUblue] (2.502,-3.537) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-3.375) {\textit{(t, 2)}};
+\fill[FAUblue] (2.502,-2.502) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-2.340) {\textit{(t, 3)}};
+\fill[FAUblue] (2.502,-1.467) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.592,-1.305) {\textit{(t, 4)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Fix the first coordinate t. It also pairs with each member of B, four more pairs.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{The product A \ensuremath{\times} B for A = \{s, t\} and B = \{1, 2, 3, 4\}.} Each column holds the pairs that share a first coordinate: 2 columns of 4 pairs.\par}
+\end{center}
+
+\begin{workedbox}{Worked example}
+Let \textit{A} = \{s, t\} and \textit{B} = \{1, 2, 3, 4\}. List \textit{A} \ensuremath{\times} \textit{B}, count it, and count the subsets of \textit{A}.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item By (2) Product, pair s with each member of \textit{B}: (s, 1), (s, 2), (s, 3), (s, 4).
+\item Pair t with each member of \textit{B}: (t, 1), (t, 2), (t, 3), (t, 4). So \textit{A} \ensuremath{\times} \textit{B} has these eight pairs.
+\item Count with (3) Counting pairs: |\textit{A}| \ensuremath{\cdot} |\textit{B}| = 2 \ensuremath{\cdot} 4 = 8, which agrees with the list.
+\item List the subsets of \textit{A}: \ensuremath{\emptyset}, \{s\}, \{t\}, \{s, t\}. That is four subsets.
+\item Check: by (2) Counting subsets, 2\textsuperscript{2} = 4, which agrees with the list.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Let \textit{C} = \{u, v\} and \textit{D} = \{0, 1\}. List \textit{C} \ensuremath{\times} \textit{D} and \textit{D} \ensuremath{\times} \textit{C}, and count the subsets of \textit{C}.
+
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item By (2) Product, \textit{C} \ensuremath{\times} \textit{D} = \{(u, 0), (u, 1), (v, 0), (v, 1)\}, and by (3) Counting pairs it has 2 \ensuremath{\cdot} 2 = 4 pairs.
+\item Your turn: list \textit{D} \ensuremath{\times} \textit{C} and say whether it equals \textit{C} \ensuremath{\times} \textit{D}.
+\nopagebreak[4]{\small\itshape Answers: see “1.6 Power sets and Cartesian products” under Answers at the end.}
+\item Your turn: count and list the subsets of \textit{C}.
+\nopagebreak[4]{\small\itshape Answers: see “1.6 Power sets and Cartesian products” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} An ordered pair is not a two-member set. \{1, 2\} = \{2, 1\}, but (1, 2) \ensuremath{\neq} (2, 1).\end{notebox}
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Near miss:} (s, 1) is a member of \textit{A} \ensuremath{\times} \textit{B}, but s alone is not, and (1, s) is not either, because 1 is not in \textit{A}. Only whole pairs, first coordinate from \textit{A}, belong.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule counts the subsets of a finite set, and why are there two choices per member?
+\item When are the pairs (\textit{a}, \textit{b}) and (\textit{c}, \textit{d}) equal?
+\item \textit{A} \ensuremath{\times} \textit{B} has 12 members and \textit{A} has 3. How many members does \textit{B} have?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “1.6 Power sets and Cartesian products” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{30\baselineskip}
+\section{Formula map}
+
+\Needspace{27\baselineskip}
+Close the page and rebuild this table from memory before you check it. Logic and sets here are pure statements and collections, so no unit appears; counts are whole numbers.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Conditional & \textit{P} \ensuremath{\Rightarrow} \textit{Q} is false only when \textit{P} is T and \textit{Q} is F & testing “if … then …”; a false “if” part makes it true \\
+Connectives & \ensuremath{\neg}\textit{P} flips; \textit{P} \ensuremath{\land} \textit{Q} needs both; \textit{P} \ensuremath{\lor} \textit{Q} needs one; \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} needs equal values & filling a truth table column by column \\
+Contrapositive rule & \textit{P} \ensuremath{\Rightarrow} \textit{Q} \ensuremath{\equiv} \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P}, but \textit{P} \ensuremath{\Rightarrow} \textit{Q} is not \textit{Q} \ensuremath{\Rightarrow} \textit{P} & rewriting a conditional; the converse is a new claim \\
+Conditional as “or” and negation & \textit{P} \ensuremath{\Rightarrow} \textit{Q} \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \textit{Q}; \ensuremath{\neg}(\textit{P} \ensuremath{\Rightarrow} \textit{Q}) \ensuremath{\equiv} \textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{Q} & writing a conditional or its opposite without an arrow \\
+De Morgan for statements & \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \ensuremath{\neg}\textit{Q}; \ensuremath{\neg}(\textit{P} \ensuremath{\lor} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\land} \ensuremath{\neg}\textit{Q} & negating an “and” or an “or” \\
+Quantifier negation & \ensuremath{\neg}(\ensuremath{\forall}\textit{x}, \textit{P}(\textit{x})) \ensuremath{\equiv} \ensuremath{\exists}\textit{x}, \ensuremath{\neg}\textit{P}(\textit{x}); \ensuremath{\neg}(\ensuremath{\exists}\textit{x}, \textit{P}(\textit{x})) \ensuremath{\equiv} \ensuremath{\forall}\textit{x}, \ensuremath{\neg}\textit{P}(\textit{x}) & negating “for every” or “some”; state the domain first \\
+Subset and equality & \textit{A} \ensuremath{\subseteq} \textit{B} \ensuremath{\Leftrightarrow} \ensuremath{\forall}\textit{x}, (\textit{x} \ensuremath{\in} \textit{A} \ensuremath{\Rightarrow} \textit{x} \ensuremath{\in} \textit{B}); \textit{A} = \textit{B} \ensuremath{\Leftrightarrow} \textit{A} \ensuremath{\subseteq} \textit{B} \ensuremath{\land} \textit{B} \ensuremath{\subseteq} \textit{A} & comparing sets; \ensuremath{\emptyset} \ensuremath{\subseteq} \textit{A} always \\
+Set operations & \textit{A} \ensuremath{\cup} \textit{B} (or), \textit{A} \ensuremath{\cap} \textit{B} (and), \textit{A} \ensuremath{-} \textit{B}, \textit{A}\textsuperscript{c} = \{\textit{x} \ensuremath{\in} \textit{U} : \textit{x} \ensuremath{\notin} \textit{A}\} & combining sets; name \textit{U} for a complement \\
+De Morgan for sets & (\textit{A} \ensuremath{\cup} \textit{B})\textsuperscript{c} = \textit{A}\textsuperscript{c} \ensuremath{\cap} \textit{B}\textsuperscript{c}; (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} = \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c} & a complement of a union or an intersection \\
+Power set count & |\ensuremath{\mathcal{P}}(\textit{A})| = 2\textsuperscript{\textit{n}} & counting subsets; \ensuremath{\emptyset} and \textit{A} are included \\
+Product count & |\textit{A} \ensuremath{\times} \textit{B}| = |\textit{A}| \ensuremath{\cdot} |\textit{B}| & counting ordered pairs; order matters \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} test the rule on one small row or one small example; for a negation, the original and its negation must have opposite truth values; for sets, list the universal set before taking a complement and test each object once; for counts, compare the formula with a list of two or three members.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\section{Derive it cold}
+
+\Needspace{10\baselineskip}
+Rebuild each on blank paper, then compare with the section named.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The truth tables of \textit{P} \ensuremath{\Rightarrow} \textit{Q}, its contrapositive and its converse, and which rows agree \hfill{\small\color{FAUblue}§1.3}
+\item De Morgan for statements, both laws, by a four-row table \hfill{\small\color{FAUblue}§1.3}
+\item The negations of “for every” and “there exists”, tested on a small domain \hfill{\small\color{FAUblue}§1.4}
+\item De Morgan for sets, by following one object through both sides \hfill{\small\color{FAUblue}§1.5}
+\item The counts 2\textsuperscript{\textit{n}} subsets and |\textit{A}| \ensuremath{\cdot} |\textit{B}| pairs \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\section{Explain it}
+
+\Needspace{13\baselineskip}
+Answer each question aloud in full sentences, then compare with the model answer.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Why is “Is 15 a multiple of 3?” not a statement?
+\item Why does a false “if” part make \textit{P} \ensuremath{\Rightarrow} \textit{Q} true?
+\item Why do \textit{P} \ensuremath{\Rightarrow} \textit{Q} and \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P} always agree, while \textit{Q} \ensuremath{\Rightarrow} \textit{P} may not?
+\item Why does one counterexample disprove a “for every” claim, while one example does not prove it?
+\item Why can you not write the complement of a set without saying what \textit{U} is?
+\item Why does De Morgan swap \ensuremath{\cup} and \ensuremath{\cap} when you take a complement?
+\item Why does a set with \textit{n} members have 2\textsuperscript{\textit{n}} subsets?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\section{Mixed practice}
+
+\Needspace{8\baselineskip}
+Try these 24 problems in order, with the guide closed; the sections are shuffled on purpose, so choose the tool before you compute. Where a problem names \textit{U}, that is the universal set. Look at the answers once you have written yours.
+
+\begin{enumerate}
+\item Which of these are statements: (a) 7 + 5 = 13, (b) “Open the window”, (c) \textit{x}\textsuperscript{2} = 49, (d) “Is 7 + 5 equal to 12?”
+\item Evaluate (T \ensuremath{\land} F) \ensuremath{\lor} \ensuremath{\neg}F.
+\item Let \textit{U} = \{1, 2, …, 10\}, \textit{A} = \{2, 4, 6, 8, 10\} and \textit{B} = \{1, 2, 3, 4, 5\}. Find \textit{A} \ensuremath{\cup} \textit{B} and \textit{A} \ensuremath{\cap} \textit{B}.
+\item Negate “every whole number from 1 to 4 has a square below 15”, and say which of the statement and its negation is true.
+\item List all subsets of \{1, 3, 5\} and count them.
+\item Let \textit{P} be “8 is odd” and \textit{Q} be “8 \ensuremath{>} 100”. Is \textit{P} \ensuremath{\Rightarrow} \textit{Q} true?
+\item Write the converse and the contrapositive of “if a triangle is equilateral, then it is isosceles”, and decide which of the three are true.
+\item Fill in the four rows (TT, TF, FT, FF) of \ensuremath{\neg}(\textit{P} \ensuremath{\lor} \textit{Q}) and of \textit{P} \ensuremath{\Leftrightarrow} \textit{Q}.
+\item With \textit{U}, \textit{A} and \textit{B} as in problem 3, find \textit{A} \ensuremath{-} \textit{B} and \textit{A}\textsuperscript{c}.
+\item Write “the equation \textit{n} + 3 = 10 has a solution among the integers” in symbols, and say whether it is true.
+\item Fill in the four rows to decide whether (\textit{P} \ensuremath{\land} \textit{Q}) \ensuremath{\Rightarrow} \textit{P} is true in every row.
+\item A has 4 members and B has 5. How many pairs are in \textit{A} \ensuremath{\times} \textit{B} and in \textit{B} \ensuremath{\times} \textit{A}? Are the two sets equal?
+\item Let \textit{U} = \{1, 2, …, 10\}, \textit{C} = \{1, 2, 3\} and \textit{D} = \{3, 4, 5\}. Find (\textit{C} \ensuremath{\cup} \textit{D})\textsuperscript{c} and \textit{C}\textsuperscript{c} \ensuremath{\cap} \textit{D}\textsuperscript{c}.
+\item Negate “there is a whole number \textit{n} from 1 to 5 with \textit{n}\textsuperscript{2} = 20”, and say which one holds.
+\item What is the value of \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} when both \textit{P} and \textit{Q} are false?
+\item If \textit{A} \ensuremath{\subseteq} \textit{B} and 7 \ensuremath{\in} \textit{A}, what follows? Is \ensuremath{\emptyset} \ensuremath{\subseteq} \textit{A} true?
+\item A teacher says “if you score 90, you get an A”. A student scores 85 and gets an A. Was the promise broken?
+\item Let \textit{A} = \{3, 4\} and \textit{B} = \{7, 8\}. Is (7, 3) in \textit{A} \ensuremath{\times} \textit{B}? Is (3, 7)?
+\item Decide whether “if \textit{x}\textsuperscript{2} = 9, then \textit{x} = \ensuremath{-}3” is true for real \textit{x}, and whether its converse is true.
+\item In words, what does \ensuremath{\neg}(\ensuremath{\exists}\textit{x} \ensuremath{\in} \textit{D}, \textit{P}(\textit{x})) say when \textit{D} is the students in a class and \textit{P}(\textit{x}) is “\textit{x} passed”?
+\item Check \textit{A} \ensuremath{\cap} (\textit{B} \ensuremath{\cup} \textit{C}) = (\textit{A} \ensuremath{\cap} \textit{B}) \ensuremath{\cup} (\textit{A} \ensuremath{\cap} \textit{C}) for \textit{A} = \{1, 2, 3, 4\}, \textit{B} = \{2, 5\} and \textit{C} = \{3, 5\}.
+\item How many subsets does a 6-member set have? What happens to that number when one more member is added?
+\item In which row or rows is \ensuremath{\neg}\textit{P} \ensuremath{\lor} \textit{Q} false?
+\item Is “for every real \textit{x}, 2\textit{x} \ensuremath{>} \textit{x}” true? Test \textit{x} = \ensuremath{-}1.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Exam-style problems}
+
+Allow about 20 minutes for each problem. Show your working as steps or short sentences.
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{A. A conditional about last digits}
+
+\Needspace{12\baselineskip}
+Here \textit{n} is a positive whole number. Let \textit{P} be “\textit{n} ends in 5” and \textit{Q} be “\textit{n} is a multiple of 5”.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Write \textit{P} \ensuremath{\Rightarrow} \textit{Q}, its converse and its contrapositive in symbols and in words. \hfill{\small\color{FAUblue}§1.1} \hfill{\small\color{FAUblue}§1.3}
+\item For each of the three, decide whether it holds for every such \textit{n}. If not, give a counterexample.
+\item Write the negation of “for every \textit{n}, \textit{Q} \ensuremath{\Rightarrow} \textit{P}” in symbols and in words, and say whether it is true. \hfill{\small\color{FAUblue}§1.4}
+\item Use a four-row truth table to show that a conditional and its contrapositive are equivalent, and say what the same table shows about the converse. \hfill{\small\color{FAUblue}§1.3}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{B. Sets of multiples}
+
+\Needspace{10\baselineskip}
+Let \textit{U} = \{1, 2, …, 12\}, let \textit{A} be the multiples of 3 in \textit{U} and let \textit{B} = \{1, 2, 3, 4, 5, 6\}.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item List \textit{A}, \textit{A} \ensuremath{\cap} \textit{B}, \textit{A} \ensuremath{\cup} \textit{B} and \textit{A} \ensuremath{-} \textit{B}. \hfill{\small\color{FAUblue}§1.5}
+\item Find (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} and \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c}, and name the law they confirm.
+\item Explain, with the statement version of the same law, why an object outside \textit{A} \ensuremath{\cap} \textit{B} must be in \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c}. \hfill{\small\color{FAUblue}§1.3}
+\item List (\textit{A} \ensuremath{\cap} \textit{B}) \ensuremath{\times} (\textit{A} \ensuremath{-} \textit{B}) and \ensuremath{\mathcal{P}}(\textit{A} \ensuremath{\cap} \textit{B}), and compare how many members each has. \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{Self-check}
+
+\Needspace{7\baselineskip}
+Tick a line only after you have done it cold, on a later day than you first met it. The numbers name the practice problems that prove it.
+
+\begin{itemize}
+\item $\mdlgwhtsquare$\ I can tell a statement from a question, a command and a predicate with a blank. (1, 17)
+\item $\mdlgwhtsquare$\ I can find the value of a conditional from the table. (6, 17)
+\item $\mdlgwhtsquare$\ I can fill a truth table with \ensuremath{\neg}, \ensuremath{\land}, \ensuremath{\lor} and \ensuremath{\Leftrightarrow}. (2, 8, 15, 23)
+\item $\mdlgwhtsquare$\ I can write the converse and contrapositive and say which is equivalent. (7, 19)
+\item $\mdlgwhtsquare$\ I can use truth tables to test equivalence and tautologies. (11, 23)
+\item $\mdlgwhtsquare$\ I can read and write “for every” and “there exists” statements. (10, 24)
+\item $\mdlgwhtsquare$\ I can negate quantified statements and find a counterexample. (4, 14, 20)
+\item $\mdlgwhtsquare$\ I can compute union, intersection, difference and complement. (3, 9)
+\item $\mdlgwhtsquare$\ I can use subset, equality and the empty set. (16)
+\item $\mdlgwhtsquare$\ I can use the set laws, including De Morgan. (13, 21)
+\item $\mdlgwhtsquare$\ I can list and count power sets. (5, 22)
+\item $\mdlgwhtsquare$\ I can list and count Cartesian products, order included. (12, 18)
+\item $\mdlgwhtsquare$\ I can rebuild every derivation in Derive it cold from a blank page.
+\item $\mdlgwhtsquare$\ I can solve both exam-style problems in about 20 minutes each.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Only “8 is even”. It is true. The question asks for information and has no truth value.
+\item No. She promised nothing about a dry day, so bringing the umbrella breaks nothing.
+\item 3, 6 and 9.
+\item 2 \ensuremath{\cdot} 2 \ensuremath{\cdot} 2 = 8, because each toy has two choices that do not depend on the others.
+\item 2 \ensuremath{\cdot} 3 = 6: each of the 2 shirts goes with each of the 3 pairs of trousers.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.1 Statements and conditionals}
+
+For \textit{n} = 15, \textit{P} is false (15 is not 10 times a whole number) and \textit{Q} is true (15 = 5 \ensuremath{\cdot} 3): row 3, so true. For \textit{n} = 7, both \textit{P} and \textit{Q} are false: row 4, so true.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.1 Statements and conditionals}
+
+No. A multiple of 10 is 10 \ensuremath{\cdot} \textit{k} = 5 \ensuremath{\cdot} (2\textit{k}), a multiple of 5, so the false row (T, F) never happens.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.1 Statements and conditionals}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The Conditional rule: it is false only when \textit{P} is true and \textit{Q} is false (row 2). In every other row the promise is kept or never tested.
+\item The command is not a statement. “9 is a multiple of 3” is a statement, and it is true.
+\item True: with \textit{P} false, only rows 3 and 4 apply, and both give T.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.2 Connectives and truth tables}
+
+F \ensuremath{\lor} T = T, F \ensuremath{\lor} F = F, T \ensuremath{\lor} T = T, T \ensuremath{\lor} F = T. The column is T, F, T, T.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.2 Connectives and truth tables}
+
+That column is also T, F, T, T. The two agree in every row, which §1.3 calls equivalent.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.2 Connectives and truth tables}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The Disjunction rule: it is false only when both parts are false. It asks for a true part somewhere, so two true parts satisfy it too.
+\item False: a conjunction needs both parts true.
+\item Rows 1 and 4, where \textit{P} and \textit{Q} have the same value.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.3 Equivalent statements}
+
+Converse: “if a number is a multiple of 5, then it ends in 0”. Contrapositive: “if a number is not a multiple of 5, then it does not end in 0”.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.3 Equivalent statements}
+
+The contrapositive is true, because it is equivalent to the true original. The converse is false: 15 is a multiple of 5 and does not end in 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.3 Equivalent statements}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The Contrapositive rule. Each fails only in the row with \textit{P} true and \textit{Q} false, so they have the same value in every row.
+\item “If \textit{x}\textsuperscript{2} = 4, then \textit{x} = 2.” It is false: \textit{x} = \ensuremath{-}2 has \textit{x}\textsuperscript{2} = 4.
+\item De Morgan, and: \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \ensuremath{\neg}\textit{Q}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.4 Predicates and quantifiers}
+
+Switch \ensuremath{\exists} to \ensuremath{\forall} and negate the predicate: “for every real \textit{x}, \textit{x}\textsuperscript{2} + 1 \ensuremath{\neq} 0”.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.4 Predicates and quantifiers}
+
+The negation is true: the square of a real number is at least 0, so \textit{x}\textsuperscript{2} + 1 is at least 1 and is never 0. The original is false.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.4 Predicates and quantifiers}
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Negating “for every”: switch \ensuremath{\forall} to \ensuremath{\exists} and negate \textit{P}. A single \textit{x} where \textit{P} fails is exactly what “there is an \textit{x} for which \ensuremath{\neg}\textit{P} holds” asks for.
+\item \ensuremath{\exists}\textit{n} \ensuremath{\in} \ensuremath{\mathbb{Z}}, \textit{n} + 3 = 10. It is true, with \textit{n} = 7.
+\item Not by itself. It is a predicate: it is true for \textit{n} = 4 and false for \textit{n} = 5, until a value is chosen or “every” or “some” is added.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Sets and operations}
+
+\textit{C} \ensuremath{\cap} \textit{D} = \{4, 8, 12\}, the members in both. \textit{D} \ensuremath{-} \textit{C} = \{2, 6, 10\}, what is left of \textit{D} after removing \textit{C}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Sets and operations}
+
+\textit{C} \ensuremath{\subseteq} \textit{D}, because every member of \textit{C} is in \textit{D}. They are not equal: 2 is in \textit{D} and not in \textit{C}, so \textit{D} \ensuremath{\subseteq} \textit{C} fails.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Sets and operations}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Intersection, the logic connective “and”: \textit{x} \ensuremath{\in} \textit{A} \ensuremath{\land} \textit{x} \ensuremath{\in} \textit{B}.
+\item \{1, 3, 5\}: the members of \textit{U} that are not in \textit{A}.
+\item Yes. \ensuremath{\emptyset} has no member that could be missing from the other set, so the test “every member of \ensuremath{\emptyset} is in \textit{A}” cannot fail.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Sets and operations}
+
+\textit{E}\textsuperscript{c} = \{1, 4, 6, 8, 9, 10\} and \textit{F}\textsuperscript{c} = \{2, 3, 5, 6, 7, 8, 10\}. Their intersection is \{6, 8, 10\}, which matches step 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.5 Sets and operations}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item (8) De Morgan, intersection. An object is outside the overlap exactly when it is outside \textit{A} or outside \textit{B}.
+\item De Morgan for statements: “not (and)” becomes “or of the nots”, and “not (or)” becomes “and of the nots”.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.6 Power sets and Cartesian products}
+
+\textit{D} \ensuremath{\times} \textit{C} = \{(0, u), (0, v), (1, u), (1, v)\}. It has 4 pairs, like \textit{C} \ensuremath{\times} \textit{D}, but the pairs differ: (u, 0) is in \textit{C} \ensuremath{\times} \textit{D} and (0, u) is not, so they are different sets.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.6 Power sets and Cartesian products}
+
+By (2) Counting subsets there are 2\textsuperscript{2} = 4: \ensuremath{\emptyset}, \{u\}, \{v\}, \{u, v\}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{1.6 Power sets and Cartesian products}
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Counting subsets: a set with \textit{n} members has 2\textsuperscript{\textit{n}} subsets, because each member is either put in or left out.
+\item Only when \textit{a} = \textit{c} and \textit{b} = \textit{d}: the pairs match coordinate by coordinate.
+\item By Counting pairs, 12 = 3 \ensuremath{\cdot} |\textit{B}|, so |\textit{B}| = 4.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{19\baselineskip}
+\begin{enumerate}
+\item A question asks for information instead of claiming something. It is neither true nor false, so it has no truth value to put in a table.
+\item A conditional is broken only when the “if” part is true and the “then” part is false. With a false “if” part that failure cannot occur, so the conditional counts as true.
+\item The first two fail in exactly one row, \textit{P} true and \textit{Q} false, so they agree everywhere. The converse fails in a different row, \textit{P} false and \textit{Q} true, so it can differ.
+\item “For every” promises that all values work, so a single failing value breaks the promise. A single success leaves all the other values untested.
+\item The complement collects the objects that are not in the set, and “not in” only means something inside a fixed collection. A bigger \textit{U} brings in more objects to count as outside the set, and a smaller one drops some.
+\item An object is outside \textit{A} \ensuremath{\cup} \textit{B} only if it is outside both, and outside \textit{A} \ensuremath{\cap} \textit{B} if it is outside at least one. “Not (or)” turns into “and of the nots”, and “not (and)” into “or of the nots”.
+\item Each member is either in a subset or not, and the choices for different members do not affect each other. With 2 choices for each of \textit{n} members the total is 2 \ensuremath{\cdot} 2 \ensuremath{\cdot} … \ensuremath{\cdot} 2 = 2\textsuperscript{\textit{n}}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item (a) is a statement, and it is false. (b) is a command, so it is not a statement. (c) can be judged only once \textit{x} is chosen, so it is not a statement yet. (d) is a question, not a statement. \hfill{\small\color{FAUblue}§1.1}
+\item T \ensuremath{\land} F = F and \ensuremath{\neg}F = T, so F \ensuremath{\lor} T = T. \hfill{\small\color{FAUblue}§1.2}
+\item Collect every number in \textit{A} or in \textit{B}: \textit{A} \ensuremath{\cup} \textit{B} = \{1, 2, 3, 4, 5, 6, 8, 10\}. Keep the numbers in both: \textit{A} \ensuremath{\cap} \textit{B} = \{2, 4\}. \hfill{\small\color{FAUblue}§1.5}
+\item The squares are 1, 4, 9 and 16, and 16 is not below 15, so the statement is false. Negation: some whole number from 1 to 4 has a square of at least 15. It is true, with 4 as witness. \hfill{\small\color{FAUblue}§1.4}
+\item \ensuremath{\emptyset}, \{1\}, \{3\}, \{5\}, \{1, 3\}, \{1, 5\}, \{3, 5\}, \{1, 3, 5\}: 8 subsets, and 2\textsuperscript{3} = 8. \hfill{\small\color{FAUblue}§1.6}
+\item 8 is not odd, so \textit{P} is false and the conditional is true (row 3 or 4), whatever \textit{Q} is. \hfill{\small\color{FAUblue}§1.1}
+\item Converse: “if a triangle is isosceles, then it is equilateral”, which is false: sides 2, 2, 3 form an isosceles triangle that is not equilateral. Contrapositive: “if a triangle is not isosceles, then it is not equilateral”, which is true, like the original. \hfill{\small\color{FAUblue}§1.3}
+\item \ensuremath{\neg}(\textit{P} \ensuremath{\lor} \textit{Q}) is F, F, F, T (true only when both are false). \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} is T, F, F, T (true when the values match). \hfill{\small\color{FAUblue}§1.2}
+\item \textit{A} \ensuremath{-} \textit{B} = \{6, 8, 10\}, what is left of \textit{A} after removing \textit{B}. \textit{A}\textsuperscript{c} = \{1, 3, 5, 7, 9\}, the members of \textit{U} not in \textit{A}. \hfill{\small\color{FAUblue}§1.5}
+\item \ensuremath{\exists}\textit{n} \ensuremath{\in} \ensuremath{\mathbb{Z}}, \textit{n} + 3 = 10. It is true, with \textit{n} = 7. \hfill{\small\color{FAUblue}§1.4}
+\item Rows TT, TF, FT, FF: \textit{P} \ensuremath{\land} \textit{Q} is T, F, F, F, and \textit{P} is T, T, F, F. The conditional is T \ensuremath{\Rightarrow} T = T, F \ensuremath{\Rightarrow} T = T, F \ensuremath{\Rightarrow} F = T, F \ensuremath{\Rightarrow} F = T. It is true in every row, so it is a tautology. \hfill{\small\color{FAUblue}§1.3}
+\item 4 \ensuremath{\cdot} 5 = 20 pairs in each, since 4 \ensuremath{\cdot} 5 = 5 \ensuremath{\cdot} 4. In general the sets are not equal: \textit{A} \ensuremath{\times} \textit{B} puts a member of \textit{A} first, and \textit{B} \ensuremath{\times} \textit{A} puts a member of \textit{B} first. \hfill{\small\color{FAUblue}§1.6}
+\item \textit{C} \ensuremath{\cup} \textit{D} = \{1, 2, 3, 4, 5\}, so (\textit{C} \ensuremath{\cup} \textit{D})\textsuperscript{c} = \{6, 7, 8, 9, 10\}. Also \textit{C}\textsuperscript{c} = \{4, …, 10\} and \textit{D}\textsuperscript{c} = \{1, 2, 6, …, 10\}, and their intersection is \{6, 7, 8, 9, 10\}. The two agree. \hfill{\small\color{FAUblue}§1.5}
+\item Negation: for every whole number \textit{n} from 1 to 5, \textit{n}\textsuperscript{2} \ensuremath{\neq} 20. The squares are 1, 4, 9, 16 and 25, none equal to 20, so the negation is true and the original is false. \hfill{\small\color{FAUblue}§1.4}
+\item True: the two values match, so \textit{P} \ensuremath{\Leftrightarrow} \textit{Q} is true in row 4. \hfill{\small\color{FAUblue}§1.2}
+\item 7 \ensuremath{\in} \textit{B}, because every member of \textit{A} is in \textit{B}. Yes, \ensuremath{\emptyset} \ensuremath{\subseteq} \textit{A}: \ensuremath{\emptyset} has no member that could be missing from \textit{A}. \hfill{\small\color{FAUblue}§1.5}
+\item No. The “if” part (scoring 90) did not happen, so nothing was promised about 85. This is row 3, which is true. \hfill{\small\color{FAUblue}§1.1}
+\item (7, 3) is not in it, because 7 is not in \textit{A}. (3, 7) is in it: 3 \ensuremath{\in} \textit{A} and 7 \ensuremath{\in} \textit{B}. \hfill{\small\color{FAUblue}§1.6}
+\item The conditional is false: \textit{x} = 3 has \textit{x}\textsuperscript{2} = 9 and \textit{x} \ensuremath{\neq} \ensuremath{-}3. The converse, “if \textit{x} = \ensuremath{-}3, then \textit{x}\textsuperscript{2} = 9”, is true. \hfill{\small\color{FAUblue}§1.3}
+\item No student in the class passed. By Negating “there exists” it is the same as “every student did not pass”. \hfill{\small\color{FAUblue}§1.4}
+\item \textit{B} \ensuremath{\cup} \textit{C} = \{2, 3, 5\}, so the left side comes out as \textit{A} \ensuremath{\cap} \{2, 3, 5\} = \{2, 3\}. On the right, \textit{A} \ensuremath{\cap} \textit{B} = \{2\} and \textit{A} \ensuremath{\cap} \textit{C} = \{3\}, so the union is \{2, 3\}. They agree. \hfill{\small\color{FAUblue}§1.5}
+\item 2\textsuperscript{6} = 64. One more member doubles the count, to 2\textsuperscript{7} = 128, because each old subset can now include the new member or not. \hfill{\small\color{FAUblue}§1.6}
+\item Only in the row with \textit{P} true and \textit{Q} false: \ensuremath{\neg}\textit{P} is F and \textit{Q} is F there, and F \ensuremath{\lor} F = F. In every other row it is true. \hfill{\small\color{FAUblue}§1.2}
+\item No. For \textit{x} = \ensuremath{-}1 we get 2\textit{x} = \ensuremath{-}2, and \ensuremath{-}2 \ensuremath{>} \ensuremath{-}1 is false. A single failing value settles it. \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Conditional: \textit{P} \ensuremath{\Rightarrow} \textit{Q}, “if \textit{n} ends in 5, then \textit{n} is a multiple of 5”. Converse: \textit{Q} \ensuremath{\Rightarrow} \textit{P}, “if \textit{n} is a multiple of 5, then \textit{n} ends in 5”. Contrapositive: \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P}, “if \textit{n} is not a multiple of 5, then \textit{n} does not end in 5”.
+\item The conditional is true: a number ending in 5 is 10\textit{k} + 5 = 5(2\textit{k} + 1). The contrapositive is true because it is equivalent to the conditional. The converse is false: \textit{n} = 10 is a multiple of 5 and does not end in 5.
+\item The statement is \ensuremath{\forall}\textit{n}, (\textit{Q} \ensuremath{\Rightarrow} \textit{P}). By Negating “for every” and the Negated conditional rule, its negation is \ensuremath{\exists}\textit{n}, (\textit{Q} \ensuremath{\land} \ensuremath{\neg}\textit{P}): “there is an \textit{n} that is a multiple of 5 and does not end in 5”. It is true, with \textit{n} = 10.
+\item The rows TT, TF, FT, FF give \textit{P} \ensuremath{\Rightarrow} \textit{Q}: T, F, T, T; \ensuremath{\neg}\textit{Q} \ensuremath{\Rightarrow} \ensuremath{\neg}\textit{P}: T, F, T, T; \textit{Q} \ensuremath{\Rightarrow} \textit{P}: T, T, F, T. The first two columns are identical row by row, so the statements are equivalent. The converse differs in rows 2 and 3, so it is not equivalent. \hfill{\small\color{FAUblue}§1.1} \hfill{\small\color{FAUblue}§1.3} \hfill{\small\color{FAUblue}§1.4}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textit{A} = \{3, 6, 9, 12\}. \textit{A} \ensuremath{\cap} \textit{B} = \{3, 6\}. \textit{A} \ensuremath{\cup} \textit{B} = \{1, 2, 3, 4, 5, 6, 9, 12\}. \textit{A} \ensuremath{-} \textit{B} = \{9, 12\}.
+\item (\textit{A} \ensuremath{\cap} \textit{B})\textsuperscript{c} = \{1, 2, 4, 5, 7, 8, 9, 10, 11, 12\}. Also \textit{A}\textsuperscript{c} = \{1, 2, 4, 5, 7, 8, 10, 11\} and \textit{B}\textsuperscript{c} = \{7, 8, 9, 10, 11, 12\}, and their union is \{1, 2, 4, 5, 7, 8, 9, 10, 11, 12\}. The two sets agree, which confirms (8) De Morgan, intersection.
+\item An object is outside \textit{A} \ensuremath{\cap} \textit{B} when “in \textit{A} and in \textit{B}” is false. By De Morgan, and, \ensuremath{\neg}(\textit{P} \ensuremath{\land} \textit{Q}) \ensuremath{\equiv} \ensuremath{\neg}\textit{P} \ensuremath{\lor} \ensuremath{\neg}\textit{Q}, so it is outside \textit{A} or outside \textit{B}, which says it is in \textit{A}\textsuperscript{c} \ensuremath{\cup} \textit{B}\textsuperscript{c}.
+\item (\textit{A} \ensuremath{\cap} \textit{B}) \ensuremath{\times} (\textit{A} \ensuremath{-} \textit{B}) = \{3, 6\} \ensuremath{\times} \{9, 12\} = \{(3, 9), (3, 12), (6, 9), (6, 12)\}, with 2 \ensuremath{\cdot} 2 = 4 pairs. \ensuremath{\mathcal{P}}(\textit{A} \ensuremath{\cap} \textit{B}) = \{\ensuremath{\emptyset}, \{3\}, \{6\}, \{3, 6\}\}, with 2\textsuperscript{2} = 4 subsets. Both have 4 members, for different reasons. \hfill{\small\color{FAUblue}§1.3} \hfill{\small\color{FAUblue}§1.5} \hfill{\small\color{FAUblue}§1.6}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Mathematical Reasoning: Writing and Proof} by Ted Sundstrom, Version 3, March 2020 (SUN; CC BY-NC-SA 3.0, book): §1.1 Statements and Conditional Statements; §§2.1–2.4 Statements and Logical Operators, Logically Equivalent Statements, Open Sentences and Sets, Quantifiers and Negations; §§5.1, 5.3 and 5.4 Sets and Operations on Sets, Properties of Set Operations, Cartesian Products; and the Sets chapter of the \emph{Open Logic Project} (OLP; CC BY 4.0, build) for set equality, power sets and ordered pairs in §§1.5 and 1.6. Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
