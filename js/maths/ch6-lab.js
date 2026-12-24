@@ -668,8 +668,8 @@
   // Two lines in the plane and the augmented matrix beside them. A row move changes the matrix; the lines show what it does.
   var PL1 = plane({ x: 4, y: 42, w: 210, h: 210 }, 6);
   var PRESETS1 = {
-    one: [[1, 1, 4], [1, -1, 2]],
-    parallel: [[1, 1, 2], [1, 1, 5]],
+    one: [[1, 2, 8], [3, -1, 3]],
+    parallel: [[2, -1, 3], [-4, 2, 5]],
     same: [[1, -1, 1], [3, -3, 3]],
   };
   function copyRows(r) {
@@ -824,13 +824,13 @@
       s.id = "sys-rowop";
       s.short = "Row move on the whole row";
       s.prompt = "The rows are " + rowTxt(rows[0]) + " and " + rowTxt(rows[1]) + ", with the bar before the right-hand side. You apply " + P.opText(op) + ". What is the new row " + (op.i + 1) + "?";
-      s.opts = [valOpt(rowTxt(slipRhs), slipRhs, res, { text: rowTxt(slipRhs) }), valOpt(rowTxt(res), res, res, { text: rowTxt(res) }), valOpt(rowTxt(slipSign), slipSign, res, { text: rowTxt(slipSign) })];
+      s.opts = [valOpt(rowTxt(slipRhs), slipRhs, res, { text: rowTxt(slipRhs) }), valOpt(rowTxt(slipSign), slipSign, res, { text: rowTxt(slipSign) }), valOpt(rowTxt(res), res, res, { text: rowTxt(res) })];
       s.why =
-        "Operation (3) acts on the whole row, the number after the bar included: " + num(R2[2]) + (m < 0 ? " + " : " " + MINUS + " ") + par(Math.abs(m)) + " \u00b7 " + par(R1[2]) + " = " + num(res[2]) + ", so row " + (op.i + 1) + " becomes " + rowTxt(res) + ". Leaving the right-hand side alone gives " + rowTxt(slipRhs) + ", a different equation; adding where you should subtract does not clear " + V("x") + ", so the first entry stays " + num(slipSign[0]) + ".";
+        "The move changes every entry of the row, the number after the bar included: " + num(R2[2]) + (m < 0 ? " + " : " " + MINUS + " ") + par(Math.abs(m)) + " \u00b7 " + par(R1[2]) + " = " + num(res[2]) + ", so row " + (op.i + 1) + " becomes " + rowTxt(res) + ". Leaving the right-hand side as it was gives " + rowTxt(slipRhs) + ", which is a different equation. Adding row " + (op.j + 1) + " instead of subtracting it does not clear " + V("x") + ": the first entry becomes " + num(slipSign[0]) + ".";
       s.rule = rule("Three row operations", ["Echelon form", "Rank and the number of solutions"], 1);
     } else if (kind === "parallel") {
       s.id = "sys-parallel";
-      s.short = "Same left side, different right side";
+      s.short = "Proportional left sides";
       s.prompt = "How many solutions does the system " + eqTxt(rows[0]) + " and " + eqTxt(rows[1]) + " have?";
       s.opts = [SOL_MANY, SOL_NO, SOL_ONE].map(function (t) { return opt(t, { text: t }, t === SOL_NO, t); });
       s.why =
@@ -850,7 +850,7 @@
       s.id = "sys-point";
       s.short = "The crossing point stays";
       s.prompt = "The lines " + eqTxt(rows[0]) + " and " + eqTxt(rows[1]) + " cross at " + vec(truth) + ". " + opWords(op) + ". Where do the old line " + (op.j + 1) + " and the new line " + (op.i + 1) + " cross?";
-      s.opts = [swapped, truth, scaled].map(function (v) { return valOpt(vec(v), v, truth, { text: vec(v), pt: v }); });
+      s.opts = [truth, scaled, swapped].map(function (v) { return valOpt(vec(v), v, truth, { text: vec(v), pt: v }); });
       s.why =
         "The new row is " + rowTxt(newRow) + ", that is " + eqTxt(newRow, true) + ". Put in " + V("x") + " = " + num(x0) + " and " + V("y") + " = " + num(y0) + ": " + par(newRow[0]) + " \u00b7 " + par(x0) + " + " + par(newRow[1]) + " \u00b7 " + par(y0) + " = " + num(newRow[0] * x0 + newRow[1] * y0) + ", which is its right-hand side. A point that fits both old equations fits the new one, so the crossing point does not move. Only the line pivots about it.";
       s.rule = rule("Three row operations", ["Matrix product", "Echelon form"], 0);
@@ -864,7 +864,7 @@
     var a = sysSpec("rowop", { rows: [[1, 2, 5], [3, 1, 5]], op: { kind: "add", i: 1, j: 0, k: -3 } }),
       b = sysSpec("parallel", { rows: [[3, -6, 9], [1, -2, 4]], op: { kind: "add", i: 0, j: 1, k: -3 } }),
       z = sysSpec("zero", { rows: [[1, 2, 3], [3, 6, 9]], op: { kind: "add", i: 1, j: 0, k: -3 } }),
-      p = sysSpec("point", { rows: [[1, 1, 4], [1, -1, 2]], op: { kind: "add", i: 1, j: 0, k: 2 } });
+      p = sysSpec("point", { rows: [[1, 2, 8], [3, -1, 3]], op: { kind: "add", i: 1, j: 0, k: 2 } });
     return [a, b, z, p];
   }
   function sysGen() {
@@ -950,7 +950,7 @@
     mirror: { rows: [[0, 1], [1, 0]], text: "swaps x and y", name: "Mirror in y = x" },
     double: { rows: [[2, 0], [0, 2]], text: "doubles every point", name: "Double" },
   };
-  var BASE_A = [[2, -1, 0], [1, 3, -2], [-1, 2, 1]], BASE_B = [[1, 4, 0], [-3, 0, 2], [2, 5, -1]];
+  var BASE_A = [[3, -2, 1], [0, 2, -1], [1, 0, 2]], BASE_B = [[2, 1, 0], [-1, 3, 2], [4, 0, -1]];
   function sliceM(M, m, n) {
     return M.slice(0, m).map(function (r) { return r.slice(0, n); });
   }
@@ -993,7 +993,7 @@
     }
     if (st.t > 0.98) g.text("A x = " + vec(P.mulVec(st.A, x)), 292, 212, { size: 13, weight: 800, col: c.act });
     g.text("Dashed path: " + num(x[0]) + " " + TIMES + " col 1, then " + num(x[1]) + " " + TIMES + " col 2", 6, 268, { align: "left", size: 11, col: c.muted, halo: false });
-    g.text("The columns show where (1, 0) and (0, 1) go", 6, 286, { align: "left", size: 11, col: c.muted, halo: false });
+    g.text("Column 1 is the landing place of (1, 0), column 2 of (0, 1)", 6, 286, { align: "left", size: 11, col: c.muted, halo: false });
   }
   function drawOrder(g, st) {
     var c = g.c, pl = PL2, A = MAPS[st.mapA].rows, B = MAPS[st.mapB].rows, ab = st.order === "AB",
@@ -1256,16 +1256,16 @@
       var terms = EA[i].map(function (v, k) { return par(v) + " \u00b7 " + par(EB[k][j]); }).join(" + ");
       s.opts = [swap, tv, other].map(function (v) { return valOpt(num(v), v, tv, { text: num(v) }); });
       s.why =
-        "Entry <var>c</var><sub>" + (i + 1) + (j + 1) + "</sub> is row " + (i + 1) + " of " + V("A") + " times column " + (j + 1) + " of " + V("B") + ": " + terms + " = " + num(tv) + ". The entry in row " + (j + 1) + ", column " + (i + 1) + " is " + num(swap) + " (row first, then column), and column " + (2 - j) + " of " + V("B") + " would give " + num(other) + ".";
+        "Entry <var>c</var><sub>" + (i + 1) + (j + 1) + "</sub> is row " + (i + 1) + " of " + V("A") + " times column " + (j + 1) + " of " + V("B") + ": " + terms + " = " + num(tv) + ". Mixing up the two indices gives the entry in row " + (j + 1) + ", column " + (i + 1) + ", which is " + num(swap) + ", and using column " + (2 - j) + " of " + V("B") + " by mistake gives " + num(other) + ".";
       s.rule = rule("Matrix product", ["Size and entries", "Order matters"], 2);
     }
     return s;
   }
   function xfFixed() {
-    var a = xfSpec("columns", { A: [[1, 2], [-1, 1]], x: [2, 1] }),
-      b = xfSpec("order", { a: "turn", b: "stretch", p: [1, 0] }),
-      c = xfSpec("size", { m: 3, n: 2, q: 4, EA: [[1, 0], [2, -1], [0, 3]], EB: [[2, 1, 0, -1], [1, 3, 2, 0]] }),
-      d = xfSpec("entry", { EA: [[2, -1, 0], [1, 3, -2]], EB: [[1, 4], [-3, 0], [2, 5]], i: 1, j: 0 });
+    var a = xfSpec("columns", { A: [[1, 2], [-1, 1]], x: [3, 1] }),
+      b = xfSpec("order", { a: "shear", b: "mirror", p: [1, 2] }),
+      c = xfSpec("size", { m: 4, n: 3, q: 2, EA: [[1, 0, 2], [-1, 3, 1], [2, 1, 0], [0, -2, 1]], EB: [[3, -1], [0, 2], [1, 1]] }),
+      d = xfSpec("entry", { EA: [[3, -2, 1], [0, 2, -1]], EB: [[2, 1], [-1, 3], [4, 0]], i: 1, j: 0 });
     return [a, b, c, d];
   }
   function randMat(m, n, lo, hi) {
@@ -1496,7 +1496,7 @@
         counts = [fr, slipA, slipB].filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
       s.id = "rank-free";
       s.short = "Unknowns minus rank";
-      s.prompt = "The augmented matrix of a consistent system has rows " + listAnd(M.map(rowTxt)) + ". How many free parameters does its solution have?";
+      s.prompt = "A consistent system of " + n + " unknowns has the augmented rows " + listAnd(M.map(rowTxt)) + ". Once it is solved, how many of the unknowns can be given any value you like?";
       s.opts = counts.map(function (v) { return valOpt(String(v), v, fr, { text: String(v) }); });
       s.why =
         "Reduce: " + moves + ". The pivots are in column" + (pc.length === 1 ? " " : "s ") + pc.join(" and ") + ", so the rank is " + red.rank + ", and there are " + n + " unknowns: " + n + " " + MINUS + " " + red.rank + " = " + fr + " free parameters. Equations minus rank (" + m + " " + MINUS + " " + red.rank + " = " + slipA + ") only counts the rows that vanished, and unknowns minus equations (" + n + " " + MINUS + " " + m + " = " + slipB + ") forgets that a repeated equation adds no information.";
@@ -1508,8 +1508,8 @@
       s.prompt = "Every right-hand side is 0 in the system " + listAnd(M.map(function (row) { return eqTxt(row); })) + ", with " + M.length + " equations and " + n + " unknowns. Is there a solution other than " + zeroTxt(n) + "?";
       s.opts = p.order.map(function (i) { return opt(labels[i], { text: labels[i] }, labels[i] === truthL, labels[i]); });
       s.why = yes
-        ? "All zeros always solves a system with zero right-hand sides, so \u201cno solution at all\u201d cannot happen. Reduce: " + moves + ". The rank is " + red.rank + ", fewer than the " + n + " unknowns, so " + NAMES[red.free[0]] + " is free and there are non-zero solutions."
-        : "All zeros always solves a system with zero right-hand sides, so \u201cno solution at all\u201d cannot happen. Reduce: " + (moves || "no moves are needed") + ". Every unknown has a pivot (rank " + red.rank + " = " + n + "), so nothing is free and the zero solution is the only one.";
+        ? "Setting every unknown to 0 satisfies each equation whose right-hand side is 0, so \u201cno solution at all\u201d cannot be right. Reduce: " + moves + ". The rank is " + red.rank + ", fewer than the " + n + " unknowns, so " + NAMES[red.free[0]] + " is free and there are non-zero solutions."
+        : "Setting every unknown to 0 satisfies each equation whose right-hand side is 0, so \u201cno solution at all\u201d cannot be right. Reduce: " + (moves || "no moves are needed") + ". Every unknown has a pivot (rank " + red.rank + " = " + n + "), so nothing is free and the zero solution is the only one.";
       s.rule = rule("Homogeneous systems", ["Rank and the number of solutions", "Echelon form"], 0);
     }
     return s;
@@ -1670,7 +1670,7 @@
   var ar = bench({
     id: "area",
     defaults: function () {
-      return { view: "area", move: "add", k: 2, A: [[2, 1], [1, 3]], caption: "Determinant: signed area" };
+      return { view: "area", move: "add", k: 2, A: [[2, 3], [-1, 2]], caption: "Determinant: signed area" };
     },
     handles: function (st) {
       var A = st.A, area = st.view === "area";
@@ -1733,7 +1733,7 @@
       s.short = "Signed area";
       s.prompt = "The columns of A are " + vec([a, c]) + " and " + vec([b, dd]) + ". What is det A?";
       s.scene = { view: "area", A: A, caption: "Determinant: signed area" };
-      s.opts = [slipAdd, truth, slipSign].map(function (v) { return valOpt(num(v), v, truth, { text: num(v) }); });
+      s.opts = [truth, slipAdd, slipSign].map(function (v) { return valOpt(num(v), v, truth, { text: num(v) }); });
       s.why =
         V("a") + V("d") + " " + MINUS + " " + V("b") + V("c") + " = (" + num(a) + ")(" + num(dd) + ") " + MINUS + " (" + num(b) + ")(" + num(c) + ") = " + num(a * dd) + " " + MINUS + " " + par(b * c) + " = " + num(truth) + ". " +
         (truth < 0 ? "The columns turn clockwise from column 1 to column 2, so the unit square is flipped and the signed area is negative; its size, the area, is " + num(Math.abs(truth)) + ". Dropping the sign gives " + num(slipSign) + "." : "The columns turn counterclockwise, so the signed area is positive. Reversing the order of the diagonals gives " + num(slipSign) + ".") +
@@ -1746,7 +1746,7 @@
       s.scene = { view: "moves", A: A, move: "add", k: k, caption: P.opText({ kind: "add", i: 1, j: 0, k: k }) };
       s.opts = [slipScale, slipPlus, d].map(function (v) { return valOpt(num(v), v, d, { text: num(v) }); });
       s.why =
-        "Adding a multiple of one row to another leaves the determinant alone. Row 2 slides along a line parallel to row 1, so the parallelogram keeps the same base and the same height, and the same area: det stays " + num(d) + ". Multiplying by " + k + " would be scaling a row, which is a different move, and adding " + k + " to the determinant has no basis in any rule.";
+        "This move never changes the determinant. The tip of row 2 slides along a line parallel to row 1, so the parallelogram keeps its base and its height, and so its area: det stays " + num(d) + ". Multiplying by " + k + " would be the rule for scaling a row, a different move, and adding " + k + " to the determinant comes from no rule at all.";
     } else if (kind === "swap") {
       s.id = "area-swap";
       s.short = "Swapping rows";
@@ -1778,7 +1778,7 @@
     return s;
   }
   function arFixed() {
-    var a = arSpec("det", { A: [[1, 2], [3, 1]] }),
+    var a = arSpec("det", { A: [[1, 3], [4, 2]] }),
       b = arSpec("add", { A: [[2, 0], [1, 2]], k: 3 }),
       c = arSpec("swap", { A: [[3, 0], [0, 2]] }),
       d = arSpec("all", { A: [[1, 2], [-1, 1]], k: 2 });
@@ -1998,7 +1998,7 @@
       s.scene = { view: "cramer", A: A, rhs: rhs, unknown: nm, caption: "Cramer\u2019s rule as areas" };
       s.opts = [truth, rowSlip, other].map(function (v) { return valOpt(num(v), v, truth, { text: num(v) }); });
       s.why =
-        "Replace column " + (j + 1) + " of " + V("A") + " by " + V("b") + " and divide by det " + V("A") + ": det " + V("A") + sub + " = " + num(D1) + " and det " + V("A") + " = " + num(sol.det) + ", so " + V(nm) + " = " + P.numHTML(truth) + ". Replacing a row instead of a column gives " + P.numHTML(rowSlip) + ", and " + P.numHTML(other) + " is the other unknown, from the other column.";
+        "Write " + V("b") + " in place of column " + (j + 1) + " of " + V("A") + ". That matrix has determinant det " + V("A") + sub + " = " + num(D1) + ", while det " + V("A") + " = " + num(sol.det) + ", so " + V(nm) + " = " + P.numHTML(truth) + ", the ratio of the two. Putting " + V("b") + " in a row instead of a column gives " + P.numHTML(rowSlip) + ", and " + P.numHTML(other) + " is the other unknown, from the other column.";
       s.rule = rule("Cramer\u2019s rule", ["The 2 \u00d7 2 determinant and inverse", "One test, many faces"], 0);
     } else if (kind === "zero") {
       var Z = p.A;
@@ -2022,7 +2022,7 @@
         .map(function (M) {
           return "det of " + vec(M[0]) + ", " + vec(M[1]) + " = (" + num(M[0][0]) + ")(" + num(M[1][1]) + ") " + MINUS + " (" + num(M[0][1]) + ")(" + num(M[1][0]) + ") = " + num(P.det2(M));
         })
-        .join("; ") + ". Only the matrix with determinant 0 flattens the square onto a line, so only it has no inverse. Having no zero entry proves nothing, and adding the two products instead of subtracting would wrongly flag a matrix whose determinant is " + num(P.det2(ms[p.trap])) + ".";
+        .join("; ") + ". Only the matrix with determinant 0 flattens the square onto a line, so only it has no inverse. A matrix with no zero entry can still be flat, as the second one is, and adding the two products instead of subtracting would wrongly flag a matrix whose determinant is " + num(P.det2(ms[p.trap])) + ".";
       s.rule = rule("The 2 \u00d7 2 determinant and inverse", ["One test, many faces", "Identity and inverse"], 0);
     } else {
       var F = p.A;
@@ -2041,7 +2041,7 @@
     var a = ivSpec("cramer", { A: [[1, -3], [1, 2]], rhs: [-1, 4], j: 0 }),
       b = ivSpec("zero", { A: [[2, -4], [-1, 2]], bs: [[4, -2], [2, 1]], order: [Z_NO, Z_NOT1, Z_MANY] }),
       c = ivSpec("singular", { mats: [[[3, 2], [1, 4]], [[2, 6], [1, 3]], [[1, 2], [-1, 2]]], trap: 2 }),
-      d = ivSpec("faces", { A: [[1, 2], [2, 4]], b: [1, 2], order: [F_ONE, F_INV, F_DET] });
+      d = ivSpec("faces", { A: [[-2, 4], [3, -6]], b: [1, -1], order: [F_ONE, F_INV, F_DET] });
     return [a, b, c, d];
   }
   // every small system whose answers are whole, so a generated one never needs a retry

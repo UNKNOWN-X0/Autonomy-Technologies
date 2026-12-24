@@ -328,10 +328,10 @@ function expectFor(c) {
 }
 
 const FIXED = {
-  "sys-rowop": "(0, \u22125 | \u221210)", "sys-parallel": "No solution", "sys-zero": "Infinitely many solutions", "sys-point": "(3, 1)",
-  "xf-columns": "(4, \u22121)", "xf-order": "(0, 2)", "xf-size": "3 \u00d7 4", "xf-entry": "\u221212",
+  "sys-rowop": "(0, \u22125 | \u221210)", "sys-parallel": "No solution", "sys-zero": "Infinitely many solutions", "sys-point": "(2, 3)",
+  "xf-columns": "(5, \u22122)", "xf-order": "(3, 1)", "xf-size": "4 \u00d7 2", "xf-entry": "\u22126",
   "rank-count": "2", "rank-verdict": "No solution", "rank-free": "3", "rank-homog": "Yes, there are infinitely many",
-  "area-det": "\u22125", "area-add": "4", "area-swap": "\u22126", "area-all": "12",
+  "area-det": "\u221210", "area-add": "4", "area-swap": "\u22126", "area-all": "12",
   "iv-cramer": "2", "iv-zero": "There is not exactly one solution", "iv-singular": "rows (2, 6) and (1, 3)", "iv-faces": "det A = 0",
 };
 
