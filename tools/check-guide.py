@@ -554,8 +554,108 @@ def check(path):
 PRACTICE = re.compile(r"([a-z]+)/ch(\d+[a-z]?)-([a-z0-9-]+)-practice\.html")
 LEVELS = {1: "Use the rule", 2: "Work it out", 3: "In the field"}
 # Questions per level (docs/PRACTICE-STANDARD.md, PRACTICE-L1 to L3): a warning outside the range, never an error
-LEVEL_RANGE = {1: (6, 10), 2: (4, 6), 3: (2, 3)}
+LEVEL_RANGE = {1: (6, 10), 2: (4, 6), 3: (2, 2)}
 QUESTION_LABEL = re.compile(r"L(\d)\.(\d+) · (§\d+\.\d+(?:, §\d+\.\d+)*)")
+
+
+def check_case(name, qid, label_secs, block, guide_ids, rep):
+    """A Level 3 case study (PRACTICE-C1 to C7): one scenario in the try-first paragraph, then 5 to 7 lettered parts, each
+    with its own prompt, optional typed box, two hints, answer, worked steps ending in a Check and a named misconception,
+    and at the end a What you used list that maps each part to its sections."""
+    kids = [k for k in block if isinstance(k, Node)]
+    parts = [k for k in kids if k.tag == "div" and "case-part" in k.cls]
+    loose = [k for k in kids if k.tag == "details" or "answer-check" in k.cls or k.tag == "h4"]
+    if loose:
+        rep.err("%s: hints, answers, boxes and part headings belong inside a div.case-part, not beside the scenario" % name)
+    if len(parts) < 5:
+        rep.err("%s: a case study has at least 5 parts (div.case-part), found %d" % (name, len(parts)))
+    elif len(parts) > 7:
+        rep.warn("%s has %d parts; the standard asks for 5 to 7" % (name, len(parts)))
+    letters, used, carried = "abcdefg", set(), 0
+    for n, part in enumerate(parts[:7]):
+        letter = letters[n]
+        pname = "%s(%s)" % (name, letter)
+        pid = "%s%s" % (qid, letter)
+        if part.attrs.get("id") != pid:
+            rep.err('%s: the part needs id="%s" (saved links and the print answers use it)' % (pname, pid))
+        pk = [k for k in part.kids if isinstance(k, Node)]
+        h4 = pk[0] if pk and pk[0].tag == "h4" else None
+        if not h4 or h4.attrs.get("data-part") != pid or not h4.text().strip().startswith("(%s) · " % letter):
+            rep.err('%s: the part starts with h4 data-part="%s" reading "(%s) · §x.y"' % (pname, pid, letter))
+            psecs = []
+        else:
+            psecs = re.findall(r"§(\d+)\.(\d+)", h4.text())
+            if not psecs:
+                rep.err("%s: the part heading names no section" % pname)
+            for a, b in psecs:
+                if "sec-%s%s" % (a, b) not in guide_ids:
+                    rep.err("%s: §%s.%s is not a section of the guide" % (pname, a, b))
+        used |= {"§%s.%s" % s for s in psecs}
+        prompts = [k for k in pk if k.tag == "p" and "part-prompt" in k.cls]
+        if len(prompts) != 1:
+            rep.err("%s: needs one p.part-prompt" % pname)
+        carry = [k for k in pk if k.tag == "p" and "carry-on" in k.cls]
+        if len(carry) > 1:
+            rep.err("%s: at most one p.carry-on" % pname)
+        for c in carry:
+            carried += 1
+            earlier = re.findall(r"did not get \(([a-g])\)", c.text())
+            if not c.text().strip().startswith("If you did not get (") or not earlier or any(e >= letter for e in earlier):
+                rep.err('%s: p.carry-on reads "If you did not get (x), use …" and names only earlier parts' % pname)
+        boxes = [k for k in pk if "answer-check" in k.cls]
+        if len(boxes) > 1:
+            rep.err("%s: at most one typed-answer box" % pname)
+        for b in boxes:
+            if not b.attrs.get("data-answer") or "hidden" not in b.attrs:
+                rep.err("%s: a typed box needs hidden and data-answer" % pname)
+            elif b.attrs.get("data-form") not in (None, "polar", "cartesian"):
+                rep.err('%s: data-form is "polar" or "cartesian"' % pname)
+        hints = [k for k in pk if k.tag == "details" and "hint" in k.cls]
+        titles = [(find(k, lambda x: x.tag == "summary") or Node("x", {})).text().strip() for k in hints]
+        if titles != ["Hint 1: the rule", "Hint 2: the set-up"]:
+            rep.err('%s: needs details.hint "Hint 1: the rule" then "Hint 2: the set-up", found %s' % (pname, titles))
+        if any("open" in k.attrs for k in hints):
+            rep.err("%s: a hint is closed on load" % pname)
+        answers = [k for k in pk if k.tag == "details" and "answers" in k.cls]
+        if len(answers) != 1:
+            rep.err("%s: needs exactly one details.answers" % pname)
+            continue
+        ans = answers[0]
+        if "open" in ans.attrs:
+            rep.err("%s: the answer is open on load" % pname)
+        place = [pk.index(k) for k in prompts + carry + boxes + hints + [ans]]
+        if place != sorted(place):
+            rep.err("%s: the order is prompt, carry-on, answer box, Hint 1, Hint 2, answer" % pname)
+        if not find(ans, lambda x: x.tag == "p" and "final-answer" in x.cls):
+            rep.err("%s: the answer has no p.final-answer" % pname)
+        worked = [k for k in ans.kids if isinstance(k, Node) and k.tag == "div" and "worked" in k.cls]
+        steps = items(find(worked[0], lambda x: x.tag == "ol" and "method-list" in x.cls and x.parent is worked[0])) if worked else []
+        if not steps:
+            rep.err("%s: the answer needs div.worked with a direct ol.method-list" % pname)
+        elif not steps[-1].text().strip().startswith("Check:"):
+            rep.err('%s: the last worked step must start "Check:"' % pname)
+        mis = find(ans, lambda x: x.tag == "p" and "misconception" in x.cls)
+        if not mis or not mis.text().strip().startswith("Misconception targeted:") or len(mis.text().split()) < 6:
+            rep.err('%s: the answer needs p.misconception, "Misconception targeted: …", naming the slip' % pname)
+    if parts and not carried:
+        rep.err("%s: no part builds on an earlier answer (p.carry-on); a case study is a chain" % name)
+    if len(used) < 4:
+        rep.err("%s: the parts draw on %d sections; a case study needs at least 4" % (name, len(used)))
+    if used != {"§%s.%s" % s for s in label_secs}:
+        rep.err("%s: the heading label must name exactly the sections of its parts, %s" % (name, ", ".join(sorted(used))))
+    wu = [k for k in kids if k.tag == "div" and "what-used" in k.cls]
+    if len(wu) != 1:
+        rep.err("%s: needs one div.what-used (What you used) after the parts" % name)
+        return
+    head = find(wu[0], lambda x: x.tag == "h4")
+    rows = items(find(wu[0], lambda x: x.tag == "ul"))
+    if not head or head.text().strip() != "What you used":
+        rep.err('%s: the What you used list needs an h4 "What you used"' % name)
+    if len(rows) != len(parts) or any(not r.text().strip().startswith("(%s)" % letters[n]) for n, r in enumerate(rows)):
+        rep.err("%s: What you used has one row per part, each starting (a), (b), …" % name)
+    named = set(re.findall(r"§\d+\.\d+", " ".join(r.text() for r in rows)))
+    if named != used:
+        rep.err("%s: What you used names %s but the parts use %s" % (name, sorted(named), sorted(used)))
 
 
 def check_practice(path, rel, rep):
@@ -664,13 +764,16 @@ def check_practice(path, rel, rep):
                 for a, b in secs:
                     if guide is not None and "sec-%s%s" % (a, b) not in guide_ids:
                         rep.err("%s: §%s.%s is not a section of the guide" % (name, a, b))
-                if lv == 3 and len(set(secs)) < 2:
-                    rep.err("%s: a Level 3 question combines at least two sections; its label names %d" % (name, len(set(secs))))
+                if lv == 3 and len(set(secs)) < 4:
+                    rep.err("%s: a Level 3 case study draws on at least four sections; its label names %d" % (name, len(set(secs))))
             if h.attrs.get("data-type") not in (None, "proof"):
                 rep.err('%s: data-type is only "proof"' % name)
             tries = [k for k in block if k.tag == "p" and "try-first" in k.cls]
             if len(tries) != 1 or not tries[0].text().strip().startswith("Try first"):
                 rep.err('%s: needs one p.try-first starting "Try first"' % name)
+            if lv == 3:
+                check_case(name, qid, set(secs), block, guide_ids, rep)
+                continue
             boxes = [k for k in block if "answer-check" in k.cls]
             if lv == 1:
                 if len(boxes) != 1 or not boxes[0].attrs.get("data-answer") or "hidden" not in boxes[0].attrs:
@@ -706,14 +809,8 @@ def check_practice(path, rel, rep):
             mis = find(ans, lambda x: x.tag == "p" and "misconception" in x.cls)
             if not mis or not mis.text().strip().startswith("Misconception targeted:") or len(mis.text().split()) < 6:
                 rep.err('%s: the answer needs p.misconception, "Misconception targeted: …", naming the slip' % name)
-            ideas = find(ans, lambda x: x.tag == "p" and "ideas-used" in x.cls)
-            if lv == 3:
-                if not ideas or not ideas.text().strip().startswith("Chapter ideas used:"):
-                    rep.err('%s: a Level 3 answer needs p.ideas-used, "Chapter ideas used: …"' % name)
-                elif len(set(re.findall(r"§\d+\.\d+", ideas.text()))) < 2:
-                    rep.err("%s: the ideas line names fewer than two sections" % name)
-            elif ideas:
-                rep.err("%s: only Level 3 answers have the ideas line" % name)
+            if find(ans, lambda x: x.tag == "p" and "ideas-used" in x.cls):
+                rep.err("%s: only a Level 3 case study names its ideas, in its What you used list" % name)
     if total == 0:
         rep.err("no questions (h3 with data-p) found")
     check_files(root, html, path, page_dir, rep)

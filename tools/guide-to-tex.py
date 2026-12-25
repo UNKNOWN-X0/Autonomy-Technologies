@@ -1270,7 +1270,7 @@ class Conv:
         if t in ("header", "script", "nav") or "downloads" in c or "hidden" in k.attrs:
             return ""
         if t == "section":
-            lead = "\n\\clearpage\n" if k.attrs.get("id") == "practice" else ""
+            lead = "\n\\clearpage\n" if k.attrs.get("id") in ("practice", "level-3") else ""  # a practice page starts its long case studies on a fresh page
             checks = find(k, lambda n: "checks" in n.cls)
             if checks:  # keep heading, intro and the whole checklist on one page
                 n = sum(1 for x in checks.kids if isinstance(x, Node) and x.tag == "li")
@@ -1283,6 +1283,11 @@ class Conv:
             if "data-p" in k.attrs:  # a practice question: its answer is filed under its own label, not the level's
                 self.section = k.text().strip()
             return "\n\\subsection{%s}\n" % inline(k)
+        if t == "h4":
+            if "data-part" in k.attrs:  # a part of a Level 3 case study: its answer is filed under "L3.1 (a) · §4.3"
+                case = re.match(r"L\d\.\d+", self.section)
+                self.section = ((case.group(0) + " ") if case else "") + k.text().strip()
+            return "\n\\Needspace{6\\baselineskip}\\paragraph*{%s}\n" % inline(k)
         if t == "p":
             if "lab-link" in c:
                 return ""
