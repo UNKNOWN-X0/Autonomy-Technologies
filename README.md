@@ -15,7 +15,7 @@ Study guides and interactive labs for the Autonomy Technologies programme at FAU
 
 - **Study guides:** one per chapter, each with practice problems, an exam checklist, and a printable PDF whose answers move to the end so the questions can be tried first.
 - **Interactive labs:** predict, say how sure you are, then reveal; after four fixed challenges, **New challenge** keeps generating fresh ones in most experiments, and **Explore freely** opens the sandbox.
-- **Practice pages:** graded questions beside a chapter (every Mathematics chapter row that shows a Practice button has one), in three levels, with typed answers marked at Level 1, two hints, and worked solutions.
+- **Practice pages:** graded questions beside a chapter (listed in the Practice tab of the Mathematics card on the hub), in three levels, with typed answers marked at Level 1, two hints, and worked solutions.
 - **Appendices:** reference sheets that belong to no single chapter.
 - **Search:** find sections, definitions, examples and exercises from the hub or any page; search loads its local index only when opened.
 - **Spaced review:** **Review today** on the home page lists every chapter you have started, most overdue first; the gap grows from 1 day to 1 week to 1 month.

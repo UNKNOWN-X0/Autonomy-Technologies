@@ -1,12 +1,12 @@
 /* "Recently added": a small notice, on any page, naming the course pages that went online in the last 14 days and
    that this browser has not dismissed yet. The hub (index.html) is the one list of pages: every chapter row and every
-   exercise, tutorial and appendix link carries data-added, the day it went online. Loaded by js/settings.js, like
+   lab, practice, exercise, tutorial and appendix link carries data-added, the day it went online. Loaded by js/settings.js, like
    hud.js, so pages need no extra tag. Dismissed pages are remembered in localStorage (whats-new-seen); nothing is sent
    anywhere. The notice never takes focus and never blocks the page; Escape, the close button or "Got it" dismiss it. */
 (function () {
   var KEY = "whats-new-seen",
     DAYS = 14,
-    MAX = window.matchMedia && window.matchMedia("(max-width: 600px)").matches ? 3 : 5, // fewer on a phone, where it covers more
+    MAX = window.matchMedia && window.matchMedia("(max-width: 600px)").matches ? 2 : 3, // few: it is a reminder, not a list
     script = document.currentScript,
     base = script && script.src ? new URL("../", script.src) : null;
   if (!base || !window.fetch || !document.querySelector) return;
@@ -43,14 +43,24 @@
     doc.querySelectorAll("li.subject").forEach(function (sub) {
       var code = ((sub.querySelector(".code") || {}).textContent || "").trim(),
         course = (sub.className.match(/\bs-[a-z]+-\d\b/) || [""])[0];
+      // The chapter rows are the subject's route (its kind is named on the route tab: "Lecture", or "Guide").
+      var route = sub.querySelector(".parts li[data-route]"),
+        guideDate = {};
       sub.querySelectorAll("li.chapter[data-added]").forEach(function (li) {
         var a = li.querySelector(".go a[href], a[href]"),
           no = (li.querySelector(".no") || {}).textContent || "",
           title = (li.querySelector(".title") || {}).textContent || "";
-        if (a) out.push({ code: code, course: course, kind: "Lecture", title: "Chapter " + no.trim() + ": " + title.trim(), href: a.getAttribute("href"), date: li.dataset.added });
+        guideDate[no.trim()] = li.dataset.added;
+        if (a) out.push({ code: code, course: course, kind: route ? route.dataset.kind || route.dataset.tab || route.textContent.trim() : "Lecture", title: "Chapter " + no.trim() + ": " + title.trim(), href: a.getAttribute("href"), date: li.dataset.added });
       });
       sub.querySelectorAll("a[data-added]").forEach(function (a) {
         var li = a.closest("li[data-tab]");
+        if (a.dataset.title) {
+          // a chapter's own Lab or Practice page: named as its chapter, and left out when it went online with the guide
+          if (guideDate[a.dataset.no] === a.dataset.added) return;
+          out.push({ code: code, course: course, kind: li.dataset.kind || li.dataset.tab, title: "Chapter " + a.dataset.no + ": " + a.dataset.title, href: a.getAttribute("href"), date: a.dataset.added });
+          return;
+        }
         out.push({ code: code, course: course, kind: li ? li.dataset.tab : "Page", title: a.textContent.replace(/:.*/, "").trim(), href: a.getAttribute("href"), date: a.dataset.added });
       });
     });

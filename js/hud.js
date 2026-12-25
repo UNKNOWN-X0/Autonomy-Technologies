@@ -294,8 +294,8 @@
     });
   }
 
-  // Reading chip: once a section's heading has scrolled away, a small chip pinned to the top of the screen, at the
-  // reading column's right edge, says which section you are in, how far through it you are, roughly how many minutes
+  // Reading chip: once a section's heading has scrolled away, a slim strip pinned to the top of the screen, across the
+  // reading column, says which section you are in, how far through it you are, roughly how many minutes
   // of it are left (200 words a minute over the words still ahead), and which section of how many it is.
   function readout() {
     var secs = Array.prototype.slice.call(document.querySelectorAll("main section[id]")).filter(function (s) {
@@ -354,7 +354,8 @@
       fill.style.width = Math.round(p * 100) + "%";
       time.textContent = p > 0.97 ? "section done" : left <= 1 ? "under 1 min left" : left + " min left";
       pos.textContent = found.n + " of " + items.length;
-      chip.style.left = Math.round(hr.right) + "px";
+      chip.style.left = Math.round(hr.left) + "px";
+      chip.style.width = Math.round(hr.width) + "px";
       chip.classList.add("on");
     }
     function queue() {
