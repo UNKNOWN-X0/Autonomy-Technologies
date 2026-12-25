@@ -145,6 +145,7 @@ test("a vector is an ordered list of real numbers (kind vector)", () => {
   no("(1, 2, 3, 4)", "(1, 2, 3)", v, "count");
   no("6", "(1, 2, 3)", v, "count");
   no("(1, 2, 3", "(1, 2, 3)", v, "unreadable");
+  assert.match(A.check("(1, 2, 3", "(1, 2, 3)", v).message, /bracket is not closed/); // names the real fault
   no("(1,, 3)", "(1, 2, 3)", v, "unreadable");
   no("(1, 2, i)", "(1, 2, 0)", v, "unreadable"); // a component is real
   no("(1, 2, three)", "(1, 2, 3)", v, "unreadable");

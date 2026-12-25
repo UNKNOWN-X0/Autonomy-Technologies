@@ -312,7 +312,10 @@
   function vectorText(text, options) {
     if (!options || options.kind !== "vector") return text;
     var s = dropName(String(text == null ? "" : text).trim()).trim();
-    return bracketed(s) ? s.slice(1, -1) : s;
+    if (bracketed(s)) return s.slice(1, -1);
+    // an opening bracket that never closes: say so, instead of the later complaint about a comma
+    if ("([".indexOf(s[0]) >= 0 && s.split(/[([{]/).length > s.split(/[)\]}]/).length) throw new AnswerError("a bracket is not closed");
+    return s;
   }
   function real(values) {
     return values.every(function (v) {
