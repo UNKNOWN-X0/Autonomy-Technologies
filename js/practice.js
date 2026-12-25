@@ -36,7 +36,7 @@
     box.hidden = false;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var r = A.check(input.value, box.dataset.answer, { form: box.dataset.form, mod: box.dataset.mod, tol: box.dataset.tol });
+      var r = A.check(input.value, box.dataset.answer, { form: box.dataset.form, mod: box.dataset.mod, tol: box.dataset.tol, kind: box.dataset.kind });
       result.textContent = r.message;
       result.dataset.state = r.ok ? "correct" : r.status === "wrong" ? "wrong" : "retry";
       input.setAttribute("aria-invalid", String(!r.ok && r.status === "wrong"));

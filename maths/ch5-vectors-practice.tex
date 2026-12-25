@@ -1,0 +1,1032 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 5}
+\fancyhead[R]{\small\sffamily Vectors Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Vectors Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 5\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{10\baselineskip}
+\begin{itemize}
+\item A vector as its components in brackets, in order: \texttt{(2, -1, 3)}. The order is part of the answer, so \texttt{(3, -1, 2)} is a different vector. Brackets are optional; units are never typed.
+\item One number as \texttt{72}, \texttt{-13/45} or \texttt{74.4}. Type a long number without commas or spaces inside it.
+\item Fractions, roots and constants as \texttt{3/4}, \texttt{sqrt(5)/9} and \texttt{pi}; powers with \texttt{\textasciicircum{}}. They work inside a vector too: \texttt{(2/15, -2/3, sqrt(2))}.
+\item Decimals must be accurate to ten digits unless the question says otherwise, so type the exact form when you have it.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §5.1}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Find the unit vector in the direction of \textit{u} = (4, \ensuremath{-}4, 7). Type its three components in order.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §5.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §5.2}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} The arrows \textit{a} = (2, \ensuremath{-}10, 11) and \textit{b} = (1, 0, \ensuremath{-}1) start at the same point. Find the cosine of the angle between them in exact form. Type it with sqrt for a square root.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §5.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §5.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the projection of \textit{v} = (3, 5, \ensuremath{-}1) onto \textit{u} = (4, \ensuremath{-}4, 2), as a vector.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §5.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §5.3}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Compute (2, \ensuremath{-}3, 4) \ensuremath{\times} (1, 5, \ensuremath{-}2). Type the three components of the result.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §5.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §5.4}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} A point moves along a straight line at a steady rate. It is at \textit{P} = (3, \ensuremath{-}1, 5) when \textit{t} = 0 and at \textit{Q} = (\ensuremath{-}1, 2, 3) when \textit{t} = 1. Find its position when \textit{t} = 2.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §5.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §5.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the distance from the point \textit{q} = (7, 3, \ensuremath{-}1) to the plane 5\textit{y} \ensuremath{-} 12\textit{z} = 8.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §5.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §5.6}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Find the box product \textit{u} \ensuremath{\cdot} (\textit{v} \ensuremath{\times} \textit{w}) for \textit{u} = (4, \ensuremath{-}3, 1), \textit{v} = (2, 0, 5) and \textit{w} = (\ensuremath{-}1, 6, 3). Type the single number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §5.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §5.7}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} The arrows \textit{b}\textsubscript{1} = {\small\ensuremath{\dfrac{1}{9}}}(4, 8, 1), \textit{b}\textsubscript{2} = {\small\ensuremath{\dfrac{1}{9}}}(7, \ensuremath{-}4, 4) and \textit{b}\textsubscript{3} = {\small\ensuremath{\dfrac{1}{9}}}(\ensuremath{-}4, 1, 8) form an orthonormal basis. Find the coordinates of \textit{x} = (\ensuremath{-}7, 2, 3) in this basis, in the order \textit{b}\textsubscript{1}, \textit{b}\textsubscript{2}, \textit{b}\textsubscript{3}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §5.7” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+About 5 questions with several steps or a short proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §5.2, §5.3}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Prove that if two arrows \textit{u} and \textit{v} have both \textit{u} \ensuremath{\cdot} \textit{v} = 0 and \textit{u} \ensuremath{\times} \textit{v} = (0, 0, 0), then at least one of them is the zero arrow (0, 0, 0).
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §5.2, §5.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §5.3, §5.6}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Prove that if \textit{w} = \textit{a} \textit{u} + \textit{b} \textit{v} for some numbers \textit{a} and \textit{b}, then \textit{u} \ensuremath{\cdot} (\textit{v} \ensuremath{\times} \textit{w}) = 0.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §5.3, §5.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §5.2, §5.4}
+
+\Needspace{6\baselineskip}
+\textbf{Try first:} A line passes through \textit{A} = (4, \ensuremath{-}1, 2) with direction \textit{d} = (1, \ensuremath{-}1, 2). Let \textit{S} = (9, \ensuremath{-}2, 5). (a) Find the foot \textit{F} of the perpendicular from \textit{S} to the line. (b) Find the distance from \textit{S} to the line. (c) Find the mirror image \textit{S}\ensuremath{{}^{\prime}} of \textit{S} in the line, the point on the other side of \textit{F} at the same distance, so that \textit{F} is the midpoint of \textit{S} and \textit{S}\ensuremath{{}^{\prime}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §5.2, §5.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §5.3, §5.4, §5.5}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} The planes \textit{x} \ensuremath{-} \textit{y} \ensuremath{-} 2\textit{z} = 3 and \textit{x} + \textit{y} \ensuremath{-} \textit{z} = 1 meet in a straight line. Find a vector equation of this line, and the point where it crosses the plane \textit{z} = 4.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §5.3, §5.4, §5.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §5.6, §5.7}
+
+\Needspace{6\baselineskip}
+\textbf{Try first:} The arrows \textit{b}\textsubscript{1} = (2, 1, 0), \textit{b}\textsubscript{2} = (1, \ensuremath{-}1, 3) and \textit{b}\textsubscript{3} = (1, 2, \textit{k}) depend on a number \textit{k}. (a) Find the value of \textit{k} for which the three arrows are dependent, and write \textit{b}\textsubscript{3} as a combination of \textit{b}\textsubscript{1} and \textit{b}\textsubscript{2} for that \textit{k}. (b) For \textit{k} = 1 the three arrows form a basis. Find the coordinates of \textit{x} = (9, 3, 7) in it.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §5.6, §5.7” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 7 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §5.1, §5.2, §5.3, §5.4, §5.7}
+
+\Needspace{16\baselineskip}
+\textbf{Try first:} \textbf{Wrist camera on a robot arm.} A robot arm carries a camera over a workbench. All positions are in centimetres in the workshop frame: \textit{x} points east, \textit{y} north and \textit{z} up, with the origin \textit{O} on the bench top. The camera is at \textit{C} = (30, 110, 100), so it hangs 100 cm above the bench. A part stands on a pedestal at \textit{P} = (56, 64, 50), 50 cm above the bench. The camera has three axes, written as the whole-number arrows \textit{a}\textsubscript{1} = (3, 6, \ensuremath{-}2) (image right), \textit{a}\textsubscript{2} = (6, \ensuremath{-}2, 3) (image down) and \textit{a}\textsubscript{3} = (2, \ensuremath{-}3, \ensuremath{-}6) (the way the camera looks, its optical axis, mostly downward). Dividing each arrow by its length gives the unit axes \textit{b}\textsubscript{1}, \textit{b}\textsubscript{2}, \textit{b}\textsubscript{3}. Sketch the plan from above and mark \textit{C}, \textit{P} and the direction the camera looks. Later parts use earlier answers, and each part tells you what to use if you missed one. Type vectors as three numbers in brackets, without units.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.864,-6.264) -- (5.616,-6.264);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.706,-6.444) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.080,-6.480) -- (1.080,-0.864);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.954,-0.864) {\textit{y}};
+\draw[black!80] (2.160,-6.192) -- (2.160,-6.336);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.160,-6.462) {25};
+\draw[black!80] (3.240,-6.192) -- (3.240,-6.336);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.240,-6.462) {50};
+\draw[black!80] (4.320,-6.192) -- (4.320,-6.336);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.320,-6.462) {75};
+\draw[black!80] (5.400,-6.192) -- (5.400,-6.336);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.400,-6.462) {100};
+\draw[black!80] (1.008,-5.184) -- (1.152,-5.184);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.954,-5.184) {25};
+\draw[black!80] (1.008,-4.104) -- (1.152,-4.104);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.954,-4.104) {50};
+\draw[black!80] (1.008,-3.024) -- (1.152,-3.024);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.954,-3.024) {75};
+\draw[black!80] (1.008,-1.944) -- (1.152,-1.944);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.954,-1.944) {100};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.376,-1.512) -- (3.240,-2.808);
+\fill[FAUblue] (2.376,-1.512) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.466,-1.350) {\textit{C, 100 cm up}};
+\fill[FAUblue] (3.499,-3.499) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.625,-3.499) {\textit{P, 50 cm up}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.934,-2.160) {\textit{optical axis}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan from above.} East is \textit{x} and north is \textit{y}, in centimetres. The camera \textit{C} and the part \textit{P} are marked with their heights, and the arrow shows which way the camera looks, seen from above.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §5.1, §5.2}
+
+\Needspace{8\baselineskip}
+Find the length of the arrow \textit{a}\textsubscript{1}. The other two axis arrows have the same length. Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §5.1, §5.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §5.3}
+
+\Needspace{7\baselineskip}
+Compute the cross product \textit{a}\textsubscript{1} \ensuremath{\times} \textit{a}\textsubscript{2} of the first two axis arrows. Type its three components.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §5.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §5.1}
+
+\Needspace{7\baselineskip}
+Find the arrow \textit{C}\textit{P} from the camera to the part. Type its three components, in centimetres.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §5.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §5.7}
+
+\Needspace{5\baselineskip}
+Find the coordinates of \textit{C}\textit{P} in the camera's own axes \textit{b}\textsubscript{1}, \textit{b}\textsubscript{2}, \textit{b}\textsubscript{3}: how far right, down and forward the part lies from the camera, in centimetres. Type the three numbers in that order.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{C}\textit{P} = (26, \ensuremath{-}46, \ensuremath{-}50).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §5.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §5.2}
+
+\Needspace{5\baselineskip}
+The part is off the optical axis by an angle \textit{α}. Find cos \textit{α} exactly, and type it with sqrt for a square root.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use the coordinates (\ensuremath{-}14, 14, 70).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §5.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §5.4}
+
+\Needspace{5\baselineskip}
+The line of sight from the camera through the part goes on past \textit{P} to the bench top, the plane \textit{z} = 0. Find the point where it reaches the bench. Type its three coordinates, in centimetres.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{C}\textit{P} = (26, \ensuremath{-}46, \ensuremath{-}50).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §5.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §5.2, §5.7}
+
+\Needspace{7\baselineskip}
+To centre the part in the image, the arm moves the camera sideways, at a right angle to the optical axis, by the part's offset from the axis. Find this move as an arrow in the workshop frame, in centimetres: \textit{C}\textit{P} with the part along the optical axis taken away. Type its three components.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use the coordinates (\ensuremath{-}14, 14, 70).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (g) \ensuremath{\cdot} §5.2, §5.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item (a) §5.1, §5.2 the length rule, and the dot products that show the three axes are at right angles.
+\item (b) §5.3 the cross product by components, and what it gives for right-handed axes.
+\item (c) §5.1 the arrow between two points, end minus start.
+\item (d) §5.7 coordinates in an orthonormal basis, one dot product each.
+\item (e) §5.2 the angle rule, cosine from a dot product and two lengths.
+\item (f) §5.4 a line as a start point plus \textit{t} times a direction, solved for a given height.
+\item (g) §5.2, §5.7 removing the part along an arrow, and the coordinates that make up what is left.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §5.1, §5.2, §5.3, §5.4, §5.5, §5.6, §5.7}
+
+\Needspace{17\baselineskip}
+\textbf{Try first:} \textbf{Underwater robot with three thrusters.} A small underwater robot has three thrusters. Its axes are \textit{x} forward, \textit{y} to the left and \textit{z} up, in metres, with the origin at its centre of mass, and it keeps its heading, so the axes stay fixed. Thruster \textit{j} pushes along the arrow \textit{d}\textsubscript{\textit{j}}: \textit{d}\textsubscript{1} = (2, 1, 0), \textit{d}\textsubscript{2} = (2, \ensuremath{-}1, 0) and \textit{d}\textsubscript{3} = (2, 2, 3). At setting \textit{c}\textsubscript{\textit{j}} it pushes with the force \textit{c}\textsubscript{\textit{j}}\textit{d}\textsubscript{\textit{j}}, in newtons (N). Thruster 3 is mounted at \textit{r} = (\ensuremath{-}0.5, 0.4, 0) m, measured from the centre of mass. To hold its course the robot needs a net thrust \textit{F} = (94, 22, 45) N. It then moves with velocity \textit{v} = (0.6, 0, 0.8) m/s from the start \textit{S} = (0, 0, \ensuremath{-}8), which is 8 m below the surface \textit{z} = 0. Sketch a side view of the \textit{x}–\textit{z} plane with the start and the direction of travel. Later parts use earlier answers, and each part tells you what to use if you missed one. Type vectors as numbers in brackets, without units.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.698,-1.230) -- (6.286,-1.230);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.376,-1.410) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.230,-6.233) -- (1.230,-0.592);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.104,-0.592) {\textit{z}};
+\draw[black!80] (2.295,-1.158) -- (2.295,-1.302);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.295,-1.428) {2};
+\draw[black!80] (3.359,-1.158) -- (3.359,-1.302);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.359,-1.428) {4};
+\draw[black!80] (4.423,-1.158) -- (4.423,-1.302);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.423,-1.428) {6};
+\draw[black!80] (5.488,-1.158) -- (5.488,-1.302);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.488,-1.428) {8};
+\draw[black!80] (1.158,-2.295) -- (1.302,-2.295);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.104,-2.295) {\ensuremath{-}2};
+\draw[black!80] (1.158,-3.359) -- (1.302,-3.359);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.104,-3.359) {\ensuremath{-}4};
+\draw[black!80] (1.158,-4.423) -- (1.302,-4.423);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.104,-4.423) {\ensuremath{-}6};
+\draw[black!55,dashed] (0.698,-1.230) -- (6.286,-1.230);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.222,-1.032) {\textit{surface}};
+\filldraw[draw=black!70,fill=FAUblue!25] (0.964,-5.621) rectangle (1.496,-5.355);
+\fill[FAUblue] (1.230,-5.488) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.320,-5.668) {\textit{S}};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.230,-5.488) -- (2.827,-3.359);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.155,-4.423) {\textit{travel}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Side view.} Forward is \textit{x} and up is \textit{z}, in metres, and the surface is \textit{z} = 0. The robot starts at \textit{S}, 8 m down, and moves up and forward along the arrow.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §5.3, §5.6}
+
+\Needspace{8\baselineskip}
+Find the box product \textit{d}\textsubscript{1} \ensuremath{\cdot} (\textit{d}\textsubscript{2} \ensuremath{\times} \textit{d}\textsubscript{3}) of the three thruster arrows. Type the single number. (If it is not 0, the three thrusters can make any net force.)
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §5.3, §5.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §5.7}
+
+\Needspace{8\baselineskip}
+Find the settings (\textit{c}\textsubscript{1}, \textit{c}\textsubscript{2}, \textit{c}\textsubscript{3}) for which \textit{c}\textsubscript{1}\textit{d}\textsubscript{1} + \textit{c}\textsubscript{2}\textit{d}\textsubscript{2} + \textit{c}\textsubscript{3}\textit{d}\textsubscript{3} = \textit{F}. Type the three numbers in order.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §5.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §5.1}
+
+\Needspace{5\baselineskip}
+Find the force that thruster 3 alone produces, as an arrow in newtons. Type its three components.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use \textit{c}\textsubscript{3} = 15.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §5.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §5.3}
+
+\Needspace{5\baselineskip}
+A force \textit{F}\textsubscript{3} at position \textit{r} from the centre of mass turns the robot with the torque \textit{r} \ensuremath{\times} \textit{F}\textsubscript{3}. Find the torque of thruster 3, in newton-metres. Type its three components.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{F}\textsubscript{3} = (30, 30, 45).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §5.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §5.2}
+
+\Needspace{8\baselineskip}
+The rate at which the net thrust \textit{F} does work on the moving robot is the dot product \textit{F} \ensuremath{\cdot} \textit{v}. Find this power, in watts. Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §5.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §5.4}
+
+\Needspace{8\baselineskip}
+From \textit{S} the robot moves along \textit{r}(\textit{t}) = \textit{S} + \textit{t} \textit{v}, with \textit{t} in seconds. At what time does it reach the depth \textit{z} = \ensuremath{-}2 m, and where is it then? Type the point, in metres.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §5.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §5.3, §5.5}
+
+\Needspace{6\baselineskip}
+Thruster 1 fails. Thrusters 2 and 3 can then make exactly the forces \textit{c}\textsubscript{2}\textit{d}\textsubscript{2} + \textit{c}\textsubscript{3}\textit{d}\textsubscript{3}, which fill a plane through the origin. Find how far the required \textit{F} is from this plane, in newtons. This is the part of \textit{F} that no setting of thrusters 2 and 3 can supply.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{d}\textsubscript{2} \ensuremath{\times} \textit{d}\textsubscript{3} = (\ensuremath{-}3, \ensuremath{-}6, 6).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (g) \ensuremath{\cdot} §5.3, §5.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §5.3, §5.6 the cross product and the box product test for three independent arrows.
+\item (b) §5.7 coordinates of \textit{F} in a basis that is not orthonormal, found by matching components.
+\item (c) §5.1 a number times an arrow, and the check that the pieces add up.
+\item (d) §5.3 the cross product as a torque, and its right-angle check.
+\item (e) §5.2 the dot product as the work done each second by a force on a moving body.
+\item (f) §5.4 a line as a start point plus \textit{t} times a velocity, solved for a given depth.
+\item (g) §5.3, §5.5 a normal from a cross product, and the distance from a point to a plane.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §5.1}
+
+\textbf{Answer:} ({\small\ensuremath{\dfrac{4}{9}}}, \ensuremath{-}{\small\ensuremath{\dfrac{4}{9}}}, {\small\ensuremath{\dfrac{7}{9}}})
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Length of \textit{u}, by the length rule:
+
+\begin{equation*}‖{u}‖\, =\, \sqrt{4^{2}\, +\, (-4)^{2}\, +\, 7^{2}}\, =\, \sqrt{16\, +\, 16\, +\, 49}\, =\, \sqrt{81}\, =\, 9\end{equation*}
+\item \Needspace{4\baselineskip}
+Divide each component by 9:
+
+\begin{equation*}\dfrac{{u}}{‖{u}‖}\, =\, \left(\dfrac{4}{9},\, \dfrac{-4}{9},\, \dfrac{7}{9}\right)\end{equation*}
+\item \textbf{Check:} the squares of the components add to 1, {\small\ensuremath{\dfrac{16}{81}}} + {\small\ensuremath{\dfrac{16}{81}}} + {\small\ensuremath{\dfrac{49}{81}}} = {\small\ensuremath{\dfrac{81}{81}}} = 1, so the new arrow has length 1.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing by 81, the sum of the squares, instead of by its square root 9, which leaves an arrow far shorter than 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §5.2}
+
+\textbf{Answer:} \ensuremath{-}{\small\ensuremath{\dfrac{3\sqrt{2}}{10}}}
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Dot product: multiply matching components and add.
+
+\begin{equation*}{a}\, \cdot \, {b}\, =\, (2)(1)\, +\, (-10)(0)\, +\, (11)(-1)\, =\, 2\, +\, 0\, -\, 11\, =\, -9\end{equation*}
+\item Lengths: ‖\textit{a}‖ = \ensuremath{\sqrt{4\, +\, 100\, +\, 121}} = \ensuremath{\sqrt{225}} = 15 and ‖\textit{b}‖ = \ensuremath{\sqrt{1\, +\, 0\, +\, 1}} = \ensuremath{\sqrt{2}}.
+\item \Needspace{5\baselineskip}
+Put the three numbers into the angle rule, then remove the root from the bottom by multiplying top and bottom by \ensuremath{\sqrt{2}}:
+
+\begin{equation*}\cos \, {θ}\, =\, \dfrac{{a}\, \cdot \, {b}}{‖{a}‖\, ‖{b}‖}\, =\, \dfrac{-9}{15\sqrt{2}}\, =\, -\dfrac{3}{5\sqrt{2}}\, =\, -\dfrac{3\sqrt{2}}{10}\end{equation*}
+\item \textbf{Check:} \ensuremath{-}{\small\ensuremath{\dfrac{3\sqrt{2}}{10}}} is about \ensuremath{-}0.424, which lies between \ensuremath{-}1 and 1, and it is negative because the dot product is negative, so the angle is above 90° (about 115°). Indeed |\ensuremath{-}9| \ensuremath{\leq} 15\ensuremath{\sqrt{2}} \ensuremath{\approx} 21.2.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving the dot product \ensuremath{-}9 as the cosine, which cannot be right because a cosine never goes below \ensuremath{-}1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §5.2}
+
+\textbf{Answer:} (\ensuremath{-}{\small\ensuremath{\dfrac{10}{9}}}, {\small\ensuremath{\dfrac{10}{9}}}, \ensuremath{-}{\small\ensuremath{\dfrac{5}{9}}})
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Two dot products: \textit{v} \ensuremath{\cdot} \textit{u} = (3)(4) + (5)(\ensuremath{-}4) + (\ensuremath{-}1)(2) = 12 \ensuremath{-} 20 \ensuremath{-} 2 = \ensuremath{-}10, and \textit{u} \ensuremath{\cdot} \textit{u} = 16 + 16 + 4 = 36.
+\item \Needspace{4\baselineskip}
+The stretch factor is {\small\ensuremath{\dfrac{-10}{36}}} = \ensuremath{-}{\small\ensuremath{\dfrac{5}{18}}}. Multiply every component of \textit{u} by it:
+
+\begin{equation*}\text{proj}_{{u}}\, {v}\, =\, -\dfrac{5}{18}\, (4,\, -4,\, 2)\, =\, \left(-\dfrac{10}{9},\, \dfrac{10}{9},\, -\dfrac{5}{9}\right)\end{equation*}
+\item \textbf{Check:} the leftover \textit{v} \ensuremath{-} proj\textsubscript{\textit{u}} \textit{v} = ({\small\ensuremath{\dfrac{37}{9}}}, {\small\ensuremath{\dfrac{35}{9}}}, \ensuremath{-}{\small\ensuremath{\dfrac{4}{9}}}) should be at a right angle to \textit{u}. Its dot product with \textit{u} is {\small\ensuremath{\dfrac{148}{9}}} \ensuremath{-} {\small\ensuremath{\dfrac{140}{9}}} \ensuremath{-} {\small\ensuremath{\dfrac{8}{9}}} = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Stopping at the number \ensuremath{-}{\small\ensuremath{\dfrac{10}{36}}} and not multiplying it by \textit{u}, so that a question about an arrow gets a single number as its answer.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §5.3}
+
+\textbf{Answer:} (\ensuremath{-}14, 8, 13)
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item First component, from the 2nd and 3rd entries: (\ensuremath{-}3)(\ensuremath{-}2) \ensuremath{-} (4)(5) = 6 \ensuremath{-} 20 = \ensuremath{-}14.
+\item Second component, from the 3rd and 1st entries: (4)(1) \ensuremath{-} (2)(\ensuremath{-}2) = 4 + 4 = 8.
+\item Third component, from the 1st and 2nd entries: (2)(5) \ensuremath{-} (\ensuremath{-}3)(1) = 10 + 3 = 13.
+\item \textbf{Check:} the result must be at a right angle to both arrows. With (2, \ensuremath{-}3, 4): \ensuremath{-}28 \ensuremath{-} 24 + 52 = 0. With (1, 5, \ensuremath{-}2): \ensuremath{-}14 + 40 \ensuremath{-} 26 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the same order of subtraction for all three components, which gives the middle component the wrong sign, \ensuremath{-}8 instead of 8.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §5.4}
+
+\textbf{Answer:} (\ensuremath{-}5, 5, 1)
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Direction: \textit{d} = \textit{Q} \ensuremath{-} \textit{P} = (\ensuremath{-}1 \ensuremath{-} 3, 2 \ensuremath{-} (\ensuremath{-}1), 3 \ensuremath{-} 5) = (\ensuremath{-}4, 3, \ensuremath{-}2).
+\item \Needspace{4\baselineskip}
+Position at \textit{t}: \textit{P} + \textit{t} \textit{d}. Put \textit{t} = 2:
+
+\begin{equation*}(3,\, -1,\, 5)\, +\, 2(-4,\, 3,\, -2)\, =\, (3\, -\, 8,\, -1\, +\, 6,\, 5\, -\, 4)\, =\, (-5,\, 5,\, 1)\end{equation*}
+\item \textbf{Check:} from \textit{t} = 1 to \textit{t} = 2 the point makes one more step of \textit{d}. So the position at \textit{t} = 2 minus \textit{Q} should equal \textit{d}: (\ensuremath{-}5, 5, 1) \ensuremath{-} (\ensuremath{-}1, 2, 3) = (\ensuremath{-}4, 3, \ensuremath{-}2).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Scaling the start point by \textit{t} as well as the direction, so that \textit{P} is doubled and the point lands somewhere that is not on the line.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §5.5}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{19}{13}}}
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Normal and constant, from the coefficients: \textit{x} does not appear, so its coefficient is 0, and \textit{n} = (0, 5, \ensuremath{-}12) and \textit{D} = 8.
+\item Top: put the point into the left side, 0(7) + 5(3) \ensuremath{-} 12(\ensuremath{-}1) = 15 + 12 = 27. Subtract \textit{D}: 27 \ensuremath{-} 8 = 19.
+\item Bottom: ‖\textit{n}‖ = \ensuremath{\sqrt{0\, +\, 25\, +\, 144}} = \ensuremath{\sqrt{169}} = 13.
+\item \Needspace{4\baselineskip}
+Divide:
+
+\begin{equation*}\dfrac{|19|}{13}\, =\, \dfrac{19}{13}\end{equation*}
+\item \textbf{Check:} the left side is 27 at \textit{q}, which is 19 above 8. Walk back along the normal by \textit{s} = {\small\ensuremath{\dfrac{19}{169}}}, to \textit{q} \ensuremath{-} {\small\ensuremath{\dfrac{19}{169}}}(0, 5, \ensuremath{-}12). The left side drops by {\small\ensuremath{\dfrac{19}{169}}} \ensuremath{\cdot} 169 = 19, to 8, so this point is on the plane, and the walk has length {\small\ensuremath{\dfrac{19}{169}}} \ensuremath{\cdot} 13 = {\small\ensuremath{\dfrac{19}{13}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Leaving out the constant 8 and dividing 27 by 13, which gives {\small\ensuremath{\dfrac{27}{13}}} instead of {\small\ensuremath{\dfrac{19}{13}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §5.6}
+
+\textbf{Answer:} \ensuremath{-}75
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item First component of \textit{v} \ensuremath{\times} \textit{w}: (0)(3) \ensuremath{-} (5)(6) = \ensuremath{-}30.
+\item Second component: (5)(\ensuremath{-}1) \ensuremath{-} (2)(3) = \ensuremath{-}11. Third component: (2)(6) \ensuremath{-} (0)(\ensuremath{-}1) = 12. So \textit{v} \ensuremath{\times} \textit{w} = (\ensuremath{-}30, \ensuremath{-}11, 12).
+\item \Needspace{4\baselineskip}
+Dot with \textit{u}:
+
+\begin{equation*}{u}\, \cdot \, (-30,\, -11,\, 12)\, =\, (4)(-30)\, +\, (-3)(-11)\, +\, (1)(12)\, =\, -120\, +\, 33\, +\, 12\, =\, -75\end{equation*}
+\item \textbf{Check:} the same box product comes out of the cyclic order \textit{w} \ensuremath{\cdot} (\textit{u} \ensuremath{\times} \textit{v}). Here \textit{u} \ensuremath{\times} \textit{v} = (\ensuremath{-}15, \ensuremath{-}18, 6), and \textit{w} \ensuremath{\cdot} (\ensuremath{-}15, \ensuremath{-}18, 6) = 15 \ensuremath{-} 108 + 18 = \ensuremath{-}75.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Treating the box product as an arrow and writing three numbers, when the last step is a dot product and leaves a single number.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §5.7}
+
+\textbf{Answer:} (\ensuremath{-}1, \ensuremath{-}5, 6)
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item First coordinate: \textit{x} \ensuremath{\cdot} \textit{b}\textsubscript{1} = {\small\ensuremath{\dfrac{(-7)(4)\, +\, (2)(8)\, +\, (3)(1)}{9}}} = {\small\ensuremath{\dfrac{-28\, +\, 16\, +\, 3}{9}}} = {\small\ensuremath{\dfrac{-9}{9}}} = \ensuremath{-}1.
+\item Second coordinate: \textit{x} \ensuremath{\cdot} \textit{b}\textsubscript{2} = {\small\ensuremath{\dfrac{(-7)(7)\, +\, (2)(-4)\, +\, (3)(4)}{9}}} = {\small\ensuremath{\dfrac{-49\, -\, 8\, +\, 12}{9}}} = {\small\ensuremath{\dfrac{-45}{9}}} = \ensuremath{-}5.
+\item Third coordinate: \textit{x} \ensuremath{\cdot} \textit{b}\textsubscript{3} = {\small\ensuremath{\dfrac{(-7)(-4)\, +\, (2)(1)\, +\, (3)(8)}{9}}} = {\small\ensuremath{\dfrac{28\, +\, 2\, +\, 24}{9}}} = {\small\ensuremath{\dfrac{54}{9}}} = 6.
+\item \textbf{Check:} rebuild \textit{x} from its coordinates. \ensuremath{-}\textit{b}\textsubscript{1} \ensuremath{-} 5\textit{b}\textsubscript{2} + 6\textit{b}\textsubscript{3} = {\small\ensuremath{\dfrac{1}{9}}}(\ensuremath{-}(4, 8, 1) \ensuremath{-} 5(7, \ensuremath{-}4, 4) + 6(\ensuremath{-}4, 1, 8)) = {\small\ensuremath{\dfrac{1}{9}}}(\ensuremath{-}63, 18, 27) = (\ensuremath{-}7, 2, 3).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Forgetting the factor {\small\ensuremath{\dfrac{1}{9}}} in each basis arrow, so that every coordinate comes out nine times too large: (\ensuremath{-}9, \ensuremath{-}45, 54).
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §5.2, §5.3}
+
+\textbf{Answer:} If neither arrow were zero, the angle \textit{θ} between them would have cos \textit{θ} = 0 and sin \textit{θ} = 0 together, which no angle does. So one of the arrows is the zero arrow.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Plan: argue by contradiction. Suppose neither \textit{u} nor \textit{v} is the zero arrow, so ‖\textit{u}‖ \ensuremath{>} 0 and ‖\textit{v}‖ \ensuremath{>} 0. Let \textit{θ} be the angle between them.
+\item \Needspace{4\baselineskip}
+The dot product is 0, so by its angle form
+
+\begin{equation*}‖{u}‖\, ‖{v}‖\, \cos \, {θ}\, =\, 0,\, \text{and}\, \text{dividing}\, \text{by}\, \text{the}\, \text{positive}\, \text{number}\, ‖{u}‖\, ‖{v}‖\, \text{gives}\, \cos \, {θ}\, =\, 0.\end{equation*}
+\item \Needspace{4\baselineskip}
+The cross product is the zero arrow, so its length is 0, and by the angle form of its length
+
+\begin{equation*}‖{u}‖\, ‖{v}‖\, \sin \, {θ}\, =\, 0,\, \text{and}\, \text{dividing}\, \text{by}\, ‖{u}‖\, ‖{v}‖\, \text{gives}\, \sin \, {θ}\, =\, 0.\end{equation*}
+\item Square both results and add: cos\textsuperscript{2} \textit{θ} + sin\textsuperscript{2} \textit{θ} = 0 + 0 = 0. But cos\textsuperscript{2} \textit{θ} + sin\textsuperscript{2} \textit{θ} = 1 for every angle, so this says 0 = 1, which is false.
+\item The supposition led to a falsehood, so it is wrong. At least one of \textit{u}, \textit{v} is the zero arrow.
+\item \textbf{Check:} both conditions are needed. For the perpendicular arrows (1, 0, 0) and (0, 1, 0), \textit{u} \ensuremath{\cdot} \textit{v} = 0 but \textit{u} \ensuremath{\times} \textit{v} = (0, 0, 1) is not zero. For the parallel arrows (1, 0, 0) and (2, 0, 0), \textit{u} \ensuremath{\times} \textit{v} = (0, 0, 0) but \textit{u} \ensuremath{\cdot} \textit{v} = 2 is not zero. Neither condition alone forces a zero arrow.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Treating a zero dot product like a zero product of numbers, as if \textit{u} \ensuremath{\cdot} \textit{v} = 0 by itself forced \textit{u} or \textit{v} to be the zero arrow.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §5.3, §5.6}
+
+\textbf{Answer:} \textit{u} \ensuremath{\cdot} (\textit{v} \ensuremath{\times} \textit{w}) = \textit{a} (\textit{u} \ensuremath{\cdot} (\textit{v} \ensuremath{\times} \textit{u})) = \textit{a} \ensuremath{\cdot} 0 = 0.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Substitute \textit{w} = \textit{a} \textit{u} + \textit{b} \textit{v}:
+
+\begin{equation*}{v}\, \times \, {w}\, =\, {v}\, \times \, ({a}\, {u}\, +\, {b}\, {v})\end{equation*}
+\item \Needspace{4\baselineskip}
+Spread the cross product over the sum, then take out the numbers:
+
+\begin{equation*}{v}\, \times \, ({a}\, {u}\, +\, {b}\, {v})\, =\, {a}\, ({v}\, \times \, {u})\, +\, {b}\, ({v}\, \times \, {v})\end{equation*}
+\item An arrow crossed with itself is the zero arrow, so \textit{v} \ensuremath{\times} \textit{v} = (0, 0, 0) and the second term vanishes. This leaves \textit{v} \ensuremath{\times} \textit{w} = \textit{a} (\textit{v} \ensuremath{\times} \textit{u}).
+\item \Needspace{4\baselineskip}
+Take the dot product with \textit{u} and take the number \textit{a} out:
+
+\begin{equation*}{u}\, \cdot \, ({v}\, \times \, {w})\, =\, {a}\, ({u}\, \cdot \, ({v}\, \times \, {u}))\end{equation*}
+\item The arrow \textit{v} \ensuremath{\times} \textit{u} is at a right angle to both \textit{v} and \textit{u}, so its dot product with \textit{u} is 0. Hence \textit{u} \ensuremath{\cdot} (\textit{v} \ensuremath{\times} \textit{w}) = \textit{a} \ensuremath{\cdot} 0 = 0.
+\item \textbf{Check:} take \textit{u} = (1, 2, 0), \textit{v} = (0, 1, 1) and \textit{w} = \textit{u} + 2\textit{v} = (1, 4, 2). Then \textit{v} \ensuremath{\times} \textit{w} = (1 \ensuremath{\cdot} 2 \ensuremath{-} 1 \ensuremath{\cdot} 4, 1 \ensuremath{\cdot} 1 \ensuremath{-} 0 \ensuremath{\cdot} 2, 0 \ensuremath{\cdot} 4 \ensuremath{-} 1 \ensuremath{\cdot} 1) = (\ensuremath{-}2, 1, \ensuremath{-}1), and \textit{u} \ensuremath{\cdot} (\ensuremath{-}2, 1, \ensuremath{-}1) = \ensuremath{-}2 + 2 + 0 = 0, as the proof says.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing \textit{v} \ensuremath{\times} \textit{v} as a number, \textit{v} squared, when the cross product of an arrow with itself is the zero arrow.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §5.2, §5.4}
+
+\textbf{Answer:} \textit{F} = (6, \ensuremath{-}3, 6); the distance is \ensuremath{\sqrt{11}} \ensuremath{\approx} 3.32; \textit{S}\ensuremath{{}^{\prime}} = (3, \ensuremath{-}4, 7).
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Start from \textit{S} \ensuremath{-} \textit{A} = (9 \ensuremath{-} 4, \ensuremath{-}2 + 1, 5 \ensuremath{-} 2) = (5, \ensuremath{-}1, 3).
+\item \Needspace{4\baselineskip}
+Right-angle condition for \textit{F} = \textit{A} + \textit{t} \textit{d}:
+
+\begin{equation*}(({S}\, -\, {A})\, -\, {t}\, {d})\, \cdot \, {d}\, =\, 0,\, \text{so}\, {t}\, =\, \dfrac{({S}\, -\, {A})\, \cdot \, {d}}{{d}\, \cdot \, {d}}\, =\, \dfrac{5\, +\, 1\, +\, 6}{1\, +\, 1\, +\, 4}\, =\, \dfrac{12}{6}\, =\, 2\end{equation*}
+\item Foot: \textit{F} = \textit{A} + 2\textit{d} = (4, \ensuremath{-}1, 2) + (2, \ensuremath{-}2, 4) = (6, \ensuremath{-}3, 6).
+\item Distance: \textit{S} \ensuremath{-} \textit{F} = (3, 1, \ensuremath{-}1), so the distance is ‖\textit{S} \ensuremath{-} \textit{F}‖ = \ensuremath{\sqrt{9\, +\, 1\, +\, 1}} = \ensuremath{\sqrt{11}} \ensuremath{\approx} 3.32.
+\item Mirror image: \textit{S}\ensuremath{{}^{\prime}} = \textit{F} + (\textit{F} \ensuremath{-} \textit{S}) = 2F \ensuremath{-} \textit{S} = (12, \ensuremath{-}6, 12) \ensuremath{-} (9, \ensuremath{-}2, 5) = (3, \ensuremath{-}4, 7).
+\item \textbf{Check:} three tests. (\textit{S} \ensuremath{-} \textit{F}) \ensuremath{\cdot} \textit{d} = 3 \ensuremath{-} 1 \ensuremath{-} 2 = 0, so the foot is right. By the cross-product distance, (\textit{S} \ensuremath{-} \textit{A}) \ensuremath{\times} \textit{d} = (1, \ensuremath{-}7, \ensuremath{-}4), whose length is \ensuremath{\sqrt{1\, +\, 49\, +\, 16}} = \ensuremath{\sqrt{66}}, and {\small\ensuremath{\dfrac{\sqrt{66}}{‖{d}‖}}} = {\small\ensuremath{\dfrac{\sqrt{66}}{\sqrt{6}}}} = \ensuremath{\sqrt{11}}. The midpoint of \textit{S} and \textit{S}\ensuremath{{}^{\prime}} is (6, \ensuremath{-}3, 6) = \textit{F}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using \textit{t} = (\textit{S} \ensuremath{-} \textit{A}) \ensuremath{\cdot} \textit{d} = 12 without dividing by \textit{d} \ensuremath{\cdot} \textit{d} = 6, which puts the foot six times too far along the line.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §5.3, §5.4, §5.5}
+
+\textbf{Answer:} \textit{r}(\textit{t}) = (2, \ensuremath{-}1, 0) + \textit{t}(3, \ensuremath{-}1, 2); it crosses \textit{z} = 4 at (8, \ensuremath{-}3, 4).
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Normals, from the coefficients: \textit{n}\textsubscript{1} = (1, \ensuremath{-}1, \ensuremath{-}2) and \textit{n}\textsubscript{2} = (1, 1, \ensuremath{-}1).
+\item Direction: \textit{d} = \textit{n}\textsubscript{1} \ensuremath{\times} \textit{n}\textsubscript{2} = ((\ensuremath{-}1)(\ensuremath{-}1) \ensuremath{-} (\ensuremath{-}2)(1), (\ensuremath{-}2)(1) \ensuremath{-} (1)(\ensuremath{-}1), (1)(1) \ensuremath{-} (\ensuremath{-}1)(1)) = (3, \ensuremath{-}1, 2).
+\item \Needspace{5\baselineskip}
+A point on both planes: put \textit{z} = 0, so \textit{x} \ensuremath{-} \textit{y} = 3 and \textit{x} + \textit{y} = 1. Adding gives 2\textit{x} = 4, so \textit{x} = 2 and \textit{y} = \ensuremath{-}1. The point is (2, \ensuremath{-}1, 0), and the line is
+
+\begin{equation*}{r}({t})\, =\, (2,\, -1,\, 0)\, +\, {t}(3,\, -1,\, 2)\, =\, (2\, +\, 3{t},\, -1\, -\, {t},\, 2{t})\end{equation*}
+\item Crossing \textit{z} = 4: 2\textit{t} = 4 gives \textit{t} = 2, and the point is (2 + 6, \ensuremath{-}1 \ensuremath{-} 2, 4) = (8, \ensuremath{-}3, 4).
+\item \textbf{Check:} (8, \ensuremath{-}3, 4) is in the first plane, 8 + 3 \ensuremath{-} 8 = 3, and in the second, 8 \ensuremath{-} 3 \ensuremath{-} 4 = 1. The direction is at a right angle to both normals: \textit{d} \ensuremath{\cdot} \textit{n}\textsubscript{1} = 3 + 1 \ensuremath{-} 4 = 0 and \textit{d} \ensuremath{\cdot} \textit{n}\textsubscript{2} = 3 \ensuremath{-} 1 \ensuremath{-} 2 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking the sum of the two normals as the direction of the line, although a sum of normals is not at a right angle to both of them.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §5.6, §5.7}
+
+\textbf{Answer:} \textit{k} = \ensuremath{-}3, with \textit{b}\textsubscript{3} = \textit{b}\textsubscript{1} \ensuremath{-} \textit{b}\textsubscript{2}; for \textit{k} = 1 the coordinates are (3, 2, 1).
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item Cross: \textit{b}\textsubscript{2} \ensuremath{\times} \textit{b}\textsubscript{3} = ((\ensuremath{-}1)\textit{k} \ensuremath{-} (3)(2), (3)(1) \ensuremath{-} (1)\textit{k}, (1)(2) \ensuremath{-} (\ensuremath{-}1)(1)) = (\ensuremath{-}\textit{k} \ensuremath{-} 6, 3 \ensuremath{-} \textit{k}, 3).
+\item \Needspace{4\baselineskip}
+Box product, then set it to 0:
+
+\begin{equation*}{b}_{1}\, \cdot \, ({b}_{2}\, \times \, {b}_{3})\, =\, 2(-{k}\, -\, 6)\, +\, 1(3\, -\, {k})\, +\, 0\, =\, -3{k}\, -\, 9\, =\, 0,\, \text{so}\, {k}\, =\, -3\end{equation*}
+\item For \textit{k} = \ensuremath{-}3, \textit{b}\textsubscript{3} = (1, 2, \ensuremath{-}3). Write it as \textit{a} \textit{b}\textsubscript{1} + \textit{c} \textit{b}\textsubscript{2}. The third component gives 3\textit{c} = \ensuremath{-}3, so \textit{c} = \ensuremath{-}1. The first gives 2\textit{a} + \textit{c} = 1, so \textit{a} = 1. The second component then agrees: \textit{a} \ensuremath{-} \textit{c} = 2. So \textit{b}\textsubscript{3} = \textit{b}\textsubscript{1} \ensuremath{-} \textit{b}\textsubscript{2}.
+\item For \textit{k} = 1 the box product is \ensuremath{-}3 \ensuremath{-} 9 = \ensuremath{-}12, which is not 0, so the arrows form a basis. Match the components of \textit{x} = (9, 3, 7) with \textit{c}\textsubscript{1}(2, 1, 0) + \textit{c}\textsubscript{2}(1, \ensuremath{-}1, 3) + \textit{c}\textsubscript{3}(1, 2, 1): 2\textit{c}\textsubscript{1} + \textit{c}\textsubscript{2} + \textit{c}\textsubscript{3} = 9, \textit{c}\textsubscript{1} \ensuremath{-} \textit{c}\textsubscript{2} + 2\textit{c}\textsubscript{3} = 3 and 3\textit{c}\textsubscript{2} + \textit{c}\textsubscript{3} = 7.
+\item Substitute: the third equation gives \textit{c}\textsubscript{3} = 7 \ensuremath{-} 3\textit{c}\textsubscript{2}. The first becomes 2\textit{c}\textsubscript{1} + \textit{c}\textsubscript{2} + 7 \ensuremath{-} 3\textit{c}\textsubscript{2} = 9, so \textit{c}\textsubscript{1} = \textit{c}\textsubscript{2} + 1. The second becomes (\textit{c}\textsubscript{2} + 1) \ensuremath{-} \textit{c}\textsubscript{2} + 2(7 \ensuremath{-} 3\textit{c}\textsubscript{2}) = 3, that is 15 \ensuremath{-} 6\textit{c}\textsubscript{2} = 3, so \textit{c}\textsubscript{2} = 2, then \textit{c}\textsubscript{1} = 3 and \textit{c}\textsubscript{3} = 1.
+\item \textbf{Check:} 3\textit{b}\textsubscript{1} + 2\textit{b}\textsubscript{2} + \textit{b}\textsubscript{3} = (6, 3, 0) + (2, \ensuremath{-}2, 6) + (1, 2, 1) = (9, 3, 7) = \textit{x}. And for \textit{k} = \ensuremath{-}3, \textit{b}\textsubscript{1} \ensuremath{-} \textit{b}\textsubscript{2} = (2 \ensuremath{-} 1, 1 + 1, 0 \ensuremath{-} 3) = (1, 2, \ensuremath{-}3) = \textit{b}\textsubscript{3}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Looking for two equal or parallel arrows to decide dependence, although three arrows can be dependent with no two of them parallel.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §5.1, §5.2}
+
+\textbf{Answer:} ‖\textit{a}\textsubscript{1}‖ = 7, and so are ‖\textit{a}\textsubscript{2}‖ and ‖\textit{a}\textsubscript{3}‖.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Length of \textit{a}\textsubscript{1}: \ensuremath{\sqrt{3^{2}\, +\, 6^{2}\, +\, (-2)^{2}}} = \ensuremath{\sqrt{9\, +\, 36\, +\, 4}} = \ensuremath{\sqrt{49}} = 7.
+\item The same rule gives ‖\textit{a}\textsubscript{2}‖ = \ensuremath{\sqrt{36\, +\, 4\, +\, 9}} = 7 and ‖\textit{a}\textsubscript{3}‖ = \ensuremath{\sqrt{4\, +\, 9\, +\, 36}} = 7. So \textit{b}\textsubscript{\textit{j}} = {\small\ensuremath{\dfrac{1}{7}}} \textit{a}\textsubscript{\textit{j}}.
+\item \textbf{Check:} the three arrows are also at right angles. \textit{a}\textsubscript{1} \ensuremath{\cdot} \textit{a}\textsubscript{2} = 18 \ensuremath{-} 12 \ensuremath{-} 6 = 0, \textit{a}\textsubscript{1} \ensuremath{\cdot} \textit{a}\textsubscript{3} = 6 \ensuremath{-} 18 + 12 = 0 and \textit{a}\textsubscript{2} \ensuremath{\cdot} \textit{a}\textsubscript{3} = 12 + 6 \ensuremath{-} 18 = 0. Unit lengths and right angles make \textit{b}\textsubscript{1}, \textit{b}\textsubscript{2}, \textit{b}\textsubscript{3} an orthonormal basis.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving the sum of the squares, 49, as the length instead of its square root 7.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §5.3}
+
+\textbf{Answer:} (14, \ensuremath{-}21, \ensuremath{-}42), which is 7\textit{a}\textsubscript{3}.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item First component: (6)(3) \ensuremath{-} (\ensuremath{-}2)(\ensuremath{-}2) = 18 \ensuremath{-} 4 = 14.
+\item Second component: (\ensuremath{-}2)(6) \ensuremath{-} (3)(3) = \ensuremath{-}12 \ensuremath{-} 9 = \ensuremath{-}21.
+\item Third component: (3)(\ensuremath{-}2) \ensuremath{-} (6)(6) = \ensuremath{-}6 \ensuremath{-} 36 = \ensuremath{-}42. So \textit{a}\textsubscript{1} \ensuremath{\times} \textit{a}\textsubscript{2} = (14, \ensuremath{-}21, \ensuremath{-}42) = 7(2, \ensuremath{-}3, \ensuremath{-}6) = 7\textit{a}\textsubscript{3}.
+\item Dividing by 7 \ensuremath{\cdot} 7 gives \textit{b}\textsubscript{1} \ensuremath{\times} \textit{b}\textsubscript{2} = {\small\ensuremath{\dfrac{7{a}_{3}}{49}}} = \textit{b}\textsubscript{3}: image right crossed with image down gives the viewing direction, so the three axes are a right-handed set.
+\item \textbf{Check:} the result must be at a right angle to both arrows. With \textit{a}\textsubscript{1}: 42 \ensuremath{-} 126 + 84 = 0. With \textit{a}\textsubscript{2}: 84 + 42 \ensuremath{-} 126 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Mixing up the order of the subtraction in the middle component, which turns \ensuremath{-}21 into +21.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §5.1}
+
+\textbf{Answer:} \textit{C}\textit{P} = (26, \ensuremath{-}46, \ensuremath{-}50) cm.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item End minus start: \textit{C}\textit{P} = \textit{P} \ensuremath{-} \textit{C} = (56 \ensuremath{-} 30, 64 \ensuremath{-} 110, 50 \ensuremath{-} 100) = (26, \ensuremath{-}46, \ensuremath{-}50).
+\item \textbf{Check:} start at \textit{C} and add the arrow, (30, 110, 100) + (26, \ensuremath{-}46, \ensuremath{-}50) = (56, 64, 50) = \textit{P}. The third component is negative because the part is lower than the camera.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Subtracting the other way round, \textit{C} \ensuremath{-} \textit{P}, which gives the arrow from the part back to the camera.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §5.7}
+
+\textbf{Answer:} The coordinates are (\ensuremath{-}14, 14, 70) cm.
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Right: \textit{c}\textsubscript{1} = {\small\ensuremath{\dfrac{{C}{P}\, \cdot \, {a}_{1}}{7}}} = {\small\ensuremath{\dfrac{(26)(3)\, +\, (-46)(6)\, +\, (-50)(-2)}{7}}} = {\small\ensuremath{\dfrac{78\, -\, 276\, +\, 100}{7}}} = {\small\ensuremath{\dfrac{-98}{7}}} = \ensuremath{-}14.
+\item Down: \textit{c}\textsubscript{2} = {\small\ensuremath{\dfrac{{C}{P}\, \cdot \, {a}_{2}}{7}}} = {\small\ensuremath{\dfrac{(26)(6)\, +\, (-46)(-2)\, +\, (-50)(3)}{7}}} = {\small\ensuremath{\dfrac{156\, +\, 92\, -\, 150}{7}}} = {\small\ensuremath{\dfrac{98}{7}}} = 14.
+\item Forward: \textit{c}\textsubscript{3} = {\small\ensuremath{\dfrac{{C}{P}\, \cdot \, {a}_{3}}{7}}} = {\small\ensuremath{\dfrac{(26)(2)\, +\, (-46)(-3)\, +\, (-50)(-6)}{7}}} = {\small\ensuremath{\dfrac{52\, +\, 138\, +\, 300}{7}}} = {\small\ensuremath{\dfrac{490}{7}}} = 70.
+\item The part is 14 cm to the left of the image centre (right is negative), 14 cm below it, and 70 cm in front of the camera.
+\item \textbf{Check:} rebuild \textit{C}\textit{P} from its coordinates. \ensuremath{-}14\textit{b}\textsubscript{1} + 14\textit{b}\textsubscript{2} + 70\textit{b}\textsubscript{3} = {\small\ensuremath{\dfrac{1}{7}}}(\ensuremath{-}14(3, 6, \ensuremath{-}2) + 14(6, \ensuremath{-}2, 3) + 70(2, \ensuremath{-}3, \ensuremath{-}6)) = {\small\ensuremath{\dfrac{1}{7}}}(182, \ensuremath{-}322, \ensuremath{-}350) = (26, \ensuremath{-}46, \ensuremath{-}50).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dotting with the whole-number arrows \textit{a}\textsubscript{\textit{j}} but forgetting to divide by 7, which makes every coordinate seven times too large.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §5.2}
+
+\textbf{Answer:} cos \textit{α} = {\small\ensuremath{\dfrac{5\sqrt{3}}{9}}} \ensuremath{\approx} 0.962, so \textit{α} \ensuremath{\approx} 15.8°.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Length: ‖\textit{C}\textit{P}‖ = \ensuremath{\sqrt{(-14)^{2}\, +\, 14^{2}\, +\, 70^{2}}} = \ensuremath{\sqrt{196\, +\, 196\, +\, 4900}} = \ensuremath{\sqrt{5292}} = 42\ensuremath{\sqrt{3}}, because 5292 = 42\textsuperscript{2} \ensuremath{\cdot} 3.
+\item \Needspace{4\baselineskip}
+Angle rule with \textit{b}\textsubscript{3}:
+
+\begin{equation*}\cos \, {α}\, =\, \dfrac{{C}{P}\, \cdot \, {b}_{3}}{‖{C}{P}‖\, ‖{b}_{3}‖}\, =\, \dfrac{70}{42\sqrt{3}}\, =\, \dfrac{5}{3\sqrt{3}}\, =\, \dfrac{5\sqrt{3}}{9}\end{equation*}
+\item As a decimal, {\small\ensuremath{\dfrac{5\sqrt{3}}{9}}} \ensuremath{\approx} 0.9623, so \textit{α} \ensuremath{\approx} 15.8°: the part is fairly close to the centre of the image.
+\item \textbf{Check:} the length from the workshop coordinates is the same. \ensuremath{\sqrt{26^{2}\, +\, (-46)^{2}\, +\, (-50)^{2}}} = \ensuremath{\sqrt{676\, +\, 2116\, +\, 2500}} = \ensuremath{\sqrt{5292}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving the third coordinate 70 as the cosine, which is far above 1, instead of dividing it by the length of \textit{C}\textit{P}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §5.4}
+
+\textbf{Answer:} The sight line reaches the bench at (82, 18, 0) cm.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The line of sight is
+
+\begin{equation*}{r}({t})\, =\, (30,\, 110,\, 100)\, +\, {t}(26,\, -46,\, -50)\, =\, (30\, +\, 26{t},\, 110\, -\, 46{t},\, 100\, -\, 50{t})\end{equation*}
+\item The bench is \textit{z} = 0: 100 \ensuremath{-} 50\textit{t} = 0, so \textit{t} = 2. (At \textit{t} = 1 the line is at \textit{P}.)
+\item Put \textit{t} = 2 into the other components: (30 + 52, 110 \ensuremath{-} 92, 0) = (82, 18, 0).
+\item \textbf{Check:} \textit{t} = 1 gives (56, 64, 50) = \textit{P}, and the step from \textit{t} = 1 to \textit{t} = 2 is one more \textit{C}\textit{P}: (82, 18, 0) \ensuremath{-} (56, 64, 50) = (26, \ensuremath{-}46, \ensuremath{-}50).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Putting \textit{t} = 1, which stops at the part \textit{P} itself, instead of solving for the \textit{t} where the height is 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (g) \ensuremath{\cdot} §5.2, §5.7}
+
+\textbf{Answer:} The sideways move is (6, \ensuremath{-}16, 10) cm.
+
+\begin{workedbox}{L3.1(g) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The part of \textit{C}\textit{P} along the optical axis is 70\textit{b}\textsubscript{3} = 10\textit{a}\textsubscript{3} = 10(2, \ensuremath{-}3, \ensuremath{-}6) = (20, \ensuremath{-}30, \ensuremath{-}60).
+\item \Needspace{4\baselineskip}
+Subtract it from \textit{C}\textit{P}:
+
+\begin{equation*}(26,\, -46,\, -50)\, -\, (20,\, -30,\, -60)\, =\, (6,\, -16,\, 10)\end{equation*}
+\item \textbf{Check:} the same arrow is the image-plane part of the coordinates, \ensuremath{-}14\textit{b}\textsubscript{1} + 14\textit{b}\textsubscript{2} = \ensuremath{-}2\textit{a}\textsubscript{1} + 2\textit{a}\textsubscript{2} = (\ensuremath{-}6 + 12, \ensuremath{-}12 \ensuremath{-} 4, 4 + 6) = (6, \ensuremath{-}16, 10). It is at a right angle to the optical axis, because (6, \ensuremath{-}16, 10) \ensuremath{\cdot} (2, \ensuremath{-}3, \ensuremath{-}6) = 12 + 48 \ensuremath{-} 60 = 0, and its length \ensuremath{\sqrt{392}} = \ensuremath{\sqrt{14^{2}\, +\, 14^{2}}} is the offset seen in the image.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Subtracting the number 70 from each component of \textit{C}\textit{P} instead of subtracting the arrow 70\textit{b}\textsubscript{3}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §5.3, §5.6}
+
+\textbf{Answer:} \textit{d}\textsubscript{1} \ensuremath{\cdot} (\textit{d}\textsubscript{2} \ensuremath{\times} \textit{d}\textsubscript{3}) = \ensuremath{-}12, so the arrows are independent.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Cross \textit{d}\textsubscript{2} = (2, \ensuremath{-}1, 0) with \textit{d}\textsubscript{3} = (2, 2, 3):
+
+\begin{equation*}{d}_{2}\, \times \, {d}_{3}\, =\, ((-1)(3)\, -\, (0)(2),\, (0)(2)\, -\, (2)(3),\, (2)(2)\, -\, (-1)(2))\, =\, (-3,\, -6,\, 6)\end{equation*}
+\item \Needspace{4\baselineskip}
+Dot with \textit{d}\textsubscript{1}:
+
+\begin{equation*}{d}_{1}\, \cdot \, (-3,\, -6,\, 6)\, =\, (2)(-3)\, +\, (1)(-6)\, +\, (0)(6)\, =\, -12\end{equation*}
+\item The number is not 0, so the three arrows are independent, and three independent arrows in space form a basis. Every net force can be made with the right settings.
+\item \textbf{Check:} in the cyclic order, \textit{d}\textsubscript{1} \ensuremath{\times} \textit{d}\textsubscript{2} = (0, 0, \ensuremath{-}4), and \textit{d}\textsubscript{3} \ensuremath{\cdot} (0, 0, \ensuremath{-}4) = \ensuremath{-}12, the same box product.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the dot products \textit{d}\textsubscript{1} \ensuremath{\cdot} \textit{d}\textsubscript{2} and \textit{d}\textsubscript{2} \ensuremath{\cdot} \textit{d}\textsubscript{3} instead of dotting \textit{d}\textsubscript{1} with a cross product.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §5.7}
+
+\textbf{Answer:} The settings are (12, 20, 15).
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Third component: 3\textit{c}\textsubscript{3} = 45, so \textit{c}\textsubscript{3} = 15.
+\item First component: 2\textit{c}\textsubscript{1} + 2\textit{c}\textsubscript{2} + 30 = 94, so \textit{c}\textsubscript{1} + \textit{c}\textsubscript{2} = 32. Second component: \textit{c}\textsubscript{1} \ensuremath{-} \textit{c}\textsubscript{2} + 30 = 22, so \textit{c}\textsubscript{1} \ensuremath{-} \textit{c}\textsubscript{2} = \ensuremath{-}8.
+\item Add the last two equations: 2\textit{c}\textsubscript{1} = 24, so \textit{c}\textsubscript{1} = 12, and then \textit{c}\textsubscript{2} = 20.
+\item \textbf{Check:} 12(2, 1, 0) + 20(2, \ensuremath{-}1, 0) + 15(2, 2, 3) = (24 + 40 + 30, 12 \ensuremath{-} 20 + 30, 45) = (94, 22, 45) = \textit{F}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using +1 for the second component of \textit{d}\textsubscript{2} in the second equation, although \textit{d}\textsubscript{2} = (2, \ensuremath{-}1, 0) has \ensuremath{-}1 there.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §5.1}
+
+\textbf{Answer:} The force of thruster 3 is (30, 30, 45) N.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \textit{F}\textsubscript{3} = \textit{c}\textsubscript{3}\textit{d}\textsubscript{3} = 15(2, 2, 3) = (30, 30, 45) N.
+\item Its size is ‖\textit{F}\textsubscript{3}‖ = \ensuremath{\sqrt{900\, +\, 900\, +\, 2025}} = \ensuremath{\sqrt{3825}} = 15\ensuremath{\sqrt{17}} \ensuremath{\approx} 61.8 N, a plausible push for one thruster.
+\item \textbf{Check:} the three thruster forces add to the net thrust. \textit{F}\textsubscript{1} = 12(2, 1, 0) = (24, 12, 0) and \textit{F}\textsubscript{2} = 20(2, \ensuremath{-}1, 0) = (40, \ensuremath{-}20, 0), and (24, 12, 0) + (40, \ensuremath{-}20, 0) + (30, 30, 45) = (94, 22, 45) = \textit{F}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the setting by the single number 3, the \textit{z} component of \textit{d}\textsubscript{3}, instead of by every component, which gives a number and not an arrow.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §5.3}
+
+\textbf{Answer:} The torque is (18, 22.5, \ensuremath{-}27) N\ensuremath{\cdot}m.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item First component: (0.4)(45) \ensuremath{-} (0)(30) = 18.
+\item Second component: (0)(30) \ensuremath{-} (\ensuremath{-}0.5)(45) = 22.5.
+\item Third component: (\ensuremath{-}0.5)(30) \ensuremath{-} (0.4)(30) = \ensuremath{-}15 \ensuremath{-} 12 = \ensuremath{-}27. So the torque is (18, 22.5, \ensuremath{-}27) N\ensuremath{\cdot}m.
+\item \textbf{Check:} a cross product is at a right angle to both inputs. With \textit{r}: (18)(\ensuremath{-}0.5) + (22.5)(0.4) + 0 = \ensuremath{-}9 + 9 = 0. With \textit{F}\textsubscript{3}: (18)(30) + (22.5)(30) + (\ensuremath{-}27)(45) = 540 + 675 \ensuremath{-} 1215 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Computing \textit{F}\textsubscript{3} \ensuremath{\times} \textit{r} instead of \textit{r} \ensuremath{\times} \textit{F}\textsubscript{3}, which has the same size but the opposite sign in every component.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §5.2}
+
+\textbf{Answer:} The thrust power is 92.4 W.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Dot product of the net thrust and the velocity:
+
+\begin{equation*}{F}\, \cdot \, {v}\, =\, (94)(0.6)\, +\, (22)(0)\, +\, (45)(0.8)\, =\, 56.4\, +\, 0\, +\, 36\, =\, 92.4\end{equation*}
+\item The unit is newton-metres per second, which is watts: 92.4 W.
+\item \textbf{Check:} ‖\textit{v}‖ = \ensuremath{\sqrt{0.36\, +\, 0\, +\, 0.64}} = 1 m/s, so the part of \textit{F} along the path is \textit{F} \ensuremath{\cdot} \textit{v} divided by 1, that is 92.4 N, and power is that force times the speed, 92.4 \ensuremath{\times} 1. The 22 N sideways push does no work, because \textit{v} has no \textit{y} component.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the lengths ‖\textit{F}‖ and ‖\textit{v}‖ and ignoring the angle between them, which gives about 106.5 W.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §5.4}
+
+\textbf{Answer:} It reaches the depth \ensuremath{-}2 m at \textit{t} = 7.5 s, at the point (4.5, 0, \ensuremath{-}2).
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Components of the position at time \textit{t}:
+
+\begin{equation*}{r}({t})\, =\, (0.6{t},\, 0,\, -8\, +\, 0.8{t})\end{equation*}
+\item Depth \ensuremath{-}2: \ensuremath{-}8 + 0.8\textit{t} = \ensuremath{-}2, so 0.8\textit{t} = 6 and \textit{t} = 7.5 s.
+\item Put \textit{t} = 7.5 into the others: \textit{x} = 0.6 \ensuremath{\cdot} 7.5 = 4.5 and \textit{y} = 0. The point is (4.5, 0, \ensuremath{-}2).
+\item \textbf{Check:} the speed is 1 m/s, so in 7.5 s the robot has travelled 7.5 m. The climb is 6 m and the forward distance is 4.5 m, and 6\textsuperscript{2} + 4.5\textsuperscript{2} = 36 + 20.25 = 56.25 = 7.5\textsuperscript{2}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Putting \textit{z} = 2 instead of \textit{z} = \ensuremath{-}2, which gives \textit{t} = 12.5 and a point above the surface.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (g) \ensuremath{\cdot} §5.3, §5.5}
+
+\textbf{Answer:} The distance is 16 N.
+
+\begin{workedbox}{L3.2(g) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The normal of the plane is \textit{n} = \textit{d}\textsubscript{2} \ensuremath{\times} \textit{d}\textsubscript{3} = (\ensuremath{-}3, \ensuremath{-}6, 6), from (a). The plane through the origin is \ensuremath{-}3\textit{x} \ensuremath{-} 6\textit{y} + 6\textit{z} = 0.
+\item Top: \textit{n} \ensuremath{\cdot} \textit{F} = (\ensuremath{-}3)(94) + (\ensuremath{-}6)(22) + (6)(45) = \ensuremath{-}282 \ensuremath{-} 132 + 270 = \ensuremath{-}144, and its size is 144.
+\item Bottom: ‖\textit{n}‖ = \ensuremath{\sqrt{9\, +\, 36\, +\, 36}} = \ensuremath{\sqrt{81}} = 9.
+\item \Needspace{4\baselineskip}
+Divide:
+
+\begin{equation*}\dfrac{|-144|}{9}\, =\, 16\end{equation*}
+\item \textbf{Check:} \textit{F} = 12\textit{d}\textsubscript{1} + (20\textit{d}\textsubscript{2} + 15\textit{d}\textsubscript{3}), and the bracket lies in the plane, so only 12\textit{d}\textsubscript{1} sticks out of it. Its distance is 12 \ensuremath{\cdot} {\small\ensuremath{\dfrac{|{n}\, \cdot \, {d}_{1}|}{‖{n}‖}}} = 12 \ensuremath{\cdot} {\small\ensuremath{\dfrac{12}{9}}} = 16, the same.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing by ‖\textit{n}‖² = 81 instead of by ‖\textit{n}‖ = 9, which gives a distance nine times too small.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Ken Kuttler, Lyryx edition (KUT; CC BY 4.0, book); \emph{Calculus Volume 3} by OpenStax (OSC3; CC BY-NC-SA 4.0, book) for the dot and cross products, lines, planes and distances; and \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book) for combinations, span, independence and orthogonal bases. Changes: results restated, new questions, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
