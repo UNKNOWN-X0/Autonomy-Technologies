@@ -9,6 +9,7 @@ The one entry point to the page standards. Find your page in the first table, re
 | `{apdr,eei,matlab}/ch<N>-<topic>.html` | Guide | `notes` | [CORE](CORE-STANDARD.md) · [MARKUP](MARKUP-STANDARD.md) · [GUIDE](GUIDE-STANDARD.md) · [SOURCE-PROFILES](SOURCE-PROFILES.md) | `tools/page-check.sh <page>` |
 | `maths/ch<N>-<topic>.html` | Guide | `open` | same four files | `tools/page-check.sh <page>` |
 | `<subject>/ch<N>-<topic>-lab.html` | Lab | its guide's | CORE · MARKUP · [LAB](LAB-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <lab>`, then `npm run labs` from the workspace `BrowserTests` |
+| `<subject>/ch<N>-<topic>-practice.html` | Practice | its guide's | CORE · MARKUP · [PRACTICE](PRACTICE-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
 | `<subject>/appendix-<letter>-<topic>.html` | Appendix | its subject's | CORE · MARKUP · [APPENDIX](APPENDIX-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
 | `<subject>/appendix-<letter>-exam-sheet-<roman>.html` | Exam sheet (an appendix) | its subject's | the appendix files, section "Exam sheets" | `tools/page-check.sh <page>` (prints the PDF with `tools/print-sheet.cjs`) |
 | `about/*.html`, `index.html` | Site page | none | [DESIGN.md](../DESIGN.md) · [STANDARDS.md](../STANDARDS.md) | `tools/page-check.sh <page>` (probe only) |
@@ -41,6 +42,7 @@ The reviewer's checklist for a page is its `review` rows in CORE plus those of i
 | `CORE` | [CORE-STANDARD](CORE-STANDARD.md) | H files and hub · M markup and signs · P print copy · A readability · V visuals · Q acceptance |
 | `GUIDE` | [GUIDE-STANDARD](GUIDE-STANDARD.md) | S structure · T topic section · P practice · C content |
 | `LAB` | [LAB-STANDARD](LAB-STANDARD.md) | F files · E experiments · C challenges · G generated · I interaction · L layout · M motion · T tests · Q acceptance |
+| `PRACTICE` | [PRACTICE-STANDARD](PRACTICE-STANDARD.md) | F files and page · L levels · Q question parts and acceptance · A answer box · P progress · S source rule |
 | `WORKED` | [EXERCISE-SOLUTIONS-STANDARD](EXERCISE-SOLUTIONS-STANDARD.md) (withdrawn; kept for the appendix frame) | F frame · S solutions · Q acceptance |
 | `APPX`, `SHEET` | [APPENDIX-STANDARD](APPENDIX-STANDARD.md) | appendix · exam sheet |
 | `SRC`, `OS` | [SOURCE-PROFILES](SOURCE-PROFILES.md) | notes profile · open profile |

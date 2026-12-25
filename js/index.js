@@ -40,7 +40,25 @@
     var lab = +li.dataset.lab || 0;
     var n = P.count(checks, total, lab);
     var log = read(key + "-log", { days: [] });
-    var r = P.review(log.days, n.done);
+    // A practice page (data-key and data-total on its link) keeps its own ticks and study days. Its badge shows the
+    // questions marked Worked it, and its days join the chapter's, so practising keeps the review schedule moving.
+    var practice = li.querySelector(".go a[data-key][data-total]"),
+      days = Array.isArray(log.days) ? log.days.slice() : [],
+      done = n.done;
+    if (practice) {
+      var plog = read(practice.dataset.key + "-log", { days: [] });
+      (Array.isArray(plog.days) ? plog.days : []).forEach(function (d) {
+        if (days.indexOf(d) === -1) days.push(d);
+      });
+      done += P.countSolved(read(practice.dataset.key + "-checks", {})).worked;
+      var badge = document.createElement("span"),
+        text = solutionProgress(practice.dataset.key, +practice.dataset.total);
+      badge.className = "solution-progress-badge";
+      badge.textContent = "Practice: " + text;
+      badge.setAttribute("aria-label", "Practice: " + text);
+      li.querySelector(".what").appendChild(badge);
+    }
+    var r = P.review(days, done);
     var item = {
       li: li,
       code: li.dataset.code,

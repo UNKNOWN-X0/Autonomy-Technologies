@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Personal study material written from the lecture notes. Each chapter has a retrieval-first **study guide** built to [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md): recall checks in every section, worked examples, derivations to rebuild, an interleaved practice set with section-referenced answers, exam-style problems and a self-check, plus a generated PDF. A chapter may also have a predict-then-reveal lab built to [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md). Success means the material is understood and recalled in the exam, not just read.
+Personal study material written from the lecture notes. Each chapter has a retrieval-first **study guide** built to [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md): recall checks in every section, worked examples, derivations to rebuild, an interleaved practice set with section-referenced answers, exam-style problems and a self-check, plus a generated PDF. A chapter may also have a predict-then-reveal lab built to [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md). It may have a graded practice page built to [docs/PRACTICE-STANDARD.md](docs/PRACTICE-STANDARD.md): questions in three levels with typed answers marked at Level 1, hints and worked solutions. Success means the material is understood and recalled in the exam, not just read.
 
 ## Operating Context
 

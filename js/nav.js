@@ -343,7 +343,7 @@
   // Without the hub (opened as a file, offline) nothing is added.
   var here = location.pathname.split("/").slice(-2).join("/"),
     root = new URL("../", location.href),
-    KEY = "nav-chapters-4"; // v4 added the subject colour class; a stale older cache is simply ignored
+    KEY = "nav-chapters-5"; // v4 added the subject colour class, v5 the practice link; a stale older cache is simply ignored
   function parse(html) {
     var doc = new DOMParser().parseFromString(html, "text/html"),
       out = [];
@@ -353,7 +353,11 @@
         course = (sub.className.match(/\bs-[a-z]+-\d\b/) || [""])[0];
       sub.querySelectorAll("li.chapter .go").forEach(function (go) {
         var li = go.closest("li.chapter"),
-          links = go.querySelectorAll("a");
+          links = go.querySelectorAll("a"),
+          view = function (suffix) {
+            var a = go.querySelector('a[href$="' + suffix + '"]');
+            return a ? a.getAttribute("href") : null;
+          };
         out.push({
           kind: "chapter",
           code: li.dataset.code || subCode,
@@ -362,7 +366,8 @@
           no: li.querySelector(".no").textContent.trim(),
           title: li.querySelector(".title").textContent.trim(),
           guide: links[0] && links[0].getAttribute("href"),
-          lab: links[1] ? links[1].getAttribute("href") : null,
+          lab: view("-lab.html"),
+          practice: view("-practice.html"),
         });
       });
       sub.querySelectorAll(".parts li[data-tab] a[href]").forEach(function (a, i) {
@@ -386,13 +391,14 @@
   }
   function show(chs) {
     var cur = -1,
-      lab = /-lab\.html$/.test(here);
+      lab = /-lab\.html$/.test(here),
+      practice = /-practice\.html$/.test(here);
     chs.forEach(function (c, i) {
-      if (c.guide === here || c.lab === here) cur = i;
+      if (c.guide === here || c.lab === here || c.practice === here) cur = i;
     });
     if (cur < 0) return false;
     function href(c) {
-      return "../" + ((lab && c.lab) || c.guide);
+      return "../" + ((lab && c.lab) || (practice && c.practice) || c.guide);
     }
     function label(c) {
       return c.kind === "chapter" ? "Chapter " + c.no + ": " + c.title : c.title;
