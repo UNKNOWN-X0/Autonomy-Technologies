@@ -1,0 +1,1085 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 2}
+\fancyhead[R]{\small\sffamily Numbers and Induction Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Numbers and Induction Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 2\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{10\baselineskip}
+\begin{itemize}
+\item Whole numbers and decimals as \texttt{228}, \texttt{-2016} or \texttt{0.94}. Type a long number without commas or spaces inside it: \texttt{2162160}, not \texttt{2,162,160}.
+\item Fractions, roots and constants as \texttt{3/4}, \texttt{sqrt(2)} and \texttt{pi}; powers with \texttt{\textasciicircum{}}, for example \texttt{2\textasciicircum{}10}.
+\item A number with units is typed without them: \texttt{750}, not \texttt{750 cm}.
+\item Several answers in braces, in any order: \texttt{\{1, -1\}}.
+\item Decimals must be accurate to ten digits unless the question says "to three decimal places", so type the exact form when you have it.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §2.1}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} How many of these six numbers are rational? {\small\ensuremath{\dfrac{\sqrt{75}}{\sqrt{3}}}}, \ensuremath{\sqrt{2}} + \ensuremath{\sqrt{8}}, (\ensuremath{\sqrt{7}} \ensuremath{-} 2)(\ensuremath{\sqrt{7}} + 2), (1 + \ensuremath{\sqrt{3}})\textsuperscript{2}, 0.45, π \ensuremath{-} 3. Type how many.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §2.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §2.3}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Compute $\sum_{{k}=4}^{11} $ (5\textit{k} \ensuremath{-} 9) and type the integer.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §2.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §2.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} How many integers \textit{x} satisfy |4 \ensuremath{-} 3\textit{x}| \ensuremath{<} 11? Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §2.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §2.5}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Given that C(13, 5) = 1287 and C(13, 6) = 1716, find C(14, 6) without computing any factorials.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §2.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §2.4}
+
+\Needspace{10\baselineskip}
+\textbf{Try first:} The formula 1 \ensuremath{\cdot} 1! + 2 \ensuremath{\cdot} 2! + … + \textit{n} \ensuremath{\cdot} \textit{n}! = (\textit{n} + 1)! \ensuremath{-} 1 is being proved by induction. Its step starts from the true case \textit{n} = 4 and has to reach the case \textit{n} = 5. Use the case \textit{n} = 4 to find the value of 1 \ensuremath{\cdot} 1! + 2 \ensuremath{\cdot} 2! + 3 \ensuremath{\cdot} 3! + 4 \ensuremath{\cdot} 4! + 5 \ensuremath{\cdot} 5!, without working out each term. Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §2.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §2.6}
+
+\Needspace{9\baselineskip}
+\textbf{Try first:} Every whole number \textit{n} \ensuremath{\geq} 96 can be written as 9\textit{a} + 13\textit{b} with whole numbers \textit{a}, \textit{b} \ensuremath{\geq} 0. A proof of this gets each case \textit{m} from the case \textit{m} \ensuremath{-} 9 by adding one 9, and checks the first few cases directly, starting at 96. How many cases must be checked directly?
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §2.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §2.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the coefficient of \textit{x}\textsuperscript{5} in the expansion of (2 \ensuremath{-} \textit{x})\textsuperscript{9}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §2.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §2.6}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Find the smallest whole number \textit{n} for which a straight-line lower bound alone lets you be sure that (1.05)\textsuperscript{\textit{n}} \ensuremath{\geq} 3, without computing any power of 1.05.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §2.6” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+About 5 questions with several steps or a short proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §2.2}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Prove that for all real numbers \textit{a} and \textit{b}, max(\textit{a}, \textit{b}) = {\small\ensuremath{\dfrac{{a}\, +\, {b}\, +\, |{a}\, -\, {b}|}{2}}}. Then find a similar formula for min(\textit{a}, \textit{b}).
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §2.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §2.3}
+
+\Needspace{6\baselineskip}
+\textbf{Try first:} (a) Let \textit{a}\textsubscript{1}, \textit{a}\textsubscript{2}, …, \textit{a}\textsubscript{\textit{n}} be numbers with mean \textit{m} = {\small\ensuremath{\dfrac{1}{{n}}}} $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}}. Show that $\sum_{{k}=1}^{{n}} $ (\textit{a}\textsubscript{\textit{k}} \ensuremath{-} \textit{m})\textsuperscript{2} = $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}}\textsuperscript{2} \ensuremath{-} \textit{n}\textit{m}\textsuperscript{2}. (b) Five wheel-speed readings are 12, 15, 11, 14 and 13 revolutions per second. Use (a) to find the sum of the squares of their differences from the mean, without subtracting the mean from each reading.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §2.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §2.4}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Prove that $\sum_{{k}=1}^{{n}} $ \textit{k} \ensuremath{\cdot} 2\textsuperscript{\textit{k}\ensuremath{-}1} = (\textit{n} \ensuremath{-} 1)2\textsuperscript{\textit{n}} + 1 for every whole number \textit{n} \ensuremath{\geq} 1.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §2.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §2.5, §2.6}
+
+\Needspace{6\baselineskip}
+\textbf{Try first:} (a) Work out the straight-line bound 1 + \textit{n}\textit{x} for \textit{x} = 0.02 and \textit{n} = 30. (b) Show that for \textit{x} \ensuremath{>} 0 and every whole number \textit{n} \ensuremath{\geq} 2, (1 + \textit{x})\textsuperscript{\textit{n}} \ensuremath{\geq} 1 + \textit{n}\textit{x} + C(\textit{n}, 2)\textit{x}\textsuperscript{2}, and evaluate the right side for \textit{x} = 0.02 and \textit{n} = 30. (c) The exact value of (1.02)\textsuperscript{30} is 1.8114 to four decimal places. Find how far each of the bounds from (a) and (b) lies below this value.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §2.5, §2.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §2.1}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Prove that the equation \textit{x}\textsuperscript{3} + \textit{x} + 1 = 0 has no rational solution.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §2.1” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 6 or 7 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §2.2, §2.3, §2.4, §2.5, §2.6}
+
+\Needspace{15\baselineskip}
+\textbf{Try first:} \textbf{Rail shuttle with a stepped start.} A parts shuttle runs along a straight rail in a warehouse. The position \textit{x} on the rail is measured in centimetres from the loading dock, where the shuttle starts at rest. Its drive is stepped: during second \textit{k} (\textit{k} = 1, 2, 3, …) it holds the constant speed 30\textit{k} + 20 cm/s, so it moves at 50 cm/s in the first second, 80 cm/s in the second, and so on. The unloading arm stands at \textit{x} = 1800 cm and can take a pallet only if the shuttle stops within 100 cm of it, on either side. Sketch the rail with the dock and the arm's reach before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.721,-0.612) -- (5.891,-0.612);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.981,-0.792) {\textit{x (cm)}};
+\draw[black!80] (0.721,-0.540) -- (0.721,-0.684);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.721,-0.810) {0};
+\draw[black!80] (1.923,-0.540) -- (1.923,-0.684);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.923,-0.810) {500};
+\draw[black!80] (3.125,-0.540) -- (3.125,-0.684);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.125,-0.810) {1000};
+\draw[black!80] (4.328,-0.540) -- (4.328,-0.684);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.328,-0.810) {1500};
+\draw[black!80] (5.530,-0.540) -- (5.530,-0.684);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.530,-0.810) {2000};
+\filldraw[draw=black!70,fill=FAUblue!25] (4.809,-0.651) rectangle (5.290,-0.574);
+\fill[FAUblue] (0.721,-0.612) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.721,-0.414) {\textit{dock, start}};
+\draw[black!85,line width=1pt] (5.049,-0.612) -- (5.049,-0.497);
+\fill[FAUblue] (5.049,-0.497) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.049,-0.299) {\textit{unloading arm}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Rail.} The shuttle starts at rest at the dock, \textit{x} = 0. The arm stands at \textit{x} = 1800 cm, and the shaded stretch, 1700 cm to 1900 cm, is the part of the rail from which it can take a pallet. One unit is one centimetre.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §2.3}
+
+\Needspace{8\baselineskip}
+Write the distance \textit{D}\textsubscript{6} covered in the first six seconds as a sum, and evaluate it in centimetres. Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §2.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §2.4}
+
+\Needspace{4\baselineskip}
+Prove that \textit{D}\textsubscript{\textit{n}} = 5\textit{n}(3\textit{n} + 7) cm for every whole number \textit{n} \ensuremath{\geq} 1, where \textit{D}\textsubscript{\textit{n}} is the distance covered in the first \textit{n} seconds.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §2.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §2.2}
+
+\Needspace{6\baselineskip}
+The arm can take the pallet only when |\textit{D}\textsubscript{\textit{n}} \ensuremath{-} 1800| \ensuremath{\leq} 100, with \textit{D}\textsubscript{\textit{n}} in centimetres. The shuttle can stop at the end of any whole second. After how many seconds \textit{n} can it stop and still be taken? Type \textit{n}.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use \textit{D}\textsubscript{\textit{n}} = 5\textit{n}(3\textit{n} + 7).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §2.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §2.2, §2.3}
+
+\Needspace{6\baselineskip}
+The odometer's reading for each second can be wrong by at most 0.2\% of the distance covered in that second. Use the triangle inequality to find the largest possible total odometer error over the run of (c), in centimetres. Type the number.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use a run of 10 seconds with \textit{D}\textsubscript{10} = 1850 cm.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §2.2, §2.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §2.5}
+
+\Needspace{6\baselineskip}
+The controller logs the shuttle's speed once at the end of each second of the run in (c). An auditor checks 4 of these logged speeds, in no particular order. How many different choices of 4 are there? Type the number.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use 10 logged speeds.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §2.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §2.6}
+
+\Needspace{9\baselineskip}
+The drive wheel's radius shrinks by 0.15\% on every run, so after \textit{m} runs it is (1 \ensuremath{-} 0.0015)\textsuperscript{\textit{m}} times its radius when new. The wheel is inspected every 40 runs. Give a lower bound on this factor after 40 runs that needs no power to be computed. Type it as a decimal.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §2.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §2.2, §2.6}
+
+\Needspace{7\baselineskip}
+The controller counts wheel turns and assumes a new wheel, so the true distance is the counted distance times the radius factor. After 40 runs, use the bound from (f) to give a guaranteed lower limit, in centimetres, for where the shuttle of (c) really stops. Type it. Is that stop still inside the arm's reach?
+
+\Needspace{7\baselineskip}
+If you did not get (c) or (f), use a counted distance of 1850 cm and a factor of 0.94.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (g) \ensuremath{\cdot} §2.2, §2.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §2.3 sum notation and the sum rules for the distance in six seconds.
+\item (b) §2.4 induction: base case, assumption and step for the formula for \textit{D}\textsubscript{\textit{n}}.
+\item (c) §2.2 a distance condition |\textit{X} \ensuremath{-} \textit{c}| \ensuremath{\leq} \textit{r} written as an interval.
+\item (d) §2.2, §2.3 the triangle inequality for a sum of errors, and the sum rules.
+\item (e) §2.5 choosing 4 entries out of 10, C(\textit{n}, \textit{k}).
+\item (f) §2.6 Bernoulli's inequality with a negative \textit{x}.
+\item (g) §2.2, §2.6 the Bernoulli bound and the distance condition together.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §2.1, §2.2, §2.3, §2.5}
+
+\Needspace{17\baselineskip}
+\textbf{Try first:} \textbf{Aisle-grid AGV with a diagonal shortcut.} A warehouse floor is marked in square tiles, each 600 mm on a side. An automated guided vehicle (AGV) starts at the depot D, taken as the origin of the plan: east is the \textit{x} axis, north is the \textit{y} axis and one unit is one tile. The bay B is the corner 6 tiles east and 3 tiles north of D. Along the tile edges the AGV moves one tile east or one tile north at a time; across a tile it can also drive the diagonal, which is 600\ensuremath{\sqrt{2}} mm long. A pallet blocks the corner (3, 1). The planner also has a staircase route S: three diagonal crossings, from D to the corner (3, 3), then three tiles east along the edges to B. Sketch the plan with D, B, the pallet and S before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!55,dashed] (1.037,-4.363) -- (1.037,-1.339);
+\draw[black!55,dashed] (2.045,-4.363) -- (2.045,-1.339);
+\draw[black!55,dashed] (3.053,-4.363) -- (3.053,-1.339);
+\draw[black!55,dashed] (4.061,-4.363) -- (4.061,-1.339);
+\draw[black!55,dashed] (5.069,-4.363) -- (5.069,-1.339);
+\draw[black!55,dashed] (6.077,-4.363) -- (6.077,-1.339);
+\draw[black!55,dashed] (7.085,-4.363) -- (7.085,-1.339);
+\draw[black!55,dashed] (1.037,-3.355) -- (7.085,-3.355);
+\draw[black!55,dashed] (1.037,-2.347) -- (7.085,-2.347);
+\draw[black!55,dashed] (1.037,-1.339) -- (7.085,-1.339);
+\draw[-{Stealth[length=4pt]},black!80] (1.037,-4.363) -- (7.690,-4.363);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (7.780,-4.543) {\textit{east}};
+\draw[-{Stealth[length=4pt]},black!80] (1.037,-4.363) -- (1.037,-0.734);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.911,-0.734) {\textit{north}};
+\draw[black!80] (2.045,-4.291) -- (2.045,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.045,-4.561) {1};
+\draw[black!80] (3.053,-4.291) -- (3.053,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.053,-4.561) {2};
+\draw[black!80] (4.061,-4.291) -- (4.061,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.061,-4.561) {3};
+\draw[black!80] (5.069,-4.291) -- (5.069,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.069,-4.561) {4};
+\draw[black!80] (6.077,-4.291) -- (6.077,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.077,-4.561) {5};
+\draw[black!80] (7.085,-4.291) -- (7.085,-4.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (7.085,-4.561) {6};
+\draw[black!80] (0.965,-3.355) -- (1.109,-3.355);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.911,-3.355) {1};
+\draw[black!80] (0.965,-2.347) -- (1.109,-2.347);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.911,-2.347) {2};
+\draw[black!80] (0.965,-1.339) -- (1.109,-1.339);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.911,-1.339) {3};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.037,-4.363) -- (2.045,-3.355);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.045,-3.355) -- (3.053,-2.347);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.053,-2.347) -- (4.061,-1.339);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (4.061,-1.339) -- (7.085,-1.339);
+\fill[FAUblue] (1.037,-4.363) circle (0.063);
+\fill[FAUblue] (7.085,-1.339) circle (0.063);
+\fill[FAUblue] (4.061,-3.355) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.947,-4.543) {\textit{D}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (7.175,-1.177) {\textit{B}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.151,-3.535) {\textit{pallet}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.257,-2.084) {\textit{route S}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Floor plan.} D is the depot at the origin and B is the bay, 6 tiles east and 3 tiles north. The dashed lines are tile edges, one unit is one tile (600 mm), and the pallet blocks the corner (3, 1). The arrows show the staircase route S.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §2.5}
+
+\Needspace{8\baselineskip}
+How many different shortest routes along tile edges lead from D to B, ignoring the pallet? Type the number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §2.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §2.5}
+
+\Needspace{4\baselineskip}
+How many shortest edge routes from D to B avoid the blocked corner (3, 1)? Type the number.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use 84 routes in all.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §2.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §2.1}
+
+\Needspace{5\baselineskip}
+The staircase route S has length 1800 + 1800\ensuremath{\sqrt{2}} mm: three diagonals of 600\ensuremath{\sqrt{2}} mm and three tile edges of 600 mm. Given that \ensuremath{\sqrt{2}} is irrational, explain why this length cannot equal any whole number of millimetres.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §2.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §2.2}
+
+\Needspace{6\baselineskip}
+The encoder counts whole millimetres. It reports each diagonal crossing as the nearest whole number of millimetres and reads each tile edge exactly. Find its total reading for route S, in millimetres. Type the number.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use S = 1800 + 1800\ensuremath{\sqrt{2}} mm.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §2.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §2.2, §2.3}
+
+\Needspace{6\baselineskip}
+Let \textit{e}\textsubscript{\textit{k}} be the reading error of diagonal crossing \textit{k}, the reading minus the true length. Write the total error \textit{E} of route S as a sum over the three crossings, and find |\textit{E}| in millimetres to three decimal places. Type it.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use a diagonal reading of 849 mm.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §2.2, §2.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §2.2}
+
+\Needspace{7\baselineskip}
+Suppose all you know is that each diagonal reading is within 0.5 mm of the true crossing length. Use the triangle inequality to find the largest total error |\textit{E}| that route S could have, and then find how much of that bound the actual error of (e) leaves unused, in millimetres to three decimal places. Type the unused part.
+
+\Needspace{7\baselineskip}
+If you did not get (e), use |\textit{E}| = 1.416 mm.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §2.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{10\baselineskip}
+\begin{itemize}
+\item (a) §2.5 choosing the 3 north moves out of 9, C(9, 3).
+\item (b) §2.5 counting the unwanted routes as routes to the corner times routes from it.
+\item (c) §2.1 proof by contradiction with an irrational number.
+\item (d) §2.2 the nearest whole number as the condition |\textit{x} \ensuremath{-} \textit{n}| \ensuremath{\leq} {\small\ensuremath{\dfrac{1}{2}}}.
+\item (e) §2.2, §2.3 sum notation for the total error, and its size.
+\item (f) §2.2 the triangle inequality for a sum of errors.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §2.1}
+
+\textbf{Answer:} 3 of the 6 numbers are rational.
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{20\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Divide under one root. The result is a whole number, so the number is rational:
+
+\begin{equation*}\dfrac{\sqrt{75}}{\sqrt{3}}\, =\, \sqrt{\dfrac{75}{3}}\, =\, \sqrt{25}\, =\, 5\end{equation*}
+\item Write \ensuremath{\sqrt{8}} = 2\ensuremath{\sqrt{2}}, so \ensuremath{\sqrt{2}} + \ensuremath{\sqrt{8}} = 3\ensuremath{\sqrt{2}}. If 3\ensuremath{\sqrt{2}} were a ratio {\small\ensuremath{\dfrac{{p}}{{q}}}} of integers, then \ensuremath{\sqrt{2}} = {\small\ensuremath{\dfrac{{p}}{3{q}}}} would be rational, which it is not. So this number is irrational.
+\item \Needspace{5\baselineskip}
+Multiply the brackets. The cross terms cancel and the result is a whole number, so the number is rational:
+
+\begin{equation*}(\sqrt{7}\, -\, 2)(\sqrt{7}\, +\, 2)\, =\, 7\, +\, 2\sqrt{7}\, -\, 2\sqrt{7}\, -\, 4\, =\, 3\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand the square:
+
+\begin{equation*}(1\, +\, \sqrt{3})^{2}\, =\, 1\, +\, 2\sqrt{3}\, +\, 3\, =\, 4\, +\, 2\sqrt{3}\end{equation*}
+\item If 4 + 2\ensuremath{\sqrt{3}} were rational, \ensuremath{\sqrt{3}} would be rational too, and \ensuremath{\sqrt{3}} is irrational by the same argument as for \ensuremath{\sqrt{2}}. So this number is irrational.
+\item 0.45 = {\small\ensuremath{\dfrac{9}{20}}} is a ratio of integers, so it is rational. π \ensuremath{-} 3 is irrational, because if it equalled a rational number, π would equal that number plus 3, which is rational.
+\item The rational numbers are 5, 3 and 0.45, so the count is 3.
+\item \textbf{Check:} a calculator gives \ensuremath{\sqrt{75}} ÷ \ensuremath{\sqrt{3}} = 8.6603 ÷ 1.7321 = 5.0000 and (\ensuremath{\sqrt{7}} \ensuremath{-} 2)(\ensuremath{\sqrt{7}} + 2) = 0.6458 \ensuremath{\times} 4.6458 = 3.0000, so those two are whole numbers. The other results, 3\ensuremath{\sqrt{2}}, 4 + 2\ensuremath{\sqrt{3}} and π \ensuremath{-} 3, each keep an irrational number that nothing cancels.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Calling a number irrational because it contains a square root, which makes the whole numbers 5 and 3 irrational too and gives a count of 1 instead of 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §2.3}
+
+\textbf{Answer:} 228
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Split with the constant-multiple and sum rules:
+
+\begin{equation*}\sum_{{k}=4}^{11} \, (5{k}\, -\, 9)\, =\, 5\, \sum_{{k}=4}^{11} \, {k}\, -\, \sum_{{k}=4}^{11} \, 9\end{equation*}
+\item Count the terms: 11 \ensuremath{-} 4 + 1 = 8. So the second sum is 8 \ensuremath{\cdot} 9 = 72.
+\item Add the integers from 4 to 11: 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 = 60.
+\item Combine: 5 \ensuremath{\cdot} 60 \ensuremath{-} 72 = 300 \ensuremath{-} 72 = 228.
+\item \textbf{Check:} list the eight terms 11, 16, 21, 26, 31, 36, 41, 46 and pair them from the ends. Each pair adds to 57 (11 + 46, 16 + 41, 21 + 36, 26 + 31), and 4 \ensuremath{\cdot} 57 = 228.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Counting 11 \ensuremath{-} 4 = 7 terms instead of 8, so the constant part comes out as 63 instead of 72 and the total as 237.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §2.2}
+
+\textbf{Answer:} 7 integers.
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Apply the close-to rule with \textit{X} = 4 \ensuremath{-} 3\textit{x} and \textit{r} = 11:
+
+\begin{equation*}-11\, <\, 4\, -\, 3{x}\, <\, 11\end{equation*}
+\item \Needspace{4\baselineskip}
+Subtract 4 from every part:
+
+\begin{equation*}-15\, <\, -3{x}\, <\, 7\end{equation*}
+\item \Needspace{5\baselineskip}
+Divide every part by \ensuremath{-}3. A negative divisor reverses each inequality, so reading the result from the left gives
+
+\begin{equation*}-\dfrac{7}{3}\, <\, {x}\, <\, 5\end{equation*}
+\item Since \ensuremath{-}{\small\ensuremath{\dfrac{7}{3}}} is about \ensuremath{-}2.33, the integers strictly between the ends are \ensuremath{-}2, \ensuremath{-}1, 0, 1, 2, 3 and 4. The end 5 is left out because the inequality is strict. That is 7 integers.
+\item \textbf{Check:} \textit{x} = \ensuremath{-}2 gives |4 + 6| = 10 \ensuremath{<} 11, and \textit{x} = \ensuremath{-}3 gives |13| = 13, which fails. \textit{x} = 4 gives |4 \ensuremath{-} 12| = 8 \ensuremath{<} 11, and \textit{x} = 5 gives |\ensuremath{-}11| = 11, which is not below 11.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Counting the end \textit{x} = 5 as a solution although |4 \ensuremath{-} 15| = 11 is not less than 11 and the inequality is strict, which gives 8.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §2.5}
+
+\textbf{Answer:} C(14, 6) = 3003
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Pascal's identity with \textit{n} = 13 and \textit{k} = 6 says C(13, 5) + C(13, 6) = C(14, 6).
+\item Substitute the given values: 1287 + 1716 = 3003.
+\item \Needspace{4\baselineskip}
+\textbf{Check:} compute C(14, 6) directly from the definition,
+
+\begin{equation*}\mathrm{C}(14,\, 6)\, =\, \dfrac{14\, \cdot \, 13\, \cdot \, 12\, \cdot \, 11\, \cdot \, 10\, \cdot \, 9}{6\, \cdot \, 5\, \cdot \, 4\, \cdot \, 3\, \cdot \, 2\, \cdot \, 1}\, =\, \dfrac{2162160}{720}\, =\, 3003\end{equation*}
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding C(13, 6) and C(13, 7) instead of the two entries above, C(13, 5) and C(13, 6), which gives 3432 = C(14, 7) and so the wrong entry of the row.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §2.4}
+
+\textbf{Answer:} 719
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The case \textit{n} = 4 says that the first four terms add up to 5! \ensuremath{-} 1 = 120 \ensuremath{-} 1 = 119.
+\item The next term is (\textit{k} + 1) \ensuremath{\cdot} (\textit{k} + 1)! = 5 \ensuremath{\cdot} 5! = 5 \ensuremath{\cdot} 120 = 600.
+\item Add the new term to that total: 119 + 600 = 719.
+\item This is 6! \ensuremath{-} 1 = 720 \ensuremath{-} 1 = 719, the right side of the formula for \textit{n} = 5, which is where the step has to arrive.
+\item \textbf{Check:} add the five terms directly, 1 \ensuremath{\cdot} 1 + 2 \ensuremath{\cdot} 2 + 3 \ensuremath{\cdot} 6 + 4 \ensuremath{\cdot} 24 + 5 \ensuremath{\cdot} 120 = 1 + 4 + 18 + 96 + 600 = 719.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the term \textit{k} \ensuremath{\cdot} \textit{k}! = 96 again instead of the next term (\textit{k} + 1)(\textit{k} + 1)! = 600, which gives 215 and never reaches 6! \ensuremath{-} 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §2.6}
+
+\textbf{Answer:} 9 cases
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Say there are \textit{s} base cases, 96, 97, …, 96 + \textit{s} \ensuremath{-} 1. The step then proves 96 + \textit{s} first, from the case 96 + \textit{s} \ensuremath{-} 9.
+\item That earlier case must lie inside the claim, so 96 + \textit{s} \ensuremath{-} 9 \ensuremath{\geq} 96, which gives \textit{s} \ensuremath{\geq} 9. The least number of base cases is 9, namely 96, 97, …, 104.
+\item Each of the nine can be checked: 96 = 9 \ensuremath{\cdot} 2 + 13 \ensuremath{\cdot} 6, 97 = 9 \ensuremath{\cdot} 5 + 13 \ensuremath{\cdot} 4, 98 = 9 \ensuremath{\cdot} 8 + 13 \ensuremath{\cdot} 2, 99 = 9 \ensuremath{\cdot} 11, 100 = 9 + 13 \ensuremath{\cdot} 7, 101 = 9 \ensuremath{\cdot} 4 + 13 \ensuremath{\cdot} 5, 102 = 9 \ensuremath{\cdot} 7 + 13 \ensuremath{\cdot} 3, 103 = 9 \ensuremath{\cdot} 10 + 13 and 104 = 13 \ensuremath{\cdot} 8.
+\item \textbf{Check:} with only eight base cases, 96 to 103, the first step would prove 104 from 95. But 95 cannot be written as 9\textit{a} + 13\textit{b} (95 \ensuremath{-} 13\textit{b} is 95, 82, 69, 56, 43, 30, 17 or 4, and none is a multiple of 9), so the step cannot rest on it. Nine are needed.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Checking only the first case, 96, although the step reaches back nine places and so rests on eight further cases that must already be proved.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §2.5}
+
+\textbf{Answer:} \ensuremath{-}2016
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The term with \textit{b}\textsuperscript{\textit{r}} is
+
+\begin{equation*}\mathrm{C}(9,\, {r})\, \cdot \, 2^{9-{r}}\, \cdot \, (-{x})^{{r}}\end{equation*}
+\item For \textit{x}\textsuperscript{5} take \textit{r} = 5: C(9, 5) = 126, 2\textsuperscript{9\ensuremath{-}5} = 2\textsuperscript{4} = 16 and (\ensuremath{-}\textit{x})\textsuperscript{5} = \ensuremath{-}\textit{x}\textsuperscript{5}.
+\item Multiply: 126 \ensuremath{\cdot} 16 = 2016, and the sign is negative, so the coefficient is \ensuremath{-}2016.
+\item \textbf{Check:} the ten coefficients of the whole expansion are 512, \ensuremath{-}2304, 4608, \ensuremath{-}5376, 4032, \ensuremath{-}2016, 672, \ensuremath{-}144, 18 and \ensuremath{-}1. They add to 1 = (2 \ensuremath{-} 1)\textsuperscript{9}, and \ensuremath{-}2016 is the sixth, the one for \textit{x}\textsuperscript{5}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using 2\textsuperscript{5} beside \textit{x}\textsuperscript{5} instead of 2\textsuperscript{4}, or dropping the minus sign of (\ensuremath{-}\textit{x})\textsuperscript{5}, which gives \ensuremath{-}4032 or 2016 instead of \ensuremath{-}2016.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §2.6}
+
+\textbf{Answer:} \textit{n} = 40
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Bernoulli's inequality with \textit{x} = 0.05, which is greater than \ensuremath{-}1, gives (1.05)\textsuperscript{\textit{n}} \ensuremath{\geq} 1 + 0.05\textit{n}.
+\item Make the lower bound at least 3: 1 + 0.05\textit{n} \ensuremath{\geq} 3 gives 0.05\textit{n} \ensuremath{\geq} 2, so \textit{n} \ensuremath{\geq} 40.
+\item The smallest whole number is \textit{n} = 40.
+\item \textbf{Check:} at \textit{n} = 40 the bound is 1 + 40 \ensuremath{\cdot} 0.05 = 3, and at \textit{n} = 39 it is 2.95, which is below 3, so 40 is the first \textit{n} the bound covers. A calculator gives (1.05)\textsuperscript{40} \ensuremath{\approx} 7.04, well above 3, as a lower bound allows.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Solving (1.05)\textsuperscript{\textit{n}} = 3 itself, which gives \textit{n} \ensuremath{\approx} 23 on a calculator, although only a lower bound was allowed and it guarantees the result from \textit{n} = 40.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §2.2}
+
+\textbf{Answer:} max(\textit{a}, \textit{b}) = {\small\ensuremath{\dfrac{{a}\, +\, {b}\, +\, |{a}\, -\, {b}|}{2}}} in both cases, and min(\textit{a}, \textit{b}) = {\small\ensuremath{\dfrac{{a}\, +\, {b}\, -\, |{a}\, -\, {b}|}{2}}}.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item The meaning of |\textit{a} \ensuremath{-} \textit{b}| depends on the sign of \textit{a} \ensuremath{-} \textit{b}, so split into two cases that cover every pair of real numbers: \textit{a} \ensuremath{\geq} \textit{b} and \textit{a} \ensuremath{<} \textit{b}.
+\item \Needspace{4\baselineskip}
+Case \textit{a} \ensuremath{\geq} \textit{b}. Then \textit{a} \ensuremath{-} \textit{b} \ensuremath{\geq} 0, so |\textit{a} \ensuremath{-} \textit{b}| = \textit{a} \ensuremath{-} \textit{b}, and
+
+\begin{equation*}\dfrac{{a}\, +\, {b}\, +\, ({a}\, -\, {b})}{2}\, =\, \dfrac{2{a}}{2}\, =\, {a}\, =\, \text{max}({a},\, {b})\end{equation*}
+\item \Needspace{4\baselineskip}
+Case \textit{a} \ensuremath{<} \textit{b}. Then \textit{a} \ensuremath{-} \textit{b} \ensuremath{<} 0, so |\textit{a} \ensuremath{-} \textit{b}| = \ensuremath{-}(\textit{a} \ensuremath{-} \textit{b}) = \textit{b} \ensuremath{-} \textit{a}, and
+
+\begin{equation*}\dfrac{{a}\, +\, {b}\, +\, ({b}\, -\, {a})}{2}\, =\, \dfrac{2{b}}{2}\, =\, {b}\, =\, \text{max}({a},\, {b})\end{equation*}
+\item The two cases cover all pairs, so the formula for the maximum holds for every real \textit{a} and \textit{b}.
+\item \Needspace{5\baselineskip}
+For the minimum: one of \textit{a}, \textit{b} is the larger and the other the smaller, so min(\textit{a}, \textit{b}) + max(\textit{a}, \textit{b}) = \textit{a} + \textit{b}. Hence
+
+\begin{equation*}\text{min}({a},\, {b})\, =\, {a}\, +\, {b}\, -\, \dfrac{{a}\, +\, {b}\, +\, |{a}\, -\, {b}|}{2}\, =\, \dfrac{{a}\, +\, {b}\, -\, |{a}\, -\, {b}|}{2}\end{equation*}
+\item \textbf{Check:} take \textit{a} = 7 and \textit{b} = \ensuremath{-}2. Then |\textit{a} \ensuremath{-} \textit{b}| = 9, the maximum is {\small\ensuremath{\dfrac{5\, +\, 9}{2}}} = 7 and the minimum is {\small\ensuremath{\dfrac{5\, -\, 9}{2}}} = \ensuremath{-}2, as they should be.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing |\textit{a} \ensuremath{-} \textit{b}| = \textit{a} \ensuremath{-} \textit{b} without splitting into cases, which looks like a proof but is false whenever \textit{a} \ensuremath{<} \textit{b}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §2.3}
+
+\textbf{Answer:} (a) $\sum_{{k}=1}^{{n}} $ (\textit{a}\textsubscript{\textit{k}} \ensuremath{-} \textit{m})\textsuperscript{2} = $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}}\textsuperscript{2} \ensuremath{-} \textit{n}\textit{m}\textsuperscript{2}. (b) The mean is 13 and the sum of the squares of the readings is 855, so the sum is 855 \ensuremath{-} 5 \ensuremath{\cdot} 13\textsuperscript{2} = 10.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+(a) Expand the square inside the sum:
+
+\begin{equation*}({a}_{{k}}\, -\, {m})^{2}\, =\, {a}_{{k}}^{2}\, -\, 2{m}{a}_{{k}}\, +\, {m}^{2}\end{equation*}
+\item \Needspace{4\baselineskip}
+Split the sum of terms into three sums:
+
+\begin{equation*}\sum_{{k}=1}^{{n}} \, ({a}_{{k}}\, -\, {m})^{2}\, =\, \sum_{{k}=1}^{{n}} \, {a}_{{k}}^{2}\, -\, \sum_{{k}=1}^{{n}} \, 2{m}{a}_{{k}}\, +\, \sum_{{k}=1}^{{n}} \, {m}^{2}\end{equation*}
+\item \Needspace{5\baselineskip}
+The mean \textit{m} does not depend on \textit{k}, so 2\textit{m} comes out of the middle sum. The last sum adds \textit{m}\textsuperscript{2} once for each of the \textit{n} values of \textit{k}, so it is \textit{n}\textit{m}\textsuperscript{2}:
+
+\begin{equation*}\sum_{{k}=1}^{{n}} \, {a}_{{k}}^{2}\, -\, 2{m}\, \sum_{{k}=1}^{{n}} \, {a}_{{k}}\, +\, {n}{m}^{2}\end{equation*}
+\item \Needspace{5\baselineskip}
+The definition of the mean says \textit{m} = {\small\ensuremath{\dfrac{1}{{n}}}} $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}}, so $\sum_{{k}=1}^{{n}} $ \textit{a}\textsubscript{\textit{k}} = \textit{n}\textit{m}. Then 2\textit{m} \ensuremath{\cdot} \textit{n}\textit{m} = 2\textit{n}\textit{m}\textsuperscript{2}, and the whole expression is
+
+\begin{equation*}\sum_{{k}=1}^{{n}} \, {a}_{{k}}^{2}\, -\, 2{n}{m}^{2}\, +\, {n}{m}^{2}\, =\, \sum_{{k}=1}^{{n}} \, {a}_{{k}}^{2}\, -\, {n}{m}^{2}\end{equation*}
+\item (b) There are \textit{n} = 5 readings, and they add up to 12 + 15 + 11 + 14 + 13 = 65, so the mean is \textit{m} = 65 ÷ 5 = 13.
+\item The squares of the readings add up to 144 + 225 + 121 + 196 + 169 = 855.
+\item By (a), the sum of the squares of the differences from the mean is 855 \ensuremath{-} 5 \ensuremath{\cdot} 13\textsuperscript{2} = 855 \ensuremath{-} 845 = 10.
+\item \textbf{Check:} subtract the mean from each reading directly. The differences are \ensuremath{-}1, 2, \ensuremath{-}2, 1 and 0, and their squares 1, 4, 4, 1 and 0 add up to 10.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Treating the last sum, $\sum_{{k}=1}^{{n}} $ \textit{m}\textsuperscript{2}, as a single \textit{m}\textsuperscript{2} instead of \textit{n}\textit{m}\textsuperscript{2}, which turns the result for the readings into 855 \ensuremath{-} 1690 + 169 = \ensuremath{-}666, a negative sum of squares.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §2.4}
+
+\textbf{Answer:} The formula holds for every whole number \textit{n} \ensuremath{\geq} 1.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Start with \textit{n} = 1. The sum has the single term 1 \ensuremath{\cdot} 2\textsuperscript{0} = 1, and the formula gives (1 \ensuremath{-} 1) \ensuremath{\cdot} 2 + 1 = 1, so the two sides match.
+\item \Needspace{4\baselineskip}
+Assume the formula for \textit{n} = \textit{k}, where \textit{k} \ensuremath{\geq} 1:
+
+\begin{equation*}\sum_{{j}=1}^{{k}} \, {j}\, \cdot \, 2^{{j}-1}\, =\, ({k}\, -\, 1)2^{{k}}\, +\, 1\end{equation*}
+\item \Needspace{5\baselineskip}
+Add the next term, (\textit{k} + 1)2\textsuperscript{\textit{k}}, to both sides. The left side becomes the sum up to \textit{k} + 1, and the right side becomes
+
+\begin{equation*}({k}\, -\, 1)2^{{k}}\, +\, 1\, +\, ({k}\, +\, 1)2^{{k}}\end{equation*}
+\item \Needspace{4\baselineskip}
+Collect the multiples of 2\textsuperscript{\textit{k}}:
+
+\begin{equation*}({k}\, -\, 1\, +\, {k}\, +\, 1)2^{{k}}\, +\, 1\, =\, 2{k}\, \cdot \, 2^{{k}}\, +\, 1\, =\, {k}\, \cdot \, 2^{{k}+1}\, +\, 1\end{equation*}
+\item Since \textit{k} = (\textit{k} + 1) \ensuremath{-} 1, this is ((\textit{k} + 1) \ensuremath{-} 1)2\textsuperscript{\textit{k}+1} + 1, the formula with \textit{n} = \textit{k} + 1. The step is proved.
+\item By induction the formula holds for every whole number \textit{n} \ensuremath{\geq} 1.
+\item \textbf{Check:} for \textit{n} = 4 the sum is 1 + 4 + 12 + 32 = 49, and (4 \ensuremath{-} 1) \ensuremath{\cdot} 16 + 1 = 49.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the term \textit{k} \ensuremath{\cdot} 2\textsuperscript{\textit{k}\ensuremath{-}1} again in the step instead of the next term (\textit{k} + 1)2\textsuperscript{\textit{k}}, so the sum never reaches \textit{k} + 1 terms.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §2.5, §2.6}
+
+\textbf{Answer:} (a) 1.6. (b) 1.774. (c) The gaps are 0.2114 and 0.0374, so the bound in (b) is closer by 0.174.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item (a) Bernoulli's inequality with \textit{x} = 0.02 and \textit{n} = 30 gives (1.02)\textsuperscript{30} \ensuremath{\geq} 1 + 30 \ensuremath{\cdot} 0.02 = 1.6.
+\item \Needspace{4\baselineskip}
+(b) The binomial theorem with \textit{a} = 1 and \textit{b} = \textit{x} gives
+
+\begin{equation*}(1\, +\, {x})^{{n}}\, =\, 1\, +\, {n}{x}\, +\, \mathrm{C}({n},\, 2){x}^{2}\, +\, \mathrm{C}({n},\, 3){x}^{3}\, +\, …\, +\, {x}^{{n}}\end{equation*}
+\item For \textit{x} \ensuremath{>} 0 every term from the fourth on is positive, so dropping them leaves a smaller number: (1 + \textit{x})\textsuperscript{\textit{n}} \ensuremath{\geq} 1 + \textit{n}\textit{x} + C(\textit{n}, 2)\textit{x}\textsuperscript{2}. This is the claim.
+\item \Needspace{4\baselineskip}
+Evaluate with \textit{n} = 30 and \textit{x} = 0.02. Here C(30, 2) = 435, so
+
+\begin{equation*}1\, +\, 30\, \cdot \, 0.02\, +\, 435\, \cdot \, 0.0004\, =\, 1\, +\, 0.6\, +\, 0.174\, =\, 1.774\end{equation*}
+\item (c) The gaps to 1.8114 are 1.8114 \ensuremath{-} 1.6 = 0.2114 for (a) and 1.8114 \ensuremath{-} 1.774 = 0.0374 for (b). The extra term C(30, 2)\textit{x}\textsuperscript{2} = 0.174 closes most of the gap.
+\item \textbf{Check:} compute (1.02)\textsuperscript{30} another way, as ((1.02)\textsuperscript{10})\textsuperscript{3} = 1.21899\textsuperscript{3} = 1.8114. Then 1.6 \ensuremath{\leq} 1.774 \ensuremath{\leq} 1.8114, so both bounds lie below the exact value, in the right order.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using \textit{n} \ensuremath{\cdot} \textit{x}\textsuperscript{2} = 0.012 for the third term instead of C(\textit{n}, 2)\textit{x}\textsuperscript{2} = 0.174, forgetting the binomial coefficient C(\textit{n}, 2), so the new bound barely improves on Bernoulli.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §2.1}
+
+\textbf{Answer:} No fraction {\small\ensuremath{\dfrac{{p}}{{q}}}} solves the equation: the left side \textit{p}\textsuperscript{3} + \textit{p}\textit{q}\textsuperscript{2} + \textit{q}\textsuperscript{3} is odd in every case, but it would have to be 0.
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item Suppose a rational solution exists: \textit{x} = {\small\ensuremath{\dfrac{{p}}{{q}}}} with integers \textit{p} and \textit{q}, \textit{q} \ensuremath{>} 0, and no common factor greater than 1.
+\item \Needspace{4\baselineskip}
+Multiply the equation by \textit{q}\textsuperscript{3}:
+
+\begin{equation*}{p}^{3}\, +\, {p}{q}^{2}\, +\, {q}^{3}\, =\, 0\end{equation*}
+\item Because the fraction is in lowest terms, \textit{p} and \textit{q} are not both even. That leaves three cases.
+\item Both odd: \textit{p}\textsuperscript{3}, \textit{p}\textit{q}\textsuperscript{2} and \textit{q}\textsuperscript{3} are all odd, and odd + odd + odd is odd.
+\item \textit{p} even and \textit{q} odd: \textit{p}\textsuperscript{3} and \textit{p}\textit{q}\textsuperscript{2} are even and \textit{q}\textsuperscript{3} is odd, so the sum is odd.
+\item \textit{p} odd and \textit{q} even: \textit{p}\textsuperscript{3} is odd, while \textit{p}\textit{q}\textsuperscript{2} and \textit{q}\textsuperscript{3} are even, so the sum is odd.
+\item In every case the left side is odd, yet it equals 0, which is even. This contradiction shows that no rational solution exists.
+\item \textbf{Check:} the equation does have a real solution, because the left side is \ensuremath{-}1 at \textit{x} = \ensuremath{-}1 and 1 at \textit{x} = 0, so it passes through 0 in between, near \ensuremath{-}0.682. By the proof, that number is irrational. The only fractions with \textit{q} = 1 that could work are \ensuremath{\pm}1, and 1 + 1 + 1 = 3 and \ensuremath{-}1 \ensuremath{-} 1 + 1 = \ensuremath{-}1 are not 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Testing a few fractions such as {\small\ensuremath{\dfrac{1}{2}}} and \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} and concluding that there is no rational solution, which checks examples but proves nothing for every \textit{p} and \textit{q}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §2.3}
+
+\textbf{Answer:} \textit{D}\textsubscript{6} = 750 cm.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+The shuttle holds a constant speed in each second, so the distance in second \textit{k} is (30\textit{k} + 20) cm. Hence
+
+\begin{equation*}{D}_{6}\, =\, \sum_{{k}=1}^{6} \, (30{k}\, +\, 20)\end{equation*}
+\item \Needspace{4\baselineskip}
+Split with the sum rules:
+
+\begin{equation*}30\, \sum_{{k}=1}^{6} \, {k}\, +\, \sum_{{k}=1}^{6} \, 20\end{equation*}
+\item The first sum is 1 + 2 + 3 + 4 + 5 + 6 = 21. The second has 6 terms, each 20, so it is 120.
+\item Combine: 30 \ensuremath{\cdot} 21 + 120 = 630 + 120 = 750 cm.
+\item \textbf{Check:} list the six distances 50, 80, 110, 140, 170 and 200 and pair them from the ends. 50 + 200, 80 + 170 and 110 + 140 each give 250, and 3 \ensuremath{\cdot} 250 = 750.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking $\sum_{{k}=1}^{6} $ 20 to be 20 instead of 6 \ensuremath{\cdot} 20 = 120, forgetting that a constant is added once for every term.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §2.4}
+
+\textbf{Answer:} \textit{D}\textsubscript{\textit{n}} = 5\textit{n}(3\textit{n} + 7) for every whole number \textit{n} \ensuremath{\geq} 1.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Base case \textit{n} = 1: the shuttle covers 30 \ensuremath{\cdot} 1 + 20 = 50 cm, and 5 \ensuremath{\cdot} 1 \ensuremath{\cdot} (3 + 7) = 50. They agree.
+\item Assume \textit{D}\textsubscript{\textit{k}} = 5\textit{k}(3\textit{k} + 7) for some \textit{k} \ensuremath{\geq} 1.
+\item \Needspace{5\baselineskip}
+The distance in second \textit{k} + 1 is 30(\textit{k} + 1) + 20 = 30\textit{k} + 50, so \textit{D}\textsubscript{\textit{k}+1} = \textit{D}\textsubscript{\textit{k}} + 30\textit{k} + 50. Substitute the assumption and expand:
+
+\begin{equation*}5{k}(3{k}\, +\, 7)\, +\, 30{k}\, +\, 50\, =\, 15{k}^{2}\, +\, 65{k}\, +\, 50\, =\, 5({k}\, +\, 1)(3{k}\, +\, 10)\end{equation*}
+\item Since 3\textit{k} + 10 = 3(\textit{k} + 1) + 7, this is 5(\textit{k} + 1)(3(\textit{k} + 1) + 7), the formula with \textit{n} = \textit{k} + 1. The step is proved.
+\item By induction the formula holds for every whole number \textit{n} \ensuremath{\geq} 1.
+\item \textbf{Check:} for \textit{n} = 6 the formula gives 5 \ensuremath{\cdot} 6 \ensuremath{\cdot} 25 = 750 cm, the same as the six distances added in (a).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the distance of second \textit{k} again, 30\textit{k} + 20, in the step instead of the distance of the next second, 30(\textit{k} + 1) + 20.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §2.2}
+
+\textbf{Answer:} \textit{n} = 10 seconds.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Write the condition as an interval:
+
+\begin{equation*}1700\, \leq \, {D}_{{n}}\, \leq \, 1900\end{equation*}
+\item \Needspace{4\baselineskip}
+Substitute \textit{D}\textsubscript{\textit{n}} = 5\textit{n}(3\textit{n} + 7) and divide by 5:
+
+\begin{equation*}340\, \leq \, {n}(3{n}\, +\, 7)\, \leq \, 380\end{equation*}
+\item The product \textit{n}(3\textit{n} + 7) grows with \textit{n}. For \textit{n} = 9 it is 9 \ensuremath{\cdot} 34 = 306, below 340. For \textit{n} = 10 it is 10 \ensuremath{\cdot} 37 = 370, inside. For \textit{n} = 11 it is 11 \ensuremath{\cdot} 40 = 440, above 380.
+\item So \textit{n} = 10 is the only whole number of seconds that works.
+\item \textbf{Check:} \textit{D}\textsubscript{10} = 5 \ensuremath{\cdot} 10 \ensuremath{\cdot} 37 = 1850 and |1850 \ensuremath{-} 1800| = 50 \ensuremath{\leq} 100. For \textit{n} = 9 and \textit{n} = 11 the distances are 1530 and 2200, which are 270 and 400 away from 1800.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using only the upper limit \textit{D}\textsubscript{\textit{n}} \ensuremath{\leq} 1900 and ignoring the lower limit 1700, so that every \textit{n} up to 10 seems to qualify.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §2.2, §2.3}
+
+\textbf{Answer:} At most 3.7 cm.
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Let \textit{e}\textsubscript{\textit{k}} be the odometer error in second \textit{k}. The total error over the 10 seconds of (c) is
+
+\begin{equation*}{E}\, =\, \sum_{{k}=1}^{10} \, {e}_{{k}}\end{equation*}
+\item \Needspace{4\baselineskip}
+The triangle inequality bounds the total by the sum of the sizes:
+
+\begin{equation*}|{E}|\, \leq \, \sum_{{k}=1}^{10} \, |{e}_{{k}}|\end{equation*}
+\item \Needspace{4\baselineskip}
+Each |\textit{e}\textsubscript{\textit{k}}| is at most 0.002(30\textit{k} + 20), so
+
+\begin{equation*}|{E}|\, \leq \, 0.002\, \sum_{{k}=1}^{10} \, (30{k}\, +\, 20)\, =\, 0.002\, {D}_{10}\end{equation*}
+\item With \textit{D}\textsubscript{10} = 1850 cm this is 0.002 \ensuremath{\cdot} 1850 = 3.7 cm.
+\item \textbf{Check:} list the ten bounds, 0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46, 0.52, 0.58 and 0.64 cm, and pair them from the ends. Five pairs of 0.74 add to 3.70.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming that the errors cancel each other, instead of bounding the total by the sum of the sizes of the individual errors.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §2.5}
+
+\textbf{Answer:} 210 choices.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The run in (c) lasts 10 seconds, so there are 10 logged speeds.
+\item The order of the 4 chosen entries does not matter, so the count is C(10, 4) = {\small\ensuremath{\dfrac{10!}{4!\, 6!}}}.
+\item \Needspace{4\baselineskip}
+Cancel 6! and divide:
+
+\begin{equation*}\mathrm{C}(10,\, 4)\, =\, \dfrac{10\, \cdot \, 9\, \cdot \, 8\, \cdot \, 7}{4\, \cdot \, 3\, \cdot \, 2\, \cdot \, 1}\, =\, \dfrac{5040}{24}\, =\, 210\end{equation*}
+\item \textbf{Check:} Pascal's identity gives C(10, 4) = C(9, 3) + C(9, 4) = 84 + 126 = 210.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Counting ordered choices, 10 \ensuremath{\cdot} 9 \ensuremath{\cdot} 8 \ensuremath{\cdot} 7 = 5040, which treats the same four entries in a different order as a different audit.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §2.6}
+
+\textbf{Answer:} (1 \ensuremath{-} 0.0015)\textsuperscript{40} \ensuremath{\geq} 0.94.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The factor is (1 + \textit{x})\textsuperscript{\textit{n}} with \textit{x} = \ensuremath{-}0.0015 and \textit{n} = 40, and \textit{x} \ensuremath{>} \ensuremath{-}1 holds.
+\item \Needspace{4\baselineskip}
+Apply Bernoulli's inequality:
+
+\begin{equation*}(1\, -\, 0.0015)^{40}\, \geq \, 1\, +\, 40\, \cdot \, (-0.0015)\, =\, 1\, -\, 0.06\, =\, 0.94\end{equation*}
+\item \textbf{Check:} a calculator gives (0.9985)\textsuperscript{40} \ensuremath{\approx} 0.9417, which is above 0.94, as a lower bound requires.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking \textit{x} = +0.0015, which gives the number 1.06 and suggests that the wheel grew instead of shrinking.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (g) \ensuremath{\cdot} §2.2, §2.6}
+
+\textbf{Answer:} At least 1739 cm. The stop lies between 1739 cm and 1850 cm, inside the reach of 1700 cm to 1900 cm.
+
+\begin{workedbox}{L3.1(g) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The counted distance is \textit{D}\textsubscript{10} = 1850 cm, and the true distance is the radius factor times it.
+\item The factor is at least 0.94, so the true distance is at least 0.94 \ensuremath{\cdot} 1850 = 1739 cm.
+\item The factor is at most 1, so the true distance is at most 1850 cm.
+\item So the stop lies between 1739 cm and 1850 cm. Both ends satisfy 1700 \ensuremath{\leq} \textit{x} \ensuremath{\leq} 1900, that is |\textit{x} \ensuremath{-} 1800| \ensuremath{\leq} 100, so the arm can still take the pallet.
+\item \textbf{Check:} with the exact factor 0.9417 the stop is about 0.9417 \ensuremath{\cdot} 1850 \ensuremath{\approx} 1742 cm, above the guaranteed 1739 cm and inside the reach; and |1739 \ensuremath{-} 1800| = 61 \ensuremath{\leq} 100.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing the counted distance by 0.94 instead of multiplying, which wrongly puts the stop past the counted position, at about 1968 cm and outside the reach.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §2.5}
+
+\textbf{Answer:} 84 routes.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Every shortest edge route has 6 moves east and 3 moves north, 9 moves in all.
+\item A route is fixed by choosing which 3 of the 9 places are north moves. The order of the choice does not matter, so the count is C(9, 3).
+\item \Needspace{4\baselineskip}
+Evaluate:
+
+\begin{equation*}\mathrm{C}(9,\, 3)\, =\, \dfrac{9\, \cdot \, 8\, \cdot \, 7}{3\, \cdot \, 2\, \cdot \, 1}\, =\, \dfrac{504}{6}\, =\, 84\end{equation*}
+\item \textbf{Check:} choosing the 6 east places instead gives C(9, 6) = {\small\ensuremath{\dfrac{9\, \cdot \, 8\, \cdot \, 7\, \cdot \, 6\, \cdot \, 5\, \cdot \, 4}{6\, \cdot \, 5\, \cdot \, 4\, \cdot \, 3\, \cdot \, 2\, \cdot \, 1}}} = 84, the same number, as C(\textit{n}, \textit{k}) = C(\textit{n}, \textit{n} \ensuremath{-} \textit{k}) says. Pascal's identity agrees: C(8, 2) + C(8, 3) = 28 + 56 = 84.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Counting the ordered choices 9 \ensuremath{\cdot} 8 \ensuremath{\cdot} 7 = 504 of the three north moves, which counts every route 3! = 6 times.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §2.5}
+
+\textbf{Answer:} 44 routes.
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item From D to the corner (3, 1) there are 4 moves, 1 of them north: C(4, 1) = 4 routes.
+\item From (3, 1) to B there are 5 moves, 2 of them north: C(5, 2) = 10 routes.
+\item Every way to the corner can be followed by every way on, so 4 \ensuremath{\cdot} 10 = 40 routes pass through the pallet corner.
+\item Subtract from the total: 84 \ensuremath{-} 40 = 44.
+\item \textbf{Check:} fill in a grid of route counts, where each corner's count is the sum of the counts of the corners to its west and south, with 0 at the pallet corner. From the bottom row to the top row the counts are 1, 1, 1, 1, 1, 1, 1; then 1, 2, 3, 0, 1, 2, 3; then 1, 3, 6, 6, 7, 9, 12; then 1, 4, 10, 16, 23, 32, 44. The last entry, at B, is 44.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Subtracting only the 4 routes that reach the pallet corner, or only the 10 that leave it, instead of the product 4 \ensuremath{\cdot} 10 = 40.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §2.1}
+
+\textbf{Answer:} No whole number \textit{N} equals 1800 + 1800\ensuremath{\sqrt{2}}, because that would make \ensuremath{\sqrt{2}} rational.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Suppose 1800 + 1800\ensuremath{\sqrt{2}} = \textit{N} for some whole number \textit{N}.
+\item \Needspace{4\baselineskip}
+Solve for \ensuremath{\sqrt{2}}:
+
+\begin{equation*}\sqrt{2}\, =\, \dfrac{{N}\, -\, 1800}{1800}\end{equation*}
+\item The right side is a ratio of two integers with a nonzero bottom, so it is rational. Then \ensuremath{\sqrt{2}} would be rational.
+\item That contradicts the fact that \ensuremath{\sqrt{2}} is irrational, so no such \textit{N} exists.
+\item \textbf{Check:} numerically the length is 4345.584… mm, strictly between 4345 and 4346, so it is not a whole number, in agreement.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Arguing that the decimal 4345.58… never stops, which proves nothing, since {\small\ensuremath{\dfrac{1}{3}}} = 0.333… also never stops and is rational.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §2.2}
+
+\textbf{Answer:} 4347 mm.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Compute one diagonal:
+
+\begin{equation*}600\sqrt{2}\, =\, 848.528…\end{equation*}
+\item The nearest whole number is 849, because |849 \ensuremath{-} 848.528…| = 0.472… \ensuremath{\leq} {\small\ensuremath{\dfrac{1}{2}}}.
+\item The encoder rounds each crossing, so the three diagonals read 3 \ensuremath{\cdot} 849 = 2547 mm.
+\item The three edges read 1800 mm exactly, so the total reading is 2547 + 1800 = 4347 mm.
+\item \textbf{Check:} the reading must be within 3 \ensuremath{\cdot} 0.5 = 1.5 mm of the true length 4345.58… mm, and 4347 \ensuremath{-} 4345.58 = 1.42, which it is.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Rounding the whole length 4345.58… to 4346 instead of rounding each diagonal crossing separately and then adding.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §2.2, §2.3}
+
+\textbf{Answer:} |\textit{E}| = 2547 \ensuremath{-} 1800\ensuremath{\sqrt{2}} \ensuremath{\approx} 1.416 mm.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Write the total error as a sum over the three crossings. Each crossing has the error \textit{e}\textsubscript{\textit{k}} = 849 \ensuremath{-} 600\ensuremath{\sqrt{2}}, so
+
+\begin{equation*}{E}\, =\, \sum_{{k}=1}^{3} \, {e}_{{k}}\end{equation*}
+\item Each error is 849 \ensuremath{-} 848.528137 = 0.471863 mm.
+\item The three errors are equal and have the same sign, so \textit{E} = 3 \ensuremath{\cdot} 0.471863 = 1.415588 mm, which is 1.416 mm to three decimal places.
+\item \textbf{Check:} subtract the true length from the reading directly, 4347 \ensuremath{-} 4345.584412 = 1.415588 mm, the same.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Averaging the three equal errors, 0.472 mm, instead of adding them, as if the crossings did not accumulate along the route.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §2.2}
+
+\textbf{Answer:} The bound is 1.5 mm, and the unused part is 1.5 \ensuremath{-} 1.416 \ensuremath{\approx} 0.084 mm.
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Apply the triangle inequality to the three errors:
+
+\begin{equation*}|{E}|\, =\, |{e}_{1}\, +\, {e}_{2}\, +\, {e}_{3}|\, \leq \, |{e}_{1}|\, +\, |{e}_{2}|\, +\, |{e}_{3}|\end{equation*}
+\item Each rounding error is at most 0.5 mm, so |\textit{E}| \ensuremath{\leq} 3 \ensuremath{\cdot} 0.5 = 1.5 mm. No route with three rounded diagonals can do worse.
+\item The actual error from (e) is 1.4156 mm, so the unused part of the bound is 1.5 \ensuremath{-} 1.4156 = 0.0844 mm, which is 0.084 mm to three decimal places.
+\item \textbf{Check:} each actual error, 0.4719 mm, is itself below 0.5 mm, so the three together, 1.4156 mm, cannot exceed 1.5 mm; and the exact margin is 1800\ensuremath{\sqrt{2}} \ensuremath{-} 2545.5 = 0.0844….
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming that the three rounding errors cancel because rounding goes both up and down, although here all three have the same size and sign and add in full.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Mathematical Reasoning: Writing and Proof} by Ted Sundstrom, Version 3 (SUN; CC BY-NC-SA 3.0, book), for proof by contradiction, proof by cases and induction; \emph{Precalculus} by Carl Stitz and Jeff Zeager, 3rd corrected edition (SZ; CC BY-NC-SA 3.0, book), for absolute value, sums and the binomial theorem; \emph{College Algebra 2e} by Jay Abramson et al., OpenStax (OSA; CC BY-NC-SA 4.0, book), for the number sets, inequalities and binomial coefficients; and \emph{Basic Analysis I} by Jiří Lebl, v6.3 (LEB; CC BY-NC-SA 4.0, book), for the triangle inequality and Bernoulli’s inequality. Changes: results restated, new questions, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
