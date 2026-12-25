@@ -1,6 +1,6 @@
 /* Practice pages (docs/PRACTICE-STANDARD.md). Builds the typed-answer box of each Level 1 question from its
    <div class="answer-check" data-answer="…" hidden>: the field, a Check button and a result line. Optional attributes:
-   data-form ("polar" or "cartesian"), data-mod (a period such as 2pi) and data-tol. The comparison is in
+   data-form ("polar" or "cartesian"), data-mod (a period such as 2pi), data-tol and data-kind ("bool" or "set"). The comparison is in
    js/answer-check.js. Worked it and Redo, and the study day they log, come from js/guide.js. Without script the box
    stays hidden and the hints and answer below the question still work. The two hints of a question become a row of two
    buttons; each opens a panel under the row, full width. Without script they stay as two closed details. */
