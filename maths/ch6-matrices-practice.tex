@@ -1,0 +1,1058 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 6}
+\fancyhead[R]{\small\sffamily Matrices Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Matrices Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 6\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{9\baselineskip}
+\begin{itemize}
+\item A whole number as \texttt{16} or \texttt{-26}; a decimal as \texttt{0.24} or \texttt{-12.5}.
+\item A fraction as \texttt{-3/26}. A fraction and the decimal for the same number both count.
+\item A number with units is typed without the units. A question that wants a count (such as free parameters) takes a whole number.
+\item Decimals must be accurate to ten digits unless the question says otherwise, so type a fraction when the decimal does not end.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §6.1}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Solve 2\textit{x} \ensuremath{-} 3\textit{y} = 12 and 6\textit{x} + \textit{y} = 16. Give the value of \textit{y}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §6.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §6.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}3 & -1 & 2 \\ 0 & 4 & -2\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}1 & 5 & -3 \\ 2 & -1 & 6\end{bmatrix}}}. Find the entry in row 2, column 3 of 4\textit{A} \ensuremath{-} 3\textit{B}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §6.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §6.3}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}2 & -1 \\ 0 & 3 \\ 4 & 1\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}1 & 2 & -2 \\ 3 & 0 & 5\end{bmatrix}}}. Find the entry in row 3, column 3 of \textit{A}\textit{B}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §6.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §6.4}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} The system \textit{A}\textit{x} = 0 has four equations in five unknowns, with \textit{A} = {\ensuremath{\begin{bmatrix}1 & -2 & 0 & 1 & 3 \\ 0 & 1 & -1 & 2 & -1 \\ 1 & 0 & -2 & 5 & 1 \\ 1 & -3 & 1 & -1 & 4\end{bmatrix}}}. How many free parameters does its solution set have?
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §6.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §6.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}5 & -2 \\ 3 & 4\end{bmatrix}}}. Find the entry in row 2, column 1 of \textit{A}\textsuperscript{\ensuremath{-}1}, as a fraction.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §6.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §6.6}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the determinant of \textit{B} = {\ensuremath{\begin{bmatrix}2 & -1 & 3 \\ 0 & 4 & 1 \\ -2 & 5 & 0\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §6.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §6.7}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Solve 4\textit{x} \ensuremath{-} \textit{y} = 9 and 3\textit{x} + 5\textit{y} = 1. Give the value of \textit{y}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §6.7” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §6.2, §6.3}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 3 & -1\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}0 & 4 \\ 5 & 2\end{bmatrix}}}. Find the entry in row 1, column 2 of (\textit{A}\textit{B})\textsuperscript{T}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §6.2, §6.3” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+About 5 questions with several steps or a short proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §6.3, §6.5}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Let \textit{A}, \textit{B} and \textit{C} be \textit{n} \ensuremath{\times} \textit{n} matrices, with \textit{A} invertible. Prove that if \textit{A}\textit{B} = \textit{A}\textit{C}, then \textit{B} = \textit{C}. Then give 2 \ensuremath{\times} 2 matrices \textit{A}, \textit{B} and \textit{C} with \textit{A}\textit{B} = \textit{A}\textit{C} and \textit{B} \ensuremath{\neq} \textit{C}, to show that “invertible” cannot be dropped.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §6.3, §6.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §6.2, §6.3}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} A matrix \textit{M} is symmetric when \textit{M}\textsuperscript{T} = \textit{M}. Let \textit{A} and \textit{B} be symmetric \textit{n} \ensuremath{\times} \textit{n} matrices. Prove that \textit{A}\textit{B} is symmetric if and only if \textit{A}\textit{B} = \textit{B}\textit{A}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §6.2, §6.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §6.1, §6.4}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} The system \textit{x} + \textit{y} + \textit{z} = 2, \textit{x} + 2\textit{y} + 3\textit{z} = 3 and \textit{x} + 3\textit{y} + \textit{a}\textit{z} = \textit{b} has two constants \textit{a} and \textit{b}. For which values of \textit{a} and \textit{b} does it have (i) exactly one solution, (ii) no solution, (iii) infinitely many solutions? In case (iii), describe all the solutions with one free parameter.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §6.1, §6.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §6.4, §6.5}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 0 & 1 & 2 \\ 1 & 3 & 4\end{bmatrix}}} and \textit{b} = {\ensuremath{\begin{bmatrix}4 \\ 1 \\ 6\end{bmatrix}}}. Find \textit{A}\textsuperscript{\ensuremath{-}1}, then use it to solve \textit{A}\textit{x} = \textit{b}. Check your inverse by multiplying.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §6.4, §6.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §6.4, §6.6, §6.7}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Let \textit{B} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 2 & {k} & 4 \\ 1 & 1 & {k}\end{bmatrix}}}, where \textit{k} is a constant. For which values of \textit{k} does \textit{B}\textit{x} = 0 have a solution with \textit{x} \ensuremath{\neq} 0? For each such \textit{k}, give one solution.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §6.4, §6.6, §6.7” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 6 or 7 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{20\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §6.1, §6.3, §6.4, §6.6, §6.7}
+
+\Needspace{17\baselineskip}
+\textbf{Try first:} \textbf{Warehouse transporter with four mecanum wheels.} A transporter base has one wheel at each corner. Seen from above, the wheel centres lie 30 cm ahead of and behind the centre of the base and 20 cm to its left and right. The plan has the centre as its origin, \textit{x} pointing forward and \textit{y} to the left, and one unit is one centimetre. The base moves with velocity (\textit{v}\textsubscript{\textit{x}}, \textit{v}\textsubscript{\textit{y}}) in cm/s and turns anticlockwise at \textit{ω} rad/s; write \textit{t} = 50\textit{ω} for its turn term in cm/s, where 50 cm is 30 cm + 20 cm. The rim speeds of the four wheels, in the order front left, front right, rear left, rear right and in cm/s, are \textit{u} = \textit{W}\textit{v}, where \textit{v} = (\textit{v}\textsubscript{\textit{x}}, \textit{v}\textsubscript{\textit{y}}, \textit{t}) and \textit{W} = {\ensuremath{\begin{bmatrix}1 & -1 & -1 \\ 1 & 1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & 1\end{bmatrix}}}. Sketch the plan and mark the four wheels before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.896,-2.519) -- (5.881,-2.519);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.971,-2.699) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (3.446,-4.258) -- (3.446,-0.780);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.320,-0.780) {\textit{y}};
+\draw[black!80] (5.185,-2.447) -- (5.185,-2.591);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.185,-2.717) {30};
+\draw[black!80] (1.707,-2.447) -- (1.707,-2.591);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.707,-2.717) {-30};
+\draw[black!80] (3.374,-1.359) -- (3.518,-1.359);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.320,-1.359) {20};
+\draw[black!80] (3.374,-3.678) -- (3.518,-3.678);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.320,-3.678) {-20};
+\filldraw[draw=black!40,fill=Paperblue] (1.707,-3.678) rectangle (5.185,-1.359);
+\filldraw[draw=FAUblue,fill=FAUblue] (4.779,-1.533) rectangle (5.591,-1.186);
+\filldraw[draw=FAUblue,fill=FAUblue] (4.779,-3.852) rectangle (5.591,-3.504);
+\filldraw[draw=FAUblue,fill=FAUblue] (1.301,-1.533) rectangle (2.113,-1.186);
+\filldraw[draw=FAUblue,fill=FAUblue] (1.301,-3.852) rectangle (2.113,-3.504);
+\fill[FAUblue] (3.446,-2.519) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.356,-2.699) {\textit{O}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.432,-1.823) {\textit{FL}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.432,-3.214) {\textit{FR}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.461,-1.823) {\textit{RL}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.461,-3.214) {\textit{RR}};
+\draw[black!80] (1.707,-4.258) -- (5.185,-4.258);
+\draw[black!80] (1.707,-4.186) -- (1.707,-4.330);
+\draw[black!80] (5.185,-4.186) -- (5.185,-4.330);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.446,-4.456) {\textit{60 cm}};
+\draw[black!80] (6.171,-3.678) -- (6.171,-1.359);
+\draw[black!80] (6.099,-3.678) -- (6.243,-3.678);
+\draw[black!80] (6.099,-1.359) -- (6.243,-1.359);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.297,-2.519) {\textit{40 cm}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan of the base.} The centre is O, \textit{x} points forward and \textit{y} to the left, and one unit is one centimetre. The four wheel centres are 60 cm apart along \textit{x} and 40 cm apart along \textit{y}. FL, FR, RL and RR are the front-left, front-right, rear-left and rear-right wheels.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §6.3}
+
+\Needspace{8\baselineskip}
+The planner asks for the velocity \textit{v} = (50, 20, 10), that is \textit{v}\textsubscript{\textit{x}} = 50 cm/s, \textit{v}\textsubscript{\textit{y}} = 20 cm/s and \textit{t} = 10 cm/s. Find the four rim speeds \textit{u} = \textit{W}\textit{v}. Type the smallest of them, in cm/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §6.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §6.1}
+
+\Needspace{10\baselineskip}
+On a later run the four encoders read \textit{u} = (15, 75, 65, 15) cm/s. The control unit estimates \textit{v} from the first three encoders only, the front-left, front-right and rear-left wheels. Write those three equations as an augmented matrix and row-reduce it. Type the sideways speed \textit{v}\textsubscript{\textit{y}}, in cm/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §6.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §6.4}
+
+\Needspace{6\baselineskip}
+The rear-right encoder reads 15 cm/s. Use \textit{v} from (b) in the fourth row of \textit{W} to predict what that encoder should read. The unit raises a slip alarm when the reading is more than 5 cm/s away from the prediction. Type the slip, the prediction minus the reading, in cm/s.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use \textit{v} = (45, 25, 5) cm/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §6.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §6.6, §6.7}
+
+\Needspace{8\baselineskip}
+Let \textit{W}\textsubscript{3} be the 3 \ensuremath{\times} 3 matrix of the first three rows of \textit{W}, the matrix of the equations in (b). Find det \textit{W}\textsubscript{3}, and type it.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §6.6, §6.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §6.7}
+
+\Needspace{6\baselineskip}
+On the next leg the first three encoders read (10, 50, 30) cm/s and the fourth reads 30 cm/s. Use Cramer’s rule, with the determinant from (d), to find the turn term \textit{t}. Then find the turn rate \textit{ω} in rad/s, using \textit{t} = 50\textit{ω}. Type \textit{ω}.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use det \textit{W}\textsubscript{3} = \ensuremath{-}4.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §6.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §6.4}
+
+\Needspace{9\baselineskip}
+Back to the first run. The two front encoders fail, and the unit has only the rear readings \textit{u}\textsubscript{RL} = 65 cm/s and \textit{u}\textsubscript{RR} = 15 cm/s. Write these two equations in \textit{v}\textsubscript{\textit{x}}, \textit{v}\textsubscript{\textit{y}} and \textit{t} as an augmented matrix and row-reduce it. One unknown can still be found. Type its value, in cm/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §6.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{12\baselineskip}
+\begin{itemize}
+\item (a) §6.3 the product of a matrix and a column, and the size rule.
+\item (b) §6.1 the augmented matrix and the row moves that solve three equations in three unknowns.
+\item (c) §6.4 a contradiction row after the same moves, and the rank of the matrix and of the augmented matrix.
+\item (d) §6.6, §6.7 a 3 \ensuremath{\times} 3 determinant, and what a determinant that is not 0 says about the number of solutions.
+\item (e) §6.7 Cramer’s rule for a 3 \ensuremath{\times} 3 system, with one determinant reused.
+\item (f) §6.4 rank, pivot columns and a free parameter that cancels from one unknown.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §6.2, §6.3, §6.5, §6.6, §6.7}
+
+\Needspace{16\baselineskip}
+\textbf{Try first:} \textbf{Inspection arm on a tracked vehicle.} A two-link arm on an inspection vehicle has a first link of 0.6 m and a second link of 0.4 m. Seen from above, the base of the arm is the origin of the plan, \textit{x} points east and \textit{y} north, and one unit is one metre. In the posture of this exercise link 1 points east and link 2 points north. The joint rates \textit{ω} = (\textit{ω}\textsubscript{1}, \textit{ω}\textsubscript{2}) in rad/s give the velocity of the tip \textit{v} = \textit{J}\textit{ω} in m/s, where at this posture \textit{J} = {\ensuremath{\begin{bmatrix}-0.4 & -0.4 \\ 0.6 & 0\end{bmatrix}}} in metres per radian (take \textit{J} as given). Two motors drive the joints through a gearbox with a coupling: \textit{ω} = \textit{G}\textit{m}, where \textit{m} = (\textit{m}\textsubscript{1}, \textit{m}\textsubscript{2}) are the motor rates in rad/s and \textit{G} = {\ensuremath{\begin{bmatrix}0.1 & 0 \\ 0.1 & 0.2\end{bmatrix}}}. Sketch the plan and mark the base, the elbow and the tip before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.729,-4.120) -- (6.677,-4.120);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.767,-4.300) {\textit{x}};
+\draw[-{Stealth[length=4pt]},black!80] (1.324,-4.595) -- (1.324,-0.670);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.198,-0.670) {\textit{y}};
+\draw[black!80] (2.514,-4.048) -- (2.514,-4.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.514,-4.318) {0.2};
+\draw[black!80] (3.703,-4.048) -- (3.703,-4.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.703,-4.318) {0.4};
+\draw[black!80] (4.893,-4.048) -- (4.893,-4.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.893,-4.318) {0.6};
+\draw[black!80] (6.082,-4.048) -- (6.082,-4.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.082,-4.318) {0.8};
+\draw[black!80] (1.252,-2.930) -- (1.396,-2.930);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.198,-2.930) {0.2};
+\draw[black!80] (1.252,-1.741) -- (1.396,-1.741);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.198,-1.741) {0.4};
+\draw[FAUblue,line width=1.6pt] (1.324,-4.120) -- (4.893,-4.120);
+\draw[FAUblue,line width=1.6pt] (4.893,-4.120) -- (4.893,-1.741);
+\fill[FAUblue] (1.324,-4.120) circle (0.063);
+\fill[FAUblue] (4.893,-4.120) circle (0.063);
+\fill[FAUblue] (4.893,-1.741) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.234,-3.958) {\textit{base}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.983,-3.958) {\textit{elbow}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.983,-1.579) {\textit{tip}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.109,-3.922) {\textit{link 1, 0.6 m}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.019,-2.930) {\textit{link 2, 0.4 m}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan of the arm.} The base is at the origin, link 1 runs east to the elbow and link 2 runs north to the tip. East is \textit{x}, north is \textit{y}, and one unit is one metre.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §6.3}
+
+\Needspace{8\baselineskip}
+Both joints turn at \textit{ω} = (0.5, 0.5) rad/s. Find the tip velocity \textit{v} = \textit{J}\textit{ω}, and type the speed of the tip, the length of \textit{v}, in m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §6.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §6.6}
+
+\Needspace{8\baselineskip}
+Find det \textit{J}. It is the factor by which \textit{J} scales areas, in m² per rad², and it is not 0 exactly when the tip can move in every direction. Type det \textit{J}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §6.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §6.5}
+
+\Needspace{5\baselineskip}
+The tip must now move with velocity \textit{v} = (0.2, 0.6) m/s. Find \textit{J}\textsuperscript{\ensuremath{-}1} and use it to find the joint rates \textit{ω} that do this. Type \textit{ω}\textsubscript{2}, in rad/s.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use det \textit{J} = 0.24.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §6.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §6.2, §6.3}
+
+\Needspace{9\baselineskip}
+At the tip the tool presses on the work with the force \textit{F} = (10, 30) N. The joint torques that hold this force are \textit{τ} = \textit{J}\textsuperscript{T}\textit{F} (the power at the joints equals the power at the tip). Write \textit{J}\textsuperscript{T}, find \textit{τ} and type \textit{τ}\textsubscript{1}, in N\ensuremath{\cdot}m.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §6.2, §6.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §6.3}
+
+\Needspace{8\baselineskip}
+The joint rates come from the motor rates by \textit{ω} = \textit{G}\textit{m}, so the tip velocity is \textit{v} = \textit{J}\textit{G}\textit{m}. Find the product \textit{J}\textit{G}, and type its entry in row 1, column 1.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §6.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §6.6}
+
+\Needspace{4\baselineskip}
+Find det(\textit{J}\textit{G}) from the determinants of the two factors, and type it.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use det \textit{J} = 0.24.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §6.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §6.5, §6.7}
+
+\Needspace{5\baselineskip}
+Find the motor rates that give the tip velocity \textit{v} = (0.2, 0.6) m/s of (c), by solving (\textit{J}\textit{G})\textit{m} = \textit{v} with Cramer’s rule. Type \textit{m}\textsubscript{2}, in rad/s.
+
+\Needspace{7\baselineskip}
+If you did not get (f), use det(\textit{J}\textit{G}) = 0.0048.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (g) \ensuremath{\cdot} §6.5, §6.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{12\baselineskip}
+\begin{itemize}
+\item (a) §6.3 the product of a matrix and a column.
+\item (b) §6.6 the 2 \ensuremath{\times} 2 determinant as an area factor, and as the test for an inverse.
+\item (c) §6.5 the 2 \ensuremath{\times} 2 inverse, and the solution \textit{ω} = \textit{J}\textsuperscript{\ensuremath{-}1}\textit{v}.
+\item (d) §6.2, §6.3 the transpose \textit{J}\textsuperscript{T}, a matrix times a column, and the rule (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textsuperscript{T}\textit{A}\textsuperscript{T} behind the power check.
+\item (e) §6.3 the product of two matrices, in the right order.
+\item (f) §6.6 the product rule det(\textit{A}\textit{B}) = det \textit{A} \ensuremath{\cdot} det \textit{B}.
+\item (g) §6.5, §6.7 Cramer’s rule, and the inverse of a product reversing the order, as the check.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §6.1}
+
+\textbf{Answer:} \textit{y} = \ensuremath{-}2
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{cc|c}2 & -3 & 12 \\ 6 & 1 & 16\end{array}\right]}}.
+\item \Needspace{5\baselineskip}
+Remove \textit{x} from row 2 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 3\textit{R}\textsubscript{1}. The right-hand number is changed too: 16 \ensuremath{-} 3 \ensuremath{\cdot} 12 = \ensuremath{-}20.
+
+\begin{equation*}\left[\begin{array}{cc|c}2 & -3 & 12 \\ 0 & 10 & -20\end{array}\right]\end{equation*}
+\item Row 2 now reads 10\textit{y} = \ensuremath{-}20, so \textit{y} = \ensuremath{-}2.
+\item Put \textit{y} = \ensuremath{-}2 into row 1: 2\textit{x} + 6 = 12, so \textit{x} = 3.
+\item \textbf{Check:} 2 \ensuremath{\cdot} 3 \ensuremath{-} 3 \ensuremath{\cdot} (\ensuremath{-}2) = 6 + 6 = 12 and 6 \ensuremath{\cdot} 3 + (\ensuremath{-}2) = 18 \ensuremath{-} 2 = 16, so (3, \ensuremath{-}2) fits both equations.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Changing the left side of row 2 but not its right-hand number, so the new row reads 10\textit{y} = 16 and gives \textit{y} = {\small\ensuremath{\dfrac{8}{5}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §6.2}
+
+\textbf{Answer:} \ensuremath{-}26
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Both matrices are 2 \ensuremath{\times} 3, so 4\textit{A} \ensuremath{-} 3\textit{B} is defined and each entry is built on its own.
+\item Read the entries in row 2, column 3: \textit{a}\textsubscript{23} = \ensuremath{-}2 and \textit{b}\textsubscript{23} = 6.
+\item \Needspace{4\baselineskip}
+Combine them with the same multipliers as in 4\textit{A} \ensuremath{-} 3\textit{B}:
+
+\begin{equation*}4\, \cdot \, (-2)\, -\, 3\, \cdot \, 6\, =\, -8\, -\, 18\, =\, -26\end{equation*}
+\item \textbf{Check:} build the whole matrix: 4\textit{A} = {\ensuremath{\begin{bmatrix}12 & -4 & 8 \\ 0 & 16 & -8\end{bmatrix}}} and 3\textit{B} = {\ensuremath{\begin{bmatrix}3 & 15 & -9 \\ 6 & -3 & 18\end{bmatrix}}}, so 4\textit{A} \ensuremath{-} 3\textit{B} = {\ensuremath{\begin{bmatrix}9 & -19 & 17 \\ -6 & 19 & -26\end{bmatrix}}}. Its entry in row 2, column 3 is \ensuremath{-}26.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dropping the minus sign of \ensuremath{-}3\textit{B} in the last step, which gives \ensuremath{-}8 + 18 = 10 instead of \ensuremath{-}8 \ensuremath{-} 18 = \ensuremath{-}26.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §6.3}
+
+\textbf{Answer:} \ensuremath{-}3
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Sizes: \textit{A} is 3 \ensuremath{\times} 2 and \textit{B} is 2 \ensuremath{\times} 3. The inner numbers match (2 and 2), so \textit{A}\textit{B} is defined and is 3 \ensuremath{\times} 3. Row 3, column 3 exists.
+\item Row 3 of \textit{A} is (4, 1). Column 3 of \textit{B} is (\ensuremath{-}2, 5).
+\item \Needspace{4\baselineskip}
+Multiply the pairs and add:
+
+\begin{equation*}4\, \cdot \, (-2)\, +\, 1\, \cdot \, 5\, =\, -8\, +\, 5\, =\, -3\end{equation*}
+\item \textbf{Check:} column 3 of \textit{A}\textit{B} is \textit{A} times column 3 of \textit{B}: \textit{A}{\ensuremath{\begin{bmatrix}-2 \\ 5\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}-9 \\ 15 \\ -3\end{bmatrix}}}. Its last entry is \ensuremath{-}3.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Stopping after the first product, 4 \ensuremath{\cdot} (\ensuremath{-}2) = \ensuremath{-}8, and forgetting to add the second product 1 \ensuremath{\cdot} 5.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §6.4}
+
+\textbf{Answer:} 3 free parameters
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Clear column 1 below its pivot with \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1} and \textit{R}\textsubscript{4} ← \textit{R}\textsubscript{4} \ensuremath{-} \textit{R}\textsubscript{1}:
+
+\begin{equation*}\begin{bmatrix}1 & -2 & 0 & 1 & 3 \\ 0 & 1 & -1 & 2 & -1 \\ 0 & 2 & -2 & 4 & -2 \\ 0 & -1 & 1 & -2 & 1\end{bmatrix}\end{equation*}
+\item \Needspace{4\baselineskip}
+Clear column 2 below its pivot with \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} 2\textit{R}\textsubscript{2} and \textit{R}\textsubscript{4} ← \textit{R}\textsubscript{4} + \textit{R}\textsubscript{2}. Rows 3 and 4 become zero:
+
+\begin{equation*}\begin{bmatrix}1 & -2 & 0 & 1 & 3 \\ 0 & 1 & -1 & 2 & -1 \\ 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0\end{bmatrix}\end{equation*}
+\item There are two pivots, in columns 1 and 2, so rank \textit{A} = 2.
+\item The unknowns minus the rank: 5 \ensuremath{-} 2 = 3 free parameters, one for each of columns 3, 4 and 5.
+\item \textbf{Check:} row 3 of \textit{A} is row 1 + 2 \ensuremath{\cdot} row 2, since (1, \ensuremath{-}2, 0, 1, 3) + (0, 2, \ensuremath{-}2, 4, \ensuremath{-}2) = (1, 0, \ensuremath{-}2, 5, 1). Row 4 is row 1 \ensuremath{-} row 2, since (1, \ensuremath{-}2, 0, 1, 3) \ensuremath{-} (0, 1, \ensuremath{-}1, 2, \ensuremath{-}1) = (1, \ensuremath{-}3, 1, \ensuremath{-}1, 4). Only two rows are independent.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Counting equations instead of pivots, 5 \ensuremath{-} 4 = 1 free parameter, although two of the four rows repeat the others.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §6.5}
+
+\textbf{Answer:} \ensuremath{-}{\small\ensuremath{\dfrac{3}{26}}}
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The determinant is 5 \ensuremath{\cdot} 4 \ensuremath{-} (\ensuremath{-}2) \ensuremath{\cdot} 3 = 20 + 6 = 26, which is not 0, so \textit{A} has an inverse.
+\item Swap the two diagonal entries and change the signs of the other two, which gives {\ensuremath{\begin{bmatrix}4 & 2 \\ -3 & 5\end{bmatrix}}}.
+\item \Needspace{4\baselineskip}
+Divide every entry by 26:
+
+\begin{equation*}{A}^{-1}\, =\, \dfrac{1}{26}\begin{bmatrix}4 & 2 \\ -3 & 5\end{bmatrix}\, =\, \begin{bmatrix}\dfrac{2}{13} & \dfrac{1}{13} \\ -\dfrac{3}{26} & \dfrac{5}{26}\end{bmatrix}\end{equation*}
+\item The entry in row 2, column 1 is \ensuremath{-}{\small\ensuremath{\dfrac{3}{26}}}.
+\item \textbf{Check:} multiply row 2 of \textit{A}\textsuperscript{\ensuremath{-}1} by the columns of \textit{A}. With column 1: \ensuremath{-}{\small\ensuremath{\dfrac{3}{26}}} \ensuremath{\cdot} 5 + {\small\ensuremath{\dfrac{5}{26}}} \ensuremath{\cdot} 3 = 0. With column 2: \ensuremath{-}{\small\ensuremath{\dfrac{3}{26}}} \ensuremath{\cdot} (\ensuremath{-}2) + {\small\ensuremath{\dfrac{5}{26}}} \ensuremath{\cdot} 4 = {\small\ensuremath{\dfrac{26}{26}}} = 1. These are row 2 of the identity matrix.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Leaving out the factor {\small\ensuremath{\dfrac{1}{26}}}, so that the entry is read as \ensuremath{-}3 straight from the swapped matrix.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §6.6}
+
+\textbf{Answer:} 16
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Expand along row 2, whose entries are 0, 4 and 1 with signs \ensuremath{-} + \ensuremath{-}. The term with the entry 0 is 0.
+\item \Needspace{4\baselineskip}
+Entry 4 in row 2, column 2, sign +: crossing out row 2 and column 2 leaves {\ensuremath{\begin{vmatrix}2 & 3 \\ -2 & 0\end{vmatrix}}}.
+
+\begin{equation*}2\, \cdot \, 0\, -\, 3\, \cdot \, (-2)\, =\, 6,\, \text{so}\, \text{the}\, \text{term}\, \text{is}\, 4\, \cdot \, 6\, =\, 24\end{equation*}
+\item \Needspace{4\baselineskip}
+Entry 1 in row 2, column 3, sign \ensuremath{-}: crossing out row 2 and column 3 leaves {\ensuremath{\begin{vmatrix}2 & -1 \\ -2 & 5\end{vmatrix}}}.
+
+\begin{equation*}2\, \cdot \, 5\, -\, (-1)\, \cdot \, (-2)\, =\, 10\, -\, 2\, =\, 8,\, \text{so}\, \text{the}\, \text{term}\, \text{is}\, -1\, \cdot \, 8\, =\, -8\end{equation*}
+\item Add the terms: 0 + 24 \ensuremath{-} 8 = 16.
+\item \textbf{Check:} expand down column 1 instead, with entries 2, 0, \ensuremath{-}2 and signs + \ensuremath{-} +: 2 \ensuremath{\cdot} {\ensuremath{\begin{vmatrix}4 & 1 \\ 5 & 0\end{vmatrix}}} + (\ensuremath{-}2) \ensuremath{\cdot} {\ensuremath{\begin{vmatrix}-1 & 3 \\ 4 & 1\end{vmatrix}}} = 2 \ensuremath{\cdot} (\ensuremath{-}5) + (\ensuremath{-}2) \ensuremath{\cdot} (\ensuremath{-}13) = \ensuremath{-}10 + 26 = 16.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving every term the sign +, instead of the chessboard signs \ensuremath{-} + \ensuremath{-} along row 2, which gives 24 + 8 = 32.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §6.7}
+
+\textbf{Answer:} \textit{y} = \ensuremath{-}1
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The determinant is det \textit{A} = 4 \ensuremath{\cdot} 5 \ensuremath{-} (\ensuremath{-}1) \ensuremath{\cdot} 3 = 20 + 3 = 23, which is not 0, so the rule applies.
+\item \Needspace{4\baselineskip}
+For \textit{y}, replace column 2 of \textit{A} by \textit{b}:
+
+\begin{equation*}\begin{vmatrix}4 & 9 \\ 3 & 1\end{vmatrix}\, =\, 4\, \cdot \, 1\, -\, 9\, \cdot \, 3\, =\, -23\end{equation*}
+\item Divide: \textit{y} = {\small\ensuremath{\dfrac{-23}{23}}} = \ensuremath{-}1.
+\item \textbf{Check:} replace column 1 for \textit{x}: {\ensuremath{\begin{vmatrix}9 & -1 \\ 1 & 5\end{vmatrix}}} = 45 + 1 = 46, so \textit{x} = {\small\ensuremath{\dfrac{46}{23}}} = 2. Then 4 \ensuremath{\cdot} 2 \ensuremath{-} (\ensuremath{-}1) = 9 and 3 \ensuremath{\cdot} 2 + 5 \ensuremath{\cdot} (\ensuremath{-}1) = 1.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Replacing column 1 instead of column 2, which finds \textit{x} = 2 and gives it as the answer for \textit{y}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §6.2, §6.3}
+
+\textbf{Answer:} \ensuremath{-}5
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The entry in row 1, column 2 of (\textit{A}\textit{B})\textsuperscript{T} is the entry in row 2, column 1 of \textit{A}\textit{B}.
+\item \Needspace{4\baselineskip}
+Pair row 2 of \textit{A}, which is (3, \ensuremath{-}1), with column 1 of \textit{B}, which is (0, 5):
+
+\begin{equation*}3\, \cdot \, 0\, +\, (-1)\, \cdot \, 5\, =\, -5\end{equation*}
+\item \textbf{Check:} use the rule (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textsuperscript{T}\textit{A}\textsuperscript{T}. Row 1 of \textit{B}\textsuperscript{T} is (0, 5), the first column of \textit{B}. Column 2 of \textit{A}\textsuperscript{T} is (3, \ensuremath{-}1), the second row of \textit{A}. Their pairing is 0 \ensuremath{\cdot} 3 + 5 \ensuremath{\cdot} (\ensuremath{-}1) = \ensuremath{-}5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the entry in row 1, column 2 of \textit{A}\textit{B} itself, which is 10, as if transposing left every entry in its place.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §6.3, §6.5}
+
+\textbf{Answer:} If \textit{A} is invertible, \textit{A}\textit{B} = \textit{A}\textit{C} gives \textit{B} = \textit{C}. If \textit{A} = {\ensuremath{\begin{bmatrix}2 & 4 \\ 1 & 2\end{bmatrix}}}, \textit{B} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}}} and \textit{C} = {\ensuremath{\begin{bmatrix}3 & 0 \\ -1 & 1\end{bmatrix}}}, then \textit{A}\textit{B} = \textit{A}\textit{C} but \textit{B} \ensuremath{\neq} \textit{C}.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Start from \textit{A}\textit{B} = \textit{A}\textit{C}. The inverse \textit{A}\textsuperscript{\ensuremath{-}1} exists, so multiply both sides on the left by it: \textit{A}\textsuperscript{\ensuremath{-}1}(\textit{A}\textit{B}) = \textit{A}\textsuperscript{\ensuremath{-}1}(\textit{A}\textit{C}).
+\item Regroup each side: (\textit{A}\textsuperscript{\ensuremath{-}1}\textit{A})\textit{B} = (\textit{A}\textsuperscript{\ensuremath{-}1}\textit{A})\textit{C}.
+\item Use \textit{A}\textsuperscript{\ensuremath{-}1}\textit{A} = \textit{I} and \textit{I}\textit{X} = \textit{X}: \textit{B} = \textit{C}. This proves the claim.
+\item For the example, take \textit{A} = {\ensuremath{\begin{bmatrix}2 & 4 \\ 1 & 2\end{bmatrix}}}. Then det \textit{A} = 2 \ensuremath{\cdot} 2 \ensuremath{-} 4 \ensuremath{\cdot} 1 = 0, so \textit{A} has no inverse and the proof above does not apply.
+\item Find a vector that \textit{A} sends to zero: \textit{A}{\ensuremath{\begin{bmatrix}2 \\ -1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}4\, -\, 4 \\ 2\, -\, 2\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 \\ 0\end{bmatrix}}}. Use it as the first column of \textit{N} and fill the second column with zeros: \textit{N} = {\ensuremath{\begin{bmatrix}2 & 0 \\ -1 & 0\end{bmatrix}}}, which is not zero but has \textit{A}\textit{N} = 0.
+\item Take \textit{B} = \textit{I} and \textit{C} = \textit{I} + \textit{N} = {\ensuremath{\begin{bmatrix}3 & 0 \\ -1 & 1\end{bmatrix}}}. They differ, because \textit{N} \ensuremath{\neq} 0.
+\item \textbf{Check:} \textit{A}\textit{B} = \textit{A}\textit{I} = \textit{A} = {\ensuremath{\begin{bmatrix}2 & 4 \\ 1 & 2\end{bmatrix}}}, and by direct multiplication \textit{A}\textit{C} = {\ensuremath{\begin{bmatrix}2\, \cdot \, 3\, +\, 4\, \cdot \, (-1) & 2\, \cdot \, 0\, +\, 4\, \cdot \, 1 \\ 1\, \cdot \, 3\, +\, 2\, \cdot \, (-1) & 1\, \cdot \, 0\, +\, 2\, \cdot \, 1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}2 & 4 \\ 1 & 2\end{bmatrix}}}. So \textit{A}\textit{B} = \textit{A}\textit{C} while \textit{B} \ensuremath{\neq} \textit{C}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Cancelling \textit{A} from both sides of \textit{A}\textit{B} = \textit{A}\textit{C} as if it were a non-zero number, which fails when \textit{A} has no inverse.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §6.2, §6.3}
+
+\textbf{Answer:} \textit{A}\textit{B} is symmetric exactly when \textit{A}\textit{B} = \textit{B}\textit{A}.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Reverse the order of the factors: (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textsuperscript{T}\textit{A}\textsuperscript{T}.
+\item Both matrices are symmetric, \textit{A}\textsuperscript{T} = \textit{A} and \textit{B}\textsuperscript{T} = \textit{B}, so (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textit{A}. Call this (∗).
+\item Suppose \textit{A}\textit{B} is symmetric. Then (\textit{A}\textit{B})\textsuperscript{T} = \textit{A}\textit{B}, and by (∗) the left side is \textit{B}\textit{A}. So \textit{B}\textit{A} = \textit{A}\textit{B}.
+\item Suppose \textit{A}\textit{B} = \textit{B}\textit{A}. By (∗), (\textit{A}\textit{B})\textsuperscript{T} = \textit{B}\textit{A} = \textit{A}\textit{B}. So \textit{A}\textit{B} equals its own transpose and is symmetric.
+\item Both directions are proved.
+\item \textbf{Check:} take the symmetric matrices \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 \\ 2 & 1\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}3 & 2 \\ 2 & 3\end{bmatrix}}}. Then \textit{A}\textit{B} = {\ensuremath{\begin{bmatrix}7 & 8 \\ 8 & 7\end{bmatrix}}} = \textit{B}\textit{A}, and it is symmetric. Take \textit{A} = {\ensuremath{\begin{bmatrix}2 & 1 \\ 1 & 0\end{bmatrix}}} and \textit{B} = {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 3\end{bmatrix}}}: \textit{A}\textit{B} = {\ensuremath{\begin{bmatrix}1 & 5 \\ 0 & 1\end{bmatrix}}} and \textit{B}\textit{A} = {\ensuremath{\begin{bmatrix}1 & 0 \\ 5 & 1\end{bmatrix}}}. They differ, and \textit{A}\textit{B} is not symmetric. Both examples agree with the claim.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing (\textit{A}\textit{B})\textsuperscript{T} = \textit{A}\textsuperscript{T}\textit{B}\textsuperscript{T} without reversing the order, which would make \textit{A}\textit{B} symmetric for every pair of symmetric matrices.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §6.1, §6.4}
+
+\textbf{Answer:} (i) exactly one solution when \textit{a} \ensuremath{\neq} 5, whatever \textit{b} is. (ii) no solution when \textit{a} = 5 and \textit{b} \ensuremath{\neq} 4. (iii) infinitely many when \textit{a} = 5 and \textit{b} = 4, namely (\textit{x}, \textit{y}, \textit{z}) = (1 + \textit{t}, 1 \ensuremath{-} 2\textit{t}, \textit{t}) for every number \textit{t}.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{18\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix: {\ensuremath{\left[\begin{array}{ccc|c}1 & 1 & 1 & 2 \\ 1 & 2 & 3 & 3 \\ 1 & 3 & {a} & {b}\end{array}\right]}}.
+\item \Needspace{4\baselineskip}
+Clear column 1 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} \textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}:
+
+\begin{equation*}\left[\begin{array}{ccc|c}1 & 1 & 1 & 2 \\ 0 & 1 & 2 & 1 \\ 0 & 2 & {a}\, -\, 1 & {b}\, -\, 2\end{array}\right]\end{equation*}
+\item \Needspace{4\baselineskip}
+Clear column 2 with \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} 2\textit{R}\textsubscript{2}:
+
+\begin{equation*}\left[\begin{array}{ccc|c}1 & 1 & 1 & 2 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & {a}\, -\, 5 & {b}\, -\, 4\end{array}\right]\end{equation*}
+\item Row 3 reads (\textit{a} \ensuremath{-} 5)\textit{z} = \textit{b} \ensuremath{-} 4. Everything depends on this row.
+\item (i) If \textit{a} \ensuremath{\neq} 5, there is a pivot in every column, so \textit{z} = {\small\ensuremath{\dfrac{{b}\, -\, 4}{{a}\, -\, 5}}} and then \textit{y} and \textit{x} follow: exactly one solution, for every \textit{b}.
+\item (ii) If \textit{a} = 5 and \textit{b} \ensuremath{\neq} 4, row 3 reads 0 = \textit{b} \ensuremath{-} 4, a number that is not 0: no solution.
+\item (iii) If \textit{a} = 5 and \textit{b} = 4, row 3 is all zeros and the rank is 2, less than 3 unknowns, so there is 3 \ensuremath{-} 2 = 1 free parameter. Put \textit{z} = \textit{t}. Row 2 gives \textit{y} = 1 \ensuremath{-} 2\textit{t}, and row 1 gives \textit{x} = 2 \ensuremath{-} (1 \ensuremath{-} 2\textit{t}) \ensuremath{-} \textit{t} = 1 + \textit{t}.
+\item \textbf{Check:} take \textit{a} = 5, \textit{b} = 4 and \textit{t} = 1, so (\textit{x}, \textit{y}, \textit{z}) = (2, \ensuremath{-}1, 1): 2 \ensuremath{-} 1 + 1 = 2, then 2 \ensuremath{-} 2 + 3 = 3, and 2 \ensuremath{-} 3 + 5 = 4 = \textit{b}. With \textit{t} = \ensuremath{-}2, the point (\ensuremath{-}1, 5, \ensuremath{-}2) gives 2, 3 and \ensuremath{-}1 + 15 \ensuremath{-} 10 = 4 as well.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Deciding from \textit{a} alone, saying that \textit{a} = 5 always means no solution, without comparing the number \textit{b} \ensuremath{-} 4 in the last row with 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §6.4, §6.5}
+
+\textbf{Answer:} \textit{A}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}-2 & -5 & 3 \\ 2 & 3 & -2 \\ -1 & -1 & 1\end{bmatrix}}} and \textit{x} = {\ensuremath{\begin{bmatrix}5 \\ -1 \\ 1\end{bmatrix}}}.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Write \textit{A} next to \textit{I}: {\ensuremath{\left[\begin{array}{ccccc|c}1 & 2 & 1 & 1 & 0 & 0 \\ 0 & 1 & 2 & 0 & 1 & 0 \\ 1 & 3 & 4 & 0 & 0 & 1\end{array}\right]}}.
+\item \Needspace{4\baselineskip}
+Clear column 1 below its pivot, \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}, then column 2 below its pivot, \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{2}:
+
+\begin{equation*}\left[\begin{array}{ccccc|c}1 & 2 & 1 & 1 & 0 & 0 \\ 0 & 1 & 2 & 0 & 1 & 0 \\ 0 & 0 & 1 & -1 & -1 & 1\end{array}\right]\end{equation*}
+\item \Needspace{4\baselineskip}
+Clear above the last pivot with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{3} and \textit{R}\textsubscript{1} ← \textit{R}\textsubscript{1} \ensuremath{-} \textit{R}\textsubscript{3}:
+
+\begin{equation*}\left[\begin{array}{ccccc|c}1 & 2 & 0 & 2 & 1 & -1 \\ 0 & 1 & 0 & 2 & 3 & -2 \\ 0 & 0 & 1 & -1 & -1 & 1\end{array}\right]\end{equation*}
+\item \Needspace{5\baselineskip}
+Clear above the second pivot with \textit{R}\textsubscript{1} ← \textit{R}\textsubscript{1} \ensuremath{-} 2\textit{R}\textsubscript{2}. The left half is \textit{I}, so the right half is the inverse:
+
+\begin{equation*}\left[\begin{array}{ccccc|c}1 & 0 & 0 & -2 & -5 & 3 \\ 0 & 1 & 0 & 2 & 3 & -2 \\ 0 & 0 & 1 & -1 & -1 & 1\end{array}\right]\end{equation*}
+\item \Needspace{4\baselineskip}
+Solve with \textit{x} = \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b}, multiplying the column \textit{b} on the right of the inverse:
+
+\begin{equation*}{x}\, =\, \begin{bmatrix}-2 & -5 & 3 \\ 2 & 3 & -2 \\ -1 & -1 & 1\end{bmatrix}\begin{bmatrix}4 \\ 1 \\ 6\end{bmatrix}\, =\, \begin{bmatrix}-8\, -\, 5\, +\, 18 \\ 8\, +\, 3\, -\, 12 \\ -4\, -\, 1\, +\, 6\end{bmatrix}\, =\, \begin{bmatrix}5 \\ -1 \\ 1\end{bmatrix}\end{equation*}
+\item \textbf{Check:} multiply \textit{A} by its inverse. Row 1 of \textit{A}, (1, 2, 1), with the three columns of the inverse gives \ensuremath{-}2 + 4 \ensuremath{-} 1 = 1, \ensuremath{-}5 + 6 \ensuremath{-} 1 = 0 and 3 \ensuremath{-} 4 + 1 = 0. Rows 2 and 3 give the other rows of \textit{I} in the same way. Also \textit{A}\textit{x} = {\ensuremath{\begin{bmatrix}5\, -\, 2\, +\, 1 \\ -1\, +\, 2 \\ 5\, -\, 3\, +\, 4\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}4 \\ 1 \\ 6\end{bmatrix}}} = \textit{b}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying on the wrong side, \textit{b}\textit{A}\textsuperscript{\ensuremath{-}1}: a 3 \ensuremath{\times} 1 column times a 3 \ensuremath{\times} 3 matrix is not even defined, and the right product is \textit{A}\textsuperscript{\ensuremath{-}1}\textit{b}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §6.4, §6.6, §6.7}
+
+\textbf{Answer:} \textit{k} = 2 with \textit{x} = (\ensuremath{-}3, 1, 1), and \textit{k} = 3 with \textit{x} = (\ensuremath{-}5, 2, 1). Every non-zero multiple of these also works.
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{19\baselineskip}
+\begin{enumerate}
+\item A solution with \textit{x} \ensuremath{\neq} 0 exists exactly when \textit{B} is not invertible, that is when det \textit{B} = 0.
+\item \Needspace{4\baselineskip}
+Expand along row 1, signs + \ensuremath{-} +:
+
+\begin{equation*}\text{det}\, {B}\, =\, 1\, \cdot \, ({k}\, \cdot \, {k}\, -\, 4\, \cdot \, 1)\, -\, 2\, \cdot \, (2\, \cdot \, {k}\, -\, 4\, \cdot \, 1)\, +\, 1\, \cdot \, (2\, \cdot \, 1\, -\, {k}\, \cdot \, 1)\end{equation*}
+\item \Needspace{4\baselineskip}
+Simplify and factor:
+
+\begin{equation*}{k}^{2}\, -\, 4\, -\, 4{k}\, +\, 8\, +\, 2\, -\, {k}\, =\, {k}^{2}\, -\, 5{k}\, +\, 6\, =\, ({k}\, -\, 2)({k}\, -\, 3)\end{equation*}
+\item So the determinant is 0 for \textit{k} = 2 and \textit{k} = 3, and for no other value.
+\item \Needspace{4\baselineskip}
+For \textit{k} = 2, \textit{B} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 2 & 2 & 4 \\ 1 & 1 & 2\end{bmatrix}}}. The moves \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}, then \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} {\small\ensuremath{\dfrac{1}{2}}}\textit{R}\textsubscript{2}, give
+
+\begin{equation*}\begin{bmatrix}1 & 2 & 1 \\ 0 & -2 & 2 \\ 0 & 0 & 0\end{bmatrix}\end{equation*}
+\item The rank is 2, so there is one free parameter: put \textit{z} = \textit{t}. Row 2 gives \ensuremath{-}2\textit{y} + 2\textit{t} = 0, so \textit{y} = \textit{t}, and row 1 gives \textit{x} = \ensuremath{-}2\textit{t} \ensuremath{-} \textit{t} = \ensuremath{-}3\textit{t}. With \textit{t} = 1, \textit{x} = (\ensuremath{-}3, 1, 1).
+\item For \textit{k} = 3, \textit{B} = {\ensuremath{\begin{bmatrix}1 & 2 & 1 \\ 2 & 3 & 4 \\ 1 & 1 & 3\end{bmatrix}}}. The moves \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} 2\textit{R}\textsubscript{1}, \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{2} give the rows (1, 2, 1), (0, \ensuremath{-}1, 2) and (0, 0, 0). With \textit{z} = \textit{t}: \textit{y} = 2\textit{t} and \textit{x} = \ensuremath{-}4\textit{t} \ensuremath{-} \textit{t} = \ensuremath{-}5\textit{t}. With \textit{t} = 1, \textit{x} = (\ensuremath{-}5, 2, 1).
+\item \textbf{Check:} for \textit{k} = 2: (\ensuremath{-}3) + 2 + 1 = 0, \ensuremath{-}6 + 2 + 4 = 0 and \ensuremath{-}3 + 1 + 2 = 0. For \textit{k} = 3: \ensuremath{-}5 + 4 + 1 = 0, \ensuremath{-}10 + 6 + 4 = 0 and \ensuremath{-}5 + 2 + 3 = 0. Each product \textit{B}\textit{x} is the zero column.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Answering \textit{x} = 0, which solves \textit{B}\textit{x} = 0 for every \textit{k} and so answers nothing, instead of a solution that is not zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §6.3}
+
+\textbf{Answer:} \textit{u} = (20, 80, 60, 40) cm/s, so the smallest is 20 cm/s, at the front-left wheel.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Sizes: \textit{W} is 4 \ensuremath{\times} 3 and \textit{v} is 3 \ensuremath{\times} 1. The inner numbers match, so the product is defined and is 4 \ensuremath{\times} 1: one speed for each wheel.
+\item \Needspace{4\baselineskip}
+Pair each row of \textit{W} with (50, 20, 10) and add:
+
+\Needspace{4\baselineskip}
+\begin{equation*}{u}_{\text{FL}}\, =\, 50\, -\, 20\, -\, 10\, =\, 20,\, \quad \, {u}_{\text{FR}}\, =\, 50\, +\, 20\, +\, 10\, =\, 80\end{equation*}
+
+\begin{equation*}{u}_{\text{RL}}\, =\, 50\, +\, 20\, -\, 10\, =\, 60,\, \quad \, {u}_{\text{RR}}\, =\, 50\, -\, 20\, +\, 10\, =\, 40\end{equation*}
+\item The smallest of 20, 80, 60 and 40 is 20 cm/s, at the front-left wheel.
+\item \textbf{Check:} in every row the \textit{v}\textsubscript{\textit{y}} and \textit{t} terms cancel in a front pair and in a rear pair, so \textit{u}\textsubscript{FL} + \textit{u}\textsubscript{FR} = 2\textit{v}\textsubscript{\textit{x}} = 100 and \textit{u}\textsubscript{RL} + \textit{u}\textsubscript{RR} = 100 as well: 20 + 80 = 100 and 60 + 40 = 100.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Ignoring the signs in \textit{W}, so that every wheel gets the sum 50 + 20 + 10 = 80 cm/s.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §6.1}
+
+\textbf{Answer:} \textit{v}\textsubscript{\textit{y}} = 25 cm/s, and the full estimate is \textit{v} = (45, 25, 5) cm/s.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix of the first three wheels: {\ensuremath{\left[\begin{array}{ccc|c}1 & -1 & -1 & 15 \\ 1 & 1 & 1 & 75 \\ 1 & 1 & -1 & 65\end{array}\right]}}.
+\item \Needspace{5\baselineskip}
+Clear column 1 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} \textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1}; the right-hand numbers change too, 75 \ensuremath{-} 15 = 60 and 65 \ensuremath{-} 15 = 50:
+
+\begin{equation*}\left[\begin{array}{ccc|c}1 & -1 & -1 & 15 \\ 0 & 2 & 2 & 60 \\ 0 & 2 & 0 & 50\end{array}\right]\end{equation*}
+\item Row 3 reads 2\textit{v}\textsubscript{\textit{y}} = 50, so \textit{v}\textsubscript{\textit{y}} = 25.
+\item Row 2 reads 2 \ensuremath{\cdot} 25 + 2\textit{t} = 60, so \textit{t} = 5. Row 1 reads \textit{v}\textsubscript{\textit{x}} \ensuremath{-} 25 \ensuremath{-} 5 = 15, so \textit{v}\textsubscript{\textit{x}} = 45.
+\item \textbf{Check:} put (45, 25, 5) into the three equations: 45 \ensuremath{-} 25 \ensuremath{-} 5 = 15, 45 + 25 + 5 = 75 and 45 + 25 \ensuremath{-} 5 = 65, the three readings.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Mishandling the subtraction of a negative entry, treating \ensuremath{-}1 \ensuremath{-} (\ensuremath{-}1) in the third column of row 3 as \ensuremath{-}2 instead of 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §6.4}
+
+\textbf{Answer:} The predicted reading is 25 cm/s, the slip is 10 cm/s, more than 5 cm/s, so the alarm is raised.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The fourth row of \textit{W} gives the prediction: \textit{u}\textsubscript{RR} = 1 \ensuremath{\cdot} 45 \ensuremath{-} 1 \ensuremath{\cdot} 25 + 1 \ensuremath{\cdot} 5 = 25 cm/s.
+\item The encoder reads 15 cm/s, so the slip is 25 \ensuremath{-} 15 = 10 cm/s. This is more than 5 cm/s: the unit flags slipping.
+\item In matrix terms: row-reduce all four rows of the augmented matrix. When the first three rows have become the identity beside (45, 25, 5), the fourth row ends as 0, 0, 0 | \ensuremath{-}10, the statement 0 = \ensuremath{-}10. So the matrix \textit{W} has rank 3, the augmented matrix with the readings has rank 4, and no \textit{v} fits all four readings.
+\item \textbf{Check:} the front pair gives 2\textit{v}\textsubscript{\textit{x}} = 15 + 75 = 90, so a consistent rear pair must satisfy 65 + \textit{u}\textsubscript{RR} = 90, that is \textit{u}\textsubscript{RR} = 25, the prediction.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Comparing the rear-right reading with its planned speed from (a), 40 cm/s, instead of the speed that the other three encoders imply.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §6.6, §6.7}
+
+\textbf{Answer:} det \textit{W}\textsubscript{3} = \ensuremath{-}4, which is not 0.
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Write \textit{W}\textsubscript{3} = {\ensuremath{\begin{bmatrix}1 & -1 & -1 \\ 1 & 1 & 1 \\ 1 & 1 & -1\end{bmatrix}}}.
+\item \Needspace{4\baselineskip}
+Expand along row 1, with the signs + \ensuremath{-} +:
+
+\begin{equation*}1\, \cdot \, \begin{vmatrix}1 & 1 \\ 1 & -1\end{vmatrix}\, -\, (-1)\, \cdot \, \begin{vmatrix}1 & 1 \\ 1 & -1\end{vmatrix}\, +\, (-1)\, \cdot \, \begin{vmatrix}1 & 1 \\ 1 & 1\end{vmatrix}\end{equation*}
+\item \Needspace{4\baselineskip}
+The three 2 \ensuremath{\times} 2 determinants are 1 \ensuremath{\cdot} (\ensuremath{-}1) \ensuremath{-} 1 \ensuremath{\cdot} 1 = \ensuremath{-}2, again \ensuremath{-}2, and 1 \ensuremath{\cdot} 1 \ensuremath{-} 1 \ensuremath{\cdot} 1 = 0:
+
+\begin{equation*}1\, \cdot \, (-2)\, +\, 1\, \cdot \, (-2)\, -\, 1\, \cdot \, 0\, =\, -4\end{equation*}
+\item The determinant is not 0, so the three equations of (b) have exactly one solution for every set of three readings: \textit{W}\textsubscript{3} is invertible and its rank is 3.
+\item \textbf{Check:} reduce instead. \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} \textit{R}\textsubscript{1} and \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1} give the rows (0, 2, 2) and (0, 2, 0); then \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{2} gives (0, 0, \ensuremath{-}2). Adding multiples does not change the determinant, and the diagonal of the triangular table is 1, 2, \ensuremath{-}2, with product \ensuremath{-}4.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dropping the minus sign of the middle term in the expansion, which gives \ensuremath{-}2 + 2 + 0 = 0 and the false conclusion that \textit{W}\textsubscript{3} is singular.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §6.7}
+
+\textbf{Answer:} \textit{t} = 10 cm/s and \textit{ω} = 0.2 rad/s, anticlockwise.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Replace column 3 of \textit{W}\textsubscript{3} by the readings (10, 50, 30):
+
+\begin{equation*}\begin{vmatrix}1 & -1 & 10 \\ 1 & 1 & 50 \\ 1 & 1 & 30\end{vmatrix}\end{equation*}
+\item Expand along row 1: 1 \ensuremath{\cdot} (1 \ensuremath{\cdot} 30 \ensuremath{-} 50 \ensuremath{\cdot} 1) \ensuremath{-} (\ensuremath{-}1) \ensuremath{\cdot} (1 \ensuremath{\cdot} 30 \ensuremath{-} 50 \ensuremath{\cdot} 1) + 10 \ensuremath{\cdot} (1 \ensuremath{\cdot} 1 \ensuremath{-} 1 \ensuremath{\cdot} 1) = \ensuremath{-}20 \ensuremath{-} 20 + 0 = \ensuremath{-}40.
+\item Divide by det \textit{W}\textsubscript{3} = \ensuremath{-}4: \textit{t} = {\small\ensuremath{\dfrac{-40}{-4}}} = 10 cm/s.
+\item Convert with \textit{t} = 50\textit{ω}: \textit{ω} = {\small\ensuremath{\dfrac{10}{50}}} = 0.2 rad/s. The positive sign means an anticlockwise turn.
+\item \textbf{Check:} solve the three equations by row moves instead: \textit{R}\textsubscript{2} \ensuremath{-} \textit{R}\textsubscript{1} gives 2\textit{v}\textsubscript{\textit{y}} + 2\textit{t} = 40 and \textit{R}\textsubscript{3} \ensuremath{-} \textit{R}\textsubscript{1} gives 2\textit{v}\textsubscript{\textit{y}} = 20, so \textit{v}\textsubscript{\textit{y}} = 10, \textit{t} = 10 and \textit{v}\textsubscript{\textit{x}} = 30. The fourth wheel should then read 30 \ensuremath{-} 10 + 10 = 30 cm/s, and it does: no slip on this leg.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving the turn term \textit{t} = 10 as the turn rate, which mixes cm/s with rad/s and is 50 times too large.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §6.4}
+
+\textbf{Answer:} \textit{v}\textsubscript{\textit{x}} = 40 cm/s. The rank is 2 and there is 1 free parameter, so \textit{v}\textsubscript{\textit{y}} and \textit{t} move together, with \textit{v}\textsubscript{\textit{y}} \ensuremath{-} \textit{t} = 25.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Write the augmented matrix of the two rear wheels: {\ensuremath{\left[\begin{array}{ccc|c}1 & 1 & -1 & 65 \\ 1 & -1 & 1 & 15\end{array}\right]}}.
+\item \Needspace{4\baselineskip}
+Clear column 1 with \textit{R}\textsubscript{2} ← \textit{R}\textsubscript{2} \ensuremath{-} \textit{R}\textsubscript{1}:
+
+\begin{equation*}\left[\begin{array}{ccc|c}1 & 1 & -1 & 65 \\ 0 & -2 & 2 & -50\end{array}\right]\end{equation*}
+\item The pivots are in columns 1 and 2, so the rank is 2. There are 3 unknowns, so 3 \ensuremath{-} 2 = 1 free parameter: \textit{t} has no pivot, so put \textit{t} = \textit{s}.
+\item Row 2 reads \ensuremath{-}2\textit{v}\textsubscript{\textit{y}} + 2\textit{s} = \ensuremath{-}50, so \textit{v}\textsubscript{\textit{y}} = \textit{s} + 25. Row 1 reads \textit{v}\textsubscript{\textit{x}} + (\textit{s} + 25) \ensuremath{-} \textit{s} = 65, so \textit{v}\textsubscript{\textit{x}} = 40 for every value of \textit{s}: the parameter cancels.
+\item So the rear encoders fix \textit{v}\textsubscript{\textit{x}} = 40 cm/s but cannot tell sideways motion from turning. This is 5 cm/s below the 45 cm/s of (b): half of the 10 cm/s slip of the rear-right wheel.
+\item \textbf{Check:} take \textit{s} = 5: (\textit{v}\textsubscript{\textit{x}}, \textit{v}\textsubscript{\textit{y}}, \textit{t}) = (40, 30, 5) gives \textit{u}\textsubscript{RL} = 40 + 30 \ensuremath{-} 5 = 65 and \textit{u}\textsubscript{RR} = 40 \ensuremath{-} 30 + 5 = 15. Take \textit{s} = 0: (40, 25, 0) gives 40 + 25 = 65 and 40 \ensuremath{-} 25 = 15 as well.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Concluding that no unknown can be found when there is a free parameter, although \textit{v}\textsubscript{\textit{x}} comes out the same for every value of the parameter.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §6.3}
+
+\textbf{Answer:} \textit{v} = (\ensuremath{-}0.4, 0.3) m/s, so the tip speed is 0.5 m/s.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Pair each row of \textit{J} with (0.5, 0.5):
+
+\Needspace{4\baselineskip}
+\begin{equation*}{v}_{{x}}\, =\, (-0.4)(0.5)\, +\, (-0.4)(0.5)\, =\, -0.4\end{equation*}
+
+\begin{equation*}{v}_{{y}}\, =\, (0.6)(0.5)\, +\, (0)(0.5)\, =\, 0.3\end{equation*}
+\item \Needspace{4\baselineskip}
+The speed is the length of \textit{v} = (\ensuremath{-}0.4, 0.3):
+
+\begin{equation*}\sqrt{0.16\, +\, 0.09}\, =\, \sqrt{0.25}\, =\, 0.5\end{equation*}
+\item The tip moves at 0.5 m/s, towards the north-west of the plan.
+\item \textbf{Check:} (\ensuremath{-}0.4, 0.3) = 0.1 \ensuremath{\cdot} (\ensuremath{-}4, 3), a 3-4-5 triangle scaled by 0.1, so its length is 0.1 \ensuremath{\cdot} 5 = 0.5. Also, \textit{v} is 0.5 times column 1 plus 0.5 times column 2 of \textit{J}: 0.5(\ensuremath{-}0.4, 0.6) + 0.5(\ensuremath{-}0.4, 0) = (\ensuremath{-}0.4, 0.3).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Pairing the columns of \textit{J} instead of its rows with \textit{ω}, which is the product with \textit{J}\textsuperscript{T} and gives the velocity (0.1, \ensuremath{-}0.2).
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §6.6}
+
+\textbf{Answer:} det \textit{J} = 0.24 (m² per rad²), which is not 0.
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Main diagonal minus the other diagonal:
+
+\begin{equation*}\text{det}\, {J}\, =\, (-0.4)(0)\, -\, (-0.4)(0.6)\, =\, 0\, +\, 0.24\, =\, 0.24\end{equation*}
+\item The determinant is not 0, so \textit{J} is invertible: every tip velocity in the plane can be reached with some joint rates.
+\item \textbf{Check:} the columns of \textit{J} are (\ensuremath{-}0.4, 0.6) and (\ensuremath{-}0.4, 0). The second column is a horizontal side of length 0.4, and the first column rises 0.6 above it, so the parallelogram they span has area 0.4 \ensuremath{\cdot} 0.6 = 0.24, which is |det \textit{J}|.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the main diagonal only and forgetting the other diagonal, which gives 0 and wrongly suggests that the tip cannot move at all.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §6.5}
+
+\textbf{Answer:} \textit{J}\textsuperscript{\ensuremath{-}1} = {\ensuremath{\begin{bmatrix}0 & \dfrac{5}{3} \\ -\dfrac{5}{2} & -\dfrac{5}{3}\end{bmatrix}}} and \textit{ω} = (1, \ensuremath{-}1.5) rad/s.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Swap the diagonal entries, change the signs of the others, and divide by det \textit{J} = 0.24:
+
+\begin{equation*}{J}^{-1}\, =\, \dfrac{1}{0.24}\begin{bmatrix}0 & 0.4 \\ -0.6 & -0.4\end{bmatrix}\, =\, \begin{bmatrix}0 & \dfrac{5}{3} \\ -\dfrac{5}{2} & -\dfrac{5}{3}\end{bmatrix}\end{equation*}
+\item \Needspace{4\baselineskip}
+Multiply by \textit{v}:
+
+\begin{equation*}{ω}\, =\, {J}^{-1}\begin{bmatrix}0.2 \\ 0.6\end{bmatrix}\, =\, \begin{bmatrix}\dfrac{5}{3}\, \cdot \, 0.6 \\ -\dfrac{5}{2}\, \cdot \, 0.2\, -\, \dfrac{5}{3}\, \cdot \, 0.6\end{bmatrix}\, =\, \begin{bmatrix}1 \\ -0.5\, -\, 1\end{bmatrix}\end{equation*}
+\item So \textit{ω}\textsubscript{1} = 1 rad/s and \textit{ω}\textsubscript{2} = \ensuremath{-}1.5 rad/s.
+\item \textbf{Check:} \textit{J}\textit{ω} = {\ensuremath{\begin{bmatrix}(-0.4)(1)\, +\, (-0.4)(-1.5) \\ (0.6)(1)\, +\, 0\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}-0.4\, +\, 0.6 \\ 0.6\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0.2 \\ 0.6\end{bmatrix}}}, the wanted velocity.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Forgetting to divide by det \textit{J}, so that the rates come out 0.24 times the right ones, with \textit{ω}\textsubscript{2} = \ensuremath{-}0.36.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §6.2, §6.3}
+
+\textbf{Answer:} \textit{J}\textsuperscript{T} = {\ensuremath{\begin{bmatrix}-0.4 & 0.6 \\ -0.4 & 0\end{bmatrix}}}, and \textit{τ} = (14, \ensuremath{-}4) N\ensuremath{\cdot}m, so \textit{τ}\textsubscript{1} = 14 N\ensuremath{\cdot}m.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Turn the columns of \textit{J} into rows: \textit{J}\textsuperscript{T} = {\ensuremath{\begin{bmatrix}-0.4 & 0.6 \\ -0.4 & 0\end{bmatrix}}}.
+\item \Needspace{4\baselineskip}
+Pair each row with (10, 30):
+
+\Needspace{4\baselineskip}
+\begin{equation*}{τ}_{1}\, =\, (-0.4)(10)\, +\, (0.6)(30)\, =\, -4\, +\, 18\, =\, 14\end{equation*}
+
+\begin{equation*}{τ}_{2}\, =\, (-0.4)(10)\, +\, (0)(30)\, =\, -4\end{equation*}
+\item The torques are \textit{τ} = (14, \ensuremath{-}4) N\ensuremath{\cdot}m.
+\item \textbf{Check:} compare powers. With the tip velocity \textit{v} = (\ensuremath{-}0.4, 0.3) m/s and joint rates (0.5, 0.5) rad/s from (a), the tip power is \textit{v} \ensuremath{\cdot} \textit{F} = \ensuremath{-}4 + 9 = 5 W and the joint power is 0.5 \ensuremath{\cdot} 14 + 0.5 \ensuremath{\cdot} (\ensuremath{-}4) = 7 \ensuremath{-} 2 = 5 W. They agree, as (\textit{J}\textit{ω}) \ensuremath{\cdot} \textit{F} = \textit{ω} \ensuremath{\cdot} (\textit{J}\textsuperscript{T}\textit{F}) requires.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying \textit{F} by \textit{J} instead of \textit{J}\textsuperscript{T}, which gives \textit{τ}\textsubscript{1} = \ensuremath{-}16 and breaks the power balance.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §6.3}
+
+\textbf{Answer:} \textit{J}\textit{G} = {\ensuremath{\begin{bmatrix}-0.08 & -0.08 \\ 0.06 & 0\end{bmatrix}}}, so the entry is \ensuremath{-}0.08.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Pair each row of \textit{J} with each column of \textit{G}:
+
+\begin{equation*}{J}{G}\, =\, \begin{bmatrix}(-0.4)(0.1)\, +\, (-0.4)(0.1) & (-0.4)(0)\, +\, (-0.4)(0.2) \\ (0.6)(0.1)\, +\, (0)(0.1) & (0.6)(0)\, +\, (0)(0.2)\end{bmatrix}\, =\, \begin{bmatrix}-0.08 & -0.08 \\ 0.06 & 0\end{bmatrix}\end{equation*}
+\item The entry in row 1, column 1 is \ensuremath{-}0.08.
+\item \textbf{Check:} take the motor rates \textit{m} = (1, 0). Then \textit{ω} = \textit{G}\textit{m} = (0.1, 0.1), and \textit{J}(0.1, 0.1) = (\ensuremath{-}0.08, 0.06), which is column 1 of \textit{J}\textit{G}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying in the other order, \textit{G}\textit{J}, whose entry in row 1, column 1 is \ensuremath{-}0.04.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §6.6}
+
+\textbf{Answer:} det(\textit{J}\textit{G}) = 0.0048.
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item det \textit{G} = (0.1)(0.2) \ensuremath{-} (0)(0.1) = 0.02.
+\item det(\textit{J}\textit{G}) = det \textit{J} \ensuremath{\cdot} det \textit{G} = 0.24 \ensuremath{\cdot} 0.02 = 0.0048.
+\item \textbf{Check:} use the product from (e) directly: \textit{J}\textit{G} = {\ensuremath{\begin{bmatrix}-0.08 & -0.08 \\ 0.06 & 0\end{bmatrix}}} has determinant (\ensuremath{-}0.08)(0) \ensuremath{-} (\ensuremath{-}0.08)(0.06) = 0.0048.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the determinants of the two factors, 0.24 + 0.02, instead of multiplying them.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (g) \ensuremath{\cdot} §6.5, §6.7}
+
+\textbf{Answer:} \textit{m}\textsubscript{2} = \ensuremath{-}12.5 rad/s (and \textit{m}\textsubscript{1} = 10 rad/s).
+
+\begin{workedbox}{L3.2(g) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Replace column 2 of \textit{J}\textit{G} by the right-hand column (0.2, 0.6):
+
+\begin{equation*}\begin{vmatrix}-0.08 & 0.2 \\ 0.06 & 0.6\end{vmatrix}\, =\, (-0.08)(0.6)\, -\, (0.2)(0.06)\, =\, -0.048\, -\, 0.012\, =\, -0.06\end{equation*}
+\item Divide by det(\textit{J}\textit{G}) = 0.0048: \textit{m}\textsubscript{2} = {\small\ensuremath{\dfrac{-0.06}{0.0048}}} = \ensuremath{-}12.5 rad/s.
+\item \textbf{Check:} replace column 1 instead: {\ensuremath{\begin{vmatrix}0.2 & -0.08 \\ 0.6 & 0\end{vmatrix}}} = 0.048, so \textit{m}\textsubscript{1} = {\small\ensuremath{\dfrac{0.048}{0.0048}}} = 10. Then \textit{ω} = \textit{G}\textit{m} = (0.1 \ensuremath{\cdot} 10, 0.1 \ensuremath{\cdot} 10 + 0.2 \ensuremath{\cdot} (\ensuremath{-}12.5)) = (1, \ensuremath{-}1.5), the joint rates of (c). The product rule (\textit{J}\textit{G})\textsuperscript{\ensuremath{-}1} = \textit{G}\textsuperscript{\ensuremath{-}1}\textit{J}\textsuperscript{\ensuremath{-}1} agrees: undo \textit{J} first, then \textit{G}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Replacing column 1 instead of column 2, which gives \textit{m}\textsubscript{1} = 10 rad/s as the answer for \textit{m}\textsubscript{2}.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Ken Kuttler, Lyryx edition (KUT; CC BY 4.0, LibreTexts copy); \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book); and \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book). Changes: results restated, new questions, scenarios, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
