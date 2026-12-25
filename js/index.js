@@ -33,6 +33,16 @@
     return counts.worked + " of " + total + " worked" + (counts.redo ? " · " + counts.redo + " to redo" : "");
   }
 
+  // A chapter's Lab and Practice buttons sit in the subject's own tabs (data-no is the chapter's number); the review board
+  // shows them next to the guide button.
+  function partLinks(li) {
+    var html = "";
+    Array.prototype.forEach.call(li.closest("li.subject").querySelectorAll('.parts a[data-title][data-no="' + li.dataset.no + '"]'), function (a) {
+      html += '<a class="btn" href="' + a.getAttribute("href") + '">' + a.textContent + "</a>";
+    });
+    return html;
+  }
+
   var chapters = Array.prototype.map.call(document.querySelectorAll("li.chapter[data-key]"), function (li) {
     var key = li.dataset.key;
     var total = +li.dataset.total || 0;
@@ -40,9 +50,10 @@
     var lab = +li.dataset.lab || 0;
     var n = P.count(checks, total, lab);
     var log = read(key + "-log", { days: [] });
-    // A practice page (data-key and data-total on its link) keeps its own ticks and study days. Its badge shows the
-    // questions marked Worked it, and its days join the chapter's, so practising keeps the review schedule moving.
-    var practice = li.querySelector(".go a[data-key][data-total]"),
+    // A chapter's practice page is the link in its subject's Practice tab with data-key "<chapter key>-practice". It keeps
+    // its own ticks and study days; its days join the chapter's, so practising keeps the review schedule moving. Its badge
+    // (questions marked Worked it) is drawn on the Practice tab's row, further down.
+    var practice = document.querySelector('.parts a[data-key="' + key + '-practice"][data-total]'),
       days = Array.isArray(log.days) ? log.days.slice() : [],
       done = n.done;
     if (practice) {
@@ -51,12 +62,6 @@
         if (days.indexOf(d) === -1) days.push(d);
       });
       done += P.countSolved(read(practice.dataset.key + "-checks", {})).worked;
-      var badge = document.createElement("span"),
-        text = solutionProgress(practice.dataset.key, +practice.dataset.total);
-      badge.className = "solution-progress-badge";
-      badge.textContent = "Practice: " + text;
-      badge.setAttribute("aria-label", "Practice: " + text);
-      li.querySelector(".what").appendChild(badge);
     }
     var r = P.review(days, done);
     var item = {
@@ -64,7 +69,7 @@
       code: li.dataset.code,
       course: li.dataset.course,
       title: li.querySelector(".title").textContent,
-      links: li.querySelector(".go").innerHTML,
+      links: li.querySelector(".go").innerHTML + partLinks(li),
       done: n.done,
       total: total,
       lab: lab,
@@ -144,9 +149,11 @@
   window.addEventListener("load", reroute);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(reroute);
 
-  // Course parts act as tabs. Lecture keeps the chapter route; Exercise and Tutorial list their pages as rows shaped
-  // like chapter rows (number, title, what it covers, a button), or say that nothing is posted yet. Each <a> in a
-  // part carries data-no and data-note. The chosen tab is remembered per subject (hub-tabs).
+  // Course parts act as tabs. The part marked data-route (Lecture, or Guides) keeps the chapter route; the others list their
+  // pages as rows shaped like chapter rows (number, title, what it covers, a button), or say that nothing is posted yet.
+  // Each <a> in a part carries data-no and data-note. A link with data-title is one chapter's page of that kind (a Lab, a
+  // Practice page): its row is titled with the chapter, its button is the link's own text, and a link with data-key and
+  // data-total gets the "Practice: N of M worked" badge. The chosen tab is remembered per subject (hub-tabs).
   var tabMemory = read("hub-tabs", {});
   document.querySelectorAll("li.subject").forEach(function (sub, si) {
     var parts = sub.querySelector("ul.parts"),
@@ -177,6 +184,8 @@
       tab.setAttribute("aria-selected", "false");
       tab.tabIndex = -1;
       tab.textContent = label;
+      // what the subject's fold counts on this tab: "route" is the chapter list, otherwise the rows' noun ("lab")
+      tab.dataset.noun = item.hasAttribute("data-route") ? "route" : item.dataset.noun || (item.dataset.kind || label).toLowerCase();
       item.setAttribute("role", "presentation");
       item.replaceChildren(tab);
 
@@ -185,7 +194,7 @@
       panel.setAttribute("role", "tabpanel");
       panel.setAttribute("aria-labelledby", tab.id);
       panel.hidden = true;
-      if (label.toLowerCase() === "lecture") {
+      if (item.hasAttribute("data-route")) {
         panel.appendChild(chapters);
       } else if (links.length) {
         var list = document.createElement("ol");
@@ -197,14 +206,20 @@
           row.className = "part-item";
           btn.className = "btn primary";
           btn.href = a.getAttribute("href");
-          btn.textContent = title; // "Worked solutions", as a chapter row's button says "Study guide"
-          btn.setAttribute("aria-label", a.textContent.trim());
+          if (a.dataset.title) {
+            title = a.dataset.title; // a chapter's own page: titled with the chapter, button named for the page ("Lab")
+            btn.textContent = a.textContent.trim();
+            btn.setAttribute("aria-label", label + " for chapter " + (a.dataset.no || ri + 1) + ": " + title);
+          } else {
+            btn.textContent = title; // "Worked solutions", as a chapter row's button says "Study guide"
+            btn.setAttribute("aria-label", a.textContent.trim());
+          }
           row.innerHTML = '<span class="no"></span><div class="what"><h4 class="title"></h4><p></p></div><div class="go"></div>';
           row.querySelector(".no").textContent = a.dataset.no || String(ri + 1);
-          row.querySelector(".title").textContent = label + " " + (a.dataset.no || ri + 1);
+          row.querySelector(".title").textContent = a.dataset.title || label + " " + (a.dataset.no || ri + 1);
           row.querySelector("p").textContent = a.dataset.note || "";
           if (a.dataset.key && a.dataset.total) {
-            var progress = solutionProgress(a.dataset.key, +a.dataset.total),
+            var progress = (a.dataset.title ? label + ": " : "") + solutionProgress(a.dataset.key, +a.dataset.total),
               badge = document.createElement("span");
             badge.className = "solution-progress-badge";
             badge.textContent = progress;
@@ -239,8 +254,8 @@
         tab.tabIndex = i === index ? 0 : -1;
         views[i].hidden = i !== index;
       });
-      // the "N chapters" fold belongs to the Lecture list only
-      sub.classList.toggle("part-other", labels[index].toLowerCase() !== "lecture");
+      // the "N chapters" fold belongs to the route's list only
+      sub.classList.toggle("part-other", tabs[index].dataset.noun !== "route");
       sub.dispatchEvent(new CustomEvent("parttab")); // the fold below relabels itself for the open tab
       if (focus) tabs[index].focus();
       if (save) {
@@ -274,9 +289,9 @@
     about.appendChild(btn);
     function label() {
       var tab = sub.querySelector('.part-tab[aria-selected="true"]'),
-        name = tab ? tab.textContent.trim().toLowerCase() : "lecture",
-        count = name === "lecture" ? list.querySelectorAll("li.chapter").length : sub.querySelectorAll(".part-panel:not([hidden]) .part-item").length,
-        noun = name === "lecture" ? "chapter" : name;
+        name = tab ? tab.dataset.noun : "route",
+        count = name === "route" ? list.querySelectorAll("li.chapter").length : sub.querySelectorAll(".part-panel:not([hidden]) .part-item").length,
+        noun = name === "route" ? "chapter" : name;
       btn.hidden = !count;
       btn.textContent = count + " " + (count === 1 ? noun : /ix$/.test(noun) ? noun.slice(0, -2) + "ices" : noun + "s"); // "2 appendices"
       // a tab with nothing to fold (Tutorial: "nothing posted yet") always shows its message

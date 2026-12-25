@@ -301,6 +301,42 @@
     bar.appendChild(strip());
     document.body.appendChild(bar);
     document.body.appendChild(sheet);
+    // Until a section is being read the bar names the page ("Mathematics · Chapter 4").
+    var course = document.querySelector("main .sign .course") || document.querySelector("main h1");
+    if (course) label.textContent = course.textContent.trim();
+    // Small phones (480px and narrower): the bar is the page's only menu, so the title shows on the first screen. The rail
+    // above the title (brand, home, settings and search, the Guide | Lab | Practice switch, Chapters, "Jump to a section",
+    // the study plan) is hidden by css/guide.css, and the home row and the switch move into the sheet, as the same nodes
+    // so their buttons keep working. They go back when the window widens.
+    var phone = window.matchMedia("(max-width: 480px)"),
+      menu = document.createElement("div"),
+      docked = [];
+    menu.className = "toc-sheet-menu";
+    sheet.insertBefore(menu, sheet.firstChild);
+    document.documentElement.classList.add("has-bar");
+    function dock() {
+      if (phone.matches) {
+        [".home-row", ".chapter-switch"].forEach(function (sel) {
+          var el = toc.querySelector(":scope > " + sel);
+          if (!el) return;
+          var mark = document.createComment(sel);
+          toc.insertBefore(mark, el);
+          docked.push({ el: el, mark: mark });
+          menu.appendChild(el);
+        });
+        word.textContent = "Menu";
+      } else {
+        docked.splice(0).forEach(function (d) {
+          d.mark.parentNode.replaceChild(d.el, d.mark);
+        });
+        word.textContent = "Contents";
+      }
+    }
+    // settings.js builds the home row at DOMContentLoaded and search.js adds its button then; dock after both.
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dock);
+    else dock();
+    window.addEventListener("load", dock);
+    if (phone.addEventListener) phone.addEventListener("change", dock);
     function open(on) {
       sheet.hidden = !on;
       btn.setAttribute("aria-expanded", String(on));
@@ -343,7 +379,7 @@
   // Without the hub (opened as a file, offline) nothing is added.
   var here = location.pathname.split("/").slice(-2).join("/"),
     root = new URL("../", location.href),
-    KEY = "nav-chapters-5"; // v4 added the subject colour class, v5 the practice link; a stale older cache is simply ignored
+    KEY = "nav-chapters-6"; // v4 added the subject colour class, v5 the practice link, v6 the route tab name; a stale older cache is simply ignored
   function parse(html) {
     var doc = new DOMParser().parseFromString(html, "text/html"),
       out = [];
@@ -351,15 +387,21 @@
       var subCode = ((sub.querySelector(".code") || {}).textContent || "").trim(),
         subName = ((sub.querySelector(".about h3") || {}).textContent || "").trim(),
         course = (sub.className.match(/\bs-[a-z]+-\d\b/) || [""])[0];
+      // A chapter's Lab and Practice pages are either buttons in its own row or links with data-title and the chapter's
+      // data-no in the subject's Labs and Practice tabs; those are not rows of their own.
+      var route = sub.querySelector(".parts li[data-route]"),
+        routeName = route ? (route.dataset.tab || route.textContent).trim() : "Lecture",
+        own = ".parts a[data-title]";
       sub.querySelectorAll("li.chapter .go").forEach(function (go) {
         var li = go.closest("li.chapter"),
           links = go.querySelectorAll("a"),
           view = function (suffix) {
-            var a = go.querySelector('a[href$="' + suffix + '"]');
+            var a = go.querySelector('a[href$="' + suffix + '"]') || sub.querySelector(own + '[data-no="' + li.querySelector(".no").textContent.trim() + '"][href$="' + suffix + '"]');
             return a ? a.getAttribute("href") : null;
           };
         out.push({
           kind: "chapter",
+          tab: routeName,
           code: li.dataset.code || subCode,
           name: subName,
           course: course,
@@ -370,7 +412,7 @@
           practice: view("-practice.html"),
         });
       });
-      sub.querySelectorAll(".parts li[data-tab] a[href]").forEach(function (a, i) {
+      sub.querySelectorAll(".parts li[data-tab] a[href]:not([data-title])").forEach(function (a, i) {
         out.push({
           kind: (a.closest("li").dataset.tab || "Exercise").toLowerCase(),
           code: subCode,
@@ -478,7 +520,7 @@
           var kind = chs[list[0]].kind,
             key = "k:" + S.code + ":" + kind,
             here = kind === me.kind && mine,
-            word = kind === "chapter" ? "Lectures" : plural(kind.charAt(0).toUpperCase() + kind.slice(1)),
+            word = kind === "chapter" ? (/s$/.test(chs[list[0]].tab) ? chs[list[0]].tab : plural(chs[list[0]].tab)) : plural(kind.charAt(0).toUpperCase() + kind.slice(1)),
             gd = fold("fold-kind", key, here || saved[key] === true, [span("fold-kind-name", word), span("fold-count", String(list.length))]),
             gl = document.createElement("ul");
           list.forEach(function (i) {

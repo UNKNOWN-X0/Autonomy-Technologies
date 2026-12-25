@@ -533,8 +533,9 @@ def check(path):
         dl = re.search(r'data-key="%s"[^>]*data-lab="(\d+)"' % re.escape(key), hub)
         if lab_count and (not dl or int(dl.group(1)) != lab_count):
             rep.err("index.html chapter entry needs data-lab=\"%d\" (lab experiments)" % lab_count)
-        if lab_count and 'href="%s"' % os.path.relpath(lab_path, ROOT) not in entry.group(2):
-            rep.err("index.html chapter entry does not link to the lab")
+        no = re.search(r'data-key="%s"[^>]*data-no="([^"]*)"' % re.escape(key), hub)
+        if lab_count and 'href="%s"' % os.path.relpath(lab_path, ROOT) not in entry.group(2) and not part_link(hub, os.path.relpath(lab_path, ROOT), no and no.group(1)):
+            rep.err("index.html does not link to the lab: put it in the chapter's row, or in the subject's Labs tab with data-no, data-title and data-added")
         if 'href="%s"' % rel not in entry.group(2):
             rep.err("index.html chapter entry does not link to %s" % rel)
 
@@ -664,6 +665,18 @@ def check_case(name, qid, label_secs, block, guide_ids, rep):
     named = set(re.findall(r"§\d+\.\d+", " ".join(r.text() for r in rows)))
     if named != used:
         rep.err("%s: What you used names %s but the parts use %s" % (name, sorted(named), sorted(used)))
+
+
+def part_link(hub, rel, no):
+    """The hub link to one chapter's Lab or Practice page when it sits in a subject's part tab (index.html, ul.parts):
+    <a href=... data-no="<chapter number>" data-title="<chapter title>" data-added=... data-note=...>. Returns its tag, or None."""
+    link = re.search(r'<li [^>]*data-tab="[^"]*"[^>]*>(?:(?!</li>).)*?(<a [^>]*href="%s"[^>]*>)' % re.escape(rel), hub, re.S)
+    if not link:
+        return None
+    tag = link.group(1)
+    if no is None or 'data-no="%s"' % no not in tag or "data-title=" not in tag or not re.search(r'data-added="\d{4}-\d\d-\d\d"', tag):
+        return None
+    return tag
 
 
 def check_practice(path, rel, rep):
@@ -824,21 +837,25 @@ def check_practice(path, rel, rep):
     check_files(root, html, path, page_dir, rep)
     if not find(main, lambda n: "source-note" in n.cls):
         rep.err("missing the source note (Sources and licence)")
-    # --- hub: a button in the chapter's row, with the key and the question count for the badge
+    # --- hub: a link in the subject's Practice tab (index.html, ul.parts), carrying the chapter's number and title, the
+    # day it went online, and the key and question count for the "Practice: N of M worked" badge
     hub = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    guide_key = key[: -len("-practice")]
+    chap = re.search(r'<li class="chapter" data-key="%s"[^>]*data-no="([^"]*)"[^>]*>(?:(?!</li>).)*?href="[^"]*%s"' % (re.escape(guide_key), re.escape(guide_name)), hub, re.S)
+    if not chap:
+        rep.err("index.html has no chapter row with data-key=%s, data-no and a link to %s" % (guide_key, guide_name))
     link = re.search(r'<a [^>]*href="%s"[^>]*>' % re.escape(rel), hub)
     if not link:
-        rep.err("index.html does not link to %s from its chapter row" % rel)
+        rep.err("index.html does not link to %s from the subject's Practice tab" % rel)
     else:
         tag = link.group(0)
+        if not part_link(hub, rel, chap and chap.group(1)):
+            rep.err('the hub link to %s must sit in the subject\'s Practice tab with data-no="%s" (its chapter), data-title and data-added' % (rel, chap and chap.group(1)))
         if 'data-key="%s"' % key not in tag:
             rep.err('the hub link to %s needs data-key="%s" (the progress badge reads it)' % (rel, key))
         dt = re.search(r'data-total="(\d+)"', tag)
         if not dt or int(dt.group(1)) != total:
             rep.err("the hub link to %s needs data-total=\"%d\" (the number of questions), got %s" % (rel, total, dt.group(1) if dt else None))
-        row = re.search(r'<li class="chapter"[^>]*data-key="[^"]*"[^>]*>(?:(?!</li>).)*?%s' % re.escape(link.group(0)), hub, re.S)
-        if not row or 'href="maths/%s"' % guide_name not in row.group(0) and 'href="%s/%s"' % (subject, guide_name) not in row.group(0):
-            rep.err("the hub link to %s must sit in the same chapter row as the guide" % rel)
     for page in (guide_path, guide_path.replace(".html", "-lab.html")):
         if os.path.exists(page) and 'href="%s"' % os.path.basename(path) not in open(page, encoding="utf-8").read():
             rep.err("%s does not link to this practice page" % os.path.basename(page))
