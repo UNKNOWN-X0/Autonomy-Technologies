@@ -10,10 +10,11 @@
    exact form, an equivalent form and a decimal typed to ten digits all pass, and a rounded decimal fails unless the
    question sets its own tolerance. This file never evaluates typed text as JavaScript.
 
-   Two more kinds of answer, chosen by options.kind (data-kind on the page), for the logic and sets chapters:
+   Three more kinds of answer, chosen by options.kind (data-kind on the page):
    "bool" is true or false (T, F, yes, no), or a list of them in order, as in a truth-table column;
    "set" is a set of things that are not numbers, such as {a, c, e}, {(1, 2), (3, 4)} or {(T, F, T)}, in any order,
-   compared by their spelling (case, spaces and the sign − ignored); numbers in it are compared as numbers. */
+   compared by their spelling (case, spaces and the sign − ignored); numbers in it are compared as numbers;
+   "vector" is an ordered list of real numbers, (a, b, c), compared place by place. */
 (function (root) {
   var TOL = 1e-9,
     TWO_PI = 2 * Math.PI,
@@ -295,6 +296,37 @@
     return n === 1 ? "1 value" : n + " values";
   }
 
+  // ---- vectors (data-kind "vector", options.kind "vector") ----
+  // A vector answer is an ordered list of real numbers, written (a, b, c) or a, b, c; the order is part of the answer, so
+  // (3, 2, 1) is not (1, 2, 3). A bracket round the whole list is dropped and a leading name such as "u =" too; each
+  // component is read like any other answer, and the comparison is made place by place at the same tolerance.
+  function bracketed(s) {
+    if ("([".indexOf(s[0]) < 0) return false;
+    var depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      if ("([{".indexOf(s[i]) >= 0) depth++;
+      else if (")]}".indexOf(s[i]) >= 0 && --depth === 0) return i === s.length - 1;
+    }
+    return false;
+  }
+  function vectorText(text, options) {
+    if (!options || options.kind !== "vector") return text;
+    var s = dropName(String(text == null ? "" : text).trim()).trim();
+    if (bracketed(s)) return s.slice(1, -1);
+    // an opening bracket that never closes: say so, instead of the later complaint about a comma
+    if ("([".indexOf(s[0]) >= 0 && s.split(/[([{]/).length > s.split(/[)\]}]/).length) throw new AnswerError("a bracket is not closed");
+    return s;
+  }
+  function real(values) {
+    return values.every(function (v) {
+      return Math.abs(v.im) < 1e-12;
+    });
+  }
+  function inOrder(a, b, tol) {
+    return a.every(function (v, k) {
+      return near(v, b[k], tol, 0);
+    });
+  }
 
   // ---- true / false answers and sets of plain things (options.kind "bool" and "set") ----
   var BOOL = { t: true, true: true, yes: true, f: false, false: false, no: false };
@@ -370,7 +402,7 @@
   // check(typed, answer, options) → { ok, status, message }. status: correct, wrong, form, count, unreadable, empty.
   // options.tol   tolerance, default 1e-9
   // options.mod   a real answer counts when it differs by a whole number of this (2π for an angle); a number or text
-  // options.kind  "bool" (true or false, or a list of them in order) or "set" (a set of plain things); see the top of the file
+  // options.kind  "bool" (true or false, or a list of them in order), "set" (a set of plain things) or "vector" (an ordered list of real numbers); see the top of the file
   // options.form  "polar" asks for r e^(iφ) (no cos, sin or a + bi), "cartesian" asks for a + bi (no e^, cos, sin)
   function check(typed, answer, options) {
     options = options || {};
@@ -380,17 +412,22 @@
     }
     var tol = options.tol > 0 ? +options.tol : TOL,
       mod = options.mod ? (typeof options.mod === "number" ? options.mod : evaluate(options.mod).re) : 0,
-      want = parse(answer),
+      want = parse(vectorText(answer, options)),
       got;
     if (!String(typed == null ? "" : typed).trim()) return { ok: false, status: "empty", message: "Type an answer first." };
     try {
-      got = parse(typed);
+      got = parse(vectorText(typed, options));
     } catch (err) {
       if (!(err instanceof AnswerError)) throw err;
       return { ok: false, status: "unreadable", message: "I cannot read that: " + err.message + "." };
     }
+    if (options.kind === "vector" && !(real(got.values) && real(want.values))) {
+      return { ok: false, status: "unreadable", message: "I cannot read that: every part of a vector is a real number." };
+    }
     if (got.values.length !== want.values.length) {
-      return { ok: false, status: "count", message: "This question has " + list(want.values.length) + " in its answer; you gave " + list(got.values.length) + "." };
+      return options.kind === "vector"
+        ? { ok: false, status: "count", message: "This vector has " + want.values.length + " components; you gave " + got.values.length + "." }
+        : { ok: false, status: "count", message: "This question has " + list(want.values.length) + " in its answer; you gave " + list(got.values.length) + "." };
     }
     var raw = String(typed).toLowerCase();
     if (options.form === "polar" && !/e\s*\^|exp\s*\(|ⅇ/.test(raw)) {
@@ -399,7 +436,7 @@
     if (options.form === "cartesian" && /e\s*\^|exp|cos|sin|ⅇ/.test(raw)) {
       return { ok: false, status: "form", message: "Write the answer as a + b i." };
     }
-    if (matchAll(got.values, want.values, tol, mod)) return { ok: true, status: "correct", message: "Correct." };
+    if (options.kind === "vector" ? inOrder(got.values, want.values, tol) : matchAll(got.values, want.values, tol, mod)) return { ok: true, status: "correct", message: "Correct." };
     return { ok: false, status: "wrong", message: "Not yet." };
   }
 

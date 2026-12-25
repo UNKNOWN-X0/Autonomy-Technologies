@@ -124,6 +124,38 @@ test("evaluate: precedence, implicit products and complex functions", () => {
   near(A.evaluate("3 sqrt(2)").re, 3 * Math.SQRT2);
 });
 
+test("a vector is an ordered list of real numbers (kind vector)", () => {
+  const v = { kind: "vector" };
+  ok("(1, 2, 3)", "(1,2,3)", v);
+  ok("1, 2, 3", "(1, 2, 3)", v);
+  ok("[1, 2, 3]", "(1, 2, 3)", v); // a square bracket is a bracket
+  ok("u = (1, 2, 3)", "(1, 2, 3)", v);
+  ok("(−4, 7, −1)", "(-4, 7, -1)", v); // the minus sign of the site
+  ok("(2/15, -2/3, 11/15)", "(2/15, -2/3, 11/15)", v);
+  ok("(0.1333333333333333333, -0.6666666666666666, 0.7333333333333333)", "(2/15, -2/3, 11/15)", v);
+  ok("(4sqrt(5)/9, 0, 1)", "(sqrt(80)/9, 0, 1)", v);
+  ok("(1, 2, 3,)", "(1, 2, 3)", v); // a trailing comma
+  ok("(3.0, 22.5, −7.5)", "(3, 45/2, -15/2)", v);
+  ok("(0.5, 1)", "(1/2, 1)", { kind: "vector", tol: 0.01 });
+  ok("(0.499, 1.004)", "(1/2, 1)", { kind: "vector", tol: 0.01 });
+  no("(3, 2, 1)", "(1, 2, 3)", v, "wrong"); // the order is part of the answer
+  no("(1, 2, 4)", "(1, 2, 3)", v, "wrong");
+  no("(-1, -2, -3)", "(1, 2, 3)", v, "wrong");
+  no("(1, 2)", "(1, 2, 3)", v, "count");
+  no("(1, 2, 3, 4)", "(1, 2, 3)", v, "count");
+  no("6", "(1, 2, 3)", v, "count");
+  no("(1, 2, 3", "(1, 2, 3)", v, "unreadable");
+  assert.match(A.check("(1, 2, 3", "(1, 2, 3)", v).message, /bracket is not closed/); // names the real fault
+  no("(1,, 3)", "(1, 2, 3)", v, "unreadable");
+  no("(1, 2, i)", "(1, 2, 0)", v, "unreadable"); // a component is real
+  no("(1, 2, three)", "(1, 2, 3)", v, "unreadable");
+  no("", "(1, 2, 3)", v, "empty");
+  assert.match(A.check("(1, 2)", "(1, 2, 3)", v).message, /3 components/);
+  assert.throws(() => A.check("(1, 2, 3)", "(1, 2, 3", v), A.AnswerError);
+  // without the kind the same list is an unordered set of numbers, as before
+  ok("3, 2, 1", "1, 2, 3");
+});
+
 test("true and false, alone or as a list in order (kind bool)", () => {
   const b = { kind: "bool" };
   ok("true", "true", b);
