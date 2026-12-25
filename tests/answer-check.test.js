@@ -124,6 +124,61 @@ test("evaluate: precedence, implicit products and complex functions", () => {
   near(A.evaluate("3 sqrt(2)").re, 3 * Math.SQRT2);
 });
 
+test("true and false, alone or as a list in order (kind bool)", () => {
+  const b = { kind: "bool" };
+  ok("true", "true", b);
+  ok("T", "true", b);
+  ok(" yes ", "T", b);
+  ok("F", "false", b);
+  ok("no", "false", b);
+  ok("T, T, F", "T, T, F", b);
+  ok("t t f", "T, T, F", b);
+  ok("{T; T; F}", "T, T, F", b);
+  ok("T and F", "T, F", b);
+  ok("TRUE, false", "T, F", b);
+  no("false", "true", b, "wrong");
+  no("T, F, T", "T, T, F", b, "wrong"); // the order is part of the answer
+  no("T, T", "T, T, F", b, "count");
+  no("T", "T, F", b, "count");
+  no("maybe", "T", b, "unreadable");
+  no("1", "T", b, "unreadable");
+  no("T, x", "T, F", b, "unreadable");
+  no("", "T", b, "empty");
+  assert.throws(() => A.check("T", "maybe", b), A.AnswerError);
+});
+
+test("a set of plain things in any order (kind set)", () => {
+  const s = { kind: "set" };
+  ok("{a, d}", "{a, d}", s);
+  ok("{d,a}", "{a, d}", s);
+  ok("a, d", "{a, d}", s);
+  ok("a and d", "{a, d}", s);
+  ok("A = {A, D}", "{a, d}", s); // case is ignored; a leading name is dropped
+  ok("{ a , d , }", "{a, d}", s);
+  ok("{a, a, d}", "{a, d}", s); // a member written twice is still one member
+  ok("{6, 7}", "{7, 6}", s);
+  ok("{2.0, −3}", "{-3, 2}", s); // numbers are numbers and the site's minus counts
+  ok("{(a, 2), (a, 5), (b, 2), (b, 5)}", "{(a,2),(a,5),(b,2),(b,5)}", s);
+  ok("{(b,5),(a,5),(b,2),(a,2)}", "{(a, 2), (a, 5), (b, 2), (b, 5)}", s);
+  ok("{[a, 2], [a, 5]}", "{(a, 2), (a, 5)}", s);
+  ok("{(T, T, F), (F, T, F)}", "{(t,t,f),(f,t,f)}", s);
+  ok("{(F,T,F)}", "(F, T, F)", s); // one member, with or without braces
+  ok("∅", "{}", s);
+  ok("{ }", "∅", s);
+  ok("empty set", "{}", s);
+  no("{a}", "{a, d}", s, "count");
+  no("{a, d, e}", "{a, d}", s, "count");
+  no("{a, e}", "{a, d}", s, "wrong");
+  no("{(2, a), (5, a)}", "{(a, 2), (a, 5)}", s, "wrong"); // an ordered pair is not its reverse
+  no("{(a, 2), (a, 5), (b, 2)}", "{(a, 2), (a, 5), (b, 2), (b, 5)}", s, "count");
+  no("{}", "{a}", s, "count");
+  no("{a, d", "{a, d}", s, "unreadable");
+  no("{(a, 2}, d}", "{a, d}", s, "unreadable");
+  no("{a,, d}", "{a, d}", s, "unreadable");
+  no("a, d)", "{a, d}", s, "unreadable");
+  no("", "{a}", s, "empty");
+});
+
 test("every stored answer on a practice page reads and accepts itself", () => {
   const dir = path.join(__dirname, "..", "maths");
   fs.readdirSync(dir).filter((f) => /-practice\.html$/.test(f)).forEach((file) => {
@@ -136,7 +191,7 @@ test("every stored answer on a practice page reads and accepts itself", () => {
       };
       const answer = attr("answer");
       assert.ok(answer, file + ": an answer box without data-answer: " + tag);
-      const options = { form: attr("form") || undefined, mod: attr("mod") || undefined, tol: attr("tol") || undefined };
+      const options = { form: attr("form") || undefined, mod: attr("mod") || undefined, tol: attr("tol") || undefined, kind: attr("kind") || undefined };
       const r = A.check(answer, answer, options);
       assert.strictEqual(r.ok, true, file + ": “" + answer + "” does not accept itself: " + r.message);
     });
