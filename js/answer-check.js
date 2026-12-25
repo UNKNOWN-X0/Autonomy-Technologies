@@ -8,7 +8,12 @@
    "and", in any order.
    How it compares: both sides are evaluated in double precision and must agree to 1e-9 (relative above size 1), so an
    exact form, an equivalent form and a decimal typed to ten digits all pass, and a rounded decimal fails unless the
-   question sets its own tolerance. This file never evaluates typed text as JavaScript. */
+   question sets its own tolerance. This file never evaluates typed text as JavaScript.
+
+   Two more kinds of answer, chosen by options.kind (data-kind on the page), for the logic and sets chapters:
+   "bool" is true or false (T, F, yes, no), or a list of them in order, as in a truth-table column;
+   "set" is a set of things that are not numbers, such as {a, c, e}, {(1, 2), (3, 4)} or {(T, F, T)}, in any order,
+   compared by their spelling (case, spaces and the sign − ignored); numbers in it are compared as numbers. */
 (function (root) {
   var TOL = 1e-9,
     TWO_PI = 2 * Math.PI,
@@ -290,12 +295,89 @@
     return n === 1 ? "1 value" : n + " values";
   }
 
+
+  // ---- true / false answers and sets of plain things (options.kind "bool" and "set") ----
+  var BOOL = { t: true, true: true, yes: true, f: false, false: false, no: false };
+  function parseBool(text) {
+    var s = String(text == null ? "" : text).trim().toLowerCase();
+    if (!s) throw new AnswerError("nothing typed");
+    s = s.replace(/^[a-z][\w]*\s*=\s*/, "").replace(/[{}[\]()]/g, " ").replace(/\band\b/g, " ");
+    var words = s.split(/[\s,;]+/).filter(Boolean);
+    return words.map(function (w) {
+      if (!Object.prototype.hasOwnProperty.call(BOOL, w)) throw new AnswerError("“" + w + "” is not true or false: type T or F");
+      return BOOL[w];
+    });
+  }
+  function checkBool(typed, answer) {
+    var want = parseBool(answer), got;
+    try {
+      got = parseBool(typed);
+    } catch (err) {
+      if (!(err instanceof AnswerError)) throw err;
+      return { ok: false, status: "unreadable", message: "I cannot read that: " + err.message + "." };
+    }
+    if (got.length !== want.length) {
+      return { ok: false, status: "count", message: "This question has " + (want.length === 1 ? "1 value" : want.length + " values") + " in its answer; you gave " + got.length + "." };
+    }
+    for (var i = 0; i < want.length; i++) if (got[i] !== want[i]) return { ok: false, status: "wrong", message: "Not yet." };
+    return { ok: true, status: "correct", message: "Correct." };
+  }
+  // One spelling for each member of a set: no spaces, one minus, round brackets, numbers as numbers.
+  function memberKey(part) {
+    var k = part.toLowerCase().replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/[[]/g, "(").replace(/[\]]/g, ")");
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(k) ? String(parseFloat(k)) : k;
+  }
+  function parseSet(text) {
+    var s = String(text == null ? "" : text).trim();
+    if (!s) throw new AnswerError("nothing typed");
+    s = s.replace(/^\s*[a-zA-Zα-ωΑ-Ω][\w₀-₉]*\s*=(?!=)/, "").trim();
+    if (/^(∅|\{\s*\}|empty\s*set|emptyset|empty|none)$/i.test(s)) return [];
+    if (wrapped(s)) s = s.slice(1, -1);
+    s = s.replace(/\s+and\s+/gi, ",");
+    var open = [], i, ch, at;
+    for (i = 0; i < s.length; i++) {
+      ch = s[i];
+      if ("({[".indexOf(ch) >= 0) open.push(ch);
+      else if ((at = ")}]".indexOf(ch)) >= 0 && open.pop() !== "({[".charAt(at)) throw new AnswerError("a bracket does not match");
+    }
+    if (open.length) throw new AnswerError("a bracket is not closed");
+    var parts = splitTop(s), keys = [];
+    parts.forEach(function (part, n) {
+      if (!part.trim()) {
+        if (n === parts.length - 1 && n > 0) return; // a trailing comma
+        throw new AnswerError("an empty place in the list");
+      }
+      var key = memberKey(part);
+      if (keys.indexOf(key) < 0) keys.push(key); // a member written twice is still one member
+    });
+    return keys;
+  }
+  function checkSet(typed, answer) {
+    var want = parseSet(answer), got;
+    try {
+      got = parseSet(typed);
+    } catch (err) {
+      if (!(err instanceof AnswerError)) throw err;
+      return { ok: false, status: "unreadable", message: "I cannot read that: " + err.message + "." };
+    }
+    if (got.length !== want.length) {
+      return { ok: false, status: "count", message: "This set has " + (want.length === 1 ? "1 member" : want.length + " members") + "; you gave " + (got.length === 1 ? "1" : got.length) + "." };
+    }
+    for (var i = 0; i < want.length; i++) if (got.indexOf(want[i]) < 0) return { ok: false, status: "wrong", message: "Not yet." };
+    return { ok: true, status: "correct", message: "Correct." };
+  }
+
   // check(typed, answer, options) → { ok, status, message }. status: correct, wrong, form, count, unreadable, empty.
   // options.tol   tolerance, default 1e-9
   // options.mod   a real answer counts when it differs by a whole number of this (2π for an angle); a number or text
+  // options.kind  "bool" (true or false, or a list of them in order) or "set" (a set of plain things); see the top of the file
   // options.form  "polar" asks for r e^(iφ) (no cos, sin or a + bi), "cartesian" asks for a + bi (no e^, cos, sin)
   function check(typed, answer, options) {
     options = options || {};
+    if (options.kind === "bool" || options.kind === "set") {
+      if (!String(typed == null ? "" : typed).trim()) return { ok: false, status: "empty", message: "Type an answer first." };
+      return options.kind === "bool" ? checkBool(typed, answer) : checkSet(typed, answer);
+    }
     var tol = options.tol > 0 ? +options.tol : TOL,
       mod = options.mod ? (typeof options.mod === "number" ? options.mod : evaluate(options.mod).re) : 0,
       want = parse(answer),
