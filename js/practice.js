@@ -2,7 +2,8 @@
    <div class="answer-check" data-answer="…" hidden>: the field, a Check button and a result line. Optional attributes:
    data-form ("polar" or "cartesian"), data-mod (a period such as 2pi) and data-tol. The comparison is in
    js/answer-check.js. Worked it and Redo, and the study day they log, come from js/guide.js. Without script the box
-   stays hidden and the hints and answer below the question still work. */
+   stays hidden and the hints and answer below the question still work. The two hints of a question become a row of two
+   buttons; each opens a panel under the row, full width. Without script they stay as two closed details. */
 (function () {
   var A = window.answerCheck;
   if (!A) return;
@@ -30,8 +31,8 @@
     result.className = "answer-result";
     result.id = id + "-result";
     result.setAttribute("role", "status");
-    form.append(label, input, button, result);
-    box.appendChild(form);
+    form.append(label, input, button);
+    box.append(form, result);
     box.hidden = false;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -44,6 +45,56 @@
       result.textContent = "";
       delete result.dataset.state;
       input.removeAttribute("aria-invalid");
+    });
+  });
+
+  var made = 0;
+  document.querySelectorAll("details.hint").forEach(function (first) {
+    if (!first.parentNode) return; // already moved into an earlier pair
+    var prev = first.previousElementSibling;
+    if (prev && prev.classList.contains("hint")) return; // not the first of its pair
+    var set = [first], next = first.nextElementSibling;
+    while (next && next.matches("details.hint")) {
+      set.push(next);
+      next = next.nextElementSibling;
+    }
+    var box = document.createElement("div"),
+      row = document.createElement("div");
+    box.className = "hint-box";
+    row.className = "hint-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Hints");
+    box.appendChild(row);
+    var panels = set.map(function (d) {
+      var id = "hint-" + ++made,
+        button = document.createElement("button"),
+        panel = document.createElement("div"),
+        summary = d.querySelector("summary");
+      button.type = "button";
+      button.className = "hint-toggle";
+      button.textContent = summary ? summary.textContent.trim() : "Hint";
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-controls", id);
+      panel.className = "hint-panel";
+      panel.id = id;
+      panel.hidden = true;
+      Array.prototype.slice.call(d.childNodes).forEach(function (node) {
+        if (node !== summary) panel.appendChild(node);
+      });
+      button.addEventListener("click", function () {
+        var open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(open));
+        panel.hidden = !open;
+      });
+      row.appendChild(button);
+      return panel;
+    });
+    panels.forEach(function (panel) {
+      box.appendChild(panel);
+    });
+    first.parentNode.insertBefore(box, first);
+    set.forEach(function (d) {
+      d.remove();
     });
   });
 })();

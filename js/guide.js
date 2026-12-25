@@ -19,13 +19,14 @@
     summary.className = "solutions-summary";
     summary.setAttribute("aria-live", "polite");
     if (course) course.insertAdjacentElement("afterend", summary);
+    var groups = {};
     function renderSolutions() {
       var counts = P.countSolved(saved);
       summary.textContent = counts.worked + " of " + solutionProblems.length + " worked" + (counts.redo ? " · " + counts.redo + " to redo" : "");
       solutionProblems.forEach(function (heading) {
         var key = heading.dataset.p,
-          group = heading.nextElementSibling;
-        if (!group || !group.classList.contains("solution-progress")) return;
+          group = groups[key];
+        if (!group) return;
         group.querySelectorAll("button[data-state]").forEach(function (button) {
           button.setAttribute("aria-pressed", String(saved[key] === button.dataset.state));
         });
@@ -58,7 +59,15 @@
         });
         group.appendChild(button);
       });
-      heading.insertAdjacentElement("afterend", group);
+      groups[heading.dataset.p] = group;
+      if (/-practice$/.test(PREFIX)) {
+        // A practice question is marked after trying it, so the buttons close the question (after the answer, or after
+        // the What you used list of a case study), not open it.
+        var last = heading;
+        while (last.nextElementSibling && last.nextElementSibling.tagName !== "H3") last = last.nextElementSibling;
+        group.classList.add("at-end");
+        last.insertAdjacentElement("afterend", group);
+      } else heading.insertAdjacentElement("afterend", group);
     });
     renderSolutions();
     window.addEventListener("storage", function (event) {

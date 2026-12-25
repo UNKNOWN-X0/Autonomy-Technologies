@@ -571,6 +571,14 @@ def check_case(name, qid, label_secs, block, guide_ids, rep):
         rep.err("%s: a case study has at least 5 parts (div.case-part), found %d" % (name, len(parts)))
     elif len(parts) > 7:
         rep.warn("%s has %d parts; the standard asks for 5 to 7" % (name, len(parts)))
+    figs = [k for k in kids if k.tag == "div" and "figs" in k.cls]
+    scene = find(figs[0], lambda x: x.tag == "figure" and "viz" in x.cls) if len(figs) == 1 else None
+    if not scene or not scene.attrs.get("data-kind") or not (scene.attrs.get("data-scene") or scene.attrs.get("data-frames")):
+        rep.err("%s: needs one scenario figure (div.figs holding a figure.viz with its drawing data) under the scenario" % name)
+    elif not find(scene, lambda x: x.tag == "figcaption" and x.text().strip()):
+        rep.err("%s: the scenario figure needs a figcaption" % name)
+    elif parts and not (kids.index(figs[0]) < kids.index(parts[0]) and any(k.tag == "p" and "try-first" in k.cls and kids.index(k) < kids.index(figs[0]) for k in kids)):
+        rep.err("%s: the scenario figure sits after the scenario paragraph and before the first part" % name)
     letters, used, carried = "abcdefg", set(), 0
     for n, part in enumerate(parts[:7]):
         letter = letters[n]
