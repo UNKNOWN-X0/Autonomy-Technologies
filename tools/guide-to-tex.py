@@ -1270,7 +1270,7 @@ class Conv:
         if t in ("header", "script", "nav") or "downloads" in c or "hidden" in k.attrs:
             return ""
         if t == "section":
-            lead = "\n\\clearpage\n" if k.attrs.get("id") == "practice" else ""
+            lead = "\n\\clearpage\n" if k.attrs.get("id") in ("practice", "level-3") else ""  # a practice page starts its long case studies on a fresh page
             checks = find(k, lambda n: "checks" in n.cls)
             if checks:  # keep heading, intro and the whole checklist on one page
                 n = sum(1 for x in checks.kids if isinstance(x, Node) and x.tag == "li")
@@ -1280,7 +1280,14 @@ class Conv:
             self.section = k.text()
             return "\n\\section{%s}\n" % inline(k)
         if t == "h3":
+            if "data-p" in k.attrs:  # a practice question: its answer is filed under its own label, not the level's
+                self.section = k.text().strip()
             return "\n\\subsection{%s}\n" % inline(k)
+        if t == "h4":
+            if "data-part" in k.attrs:  # a part of a Level 3 case study: its answer is filed under "L3.1 (a) · §4.3"
+                case = re.match(r"L\d\.\d+", self.section)
+                self.section = ((case.group(0) + " ") if case else "") + k.text().strip()
+            return "\n\\Needspace{6\\baselineskip}\\paragraph*{%s}\n" % inline(k)
         if t == "p":
             if "lab-link" in c:
                 return ""
@@ -1310,6 +1317,8 @@ class Conv:
             if "checks" in c:
                 return "\n\\begin{itemize}[label={}]\n%s\\end{itemize}\n" % self.items(k)
             return self.keep(k) + "\n\\begin{itemize}\n%s\\end{itemize}\n" % self.items(k)
+        if t == "details" and "hint" in c:  # practice hints are for the screen; the PDF has the question, then the answers at the back
+            return ""
         if t == "details" and "answers" not in c:
             summ = find(k, lambda n: n.tag == "summary")
             title = summ.text().strip() if summ else ""

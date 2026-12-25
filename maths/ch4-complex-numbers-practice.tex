@@ -1,0 +1,1104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 4}
+\fancyhead[R]{\small\sffamily Complex Numbers Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Complex Numbers Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 4\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item A complex number as \texttt{3 + 2i}, with any spacing; \texttt{j} works as well as \texttt{i}.
+\item Fractions and roots as \texttt{3/4}, \texttt{sqrt(2)/2} and \texttt{pi/3}; powers with \texttt{\textasciicircum{}}.
+\item Polar form as \texttt{2e\textasciicircum{}(i pi/3)}, with the exponent in brackets. Any angle that gives the same point is accepted.
+\item Several answers in braces, in any order: \texttt{\{1, -1, i, -i\}}. A plus-or-minus sign \texttt{\ensuremath{\pm}} stands for both.
+\item Decimals must be accurate to ten digits unless the question says otherwise, so type the exact form when you have it.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §4.1}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Compute (6 \ensuremath{-} \textit{i})(2 + 5\textit{i}) and give the answer as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §4.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §4.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Compute {\small\ensuremath{\dfrac{12\, -\, {i}}{5\, +\, 2{i}}}} and give the answer as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §4.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §4.3}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Find the principal argument of \textit{z} = \ensuremath{-}5 \ensuremath{-} 5\ensuremath{\sqrt{3}}\textit{i}, as an exact angle in radians in (\ensuremath{-}π, π].
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §4.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §4.4}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{z} = 9\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{5π}{6}}}} and \textit{w} = 6\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{3}}}}. Compute \textit{z} ÷ \textit{w} and give the answer as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §4.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §4.4}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Compute (\ensuremath{\sqrt{2}} \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{12}}}})\textsuperscript{6} and give the answer as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §4.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §4.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find all solutions of \textit{z}\textsuperscript{4} = \ensuremath{-}81 in the form \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §4.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §4.6}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Evaluate \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} + \textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §4.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §4.7}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} The real quadratic \textit{x}\textsuperscript{2} + \textit{b}\textit{x} + \textit{c} has 2 \ensuremath{-} 5\textit{i} as a root. Find the real number \textit{b} + \textit{c}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §4.7” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+About 5 questions with several steps or a short proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §4.2}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Prove that |1 \ensuremath{-} \textit{z̅}\textit{w}|\textsuperscript{2} \ensuremath{-} |\textit{z} \ensuremath{-} \textit{w}|\textsuperscript{2} = (1 \ensuremath{-} |\textit{z}|\textsuperscript{2})(1 \ensuremath{-} |\textit{w}|\textsuperscript{2}) for all complex numbers \textit{z} and \textit{w}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §4.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §4.4}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Use de Moivre's formula to prove that cos 4θ = 8 cos\textsuperscript{4}θ \ensuremath{-} 8 cos\textsuperscript{2}θ + 1 for every real θ.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §4.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §4.2, §4.5}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Find all complex numbers \textit{z} with \textit{z̅} = \textit{z}\textsuperscript{3}. Give each solution as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §4.2, §4.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §4.7}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} The real cubic equation \textit{x}\textsuperscript{3} + \textit{p}\textit{x}\textsuperscript{2} + \textit{q}\textit{x} \ensuremath{-} 20 = 0 has the root 1 + 3\textit{i}. Find the real numbers \textit{p} and \textit{q}, and the other two roots.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §4.7” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §4.3, §4.6}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Find all complex numbers \textit{z} with \textit{e}\textsuperscript{\textit{z}} = \ensuremath{\sqrt{3}} + 3\textit{i}. Give \textit{z} = \textit{x} + \textit{i}\textit{y} with exact \textit{x} and \textit{y}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §4.3, §4.6” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 7 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §4.2, §4.3, §4.4, §4.5, §4.6}
+
+\Needspace{12\baselineskip}
+\textbf{Try first:} \textbf{Hospital delivery robot.} A delivery robot drives round a ring corridor that circles the lift core of a hospital. On the floor plan the lift is the origin, east is the real axis, north is the imaginary axis and one unit is one metre. The robot starts at the point \textit{P} = 5\ensuremath{\sqrt{2}} + 5\ensuremath{\sqrt{2}}\textit{i}. Sketch the plan and mark \textit{P} before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.760,-3.492) -- (6.224,-3.492);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.314,-3.672) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.492,-6.224) -- (3.492,-0.760);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.366,-0.760) {\textit{Im}};
+\draw[black!80] (4.585,-3.420) -- (4.585,-3.564);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.585,-3.690) {5};
+\draw[black!80] (2.399,-3.420) -- (2.399,-3.564);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.399,-3.690) {-5};
+\draw[black!80] (3.420,-2.399) -- (3.564,-2.399);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.366,-2.399) {5};
+\draw[black!80] (3.420,-4.585) -- (3.564,-4.585);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.366,-4.585) {-5};
+\draw[draw=black!80] (3.492,-3.492) circle (2.186);
+\fill[FAUblue] (3.492,-3.492) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.402,-3.672) {\textit{O}};
+\fill[FAUblue] (5.038,-1.946) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.128,-1.784) {\textit{P}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.856,-5.218) {\textit{ring, 10 m}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Floor plan.} The lift is at the origin O and the ring corridor has radius 10 m. The robot starts at P. East is Re, north is Im, and one unit is one metre.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §4.3}
+
+\Needspace{7\baselineskip}
+Write \textit{P} in polar form \textit{r} \textit{e}\textsuperscript{\textit{i}\textit{θ}}, with \textit{r} in metres and the angle in radians.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §4.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §4.4}
+
+\Needspace{5\baselineskip}
+The planner moves the robot on round the ring with a turn command: multiply its position by \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}, a turn of 45° about the lift. Find the position \textit{Q} after the first turn, as \textit{a} + \textit{b}\textit{i} (metres).
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{P} = 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §4.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §4.4}
+
+\Needspace{5\baselineskip}
+The robot repeats the same turn command 13 more times and goes round the ring. Find its position \textit{R} after these 13 turns, as \textit{a} + \textit{b}\textit{i} (metres).
+
+\Needspace{7\baselineskip}
+If you did not get (b), use \textit{Q} = 10\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §4.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §4.4, §4.5}
+
+\Needspace{5\baselineskip}
+Three charging bays stand on the ring at the solutions of \textit{z}\textsuperscript{3} = \textit{P}\textsuperscript{3}. Give all three bays in polar form \textit{r} \textit{e}\textsuperscript{\textit{i}\textit{φ}} (metres).
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{P} = 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §4.4, §4.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §4.6}
+
+\Needspace{9\baselineskip}
+At the bay the wheel motor is driven by the voltage \textit{v}(\textit{t}) = 24 cos(100\textit{t} + {\small\ensuremath{\dfrac{π}{6}}}) volts, with \textit{t} in seconds. Euler's formula lets you write \textit{v}(\textit{t}) = Re(\textit{V} \textit{e}\textsuperscript{\textit{i}100\textit{t}}) for one complex number \textit{V}, the phasor. Give \textit{V} as \textit{a} + \textit{b}\textit{i} (volts).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §4.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §4.2, §4.3}
+
+\Needspace{5\baselineskip}
+The motor winding has impedance \textit{Z} = 2 + 2\ensuremath{\sqrt{3}}\textit{i} ohms. The current phasor is \textit{I} = \textit{V} ÷ \textit{Z}. Give \textit{I} in polar form \textit{r} \textit{e}\textsuperscript{\textit{i}\textit{φ}} (amperes).
+
+\Needspace{7\baselineskip}
+If you did not get (e), use \textit{V} = 12\ensuremath{\sqrt{3}} + 12\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §4.2, §4.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §4.6}
+
+\Needspace{5\baselineskip}
+The motor current is \textit{i}(\textit{t}) = Re(\textit{I} \textit{e}\textsuperscript{\textit{i}100\textit{t}}). Write \textit{i}(\textit{t}) as \textit{A} cos(100\textit{t} + \textit{φ}), then find the current at the instant \textit{t} = 0 in amperes, to two decimal places. Type that current in the box.
+
+\Needspace{7\baselineskip}
+If you did not get (f), use \textit{I} = 6\textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{6}}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (g) \ensuremath{\cdot} §4.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §4.3 modulus and argument, polar form.
+\item (b) §4.4 multiplying in polar form: moduli multiply and angles add.
+\item (c) §4.4 De Moivre's formula, and removing whole turns of 2π.
+\item (d) §4.4 De Moivre's formula for \textit{P}\textsuperscript{3}, and §4.5 the three solutions of \textit{z}\textsuperscript{3} = \textit{w}.
+\item (e) §4.6 Euler's formula and the phasor of a cosine.
+\item (f) §4.2 division by the conjugate, and §4.3 the polar form of the result.
+\item (g) §4.6 taking Re of a complex exponential.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §4.1, §4.2, §4.3, §4.6, §4.7}
+
+\Needspace{13\baselineskip}
+\textbf{Try first:} \textbf{Survey drone with a camera gimbal.} A ground station stands at the origin of a site plan: east is the real axis, north is the imaginary axis and one unit is one metre. A survey drone takes off from the station, flies 7 m east and 18 m north (leg 1), then 8 m east and 2 m north (leg 2), and hovers. A radio mast stands at \textit{M} = 31 + 32\textit{i}. The drone's camera starts pointing due north; its gimbal then turns the camera to face the mast. Sketch the plan before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.995,-5.644) -- (6.630,-5.644);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.720,-5.824) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.559,-6.208) -- (1.559,-0.714);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.433,-0.714) {\textit{Im}};
+\draw[black!80] (2.968,-5.572) -- (2.968,-5.716);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.968,-5.842) {10};
+\draw[black!80] (4.376,-5.572) -- (4.376,-5.716);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.376,-5.842) {20};
+\draw[black!80] (5.785,-5.572) -- (5.785,-5.716);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.785,-5.842) {30};
+\draw[black!80] (1.487,-4.235) -- (1.631,-4.235);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.433,-4.235) {10};
+\draw[black!80] (1.487,-2.827) -- (1.631,-2.827);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.433,-2.827) {20};
+\draw[black!80] (1.487,-1.418) -- (1.631,-1.418);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.433,-1.418) {30};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.559,-5.644) -- (2.545,-3.109);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.545,-3.109) -- (3.672,-2.827);
+\draw[-{Stealth[length=4pt]},black!80] (3.672,-2.827) -- (3.672,-1.700);
+\fill[FAUblue] (1.559,-5.644) circle (0.063);
+\fill[FAUblue] (3.672,-2.827) circle (0.063);
+\fill[FAUblue] (5.926,-1.136) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.649,-5.824) {\textit{station}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.178,-4.376) {\textit{leg 1}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.109,-3.278) {\textit{leg 2}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.762,-3.007) {\textit{drone}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.798,-1.700) {\textit{camera}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.016,-0.974) {\textit{M}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Site plan.} The ground station is at the origin. The drone flew leg 1 then leg 2 and hovers, with its camera pointing due north. The mast is at M. East is Re, north is Im, and one unit is one metre.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §4.1}
+
+\Needspace{7\baselineskip}
+Give the position \textit{F} of the drone, as \textit{a} + \textit{b}\textit{i} (metres).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §4.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §4.2}
+
+\Needspace{4\baselineskip}
+How far is the drone from the mast, in metres? Type the number.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{F} = 15 + 20\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §4.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §4.2}
+
+\Needspace{6\baselineskip}
+The camera starts pointing due north, the direction \textit{i}. Let \textit{u} be the unit complex number that points from the drone to the mast. The gimbal must turn the camera by the number \textit{t} of modulus 1 with \textit{t} \ensuremath{\cdot} \textit{i} = \textit{u}. Find \textit{t}, as \textit{a} + \textit{b}\textit{i}.
+
+\Needspace{7\baselineskip}
+If you did not get (b), the distance is 20 m, so \textit{u} = (16 + 12\textit{i}) ÷ 20.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §4.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §4.3}
+
+\Needspace{5\baselineskip}
+Write \textit{t} = \textit{e}\textsuperscript{\textit{i}\textit{α}}. Give the angle \textit{α} in radians to three decimal places; a negative angle means clockwise.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{t} = {\small\ensuremath{\dfrac{3}{5}}} \ensuremath{-} {\small\ensuremath{\dfrac{4}{5}}}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §4.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §4.7}
+
+\Needspace{9\baselineskip}
+After the turn, the gimbal's angle error \textit{x}(\textit{t}) (radians, \textit{t} in seconds) obeys {\small\ensuremath{\dfrac{\mathrm{d}^{2}{x}}{\mathrm{d}{t}^{2}}}} + 6 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\mathrm{d}{x}}{\mathrm{d}{t}}}} + 34\textit{x} = 0. Trying \textit{x} = \textit{e}\textsuperscript{\textit{s}\textit{t}} turns this into \textit{s}\textsuperscript{2} + 6\textit{s} + 34 = 0 (take this as given). Solve it and give both solutions as \textit{a} + \textit{b}\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §4.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §4.6}
+
+\Needspace{8\baselineskip}
+Take the solution \textit{s} = \ensuremath{-}3 + 5\textit{i}, so that \textit{e}\textsuperscript{\textit{s}\textit{t}} = \textit{e}\textsuperscript{\ensuremath{-}3\textit{t}} \textit{e}\textsuperscript{\textit{i}\ensuremath{\cdot}5\textit{t}}. How long does one full oscillation take? Give the period \textit{T} in seconds, exactly.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §4.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §4.6}
+
+\Needspace{6\baselineskip}
+At the start the gimbal's angle error has size |\textit{α}| from (d). The size of the oscillation, its envelope, shrinks like \textit{e}\textsuperscript{\ensuremath{-}3\textit{t}}. How large is the envelope after one full oscillation \textit{T}? Give it in radians, to three decimal places.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use |\textit{α}| = 0.927. If you did not get (f), use \textit{T} = {\small\ensuremath{\dfrac{2π}{5}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (g) \ensuremath{\cdot} §4.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §4.1 adding displacements as complex numbers.
+\item (b) §4.2 the modulus of a difference as a distance.
+\item (c) §4.2 the quotient by a complex number, using the conjugate.
+\item (d) §4.3 the argument of a complex number, and its quadrant.
+\item (e) §4.7 a real quadratic with a negative discriminant, and its conjugate pair of solutions.
+\item (f) §4.6 the modulus and the angle of \textit{e}\textsuperscript{\textit{x} + \textit{i}\textit{y}}.
+\item (g) §4.6 the modulus \textit{e}\textsuperscript{\textit{x}} as the size of an oscillation.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §4.1}
+
+\textbf{Answer:} 17 + 28\textit{i}
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Expand into four products, each term of the first bracket times each term of the second:
+
+\begin{equation*}(6)(2)\, +\, (6)(5{i})\, +\, (-{i})(2)\, +\, (-{i})(5{i})\, =\, 12\, +\, 30{i}\, -\, 2{i}\, -\, 5{i}^{2}\end{equation*}
+\item Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 (the definition of \textit{i}): the term \ensuremath{-}5\textit{i}\textsuperscript{2} becomes +5.
+\item Add the real parts: 12 + 5 = 17.
+\item Add the \textit{i} parts: 30\textit{i} \ensuremath{-} 2\textit{i} = 28\textit{i}.
+\item Write the result: 17 + 28\textit{i}.
+\item \textbf{Check:} the moduli multiply, so |6 \ensuremath{-} \textit{i}| |2 + 5\textit{i}| = \ensuremath{\sqrt{37}} \ensuremath{\sqrt{29}} = \ensuremath{\sqrt{1073}} should equal |17 + 28\textit{i}| = \ensuremath{\sqrt{17^{2}\, +\, 28^{2}}} = \ensuremath{\sqrt{289\, +\, 784}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying real by real and imaginary by imaginary, as in addition, which gives 12 \ensuremath{-} 5\textit{i} and loses the two cross terms.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §4.2}
+
+\textbf{Answer:} 2 \ensuremath{-} \textit{i}
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Multiply the numerator and the denominator by 5 \ensuremath{-} 2\textit{i}, which is 5 + 2\textit{i} with the sign of its \textit{i} part flipped:
+
+\begin{equation*}\dfrac{12\, -\, {i}}{5\, +\, 2{i}}\, =\, \dfrac{(12\, -\, {i})(5\, -\, 2{i})}{(5\, +\, 2{i})(5\, -\, 2{i})}\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand the numerator, each term of the first bracket times each term of the second:
+
+\begin{equation*}(12)(5)\, +\, (12)(-2{i})\, +\, (-{i})(5)\, +\, (-{i})(-2{i})\, =\, 60\, -\, 24{i}\, -\, 5{i}\, +\, 2{i}^{2}\end{equation*}
+\item Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1 and collect: the numerator is 60 \ensuremath{-} 2 \ensuremath{-} 29\textit{i} = 58 \ensuremath{-} 29\textit{i}.
+\item The denominator is the sum of two squares: (5 + 2\textit{i})(5 \ensuremath{-} 2\textit{i}) = 5\textsuperscript{2} + 2\textsuperscript{2} = 29.
+\item \Needspace{4\baselineskip}
+Divide both terms of the numerator by 29:
+
+\begin{equation*}\dfrac{58\, -\, 29{i}}{29}\, =\, 2\, -\, {i}\end{equation*}
+\item \textbf{Check:} multiply back, (2 \ensuremath{-} \textit{i})(5 + 2\textit{i}) = 10 + 4\textit{i} \ensuremath{-} 5\textit{i} \ensuremath{-} 2\textit{i}\textsuperscript{2} = 10 + 2 \ensuremath{-} \textit{i} = 12 \ensuremath{-} \textit{i}, the number we started with.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing the parts one by one, 12 ÷ 5 and \ensuremath{-}1 ÷ 2, as if the bottom were an ordinary number.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §4.3}
+
+\textbf{Answer:} \ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Set-up: \textit{a} = \ensuremath{-}5 and \textit{b} = \ensuremath{-}5\ensuremath{\sqrt{3}} are both negative, so \textit{z} is in quadrant III.
+\item Reference angle: tan of the reference angle is {\small\ensuremath{\dfrac{5\sqrt{3}}{5}}} = \ensuremath{\sqrt{3}}, so the reference angle is {\small\ensuremath{\dfrac{π}{3}}}.
+\item \Needspace{4\baselineskip}
+Quadrant III: the argument is arctan(\textit{b} ÷ \textit{a}) \ensuremath{-} π, a clockwise turn:
+
+\begin{equation*}\dfrac{π}{3}\, -\, π\, =\, -\dfrac{2π}{3}\end{equation*}
+\item Since \ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}} is inside the interval (\ensuremath{-}π, π], it is the principal argument.
+\item \textbf{Check:} the radius is \ensuremath{\sqrt{25\, +\, 75}} = 10, and 10 cos(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}) = 10(\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}) = \ensuremath{-}5 and 10 sin(\ensuremath{-}{\small\ensuremath{\dfrac{2π}{3}}}) = 10(\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}}) = \ensuremath{-}5\ensuremath{\sqrt{3}}, the two parts of \textit{z}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Stopping at arctan(\textit{b} ÷ \textit{a}) = {\small\ensuremath{\dfrac{π}{3}}}, a first-quadrant angle, without noticing that the point lies in quadrant III.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §4.4}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{3}{2}}}\textit{i}
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Divide the radii: 9 ÷ 6 = {\small\ensuremath{\dfrac{3}{2}}}.
+\item Subtract the angles: {\small\ensuremath{\dfrac{5π}{6}}} \ensuremath{-} {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{5π}{6}}} \ensuremath{-} {\small\ensuremath{\dfrac{2π}{6}}} = {\small\ensuremath{\dfrac{π}{2}}}.
+\item \Needspace{4\baselineskip}
+Write the quotient in polar form:
+
+\begin{equation*}\dfrac{{z}}{{w}}\, =\, \dfrac{3}{2}\, {e}^{{i}\dfrac{π}{2}}\end{equation*}
+\item \Needspace{4\baselineskip}
+Convert, with cos {\small\ensuremath{\dfrac{π}{2}}} = 0 and sin {\small\ensuremath{\dfrac{π}{2}}} = 1:
+
+\begin{equation*}\dfrac{3}{2}(0\, +\, 1{i})\, =\, \dfrac{3}{2}{i}\end{equation*}
+\item \textbf{Check:} multiply back: \textit{w} times the answer has radius 6 \ensuremath{\cdot} {\small\ensuremath{\dfrac{3}{2}}} = 9 and angle {\small\ensuremath{\dfrac{π}{3}}} + {\small\ensuremath{\dfrac{π}{2}}} = {\small\ensuremath{\dfrac{5π}{6}}}, which is \textit{z}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the angles, as for a product, which gives the angle {\small\ensuremath{\dfrac{7π}{6}}} instead of {\small\ensuremath{\dfrac{π}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §4.4}
+
+\textbf{Answer:} 8\textit{i}
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Raise the radius to the 6th power: (\ensuremath{\sqrt{2}})\textsuperscript{6} = 2\textsuperscript{3} = 8.
+\item Multiply the angle by 6: 6 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{12}}} = {\small\ensuremath{\dfrac{π}{2}}}.
+\item \Needspace{4\baselineskip}
+Write the power in polar form:
+
+\begin{equation*}\left(\sqrt{2}\, {e}^{{i}\dfrac{π}{12}}\right)^{6}\, =\, 8\, {e}^{{i}\dfrac{π}{2}}\end{equation*}
+\item Convert, with cos {\small\ensuremath{\dfrac{π}{2}}} = 0 and sin {\small\ensuremath{\dfrac{π}{2}}} = 1: 8(0 + 1\textit{i}) = 8\textit{i}.
+\item \textbf{Check:} square first, (\ensuremath{\sqrt{2}} \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{12}}}})\textsuperscript{2} = 2 \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{6}}}}, then cube that: 2\textsuperscript{3} = 8 and 3 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{6}}} = {\small\ensuremath{\dfrac{π}{2}}}, the same radius and angle.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the radius by 6 instead of raising it to the 6th power, which gives 6\ensuremath{\sqrt{2}} instead of 8.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §4.5}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}} + {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}}\textit{i}, \ensuremath{-}{\small\ensuremath{\dfrac{3\sqrt{2}}{2}}} + {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}}\textit{i}, \ensuremath{-}{\small\ensuremath{\dfrac{3\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}}\textit{i} and {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{3\sqrt{2}}{2}}}\textit{i}
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Write \ensuremath{-}81 in polar form: \ensuremath{-}81 = 81 \ensuremath{\cdot} \textit{e}\textsuperscript{\textit{i}π}, so \textit{r} = 81 and φ = π.
+\item Radius of every root: 81\textsuperscript{1/4} = 3.
+\item Angles, by the root formula with \textit{n} = 4: (π + 2π\textit{k}) ÷ 4 for \textit{k} = 0, 1, 2, 3, which are {\small\ensuremath{\dfrac{π}{4}}}, {\small\ensuremath{\dfrac{3π}{4}}}, {\small\ensuremath{\dfrac{5π}{4}}} and {\small\ensuremath{\dfrac{7π}{4}}}.
+\item \Needspace{5\baselineskip}
+Convert each with \textit{a} = 3 cos and \textit{b} = 3 sin of its angle, where cos {\small\ensuremath{\dfrac{π}{4}}} = sin {\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}, and the other three angles change only the signs:
+
+\begin{equation*}\dfrac{3\sqrt{2}}{2}\, +\, \dfrac{3\sqrt{2}}{2}{i},\, \quad \, -\dfrac{3\sqrt{2}}{2}\, +\, \dfrac{3\sqrt{2}}{2}{i},\, \quad \, -\dfrac{3\sqrt{2}}{2}\, -\, \dfrac{3\sqrt{2}}{2}{i},\, \quad \, \dfrac{3\sqrt{2}}{2}\, -\, \dfrac{3\sqrt{2}}{2}{i}\end{equation*}
+\item \textbf{Check:} the first root has radius 3 and angle {\small\ensuremath{\dfrac{π}{4}}}, so its fourth power has radius 81 and angle π, which is \ensuremath{-}81. The four roots are a quarter turn apart on a circle of radius 3, so they sum to 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Solving \textit{z}\textsuperscript{4} = 81 instead because of the minus sign, which gives 3, 3\textit{i}, \ensuremath{-}3 and \ensuremath{-}3\textit{i}, the fourth roots of +81.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §4.6}
+
+\textbf{Answer:} \ensuremath{\sqrt{2}}
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Euler's formula for the first term:
+
+\begin{equation*}{e}^{{i}\dfrac{π}{4}}\, =\, \cos \, \dfrac{π}{4}\, +\, {i}\, \sin \, \dfrac{π}{4}\, =\, \dfrac{\sqrt{2}}{2}\, +\, \dfrac{\sqrt{2}}{2}{i}\end{equation*}
+\item \Needspace{4\baselineskip}
+Euler's formula for the second term, with \textit{θ} = \ensuremath{-}{\small\ensuremath{\dfrac{π}{4}}}, cos(\ensuremath{-}{\small\ensuremath{\dfrac{π}{4}}}) = {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} and sin(\ensuremath{-}{\small\ensuremath{\dfrac{π}{4}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{2}}{2}}}:
+
+\begin{equation*}{e}^{-{i}\dfrac{π}{4}}\, =\, \dfrac{\sqrt{2}}{2}\, -\, \dfrac{\sqrt{2}}{2}{i}\end{equation*}
+\item Add: the \textit{i} parts cancel and the real parts give {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} + {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} = \ensuremath{\sqrt{2}}.
+\item \textbf{Check:} the sum is 2 cos {\small\ensuremath{\dfrac{π}{4}}} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}} = \ensuremath{\sqrt{2}}, the cosine formula from §4.6, which has no \textit{i} part.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Treating the sum like a product: \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} \ensuremath{\cdot} \textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} = \textit{e}\textsuperscript{0} = 1, which gives the answer 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §4.7}
+
+\textbf{Answer:} \textit{b} + \textit{c} = 25
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The coefficients are real, so 2 + 5\textit{i} is also a root (the conjugate-root rule).
+\item \Needspace{4\baselineskip}
+Write the quadratic from its roots:
+
+\begin{equation*}{x}^{2}\, +\, {b}{x}\, +\, {c}\, =\, ({x}\, -\, (2\, -\, 5{i}))({x}\, -\, (2\, +\, 5{i}))\end{equation*}
+\item \Needspace{4\baselineskip}
+Regroup as a difference of squares:
+
+\begin{equation*}(({x}\, -\, 2)\, +\, 5{i})(({x}\, -\, 2)\, -\, 5{i})\, =\, ({x}\, -\, 2)^{2}\, +\, 25\end{equation*}
+\item Expand: (\textit{x} \ensuremath{-} 2)\textsuperscript{2} + 25 = \textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 29, so \textit{b} = \ensuremath{-}4 and \textit{c} = 29.
+\item Add: \textit{b} + \textit{c} = \ensuremath{-}4 + 29 = 25.
+\item \textbf{Check:} substitute \textit{x} = 2 \ensuremath{-} 5\textit{i}: (2 \ensuremath{-} 5\textit{i})\textsuperscript{2} = \ensuremath{-}21 \ensuremath{-} 20\textit{i}, and \ensuremath{-}4(2 \ensuremath{-} 5\textit{i}) = \ensuremath{-}8 + 20\textit{i}, so the sum with 29 is \ensuremath{-}21 \ensuremath{-} 20\textit{i} \ensuremath{-} 8 + 20\textit{i} + 29 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading \textit{b} as +4, the sum of the roots, instead of its negative; the sign of \textit{b} is opposite to the root sum, so that slip gives 33.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §4.2}
+
+\textbf{Answer:} Both sides equal 1 + \textit{z}\textit{z̅}\textit{w}\textit{w̅} \ensuremath{-} \textit{z}\textit{z̅} \ensuremath{-} \textit{w}\textit{w̅}, that is (1 \ensuremath{-} |\textit{z}|\textsuperscript{2})(1 \ensuremath{-} |\textit{w}|\textsuperscript{2}).
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Squared modulus: |\textit{u}|\textsuperscript{2} = \textit{u}\textit{u̅} for every \textit{u}. Conjugating the product \textit{z̅}\textit{w} conjugates each factor, so the conjugate of 1 \ensuremath{-} \textit{z̅}\textit{w} is 1 \ensuremath{-} \textit{z}\textit{w̅}.
+\item \Needspace{4\baselineskip}
+Expand the first, each term of the first bracket times each term of the second:
+
+\begin{equation*}|1\, -\, {\overline{z}}{w}|^{2}\, =\, (1\, -\, {\overline{z}}{w})(1\, -\, {z}{\overline{w}})\, =\, 1\, -\, {z}{\overline{w}}\, -\, {\overline{z}}{w}\, +\, {z}{\overline{z}}{w}{\overline{w}}\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand the second in the same way:
+
+\begin{equation*}|{z}\, -\, {w}|^{2}\, =\, ({z}\, -\, {w})({\overline{z}}\, -\, {\overline{w}})\, =\, {z}{\overline{z}}\, -\, {z}{\overline{w}}\, -\, {w}{\overline{z}}\, +\, {w}{\overline{w}}\end{equation*}
+\item \Needspace{5\baselineskip}
+Subtract the second line from the first: the cross terms \ensuremath{-}\textit{z}\textit{w̅} \ensuremath{-} \textit{z̅}\textit{w} appear in both lines and cancel, which leaves
+
+\begin{equation*}1\, +\, {z}{\overline{z}}{w}{\overline{w}}\, -\, {z}{\overline{z}}\, -\, {w}{\overline{w}}\end{equation*}
+\item \Needspace{4\baselineskip}
+Factor, since (1 \ensuremath{-} \textit{A})(1 \ensuremath{-} \textit{B}) = 1 \ensuremath{-} \textit{A} \ensuremath{-} \textit{B} + \textit{A}\textit{B} with \textit{A} = \textit{z}\textit{z̅} and \textit{B} = \textit{w}\textit{w̅}:
+
+\begin{equation*}(1\, -\, {z}{\overline{z}})(1\, -\, {w}{\overline{w}})\end{equation*}
+\item Replace \textit{z}\textit{z̅} by |\textit{z}|\textsuperscript{2} and \textit{w}\textit{w̅} by |\textit{w}|\textsuperscript{2} (the squared-modulus rule of step 1): the difference is (1 \ensuremath{-} |\textit{z}|\textsuperscript{2})(1 \ensuremath{-} |\textit{w}|\textsuperscript{2}), as claimed.
+\item \textbf{Check:} take \textit{z} = 2\textit{i} and \textit{w} = 1 + \textit{i}. Then \textit{z̅}\textit{w} = \ensuremath{-}2\textit{i}(1 + \textit{i}) = 2 \ensuremath{-} 2\textit{i}, so |1 \ensuremath{-} \textit{z̅}\textit{w}|\textsuperscript{2} = |\ensuremath{-}1 + 2\textit{i}|\textsuperscript{2} = 5 and |\textit{z} \ensuremath{-} \textit{w}|\textsuperscript{2} = |\ensuremath{-}1 + \textit{i}|\textsuperscript{2} = 2, a difference of 3; and (1 \ensuremath{-} 4)(1 \ensuremath{-} 2) = 3.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Squaring the bracket, (1 \ensuremath{-} \textit{z̅}\textit{w})\textsuperscript{2}, instead of multiplying it by its conjugate, so that no modulus is ever produced.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §4.4}
+
+\textbf{Answer:} cos 4θ = 8 cos\textsuperscript{4}θ \ensuremath{-} 8 cos\textsuperscript{2}θ + 1.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+De Moivre's formula for the power 4:
+
+\begin{equation*}({c}\, +\, {i}{s})^{4}\, =\, \cos \, 4θ\, +\, {i}\, \sin \, 4θ,\, \text{with}\, {c}\, =\, \cos \, θ,\, {s}\, =\, \sin \, θ\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand the left side with the binomial coefficients 1, 4, 6, 4, 1:
+
+\begin{equation*}{c}^{4}\, +\, 4{c}^{3}({i}{s})\, +\, 6{c}^{2}({i}{s})^{2}\, +\, 4{c}({i}{s})^{3}\, +\, ({i}{s})^{4}\end{equation*}
+\item \Needspace{4\baselineskip}
+Replace \textit{i}\textsuperscript{2} by \ensuremath{-}1, \textit{i}\textsuperscript{3} by \ensuremath{-}\textit{i} and \textit{i}\textsuperscript{4} by 1, then group the real terms and the \textit{i} terms:
+
+\begin{equation*}({c}^{4}\, -\, 6{c}^{2}{s}^{2}\, +\, {s}^{4})\, +\, {i}(4{c}^{3}{s}\, -\, 4{c}{s}^{3})\end{equation*}
+\item \Needspace{4\baselineskip}
+Equal complex numbers have equal real parts, so
+
+\begin{equation*}\cos \, 4θ\, =\, {c}^{4}\, -\, 6{c}^{2}{s}^{2}\, +\, {s}^{4}\end{equation*}
+\item \Needspace{4\baselineskip}
+Replace \textit{s}\textsuperscript{2} by 1 \ensuremath{-} \textit{c}\textsuperscript{2} (since \textit{c}\textsuperscript{2} + \textit{s}\textsuperscript{2} = 1):
+
+\begin{equation*}\cos \, 4θ\, =\, {c}^{4}\, -\, 6{c}^{2}(1\, -\, {c}^{2})\, +\, (1\, -\, {c}^{2})^{2}\, =\, {c}^{4}\, -\, 6{c}^{2}\, +\, 6{c}^{4}\, +\, 1\, -\, 2{c}^{2}\, +\, {c}^{4}\end{equation*}
+\item Collect: cos 4θ = 8\textit{c}\textsuperscript{4} \ensuremath{-} 8\textit{c}\textsuperscript{2} + 1 = 8 cos\textsuperscript{4}θ \ensuremath{-} 8 cos\textsuperscript{2}θ + 1, as claimed.
+\item \textbf{Check:} take θ = {\small\ensuremath{\dfrac{π}{3}}}: cos {\small\ensuremath{\dfrac{4π}{3}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}, and 8({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{4} \ensuremath{-} 8({\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{2} + 1 = {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{-} 2 + 1 = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using \textit{i}\textsuperscript{4} = \ensuremath{-}1, so that the \textit{s}\textsuperscript{4} term enters with the wrong sign and the final polynomial is wrong.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §4.2, §4.5}
+
+\textbf{Answer:} \textit{z} = 0, 1, \textit{i}, \ensuremath{-}1 and \ensuremath{-}\textit{i}.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Take the modulus of both sides. Since |\textit{z̅}| = |\textit{z}| and |\textit{z}\textsuperscript{3}| = |\textit{z}|\textsuperscript{3},
+
+\begin{equation*}|{z}|\, =\, |{z}|^{3},\, \quad \, \text{so}\, \quad \, |{z}|(|{z}|^{2}\, -\, 1)\, =\, 0\end{equation*}
+\item So |\textit{z}| = 0 or |\textit{z}| = 1 (a modulus is never negative).
+\item The case |\textit{z}| = 0 means \textit{z} = 0, and 0 satisfies \textit{z̅} = \textit{z}\textsuperscript{3}.
+\item \Needspace{5\baselineskip}
+For |\textit{z}| = 1, \textit{z}\textit{z̅} = 1, so \textit{z̅} = {\small\ensuremath{\dfrac{1}{{z}}}} and the equation reads {\small\ensuremath{\dfrac{1}{{z}}}} = \textit{z}\textsuperscript{3}. Multiply by \textit{z} (allowed, since \textit{z} \ensuremath{\neq} 0):
+
+\begin{equation*}{z}^{4}\, =\, 1\end{equation*}
+\item The fourth roots of 1 have radius 1 and angles {\small\ensuremath{\dfrac{π{k}}{2}}}: 1, \textit{i}, \ensuremath{-}1, \ensuremath{-}\textit{i}. All four have modulus 1, so they fit the case.
+\item The solutions are 0, 1, \textit{i}, \ensuremath{-}1 and \ensuremath{-}\textit{i}.
+\item \textbf{Check:} for \textit{z} = \textit{i}, \textit{z̅} = \ensuremath{-}\textit{i} and \textit{z}\textsuperscript{3} = \textit{i}\textsuperscript{3} = \ensuremath{-}\textit{i}; for \textit{z} = \ensuremath{-}1, \textit{z̅} = \ensuremath{-}1 and \textit{z}\textsuperscript{3} = \ensuremath{-}1; for \textit{z} = 1 and \textit{z} = 0 both sides are equal at once; and \textit{z} = \ensuremath{-}\textit{i} is the conjugate of the \textit{z} = \textit{i} case.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Cancelling the factor |\textit{z}| when solving |\textit{z}| = |\textit{z}|\textsuperscript{3}, which loses the solution \textit{z} = 0.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §4.7}
+
+\textbf{Answer:} \textit{p} = \ensuremath{-}4, \textit{q} = 14; the other roots are 1 \ensuremath{-} 3\textit{i} and 2.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item The coefficients are real, so the conjugate 1 \ensuremath{-} 3\textit{i} is also a root.
+\item Their sum is 2 and their product is |1 + 3\textit{i}|\textsuperscript{2} = 1 + 9 = 10, so a real factor is \textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} + 10.
+\item A cubic has three roots, so one real linear factor is left: \textit{x}\textsuperscript{3} + \textit{p}\textit{x}\textsuperscript{2} + \textit{q}\textit{x} \ensuremath{-} 20 = (\textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} + 10)(\textit{x} \ensuremath{-} \textit{r}).
+\item Match the constant terms: \ensuremath{-}20 = 10 \ensuremath{\cdot} (\ensuremath{-}\textit{r}), so \textit{r} = 2.
+\item \Needspace{4\baselineskip}
+Expand the product with \textit{r} = 2:
+
+\begin{equation*}({x}^{2}\, -\, 2{x}\, +\, 10)({x}\, -\, 2)\, =\, {x}^{3}\, -\, 2{x}^{2}\, -\, 2{x}^{2}\, +\, 4{x}\, +\, 10{x}\, -\, 20\, =\, {x}^{3}\, -\, 4{x}^{2}\, +\, 14{x}\, -\, 20\end{equation*}
+\item Read off \textit{p} = \ensuremath{-}4 and \textit{q} = 14; the roots are 1 + 3\textit{i}, 1 \ensuremath{-} 3\textit{i} and 2.
+\item \textbf{Check:} substitute \textit{x} = 1 + 3\textit{i}: (1 + 3\textit{i})\textsuperscript{2} = \ensuremath{-}8 + 6\textit{i} and (1 + 3\textit{i})\textsuperscript{3} = \ensuremath{-}26 \ensuremath{-} 18\textit{i}, so the cubic gives (\ensuremath{-}26 \ensuremath{-} 18\textit{i}) \ensuremath{-} 4(\ensuremath{-}8 + 6\textit{i}) + 14(1 + 3\textit{i}) \ensuremath{-} 20 = (\ensuremath{-}26 + 32 + 14 \ensuremath{-} 20) + (\ensuremath{-}18 \ensuremath{-} 24 + 42)\textit{i} = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Forgetting that the conjugate 1 \ensuremath{-} 3\textit{i} is a root too, and so having too few conditions to find \textit{p} and \textit{q}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §4.3, §4.6}
+
+\textbf{Answer:} \textit{z} = ln(2\ensuremath{\sqrt{3}}) + \textit{i}({\small\ensuremath{\dfrac{π}{3}}} + 2π\textit{k}) for every integer \textit{k}.
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Write \textit{z} = \textit{x} + \textit{i}\textit{y} with real \textit{x}, \textit{y}. Then \textit{e}\textsuperscript{\textit{z}} = \textit{e}\textsuperscript{\textit{x}}(cos \textit{y} + \textit{i} sin \textit{y}).
+\item Modulus of the target: |\ensuremath{\sqrt{3}} + 3\textit{i}| = \ensuremath{\sqrt{3\, +\, 9}} = \ensuremath{\sqrt{12}} = 2\ensuremath{\sqrt{3}}.
+\item Argument of the target: it is in quadrant I and tan = 3 ÷ \ensuremath{\sqrt{3}} = \ensuremath{\sqrt{3}}, so the argument is {\small\ensuremath{\dfrac{π}{3}}}.
+\item Match the moduli: \textit{e}\textsuperscript{\textit{x}} = 2\ensuremath{\sqrt{3}}, and \textit{x} is real, so \textit{x} = ln(2\ensuremath{\sqrt{3}}).
+\item Match the angles: \textit{y} = {\small\ensuremath{\dfrac{π}{3}}} + 2π\textit{k} for every integer \textit{k}, because angles that differ by whole turns give the same point.
+\item \Needspace{4\baselineskip}
+Write the solutions:
+
+\begin{equation*}{z}\, =\, \ln (2\sqrt{3})\, +\, {i}\left(\dfrac{π}{3}\, +\, 2π{k}\right),\, \quad \, {k}\, =\, …,\, -1,\, 0,\, 1,\, …\end{equation*}
+\item \textbf{Check:} for \textit{k} = 0: \textit{e}\textsuperscript{ln(2\ensuremath{\sqrt{3}}) + \textit{i}{\small\ensuremath{\dfrac{π}{3}}}} = 2\ensuremath{\sqrt{3}}(cos {\small\ensuremath{\dfrac{π}{3}}} + \textit{i} sin {\small\ensuremath{\dfrac{π}{3}}}) = 2\ensuremath{\sqrt{3}}({\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{\sqrt{3}}{2}}}\textit{i}) = \ensuremath{\sqrt{3}} + 3\textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving only \textit{y} = {\small\ensuremath{\dfrac{π}{3}}} and forgetting that \textit{e}\textsuperscript{\textit{z}} repeats every 2π in \textit{y}, so there are infinitely many solutions.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §4.3}
+
+\textbf{Answer:} \textit{P} = 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} m.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Modulus: \textit{r} = \ensuremath{\sqrt{(5\sqrt{2})^{2}\, +\, (5\sqrt{2})^{2}}} = \ensuremath{\sqrt{50\, +\, 50}} = \ensuremath{\sqrt{100}} = 10.
+\item Quadrant: \textit{a} and \textit{b} are both positive, so \textit{P} is in quadrant I and the principal argument is arctan(\textit{b} ÷ \textit{a}).
+\item Angle: tan \textit{θ} = {\small\ensuremath{\dfrac{5\sqrt{2}}{5\sqrt{2}}}} = 1, so \textit{θ} = {\small\ensuremath{\dfrac{π}{4}}}.
+\item Write the result: \textit{P} = 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} m. The robot is 10 m from the lift core, so its ring corridor has radius 10 m.
+\item \textbf{Check:} convert back: 10 cos {\small\ensuremath{\dfrac{π}{4}}} = 5\ensuremath{\sqrt{2}} and 10 sin {\small\ensuremath{\dfrac{π}{4}}} = 5\ensuremath{\sqrt{2}}, the two parts of \textit{P}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reporting \textit{r} = 100, the number under the square root, instead of its square root 10.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §4.4}
+
+\textbf{Answer:} \textit{Q} = 10\textit{i} m.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Multiply the moduli: 10 \ensuremath{\cdot} 1 = 10. Add the angles: {\small\ensuremath{\dfrac{π}{4}}} + {\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{π}{2}}}.
+\item So \textit{Q} = 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{2}}}}.
+\item Convert, with cos {\small\ensuremath{\dfrac{π}{2}}} = 0 and sin {\small\ensuremath{\dfrac{π}{2}}} = 1: \textit{Q} = 10(0 + 1\textit{i}) = 10\textit{i}. The robot is 10 m north of the lift.
+\item \textbf{Check:} multiply in Cartesian form: (5\ensuremath{\sqrt{2}} + 5\ensuremath{\sqrt{2}}\textit{i})({\small\ensuremath{\dfrac{\sqrt{2}}{2}}} + {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i}) = 5 + 5\textit{i} + 5\textit{i} + 5\textit{i}\textsuperscript{2} = 10\textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the moduli as well as the angles, 10 + 1 = 11, which takes the robot off the ring.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §4.4}
+
+\textbf{Answer:} \textit{R} = 5\ensuremath{\sqrt{2}} \ensuremath{-} 5\ensuremath{\sqrt{2}}\textit{i} m.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item De Moivre: (\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}})\textsuperscript{13} = \textit{e}\textsuperscript{\textit{i}\ensuremath{\cdot}13\ensuremath{\cdot}{\small\ensuremath{\dfrac{π}{4}}}} = \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{13π}{4}}}}.
+\item Remove a whole turn: {\small\ensuremath{\dfrac{13π}{4}}} = 2π + {\small\ensuremath{\dfrac{5π}{4}}}, and a whole turn does not move the point, so the factor is \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{5π}{4}}}} = \ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i}.
+\item Multiply: \textit{R} = \textit{Q} \ensuremath{\cdot} (\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i}) = 10\textit{i}(\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i}) = \ensuremath{-}5\ensuremath{\sqrt{2}}\textit{i} \ensuremath{-} 5\ensuremath{\sqrt{2}}\textit{i}\textsuperscript{2} = 5\ensuremath{\sqrt{2}} \ensuremath{-} 5\ensuremath{\sqrt{2}}\textit{i}.
+\item The robot is 10 m from the lift, to the south-east of it.
+\item \textbf{Check:} count from the start: 14 turns in all, an extra angle of 14 \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{4}}} = {\small\ensuremath{\dfrac{7π}{2}}}, so the angle is {\small\ensuremath{\dfrac{π}{4}}} + {\small\ensuremath{\dfrac{7π}{2}}} = {\small\ensuremath{\dfrac{15π}{4}}} = 2π + {\small\ensuremath{\dfrac{7π}{4}}}, and 10(cos {\small\ensuremath{\dfrac{7π}{4}}} + \textit{i} sin {\small\ensuremath{\dfrac{7π}{4}}}) = 10({\small\ensuremath{\dfrac{\sqrt{2}}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{\sqrt{2}}{2}}}\textit{i}) = 5\ensuremath{\sqrt{2}} \ensuremath{-} 5\ensuremath{\sqrt{2}}\textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying instead of exponentiating: reading (\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}})\textsuperscript{13} as 13 \ensuremath{\cdot} \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}, which would change the length by a factor of 13.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §4.4, §4.5}
+
+\textbf{Answer:} 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}, 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{11π}{12}}}} and 10\textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{5π}{12}}}} (metres).
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Cube \textit{P} with De Moivre: \textit{P}\textsuperscript{3} = 10\textsuperscript{3} \textit{e}\textsuperscript{\textit{i}\ensuremath{\cdot}3\ensuremath{\cdot}{\small\ensuremath{\dfrac{π}{4}}}} = 1000\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{3π}{4}}}}.
+\item Solve \textit{z}\textsuperscript{3} = 1000\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{3π}{4}}}}: every solution has modulus 1000\textsuperscript{1/3} = 10.
+\item \Needspace{4\baselineskip}
+Angles ({\small\ensuremath{\dfrac{3π}{4}}} + 2π\textit{k}) ÷ 3 = {\small\ensuremath{\dfrac{π}{4}}} + {\small\ensuremath{\dfrac{2π{k}}{3}}} for \textit{k} = 0, 1, 2:
+
+\begin{equation*}\dfrac{π}{4},\, \quad \, \dfrac{π}{4}\, +\, \dfrac{2π}{3}\, =\, \dfrac{11π}{12},\, \quad \, \dfrac{π}{4}\, +\, \dfrac{4π}{3}\, =\, \dfrac{19π}{12}\end{equation*}
+\item The angle {\small\ensuremath{\dfrac{19π}{12}}} is the same direction as \ensuremath{-}{\small\ensuremath{\dfrac{5π}{12}}}, so the bays are 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}}, 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{11π}{12}}}} and 10\textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{5π}{12}}}}. The first bay is where the robot started.
+\item \textbf{Check:} each bay cubed has modulus 1000 and angle {\small\ensuremath{\dfrac{3π}{4}}}, {\small\ensuremath{\dfrac{11π}{4}}} or \ensuremath{-}{\small\ensuremath{\dfrac{5π}{4}}}, and each of these is {\small\ensuremath{\dfrac{3π}{4}}} plus a whole number of turns, so each cube is 1000\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{3π}{4}}}} = \textit{P}\textsuperscript{3}; the angles {\small\ensuremath{\dfrac{π}{4}}}, {\small\ensuremath{\dfrac{11π}{12}}} and \ensuremath{-}{\small\ensuremath{\dfrac{5π}{12}}} are 2π ÷ 3 apart.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Finding only the first solution 10\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{4}}}} and missing that the equation has three solutions, 2π ÷ 3 apart.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §4.6}
+
+\textbf{Answer:} \textit{V} = 12\ensuremath{\sqrt{3}} + 12\textit{i} volts.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Euler: cos(100\textit{t} + {\small\ensuremath{\dfrac{π}{6}}}) = Re(\textit{e}\textsuperscript{\textit{i}(100\textit{t} + {\small\ensuremath{\dfrac{π}{6}}})}).
+\item Split the exponent: \textit{v}(\textit{t}) = Re(24 \textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{6}}}} \ensuremath{\cdot} \textit{e}\textsuperscript{\textit{i}100\textit{t}}).
+\item So \textit{V} = 24\textit{e}\textsuperscript{\textit{i}{\small\ensuremath{\dfrac{π}{6}}}}, which has modulus 24 V and angle {\small\ensuremath{\dfrac{π}{6}}}.
+\item Convert: 24 cos {\small\ensuremath{\dfrac{π}{6}}} = 12\ensuremath{\sqrt{3}} and 24 sin {\small\ensuremath{\dfrac{π}{6}}} = 12, so \textit{V} = 12\ensuremath{\sqrt{3}} + 12\textit{i}.
+\item \textbf{Check:} |\textit{V}| = \ensuremath{\sqrt{432\, +\, 144}} = \ensuremath{\sqrt{576}} = 24, and at \textit{t} = 0 the voltage is 24 cos {\small\ensuremath{\dfrac{π}{6}}} = 12\ensuremath{\sqrt{3}}, which is Re \textit{V}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dropping the phase and writing \textit{V} = 24, which loses the point where the cosine starts.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §4.2, §4.3}
+
+\textbf{Answer:} \textit{I} = 3\ensuremath{\sqrt{3}} \ensuremath{-} 3\textit{i} = 6\textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{6}}}} amperes.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item \Needspace{5\baselineskip}
+Multiply the numerator and the denominator by 2 \ensuremath{-} 2\ensuremath{\sqrt{3}}\textit{i}, which is \textit{Z} with the sign of its \textit{i} part flipped:
+
+\begin{equation*}{I}\, =\, \dfrac{(12\sqrt{3}\, +\, 12{i})(2\, -\, 2\sqrt{3}{i})}{(2\, +\, 2\sqrt{3}{i})(2\, -\, 2\sqrt{3}{i})}\end{equation*}
+\item Bottom: |\textit{Z}|\textsuperscript{2} = 2\textsuperscript{2} + (2\ensuremath{\sqrt{3}})\textsuperscript{2} = 4 + 12 = 16.
+\item \Needspace{4\baselineskip}
+Top, each term of the first bracket times each term of the second:
+
+\begin{equation*}24\sqrt{3}\, -\, 72{i}\, +\, 24{i}\, -\, 24\sqrt{3}{i}^{2}\, =\, 48\sqrt{3}\, -\, 48{i}\end{equation*}
+\item Divide by 16: \textit{I} = {\small\ensuremath{\dfrac{48\sqrt{3}\, -\, 48{i}}{16}}} = 3\ensuremath{\sqrt{3}} \ensuremath{-} 3\textit{i}.
+\item Polar form: |\textit{I}| = \ensuremath{\sqrt{27\, +\, 9}} = \ensuremath{\sqrt{36}} = 6. The point lies in the fourth quadrant, and tan \textit{φ} = {\small\ensuremath{\dfrac{-3}{3\sqrt{3}}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{\sqrt{3}}}}, so \textit{φ} = \ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}.
+\item So \textit{I} = 6\textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{6}}}} A.
+\item \textbf{Check:} divide in polar form instead: the moduli give 24 ÷ 4 = 6 and the angles give {\small\ensuremath{\dfrac{π}{6}}} \ensuremath{-} {\small\ensuremath{\dfrac{π}{3}}} = \ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}, the same \textit{I}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing real part by real part and imaginary by imaginary, 12\ensuremath{\sqrt{3}} ÷ 2 and 12 ÷ 2\ensuremath{\sqrt{3}}, instead of using the conjugate.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (g) \ensuremath{\cdot} §4.6}
+
+\textbf{Answer:} \textit{i}(\textit{t}) = 6 cos(100\textit{t} \ensuremath{-} {\small\ensuremath{\dfrac{π}{6}}}) A, and \textit{i}(0) = 3\ensuremath{\sqrt{3}} \ensuremath{\approx} 5.20 A.
+
+\begin{workedbox}{L3.1(g) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Combine: \textit{I} \textit{e}\textsuperscript{\textit{i}100\textit{t}} = 6 \textit{e}\textsuperscript{\ensuremath{-}\textit{i}{\small\ensuremath{\dfrac{π}{6}}}} \textit{e}\textsuperscript{\textit{i}100\textit{t}} = 6\textit{e}\textsuperscript{\textit{i}(100\textit{t} \ensuremath{-} {\small\ensuremath{\dfrac{π}{6}}})}.
+\item Real part: \textit{i}(\textit{t}) = 6 cos(100\textit{t} \ensuremath{-} {\small\ensuremath{\dfrac{π}{6}}}) A, so \textit{A} = 6 A and \textit{φ} = \ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}.
+\item At \textit{t} = 0: \textit{i}(0) = 6 cos(\ensuremath{-}{\small\ensuremath{\dfrac{π}{6}}}) = 6 cos {\small\ensuremath{\dfrac{π}{6}}} = 6 \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} = 3\ensuremath{\sqrt{3}}.
+\item In decimals: 3\ensuremath{\sqrt{3}} \ensuremath{\approx} 5.196, which is 5.20 A to two decimal places.
+\item \textbf{Check:} at \textit{t} = 0 the exponential \textit{e}\textsuperscript{\textit{i}100\textit{t}} is 1, so \textit{i}(0) = Re \textit{I} = 3\ensuremath{\sqrt{3}}, the same number. The current peaks at |\textit{I}| = 6 A and reaches each peak {\small\ensuremath{\dfrac{π}{3}}} radians after the voltage does, the angle of \textit{Z}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking the real part of \textit{I}, 3\ensuremath{\sqrt{3}} A, as the peak current instead of its modulus 6 A.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §4.1}
+
+\textbf{Answer:} \textit{F} = 15 + 20\textit{i} m.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Leg 1 is 7 + 18\textit{i} and leg 2 is 8 + 2\textit{i}.
+\item \Needspace{4\baselineskip}
+Add them to the starting point 0:
+
+\begin{equation*}{F}\, =\, 0\, +\, (7\, +\, 18{i})\, +\, (8\, +\, 2{i})\end{equation*}
+\item Real parts: 7 + 8 = 15. Imaginary parts: 18 + 2 = 20.
+\item So \textit{F} = 15 + 20\textit{i}: 15 m east and 20 m north of the station.
+\item \textbf{Check:} take leg 2 away again: (15 + 20\textit{i}) \ensuremath{-} (8 + 2\textit{i}) = 7 + 18\textit{i}, which is leg 1.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the two legs instead of adding them, which turns and scales the path instead of joining the displacements.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §4.2}
+
+\textbf{Answer:} 20 m.
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Difference: \textit{M} \ensuremath{-} \textit{F} = (31 \ensuremath{-} 15) + (32 \ensuremath{-} 20)\textit{i} = 16 + 12\textit{i}.
+\item \Needspace{4\baselineskip}
+Modulus:
+
+\begin{equation*}|16\, +\, 12{i}|\, =\, \sqrt{16^{2}\, +\, 12^{2}}\, =\, \sqrt{256\, +\, 144}\, =\, \sqrt{400}\, =\, 20\end{equation*}
+\item The mast is 20 m from the drone.
+\item \textbf{Check:} divide out 4: 16 + 12\textit{i} = 4(4 + 3\textit{i}), and |4 + 3\textit{i}| = 5, so the distance is 4 \ensuremath{\cdot} 5 = 20.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Subtracting the distances from the station, |\textit{M}| \ensuremath{-} |\textit{F}| \ensuremath{\approx} 44.6 \ensuremath{-} 25, which is not the distance between the two points.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §4.2}
+
+\textbf{Answer:} \textit{u} = {\small\ensuremath{\dfrac{4}{5}}} + {\small\ensuremath{\dfrac{3}{5}}}\textit{i} and \textit{t} = {\small\ensuremath{\dfrac{3}{5}}} \ensuremath{-} {\small\ensuremath{\dfrac{4}{5}}}\textit{i}.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The direction to the mast is the difference divided by its length:
+
+\begin{equation*}{u}\, =\, \dfrac{16\, +\, 12{i}}{20}\, =\, \dfrac{4}{5}\, +\, \dfrac{3}{5}{i}\end{equation*}
+\item It has modulus 1: ({\small\ensuremath{\dfrac{4}{5}}})\textsuperscript{2} + ({\small\ensuremath{\dfrac{3}{5}}})\textsuperscript{2} = {\small\ensuremath{\dfrac{16}{25}}} + {\small\ensuremath{\dfrac{9}{25}}} = 1.
+\item \Needspace{5\baselineskip}
+From \textit{t} \ensuremath{\cdot} \textit{i} = \textit{u} we get \textit{t} = \textit{u} ÷ \textit{i}. Multiply the numerator and the denominator by \ensuremath{-}\textit{i}, the conjugate of \textit{i}:
+
+\begin{equation*}{t}\, =\, \dfrac{{u}(-{i})}{{i}(-{i})}\, =\, -{i}{u}\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand, using \textit{i}\textsuperscript{2} = \ensuremath{-}1:
+
+\begin{equation*}-{i}\left(\dfrac{4}{5}\, +\, \dfrac{3}{5}{i}\right)\, =\, -\dfrac{4}{5}{i}\, -\, \dfrac{3}{5}{i}^{2}\, =\, \dfrac{3}{5}\, -\, \dfrac{4}{5}{i}\end{equation*}
+\item \textbf{Check:} multiply back: ({\small\ensuremath{\dfrac{3}{5}}} \ensuremath{-} {\small\ensuremath{\dfrac{4}{5}}}\textit{i})\textit{i} = {\small\ensuremath{\dfrac{3}{5}}}\textit{i} \ensuremath{-} {\small\ensuremath{\dfrac{4}{5}}}\textit{i}\textsuperscript{2} = {\small\ensuremath{\dfrac{4}{5}}} + {\small\ensuremath{\dfrac{3}{5}}}\textit{i} = \textit{u}, and |\textit{t}| = 1 because ({\small\ensuremath{\dfrac{3}{5}}})\textsuperscript{2} + ({\small\ensuremath{\dfrac{4}{5}}})\textsuperscript{2} = 1.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying \textit{u} by \textit{i} instead of dividing, which points the camera 90° away from the mast.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §4.3}
+
+\textbf{Answer:} \textit{α} = \ensuremath{-}arctan {\small\ensuremath{\dfrac{4}{3}}} \ensuremath{\approx} \ensuremath{-}0.927 rad, which is about 53.1° clockwise.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Signs: \textit{t} has real part {\small\ensuremath{\dfrac{3}{5}}} \ensuremath{>} 0 and imaginary part \ensuremath{-}{\small\ensuremath{\dfrac{4}{5}}} \ensuremath{<} 0, so \textit{t} is in quadrant IV and the principal argument is arctan(\textit{b} ÷ \textit{a}), which is negative.
+\item Ratio: tan \textit{α} = (\ensuremath{-}{\small\ensuremath{\dfrac{4}{5}}}) ÷ {\small\ensuremath{\dfrac{3}{5}}} = \ensuremath{-}{\small\ensuremath{\dfrac{4}{3}}}.
+\item So \textit{α} = \ensuremath{-}arctan {\small\ensuremath{\dfrac{4}{3}}} \ensuremath{\approx} \ensuremath{-}0.9273 rad, or \ensuremath{-}0.927 to three decimal places.
+\item In degrees this is about \ensuremath{-}53.1°: the gimbal turns the camera 53.1° clockwise, from north towards east, and the mast is north-east of the drone.
+\item \textbf{Check:} cos(\ensuremath{-}0.9273) \ensuremath{\approx} 0.6000 and sin(\ensuremath{-}0.9273) \ensuremath{\approx} \ensuremath{-}0.8000, the two parts of \textit{t}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Giving arctan {\small\ensuremath{\dfrac{4}{3}}} \ensuremath{\approx} +0.927 without the minus sign, which turns the camera anticlockwise, towards the west.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §4.7}
+
+\textbf{Answer:} \textit{s} = \ensuremath{-}3 + 5\textit{i} and \textit{s} = \ensuremath{-}3 \ensuremath{-} 5\textit{i}.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Discriminant: 6\textsuperscript{2} \ensuremath{-} 4 \ensuremath{\cdot} 1 \ensuremath{\cdot} 34 = 36 \ensuremath{-} 136 = \ensuremath{-}100.
+\item Square root: \ensuremath{\sqrt{-100}} = 10\textit{i}, because (10\textit{i})\textsuperscript{2} = 100\textit{i}\textsuperscript{2} = \ensuremath{-}100.
+\item \Needspace{4\baselineskip}
+Quadratic formula:
+
+\begin{equation*}{s}\, =\, \dfrac{-6\, \pm \, 10{i}}{2}\, =\, \dfrac{-6\, \pm \, 10{i}}{2}\, =\, -3\, \pm \, 5{i}\end{equation*}
+\item These are the solutions \ensuremath{-}3 + 5\textit{i} and \ensuremath{-}3 \ensuremath{-} 5\textit{i}, a conjugate pair, as for any quadratic with real coefficients.
+\item \textbf{Check:} the solutions add to \ensuremath{-}6, which is \ensuremath{-}\textit{b}, and multiply to (\ensuremath{-}3)\textsuperscript{2} + 5\textsuperscript{2} = 34, which is \textit{c}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing \ensuremath{\sqrt{-100}} as \ensuremath{-}10, which would give two real solutions and loses the oscillation.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §4.6}
+
+\textbf{Answer:} \textit{T} = {\small\ensuremath{\dfrac{2π}{5}}} \ensuremath{\approx} 1.257 s.
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Split the exponential:
+
+\begin{equation*}{e}^{(-3\, +\, 5{i}){t}}\, =\, {e}^{-3{t}}\, {e}^{{i}\cdot 5{t}}\end{equation*}
+\item So \textit{e}\textsuperscript{\textit{s}\textit{t}} has size \textit{e}\textsuperscript{\ensuremath{-}3\textit{t}} and has turned through 5\textit{t} radians by time \textit{t}.
+\item One full oscillation: the angle grows by 2π, so 5\textit{T} = 2π and \textit{T} = {\small\ensuremath{\dfrac{2π}{5}}} \ensuremath{\approx} 1.257 s.
+\item \textbf{Check:} \textit{e}\textsuperscript{\textit{i}\ensuremath{\cdot}5\ensuremath{\cdot}{\small\ensuremath{\dfrac{2π}{5}}}} = \textit{e}\textsuperscript{2π\textit{i}} = 1, so after \textit{T} the solution points in the same direction as at the start.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the turning rate from the real part \ensuremath{-}3, which gives \textit{T} = {\small\ensuremath{\dfrac{2π}{3}}} s.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (g) \ensuremath{\cdot} §4.6}
+
+\textbf{Answer:} |\textit{α}| \textit{e}\textsuperscript{\ensuremath{-}6π/5} \ensuremath{\approx} 0.927 \ensuremath{\times} 0.0231 \ensuremath{\approx} 0.021 rad.
+
+\begin{workedbox}{L3.2(g) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Shrink factor after \textit{T} = {\small\ensuremath{\dfrac{2π}{5}}}: \textit{e}\textsuperscript{\ensuremath{-}3\textit{T}} = \textit{e}\textsuperscript{\ensuremath{-}6π/5}.
+\item Numerically 6π ÷ 5 \ensuremath{\approx} 3.770, so the factor is \textit{e}\textsuperscript{\ensuremath{-}3.770} \ensuremath{\approx} 0.0231.
+\item Multiply by the starting size: 0.9273 \ensuremath{\times} 0.0231 \ensuremath{\approx} 0.0214.
+\item To three decimal places the envelope is 0.021 rad, about 1.2°.
+\item \textbf{Check:} \textit{e}\textsuperscript{3.770} \ensuremath{\approx} 43.4, so each full oscillation cuts the size about 43-fold; 0.927 ÷ 43.4 \ensuremath{\approx} 0.0214.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the factor \textit{e}\textsuperscript{\ensuremath{-}3} for one second instead of \textit{e}\textsuperscript{\ensuremath{-}3\textit{T}} for a full oscillation, which ignores how long one oscillation takes.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book) and, for the complex exponential in §4.6, \emph{A First Course in Complex Analysis} by Beck, Marchesi, Pixton and Sabalka, v1.6 (BEC; CC BY 4.0, book). Changes: results restated, new questions, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

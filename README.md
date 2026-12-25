@@ -15,6 +15,7 @@ Study guides and interactive labs for the Autonomy Technologies programme at FAU
 
 - **Study guides:** one per chapter, each with practice problems, an exam checklist, and a printable PDF whose answers move to the end so the questions can be tried first.
 - **Interactive labs:** predict, say how sure you are, then reveal; after four fixed challenges, **New challenge** keeps generating fresh ones in most experiments, and **Explore freely** opens the sandbox.
+- **Practice pages:** graded questions beside a chapter (Mathematics Chapter 4 first), in three levels, with typed answers marked at Level 1, two hints, and worked solutions.
 - **Appendices:** reference sheets that belong to no single chapter.
 - **Search:** find sections, definitions, examples and exercises from the hub or any page; search loads its local index only when opened.
 - **Spaced review:** **Review today** on the home page lists every chapter you have started, most overdue first; the gap grows from 1 day to 1 week to 1 month.
@@ -90,7 +91,7 @@ Every PDF carries a faint author watermark, and every answer block moves to an A
 
 ### Adding pages
 
-- **A study guide, lab, or appendix page:** start at [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md), which names its standards, the reference page to copy and the check to pass. Copy the reference page's `<head>` whole, then point its `og:title`, `og:description` and `og:url` share tags at the new page, so a pasted link shows the page's own preview card. Its hub entry carries `data-added` with the day it goes online, so it shows in the "Recently added" notice for two weeks; the [markup standard](docs/MARKUP-STANDARD.md) says how maths, signs, and diagrams are written.
+- **A study guide, lab, practice, or appendix page:** start at [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md), which names its standards, the reference page to copy and the check to pass. Copy the reference page's `<head>` whole, then point its `og:title`, `og:description` and `og:url` share tags at the new page, so a pasted link shows the page's own preview card. Its hub entry carries `data-added` with the day it goes online, so it shows in the "Recently added" notice for two weeks; the [markup standard](docs/MARKUP-STANDARD.md) says how maths, signs, and diagrams are written.
 - **A new semester or subject:** in `index.html`, copy the `<section class="semester">` or `<li class="subject">` block (the templates are in comments there); a new subject also needs its colour family in `css/system.css`. A course part with material gets the class `has`.
 - **A release:** add an entry at the top of [about/version-log.html](about/version-log.html) and update [about/how-to-use.html](about/how-to-use.html) if a feature works differently. Commit; once the checks pass on `main`, GitHub Pages updates the site within a minute or two.
 
@@ -124,11 +125,11 @@ apdr/ eei/ maths/ One folder per subject: each chapter's guide (the HTML is the 
                   its generated .tex and .pdf, its lab, and the subject's appendices
 about/            How to use the site, and the version log
 css/  js/         Shared by every page of a kind; chapter scripts live in js/<subject>/
-tests/            Physics, lab-challenge, generator, and progress tests (node --test)
+tests/            Physics, lab-challenge, generator, progress, and answer-check tests (node --test)
 tools/            Offline helpers, not loaded by the site: check, page-check.sh, check-guide.py,
                   guide-to-tex.py, print-sheet.cjs, stack-fractions.py, graph-describe.py,
                   graph-orb.py
-docs/             The standards: MARKUP, GUIDE, LAB, APPENDIX, EXERCISE-SOLUTIONS (withdrawn), TOOLING
+docs/             The standards: MARKUP, GUIDE, LAB, PRACTICE, APPENDIX, EXERCISE-SOLUTIONS (withdrawn), TOOLING
 assets/           preview.png (the screenshot above), graph-orb.json (written by graph-orb.py)
 ```
 
@@ -143,7 +144,7 @@ No build step: plain HTML, CSS, and JavaScript, with self-hosted Hanken Grotesk,
 | [DESIGN.md](DESIGN.md) | The sign system: tokens, type, components, motion |
 | [STANDARDS.md](STANDARDS.md) | The rules every change meets |
 | [ROADMAP.md](ROADMAP.md) | What is planned next, with an issue per item |
-| [docs/](docs/) | What each kind of page contains: markup, guide, lab, appendix, tooling |
+| [docs/](docs/) | What each kind of page contains: markup, guide, lab, practice, appendix, tooling |
 | [docs/TEAM-ROLES.md](docs/TEAM-ROLES.md) | Shared agent roles and cross-session handoffs |
 | [about/version-log.html](about/version-log.html) | Release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a mistake or send a change |
