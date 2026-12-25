@@ -1,0 +1,987 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 3}
+\fancyhead[R]{\small\sffamily Functions Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Functions Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 3\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{9\baselineskip}
+\begin{itemize}
+\item Whole numbers, negatives and fractions as \texttt{7}, \texttt{-11} and \texttt{-2/3}, with any spacing.
+\item Roots and π as \texttt{sqrt(3)} and \texttt{pi}, so \texttt{-4sqrt(3)} and \texttt{96/pi} are fine; powers with \texttt{\textasciicircum{}}.
+\item Several answers separated by commas: \texttt{3, -1/2}. The box accepts them in any order.
+\item Type the number only, without units or the name of the variable.
+\item Decimals must be accurate to ten digits unless the question says otherwise, so type the exact form when you have it.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §3.1}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{f}(\textit{x}) = 7 \ensuremath{-} 2\textit{x}\textsuperscript{2}. Find \textit{f}(\ensuremath{-}3).
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §3.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §3.3}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Evaluate log\textsubscript{8}({\small\ensuremath{\dfrac{1}{4}}}) as an exact fraction.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §3.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §3.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} The function \textit{R}(\textit{x}) = {\small\ensuremath{\dfrac{{x}^{2}\, -\, 9}{{x}^{2}\, -\, {x}\, -\, 6}}} has one vertical asymptote. Give its \textit{x}-value.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §3.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §3.4}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the largest value of \textit{y} = 5 \ensuremath{-} 4 sin(3\textit{x}).
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §3.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §3.1}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{f}(\textit{x}) = 1 + {\small\ensuremath{\dfrac{6}{{x}}}}, defined for \textit{x} \ensuremath{\neq} 0. Find \textit{f}\textsuperscript{\ensuremath{-}1}(5).
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §3.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §3.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} The angle \textit{θ} is in quadrant IV and cos \textit{θ} = {\small\ensuremath{\dfrac{5}{13}}}. Find sin 2\textit{θ} exactly.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §3.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §3.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find both real zeros of 2\textit{x}\textsuperscript{2} \ensuremath{-} 5\textit{x} \ensuremath{-} 3. Type them separated by a comma, in any order.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §3.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §3.6}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} A point has polar coordinates (8, {\small\ensuremath{\dfrac{5π}{6}}}). Find its \textit{x}-coordinate exactly.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §3.6” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+About 5 questions with several steps or a short proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §3.1}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Let \textit{f}(\textit{x}) = {\small\ensuremath{\dfrac{2{x}\, +\, 1}{{x}\, -\, 3}}}, defined for every real \textit{x} except 3. Prove that \textit{f} is one-to-one.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §3.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §3.2}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} (a) Show that the equation \textit{x}\textsuperscript{2} \ensuremath{-} (\textit{k} + 2)\textit{x} + \textit{k} = 0 has two different real solutions for every real value of \textit{k}. (b) For \textit{k} = 2, find both solutions exactly.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §3.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §3.2, §3.3}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Solve log\textsubscript{3}(\textit{x} + 6) + log\textsubscript{3} \textit{x} = 3 for real \textit{x}, and say which value you find on the way has to be rejected, and why.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §3.2, §3.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §3.4, §3.5}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Let \textit{φ} be the first-quadrant angle with cos \textit{φ} = {\small\ensuremath{\dfrac{3}{5}}} and sin \textit{φ} = {\small\ensuremath{\dfrac{4}{5}}}. (a) Show that 3 sin \textit{x} + 4 cos \textit{x} = 5 sin(\textit{x} + \textit{φ}) for every \textit{x}. (b) Hence give the largest value of 3 sin \textit{x} + 4 cos \textit{x}, and find sin \textit{x} and cos \textit{x} at an \textit{x} where it is reached.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §3.4, §3.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §3.5}
+
+\Needspace{3\baselineskip}
+\textbf{Try first:} Prove that sin\textsuperscript{2}\textit{x} \ensuremath{-} sin\textsuperscript{2}\textit{y} = sin(\textit{x} + \textit{y}) sin(\textit{x} \ensuremath{-} \textit{y}) for all real \textit{x} and \textit{y}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §3.5” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 6 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §3.1, §3.2, §3.3, §3.4}
+
+\Needspace{15\baselineskip}
+\textbf{Try first:} \textbf{Tunnel crawler.} A tracked inspection vehicle, the crawler, carries a scanner along a straight service tunnel that is 100 m long. On the plan the entrance E is the origin, the \textit{x}-axis runs down the tunnel and one unit is one metre. The operator's radio is at E, and the crawler starts there. Its scanner sees only a limited distance ahead, so the crawler must be able to stop inside that distance. At a speed of \textit{v} metres per second its stopping distance is \textit{d} = \textit{v}\textsuperscript{2} + \textit{v} metres: \textit{v} metres covered during a one-second reaction time, plus \textit{v}\textsuperscript{2} metres of braking at 0.5 {\small\ensuremath{\dfrac{\mathrm{m}}{\mathrm{s}^{2}}}} on the wet floor. Sketch the plan, with the axis in metres, before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.683,-1.134) -- (6.251,-1.134);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.341,-1.314) {\textit{x (m)}};
+\draw[black!80] (1.937,-1.062) -- (1.937,-1.206);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.937,-1.332) {20};
+\draw[black!80] (2.940,-1.062) -- (2.940,-1.206);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.940,-1.332) {40};
+\draw[black!80] (3.943,-1.062) -- (3.943,-1.206);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.943,-1.332) {60};
+\draw[black!80] (4.947,-1.062) -- (4.947,-1.206);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.947,-1.332) {80};
+\draw[black!80] (5.950,-1.062) -- (5.950,-1.206);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.950,-1.332) {100};
+\fill[FAUblue] (0.934,-1.134) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.024,-0.972) {\textit{E: radio and start}};
+\draw[black!80] (0.934,-0.633) -- (5.950,-0.633);
+\draw[black!80] (0.934,-0.561) -- (0.934,-0.705);
+\draw[black!80] (5.950,-0.561) -- (5.950,-0.705);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.442,-0.435) {\textit{tunnel, 100 m}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan of the tunnel.} The entrance E is the origin and the \textit{x}-axis runs down the tunnel, one unit a metre. The radio and the crawler both start at E.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §3.2}
+
+\Needspace{9\baselineskip}
+In a dusty stretch the scanner sees an obstacle only 12 m ahead, so the crawler must be able to stop within 12 m. Find the greatest speed \textit{v} for which \textit{d} = \textit{v}\textsuperscript{2} + \textit{v} is at most 12. Type the speed in metres per second, without units.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §3.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §3.1, §3.2}
+
+\Needspace{10\baselineskip}
+In clear air the scanner sees 20 m ahead, and the controller needs one rule for any clear distance. For \textit{v} \ensuremath{\geq} 0 the stopping rule \textit{d} = \textit{v}\textsuperscript{2} + \textit{v} can be undone. Find the rule \textit{v} = \textit{g}(\textit{d}) that gives the greatest speed for a clear distance \textit{d}, and use it for a clear distance of 20 m. Type that speed in metres per second.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §3.1, §3.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §3.3}
+
+\Needspace{6\baselineskip}
+The crawler now drives from E at the speed from (b). The radio signal reaching it has strength \textit{S}(\textit{x}) = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}\textit{x}/16} units, where \textit{x} is the distance from E in metres. After how many seconds does the signal fall to 12 units? Type the number of seconds.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use a speed of 4 m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §3.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §3.1, §3.3}
+
+\Needspace{6\baselineskip}
+The controller reads the signal strength \textit{S} and needs the time since the crawler left E. Solve \textit{S} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}\textit{t}/4} for \textit{t} using a logarithm, then find the time at which the reading is 1.5 units. Type the number of seconds.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{S} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}\textit{t}/4}, with \textit{t} in seconds.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §3.1, §3.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §3.4}
+
+\Needspace{6\baselineskip}
+Each track sprocket has radius 0.25 m and rolls without slipping. How many turns does one sprocket make, not counting only whole ones, while the crawler drives the 48 m from E that you found in (c)? Give the exact number of turns, using π if you need it.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use a distance of 48 m.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §3.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §3.4}
+
+\Needspace{7\baselineskip}
+The tunnel floor has ripples 3 m apart. Driving over them makes the camera mast sway sideways as \textit{y} = 0.04 sin(\textit{B}\textit{t}) metres, with \textit{t} in seconds and \textit{B} equal to 2π times the number of ripples crossed each second. Find the period of the sway at the speed from (b). Type the number of seconds.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use a speed of 4 m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §3.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+\item (a) §3.2 solving a quadratic and keeping only the zero that fits the situation (a speed is not negative).
+\item (b) §3.1 undoing a rule that never repeats an output, found by swapping and solving, and §3.2 completing the square.
+\item (c) §3.3 an exponential equation solved by writing both sides as powers of 2.
+\item (d) §3.3 a logarithm as the exponent that undoes 2\textsuperscript{\textit{y}}, and §3.1 the inverse of an exponential rule.
+\item (e) §3.4 radian measure, \textit{θ} = {\small\ensuremath{\dfrac{{s}}{{r}}}}, and the revolution of 2π.
+\item (f) §3.4 the period 2π over \textit{B} and the amplitude of a sine wave.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §3.2, §3.4, §3.5, §3.6}
+
+\Needspace{15\baselineskip}
+\textbf{Try first:} \textbf{Harbour survey boat.} An autonomous survey boat leaves a tidal channel, passes under a bridge and surveys the basin beyond. On the plan the pier head O is the origin, the \textit{x}-axis points east, the \textit{y}-axis points north and one unit is one metre. The channel runs west from O along the \textit{x}-axis with its edges at \textit{y} = \ensuremath{\pm}6, and the bridge crosses it at \textit{x} = \ensuremath{-}20. The boat's keel needs a water depth of 4 m. At the channel bar the depth is \textit{D}(\textit{t}) = 5 \ensuremath{-} 2 cos({\small\ensuremath{\dfrac{π{t}}{6}}}) metres, where \textit{t} is the time in hours after low tide. Sketch the plan, with the axes in metres, before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[black!80] (0.643,-1.804) -- (2.964,-1.804);
+\draw[black!80] (0.643,-2.437) -- (2.964,-2.437);
+\draw[black!85,line width=1pt] (1.909,-2.648) -- (1.909,-1.593);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.909,-1.395) {\textit{bridge}};
+\draw[-{Stealth[length=4pt]},black!80] (0.538,-2.120) -- (6.130,-2.120);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.220,-2.300) {\textit{x (m)}};
+\draw[-{Stealth[length=4pt]},black!80] (2.964,-2.753) -- (2.964,-0.538);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.838,-0.538) {\textit{y (m)}};
+\draw[black!80] (4.283,-2.048) -- (4.283,-2.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.283,-2.318) {25};
+\draw[black!80] (5.602,-2.048) -- (5.602,-2.192);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.602,-2.318) {50};
+\draw[black!80] (2.892,-1.593) -- (3.036,-1.593);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.838,-1.593) {10};
+\draw[black!80] (2.892,-0.801) -- (3.036,-0.801);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.838,-0.801) {25};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.964,-2.120) -- (3.598,-1.856);
+\fill[FAUblue] (2.964,-2.120) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.874,-1.958) {\textit{O}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.688,-1.694) {\textit{radar direction}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Harbour plan.} The channel runs east along the \textit{x}-axis to the pier head O, with the bridge across it. The radar at O looks along the arrow, towards a buoy B that is 52 m away in that direction. East is \textit{x}, north is \textit{y}, and one unit is one metre.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §3.4}
+
+\Needspace{8\baselineskip}
+The boat may use the channel bar only while \textit{D}(\textit{t}) \ensuremath{\geq} 4. Find the first time after low tide at which \textit{D} = 4. Type the number of hours.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §3.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §3.2, §3.4}
+
+\Needspace{9\baselineskip}
+The bridge's underside is at height \textit{a}(\textit{y}) = 9 \ensuremath{-} {\small\ensuremath{\dfrac{{y}^{2}}{4}}} metres above the low-tide water level, where \textit{y} is the distance across the channel from its centre line (\ensuremath{-}6 \ensuremath{\leq} \textit{y} \ensuremath{\leq} 6). The water surface rises and falls with the depth, so at time \textit{t} it is \textit{D}(\textit{t}) \ensuremath{-} 3 metres above its low-tide level. The boat's mast tip is 4 m above the water. The boat passes the bridge at the time you found in (a). How far from the centre line, on either side, can it be and still clear the bridge? Type the distance in metres.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{t} = 2 hours.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §3.2, §3.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §3.6}
+
+\Needspace{10\baselineskip}
+Past the bridge the boat reaches the pier head O. From O the radar sees the buoy B at range 52 m, along the direction at an angle \textit{α} measured anticlockwise from the \textit{x}-axis, where cos \textit{α} = {\small\ensuremath{\dfrac{12}{13}}} and sin \textit{α} = {\small\ensuremath{\dfrac{5}{13}}}. Work out both coordinates of B in metres on paper, then type only the \textit{x}-coordinate in the box.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §3.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §3.5}
+
+\Needspace{9\baselineskip}
+The boat sails straight from O to B. At B it turns anticlockwise through \textit{β} = {\small\ensuremath{\dfrac{π}{6}}} (30°) and sails along its new heading, the direction at angle \textit{α} + \textit{β}. Find cos(\textit{α} + \textit{β}) exactly, using cos \textit{α} = {\small\ensuremath{\dfrac{12}{13}}} and sin \textit{α} = {\small\ensuremath{\dfrac{5}{13}}} from (c).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §3.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §3.5, §3.6}
+
+\Needspace{6\baselineskip}
+The boat sails 26 m along its new heading, from B to a second buoy C. A move of \textit{r} along the direction at angle \textit{θ} changes the position by (\textit{r} cos \textit{θ}, \textit{r} sin \textit{θ}). Work out both coordinates of C in metres, exactly, on paper, then type only the \textit{y}-coordinate in the box.
+
+\Needspace{7\baselineskip}
+If you did not get (d), use cos(\textit{α} + \textit{β}) = {\small\ensuremath{\dfrac{12\sqrt{3}\, -\, 5}{26}}}. If you did not get (c), use B = (48, 20).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §3.5, §3.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §3.5}
+
+\Needspace{7\baselineskip}
+At C the boat scans a triangular patch of sea floor with two sides of 26 m. The angle between those sides is set to 2\textit{α}, twice the angle \textit{α} of part (c), where cos \textit{α} = {\small\ensuremath{\dfrac{12}{13}}} and sin \textit{α} = {\small\ensuremath{\dfrac{5}{13}}}. A triangle with two sides \textit{a} and \textit{b} and the angle \textit{γ} between them has area {\small\ensuremath{\dfrac{1}{2}}}\textit{a}\textit{b} sin \textit{γ}. Find the area of the patch. Type the number of square metres.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use cos \textit{α} = {\small\ensuremath{\dfrac{12}{13}}} and sin \textit{α} = {\small\ensuremath{\dfrac{5}{13}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §3.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §3.4 solving cos \textit{u} = {\small\ensuremath{\dfrac{1}{2}}} on a cosine wave, and the special-angle value of cos {\small\ensuremath{\dfrac{π}{3}}}.
+\item (b) §3.2 a quadratic inequality from the zeros of \textit{y}\textsuperscript{2} \ensuremath{-} 16, and §3.4 the tide wave at a given time.
+\item (c) §3.6 polar to Cartesian, \textit{x} = \textit{r} cos \textit{θ} and \textit{y} = \textit{r} sin \textit{θ}.
+\item (d) §3.5 the cosine-sum rule with a special angle.
+\item (e) §3.5 the sine-sum rule, and §3.6 a move of length \textit{r} along a direction, in components.
+\item (f) §3.5 the double-angle rule sin 2\textit{α} = 2 sin \textit{α} cos \textit{α}.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §3.1}
+
+\textbf{Answer:} \textit{f}(\ensuremath{-}3) = \ensuremath{-}11.
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Replace \textit{x} by (\ensuremath{-}3) and keep the brackets: \textit{f}(\ensuremath{-}3) = 7 \ensuremath{-} 2(\ensuremath{-}3)\textsuperscript{2}.
+\item Square the bracket first: (\ensuremath{-}3)\textsuperscript{2} = 9, because a negative number times a negative number is positive.
+\item Multiply by 2: 2 \ensuremath{\cdot} 9 = 18.
+\item Take it from 7: 7 \ensuremath{-} 18 = \ensuremath{-}11.
+\item \textbf{Check:} \textit{f} opens downward with its highest point at (0, 7), so no output exceeds 7, and \ensuremath{-}11 respects that. Also \textit{f}(3) = 7 \ensuremath{-} 2 \ensuremath{\cdot} 9 = \ensuremath{-}11, the same value, because squaring forgets the sign of the input.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading (\ensuremath{-}3)\textsuperscript{2} as \ensuremath{-}9, which turns the subtraction into 7 + 18 = 25.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §3.3}
+
+\textbf{Answer:} log\textsubscript{8}({\small\ensuremath{\dfrac{1}{4}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{2}{3}}}.
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Let \textit{p} = log\textsubscript{8}({\small\ensuremath{\dfrac{1}{4}}}). By the definition of a logarithm, 8\textsuperscript{\textit{p}} = {\small\ensuremath{\dfrac{1}{4}}}.
+\item Write both sides as powers of 2: 8 = 2\textsuperscript{3} and {\small\ensuremath{\dfrac{1}{4}}} = 2\textsuperscript{\ensuremath{-}2}, so (2\textsuperscript{3})\textsuperscript{\textit{p}} = 2\textsuperscript{\ensuremath{-}2}, that is 2\textsuperscript{3\textit{p}} = 2\textsuperscript{\ensuremath{-}2}.
+\item Equal bases force equal exponents: 3\textit{p} = \ensuremath{-}2.
+\item Divide by 3: \textit{p} = \ensuremath{-}{\small\ensuremath{\dfrac{2}{3}}}.
+\item \textbf{Check:} the power 8\textsuperscript{\ensuremath{-}2/3} means: take the cube root, square it, then invert. Since 2 \ensuremath{\cdot} 2 \ensuremath{\cdot} 2 = 8, the cube root is 2; squaring gives 4 and inverting gives {\small\ensuremath{\dfrac{1}{4}}}, the number we started with.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Turning 3\textit{p} = \ensuremath{-}2 into \textit{p} = \ensuremath{-}{\small\ensuremath{\dfrac{3}{2}}} by dividing 3 by \ensuremath{-}2 instead of \ensuremath{-}2 by 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §3.2}
+
+\textbf{Answer:} The vertical asymptote is at \textit{x} = \ensuremath{-}2.
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Factor the top, a difference of squares: \textit{x}\textsuperscript{2} \ensuremath{-} 9 = (\textit{x} \ensuremath{-} 3)(\textit{x} + 3).
+\item Factor the bottom: \textit{x}\textsuperscript{2} \ensuremath{-} \textit{x} \ensuremath{-} 6 = (\textit{x} \ensuremath{-} 3)(\textit{x} + 2), because (\ensuremath{-}3) \ensuremath{\cdot} 2 = \ensuremath{-}6 and (\ensuremath{-}3) + 2 = \ensuremath{-}1.
+\item The bottom is 0 at \textit{x} = 3 and at \textit{x} = \ensuremath{-}2, so \textit{R} has no output at those two inputs.
+\item At \textit{x} = 3 the factor (\textit{x} \ensuremath{-} 3) cancels completely. For every other input \textit{R}(\textit{x}) = {\small\ensuremath{\dfrac{{x}\, +\, 3}{{x}\, +\, 2}}}, so near 3 the graph settles toward {\small\ensuremath{\dfrac{6}{5}}}: a hole at \textit{x} = 3, not an asymptote.
+\item At \textit{x} = \ensuremath{-}2 the top is (\ensuremath{-}2)\textsuperscript{2} \ensuremath{-} 9 = \ensuremath{-}5, not 0, and no factor cancels, so the graph runs off vertically: an asymptote at \textit{x} = \ensuremath{-}2.
+\item \textbf{Check:} just right of \ensuremath{-}2, at \textit{x} = \ensuremath{-}1.99, {\small\ensuremath{\dfrac{{x}\, +\, 3}{{x}\, +\, 2}}} = {\small\ensuremath{\dfrac{1.01}{0.01}}} = 101, and just left, at \textit{x} = \ensuremath{-}2.01, it is {\small\ensuremath{\dfrac{0.99}{-0.01}}} = \ensuremath{-}99. The values blow up on both sides, as an asymptote requires.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Naming \textit{x} = 3 as the asymptote because the bottom is 0 there, without seeing that its factor cancels and leaves only a hole.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §3.4}
+
+\textbf{Answer:} The largest value is 9.
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Match with \textit{y} = \textit{A} sin(\textit{B}\textit{x} \ensuremath{-} \textit{C}) + \textit{D}: \textit{A} = \ensuremath{-}4, \textit{B} = 3, \textit{C} = 0 and \textit{D} = 5.
+\item The amplitude is |\textit{A}| = 4, a size, so it cannot be negative. The minus sign only turns the wave upside down.
+\item The midline is \textit{y} = 5, so the wave runs from 5 \ensuremath{-} 4 = 1 up to 5 + 4 = 9.
+\item The largest value is 9, and the range is [1, 9].
+\item \textbf{Check:} sin(3\textit{x}) = \ensuremath{-}1 when 3\textit{x} = {\small\ensuremath{\dfrac{3π}{2}}}, that is \textit{x} = {\small\ensuremath{\dfrac{π}{2}}}, and there \textit{y} = 5 \ensuremath{-} 4 \ensuremath{\cdot} (\ensuremath{-}1) = 9.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding \textit{A} = \ensuremath{-}4 to the midline and reporting 5 \ensuremath{-} 4 = 1 as the largest value, when it is the smallest.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §3.1}
+
+\textbf{Answer:} \textit{f}\textsuperscript{\ensuremath{-}1}(5) = {\small\ensuremath{\dfrac{3}{2}}}.
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Name the output and swap the letters: \textit{x} = 1 + {\small\ensuremath{\dfrac{6}{{y}}}}.
+\item Subtract 1 from both sides: \textit{x} \ensuremath{-} 1 = {\small\ensuremath{\dfrac{6}{{y}}}}. Multiply by \textit{y}, then divide by \textit{x} \ensuremath{-} 1: \textit{y} = {\small\ensuremath{\dfrac{6}{{x}\, -\, 1}}}, so \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{x}) = {\small\ensuremath{\dfrac{6}{{x}\, -\, 1}}}.
+\item Put in 5: \textit{f}\textsuperscript{\ensuremath{-}1}(5) = {\small\ensuremath{\dfrac{6}{5\, -\, 1}}} = {\small\ensuremath{\dfrac{6}{4}}} = {\small\ensuremath{\dfrac{3}{2}}}.
+\item \textbf{Check:} \textit{f}({\small\ensuremath{\dfrac{3}{2}}}) = 1 + 6 ÷ {\small\ensuremath{\dfrac{3}{2}}} = 1 + 4 = 5, so \textit{f} sends {\small\ensuremath{\dfrac{3}{2}}} to 5 and the inverse brings 5 back to {\small\ensuremath{\dfrac{3}{2}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Evaluating \textit{f} at 5, which gives {\small\ensuremath{\dfrac{11}{5}}}, instead of undoing \textit{f}, so the inverse is never used.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §3.5}
+
+\textbf{Answer:} sin 2\textit{θ} = \ensuremath{-}{\small\ensuremath{\dfrac{120}{169}}}.
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Use the circle rule: sin\textsuperscript{2}\textit{θ} = 1 \ensuremath{-} cos\textsuperscript{2}\textit{θ} = 1 \ensuremath{-} {\small\ensuremath{\dfrac{25}{169}}} = {\small\ensuremath{\dfrac{144}{169}}}.
+\item Take the root: sin \textit{θ} = \ensuremath{\pm}{\small\ensuremath{\dfrac{12}{13}}}. In quadrant IV the point is below the horizontal axis, so sin \textit{θ} is negative: sin \textit{θ} = \ensuremath{-}{\small\ensuremath{\dfrac{12}{13}}}.
+\item Apply the double-angle rule: sin 2\textit{θ} = 2 sin \textit{θ} cos \textit{θ} = 2 \ensuremath{\cdot} (\ensuremath{-}{\small\ensuremath{\dfrac{12}{13}}}) \ensuremath{\cdot} {\small\ensuremath{\dfrac{5}{13}}}.
+\item Multiply: sin 2\textit{θ} = \ensuremath{-}{\small\ensuremath{\dfrac{120}{169}}}.
+\item \textbf{Check:} set the two angles equal in the cosine-sum rule to get cos 2\textit{θ} = cos\textsuperscript{2}\textit{θ} \ensuremath{-} sin\textsuperscript{2}\textit{θ} = {\small\ensuremath{\dfrac{25\, -\, 144}{169}}} = \ensuremath{-}{\small\ensuremath{\dfrac{119}{169}}}. Then sin\textsuperscript{2}2\textit{θ} + cos\textsuperscript{2}2\textit{θ} = {\small\ensuremath{\dfrac{14400\, +\, 14161}{28561}}} = 1, since 169\textsuperscript{2} = 28561, so the pair (cos 2\textit{θ}, sin 2\textit{θ}) is a legal point of the circle.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking sin \textit{θ} = +{\small\ensuremath{\dfrac{12}{13}}} without checking the quadrant, so the answer comes out positive, +{\small\ensuremath{\dfrac{120}{169}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §3.2}
+
+\textbf{Answer:} The zeros are \textit{x} = 3 and \textit{x} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Read the coefficients from 2\textit{x}\textsuperscript{2} \ensuremath{-} 5\textit{x} \ensuremath{-} 3: \textit{a} = 2, \textit{b} = \ensuremath{-}5 and \textit{c} = \ensuremath{-}3.
+\item The discriminant is Δ = 25 \ensuremath{-} 4 \ensuremath{\cdot} 2 \ensuremath{\cdot} (\ensuremath{-}3) = 25 + 24 = 49. It is positive, so there are two real zeros.
+\item Put it into the formula: \textit{x} = {\small\ensuremath{\dfrac{-(-5)\, \pm \, \sqrt{49}}{2\, \cdot \, 2}}} = {\small\ensuremath{\dfrac{5\, \pm \, 7}{4}}}.
+\item Split the \ensuremath{\pm}: \textit{x} = {\small\ensuremath{\dfrac{12}{4}}} = 3 or \textit{x} = {\small\ensuremath{\dfrac{-2}{4}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+\item \textbf{Check:} 2 \ensuremath{\cdot} 3\textsuperscript{2} \ensuremath{-} 5 \ensuremath{\cdot} 3 \ensuremath{-} 3 = 18 \ensuremath{-} 15 \ensuremath{-} 3 = 0, and 2 \ensuremath{\cdot} ({\small\ensuremath{\dfrac{1}{4}}}) + {\small\ensuremath{\dfrac{5}{2}}} \ensuremath{-} 3 = {\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{5}{2}}} \ensuremath{-} 3 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing by 2 instead of by 2\textit{a} = 4, which gives the values 6 and \ensuremath{-}1 instead of 3 and \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §3.6}
+
+\textbf{Answer:} \textit{x} = \ensuremath{-}4\ensuremath{\sqrt{3}}.
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Use \textit{x} = \textit{r} cos \textit{θ} with \textit{r} = 8 and \textit{θ} = {\small\ensuremath{\dfrac{5π}{6}}}.
+\item The angle {\small\ensuremath{\dfrac{5π}{6}}} is between {\small\ensuremath{\dfrac{π}{2}}} and π, so the point lies in the upper left of the plane (quadrant II), where \textit{x} is negative. Its reference angle is π \ensuremath{-} {\small\ensuremath{\dfrac{5π}{6}}} = {\small\ensuremath{\dfrac{π}{6}}}.
+\item So cos {\small\ensuremath{\dfrac{5π}{6}}} = \ensuremath{-}cos {\small\ensuremath{\dfrac{π}{6}}} = \ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}}.
+\item \textit{x} = 8 \ensuremath{\cdot} (\ensuremath{-}{\small\ensuremath{\dfrac{\sqrt{3}}{2}}}) = \ensuremath{-}4\ensuremath{\sqrt{3}}.
+\item \textbf{Check:} \textit{y} = 8 sin {\small\ensuremath{\dfrac{5π}{6}}} = 8 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = 4, and (\ensuremath{-}4\ensuremath{\sqrt{3}})\textsuperscript{2} + 4\textsuperscript{2} = 48 + 16 = 64 = 8\textsuperscript{2}, so the radius comes out as 8, the given \textit{r}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the reference angle {\small\ensuremath{\dfrac{π}{6}}} without the quadrant sign, so the \textit{x}-coordinate comes out positive, 4\ensuremath{\sqrt{3}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §3.1}
+
+\textbf{Answer:} Equal outputs force 7\textit{a} = 7\textit{b}, so \textit{a} = \textit{b}: \textit{f} is one-to-one.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{17\baselineskip}
+\begin{enumerate}
+\item State what has to be shown: for any inputs \textit{a} and \textit{b} (neither equal to 3), if \textit{f}(\textit{a}) = \textit{f}(\textit{b}) then \textit{a} = \textit{b}.
+\item \Needspace{4\baselineskip}
+Write the assumption:
+
+\begin{equation*}\dfrac{2{a}\, +\, 1}{{a}\, -\, 3}\, =\, \dfrac{2{b}\, +\, 1}{{b}\, -\, 3}\end{equation*}
+\item \Needspace{5\baselineskip}
+Multiply both sides by (\textit{a} \ensuremath{-} 3)(\textit{b} \ensuremath{-} 3). This is not 0, because neither \textit{a} nor \textit{b} is 3, so no information is lost:
+
+\begin{equation*}(2{a}\, +\, 1)({b}\, -\, 3)\, =\, (2{b}\, +\, 1)({a}\, -\, 3)\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand each side, every term of the first bracket times every term of the second:
+
+\begin{equation*}2{a}{b}\, -\, 6{a}\, +\, {b}\, -\, 3\, =\, 2{a}{b}\, -\, 6{b}\, +\, {a}\, -\, 3\end{equation*}
+\item \Needspace{4\baselineskip}
+Take 2\textit{a}\textit{b} and \ensuremath{-}3 from both sides, which leaves
+
+\begin{equation*}-6{a}\, +\, {b}\, =\, {a}\, -\, 6{b}\end{equation*}
+\item Collect the \textit{a} terms on one side and the \textit{b} terms on the other: 7\textit{b} = 7\textit{a}. Divide by 7: \textit{a} = \textit{b}. So equal outputs come only from equal inputs, which is the definition of one-to-one.
+\item \textbf{Check:} the proof says that different inputs give different outputs. Take \textit{a} = 0 and \textit{b} = 4: \textit{f}(0) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}} and \textit{f}(4) = 9, which differ. This does not prove the claim, but it would have exposed a slip that made the final line false.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Testing a few inputs, such as \textit{f}(0) and \textit{f}(4), and calling that a proof, when examples cannot cover every input.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §3.2}
+
+\textbf{Answer:} (a) Δ = \textit{k}\textsuperscript{2} + 4, which is at least 4 for every \textit{k}, so there are always two different real solutions. (b) For \textit{k} = 2 the solutions are \textit{x} = 2 + \ensuremath{\sqrt{2}} and \textit{x} = 2 \ensuremath{-} \ensuremath{\sqrt{2}}.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{15\baselineskip}
+\begin{enumerate}
+\item Read the coefficients: \textit{a} = 1, \textit{b} = \ensuremath{-}(\textit{k} + 2) and \textit{c} = \textit{k}.
+\item \Needspace{4\baselineskip}
+Write the discriminant, keeping the bracket:
+
+\begin{equation*}Δ\, =\, ({k}\, +\, 2)^{2}\, -\, 4\, \cdot \, 1\, \cdot \, {k}\end{equation*}
+\item \Needspace{5\baselineskip}
+Expand the square of the bracket: (\textit{k} + 2)\textsuperscript{2} = \textit{k}\textsuperscript{2} + 4\textit{k} + 4. The cross term 4\textit{k} cancels against \ensuremath{-}4\textit{k}:
+
+\begin{equation*}Δ\, =\, {k}^{2}\, +\, 4{k}\, +\, 4\, -\, 4{k}\, =\, {k}^{2}\, +\, 4\end{equation*}
+\item A square is never negative, so \textit{k}\textsuperscript{2} \ensuremath{\geq} 0 and Δ \ensuremath{\geq} 4 \ensuremath{>} 0 for every real \textit{k}. A positive discriminant means two different real solutions, whatever \textit{k} is, which shows (a).
+\item For \textit{k} = 2 the equation is \textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 2 = 0, with Δ = 16 \ensuremath{-} 8 = 8, the value \textit{k}\textsuperscript{2} + 4 gives at \textit{k} = 2. Then \textit{x} = {\small\ensuremath{\dfrac{4\, \pm \, \sqrt{8}}{2}}} = {\small\ensuremath{\dfrac{4\, \pm \, 2\sqrt{2}}{2}}} = 2 \ensuremath{\pm} \ensuremath{\sqrt{2}}.
+\item \textbf{Check:} put \textit{x} = 2 + \ensuremath{\sqrt{2}} into \textit{x}\textsuperscript{2} \ensuremath{-} 4\textit{x} + 2. The square is 6 + 4\ensuremath{\sqrt{2}} and \ensuremath{-}4\textit{x} is \ensuremath{-}8 \ensuremath{-} 4\ensuremath{\sqrt{2}}, so the total is 6 \ensuremath{-} 8 + 2 = 0. For the other solution change the sign of \ensuremath{\sqrt{2}} throughout. As a second test of (a), \textit{k} = 0 gives \textit{x}\textsuperscript{2} \ensuremath{-} 2\textit{x} = 0, with the different zeros 0 and 2.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Squaring (\textit{k} + 2) as \textit{k}\textsuperscript{2} + 4, which gives Δ = (\textit{k} \ensuremath{-} 2)\textsuperscript{2} and a false repeated zero at \textit{k} = 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §3.2, §3.3}
+
+\textbf{Answer:} \textit{x} = 3. The value \textit{x} = \ensuremath{-}9 is rejected, because it puts negative numbers inside the logarithms.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Join the two logarithms with the product law:
+
+\begin{equation*}\log _{3}({x}\, +\, 6)\, +\, \log _{3}\, {x}\, =\, \log _{3}({x}({x}\, +\, 6))\end{equation*}
+\item The equation is now log\textsubscript{3}(\textit{x}(\textit{x} + 6)) = 3. By the meaning of a logarithm, \textit{x}(\textit{x} + 6) = 3\textsuperscript{3} = 27.
+\item \Needspace{4\baselineskip}
+Expand and move everything to one side:
+
+\begin{equation*}{x}^{2}\, +\, 6{x}\, -\, 27\, =\, 0\end{equation*}
+\item Factor: 9 \ensuremath{\cdot} (\ensuremath{-}3) = \ensuremath{-}27 and 9 + (\ensuremath{-}3) = 6, so (\textit{x} + 9)(\textit{x} \ensuremath{-} 3) = 0, and \textit{x} = \ensuremath{-}9 or \textit{x} = 3.
+\item The original equation contains log\textsubscript{3} \textit{x} and log\textsubscript{3}(\textit{x} + 6), which exist only for positive inputs. At \textit{x} = \ensuremath{-}9 the inputs are \ensuremath{-}9 and \ensuremath{-}3, so it is rejected. At \textit{x} = 3 the inputs are 3 and 9, so it stays.
+\item \textbf{Check:} log\textsubscript{3} 9 + log\textsubscript{3} 3 = 2 + 1 = 3, because 3\textsuperscript{2} = 9 and 3\textsuperscript{1} = 3.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Keeping \textit{x} = \ensuremath{-}9 because it solves the quadratic, without testing it in the original logarithms, which need positive inputs.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §3.4, §3.5}
+
+\textbf{Answer:} (a) 5 sin(\textit{x} + \textit{φ}) = 3 sin \textit{x} + 4 cos \textit{x}. (b) The largest value is 5, reached at \textit{x} = {\small\ensuremath{\dfrac{π}{2}}} \ensuremath{-} \textit{φ}, where sin \textit{x} = {\small\ensuremath{\dfrac{3}{5}}} and cos \textit{x} = {\small\ensuremath{\dfrac{4}{5}}}.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Expand the right side of (a) with the sum rule:
+
+\begin{equation*}5\, \sin ({x}\, +\, {φ})\, =\, 5(\sin \, {x}\, \cos \, {φ}\, +\, \cos \, {x}\, \sin \, {φ})\end{equation*}
+\item \Needspace{4\baselineskip}
+Put in cos \textit{φ} = {\small\ensuremath{\dfrac{3}{5}}} and sin \textit{φ} = {\small\ensuremath{\dfrac{4}{5}}}:
+
+\begin{equation*}5\left(\dfrac{3}{5}\, \sin \, {x}\, +\, \dfrac{4}{5}\, \cos \, {x}\right)\, =\, 3\, \sin \, {x}\, +\, 4\, \cos \, {x}\end{equation*}
+\item That is the left side, so (a) is shown for every \textit{x}.
+\item For (b), a sine never exceeds 1, so 5 sin(\textit{x} + \textit{φ}) \ensuremath{\leq} 5. The value 5 is reached when sin(\textit{x} + \textit{φ}) = 1, that is when \textit{x} + \textit{φ} = {\small\ensuremath{\dfrac{π}{2}}}, so \textit{x} = {\small\ensuremath{\dfrac{π}{2}}} \ensuremath{-} \textit{φ}. The largest value is exactly 5.
+\item Sine and cosine at that \textit{x}, from the difference forms of the sum rules: sin({\small\ensuremath{\dfrac{π}{2}}} \ensuremath{-} \textit{φ}) = sin {\small\ensuremath{\dfrac{π}{2}}} cos \textit{φ} \ensuremath{-} cos {\small\ensuremath{\dfrac{π}{2}}} sin \textit{φ} = cos \textit{φ} = {\small\ensuremath{\dfrac{3}{5}}}, and cos({\small\ensuremath{\dfrac{π}{2}}} \ensuremath{-} \textit{φ}) = cos {\small\ensuremath{\dfrac{π}{2}}} cos \textit{φ} + sin {\small\ensuremath{\dfrac{π}{2}}} sin \textit{φ} = sin \textit{φ} = {\small\ensuremath{\dfrac{4}{5}}}.
+\item \textbf{Check:} put these in the original expression: 3 \ensuremath{\cdot} {\small\ensuremath{\dfrac{3}{5}}} + 4 \ensuremath{\cdot} {\small\ensuremath{\dfrac{4}{5}}} = {\small\ensuremath{\dfrac{9}{5}}} + {\small\ensuremath{\dfrac{16}{5}}} = 5. Also ({\small\ensuremath{\dfrac{3}{5}}})\textsuperscript{2} + ({\small\ensuremath{\dfrac{4}{5}}})\textsuperscript{2} = 1, so the pair (cos \textit{x}, sin \textit{x}) obeys the circle rule, as it must.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking the largest value to be 3 + 4 = 7, as though a sine and a cosine of the same angle reached 1 together.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §3.5}
+
+\textbf{Answer:} Both sides equal sin\textsuperscript{2}\textit{x} \ensuremath{-} sin\textsuperscript{2}\textit{y}.
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Sum rule: sin(\textit{x} + \textit{y}) = sin \textit{x} cos \textit{y} + cos \textit{x} sin \textit{y}.
+\item Replace \textit{y} by \ensuremath{-}\textit{y}, with cos(\ensuremath{-}\textit{y}) = cos \textit{y} and sin(\ensuremath{-}\textit{y}) = \ensuremath{-}sin \textit{y}: sin(\textit{x} \ensuremath{-} \textit{y}) = sin \textit{x} cos \textit{y} \ensuremath{-} cos \textit{x} sin \textit{y}.
+\item \Needspace{4\baselineskip}
+Multiply, with \textit{P} = sin \textit{x} cos \textit{y} and \textit{Q} = cos \textit{x} sin \textit{y}, using (\textit{P} + \textit{Q})(\textit{P} \ensuremath{-} \textit{Q}) = \textit{P}\textsuperscript{2} \ensuremath{-} \textit{Q}\textsuperscript{2}:
+
+\begin{equation*}\sin ({x}\, +\, {y})\, \sin ({x}\, -\, {y})\, =\, \sin ^{2}{x}\, \cos ^{2}{y}\, -\, \cos ^{2}{x}\, \sin ^{2}{y}\end{equation*}
+\item \Needspace{4\baselineskip}
+The circle rule gives cos\textsuperscript{2}\textit{y} = 1 \ensuremath{-} sin\textsuperscript{2}\textit{y} and cos\textsuperscript{2}\textit{x} = 1 \ensuremath{-} sin\textsuperscript{2}\textit{x}. Put both in:
+
+\begin{equation*}\sin ^{2}{x}(1\, -\, \sin ^{2}{y})\, -\, (1\, -\, \sin ^{2}{x})\, \sin ^{2}{y}\end{equation*}
+\item \Needspace{4\baselineskip}
+Expand:
+
+\begin{equation*}\sin ^{2}{x}\, -\, \sin ^{2}{x}\, \sin ^{2}{y}\, -\, \sin ^{2}{y}\, +\, \sin ^{2}{x}\, \sin ^{2}{y}\end{equation*}
+\item The terms \ensuremath{-}sin\textsuperscript{2}\textit{x} sin\textsuperscript{2}\textit{y} and +sin\textsuperscript{2}\textit{x} sin\textsuperscript{2}\textit{y} cancel, which leaves sin\textsuperscript{2}\textit{x} \ensuremath{-} sin\textsuperscript{2}\textit{y}, the left side. Nothing was assumed about \textit{x} and \textit{y}, so the identity holds for all of them.
+\item \textbf{Check:} take \textit{x} = {\small\ensuremath{\dfrac{π}{2}}} and \textit{y} = {\small\ensuremath{\dfrac{π}{6}}}. On the left, sin\textsuperscript{2}{\small\ensuremath{\dfrac{π}{2}}} \ensuremath{-} sin\textsuperscript{2}{\small\ensuremath{\dfrac{π}{6}}} = 1 \ensuremath{-} {\small\ensuremath{\dfrac{1}{4}}} = {\small\ensuremath{\dfrac{3}{4}}}. On the right, sin {\small\ensuremath{\dfrac{2π}{3}}} \ensuremath{\cdot} sin {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} = {\small\ensuremath{\dfrac{3}{4}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing sin(\textit{x} \ensuremath{-} \textit{y}) as sin \textit{x} \ensuremath{-} sin \textit{y}, so the product never produces the cross terms.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §3.2}
+
+\textbf{Answer:} The greatest speed is \textit{v} = 3 m/s.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item For \textit{v} \ensuremath{\geq} 0 the stopping distance \textit{d} = \textit{v}\textsuperscript{2} + \textit{v} only grows as \textit{v} grows, so the greatest allowed speed is the one where \textit{d} = 12 exactly.
+\item \Needspace{4\baselineskip}
+Set \textit{d} = 12 and move everything to one side:
+
+\begin{equation*}{v}^{2}\, +\, {v}\, -\, 12\, =\, 0\end{equation*}
+\item Factor: 4 \ensuremath{\cdot} (\ensuremath{-}3) = \ensuremath{-}12 and 4 + (\ensuremath{-}3) = 1, so (\textit{v} + 4)(\textit{v} \ensuremath{-} 3) = 0, and \textit{v} = \ensuremath{-}4 or \textit{v} = 3. (The quadratic formula agrees: Δ = 1 + 48 = 49, so \textit{v} = {\small\ensuremath{\dfrac{-1\, \pm \, 7}{2}}}.)
+\item A speed is not negative, so reject \textit{v} = \ensuremath{-}4. The greatest speed is 3 m/s.
+\item \textbf{Check:} \textit{d} = 3\textsuperscript{2} + 3 = 12 m, exactly the free distance. At 4 m/s the stopping distance would be 16 + 4 = 20 m, more than 12 m, so a faster speed is not allowed.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Keeping both solutions, or reporting \textit{v} = \ensuremath{-}4 as a second allowed speed, though a speed cannot be negative.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §3.1, §3.2}
+
+\textbf{Answer:} \textit{g}(\textit{d}) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + \ensuremath{\sqrt{{d}\, +\, \dfrac{1}{4}}} for \textit{d} \ensuremath{\geq} 0, so for a clear distance of 20 m the greatest speed is 4 m/s.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Complete the square on \textit{v}\textsuperscript{2} + \textit{v} (half the coefficient of \textit{v} is {\small\ensuremath{\dfrac{1}{2}}}):
+
+\begin{equation*}{d}\, =\, \left({v}\, +\, \dfrac{1}{2}\right)^{2}\, -\, \dfrac{1}{4}\end{equation*}
+\item Add {\small\ensuremath{\dfrac{1}{4}}} to both sides: \textit{d} + {\small\ensuremath{\dfrac{1}{4}}} = (\textit{v} + {\small\ensuremath{\dfrac{1}{2}}})\textsuperscript{2}.
+\item Take square roots: \textit{v} + {\small\ensuremath{\dfrac{1}{2}}} = \ensuremath{\pm}\ensuremath{\sqrt{{d}\, +\, \dfrac{1}{4}}}. For \textit{v} \ensuremath{\geq} 0 the left side is at least {\small\ensuremath{\dfrac{1}{2}}}, so it is positive: take the positive root. This is why the inverse exists: on \textit{v} \ensuremath{\geq} 0 each stopping distance comes from one speed.
+\item Subtract {\small\ensuremath{\dfrac{1}{2}}}: \textit{v} = \textit{g}(\textit{d}) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + \ensuremath{\sqrt{{d}\, +\, \dfrac{1}{4}}}, defined for \textit{d} \ensuremath{\geq} 0.
+\item For \textit{d} = 20: \textit{d} + {\small\ensuremath{\dfrac{1}{4}}} = {\small\ensuremath{\dfrac{81}{4}}}, so \textit{g}(20) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{9}{2}}} = 4.
+\item \textbf{Check:} \textit{d} = 4\textsuperscript{2} + 4 = 20, so 4 m/s needs exactly 20 m. The rule also matches part (a): \textit{g}(12) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + \ensuremath{\sqrt{\dfrac{49}{4}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} + {\small\ensuremath{\dfrac{7}{2}}} = 3.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Keeping the minus root, \textit{v} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} \ensuremath{-} \ensuremath{\sqrt{{d}\, +\, \dfrac{1}{4}}}, which is negative and so not a speed.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §3.3}
+
+\textbf{Answer:} The signal falls to 12 units after 12 s.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item After \textit{t} seconds at 4 m/s the crawler is at \textit{x} = 4\textit{t}, so \textit{S} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}4\textit{t}/16} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}\textit{t}/4}.
+\item \Needspace{4\baselineskip}
+Set \textit{S} = 12 and divide by 96:
+
+\begin{equation*}2^{-{t}/4}\, =\, \dfrac{12}{96}\, =\, \dfrac{1}{8}\end{equation*}
+\item Write {\small\ensuremath{\dfrac{1}{8}}} = 2\textsuperscript{\ensuremath{-}3}, so 2\textsuperscript{\ensuremath{-}\textit{t}/4} = 2\textsuperscript{\ensuremath{-}3}.
+\item Equal bases force equal exponents: \ensuremath{-}{\small\ensuremath{\dfrac{{t}}{4}}} = \ensuremath{-}3, so \textit{t} = 12.
+\item At that moment the crawler is at \textit{x} = 4 \ensuremath{\cdot} 12 = 48 m from E.
+\item \textbf{Check:} \textit{S}(48) = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}48/16} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}3} = 96 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{8}}} = 12 units.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the exponent \ensuremath{-}{\small\ensuremath{\dfrac{{t}}{4}}} as \ensuremath{-}4\textit{t}, so that 2\textsuperscript{\ensuremath{-}4\textit{t}} = 2\textsuperscript{\ensuremath{-}3} gives \textit{t} = {\small\ensuremath{\dfrac{3}{4}}} instead of 12.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §3.1, §3.3}
+
+\textbf{Answer:} \textit{t} = 4 log\textsubscript{2}({\small\ensuremath{\dfrac{96}{{S}}}}), so at \textit{S} = 1.5 the time is 24 s.
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Divide by 96: 2\textsuperscript{\ensuremath{-}\textit{t}/4} = {\small\ensuremath{\dfrac{{S}}{96}}}.
+\item Take log\textsubscript{2} of both sides, since log\textsubscript{2}(2\textsuperscript{\textit{y}}) = \textit{y}: \ensuremath{-}{\small\ensuremath{\dfrac{{t}}{4}}} = log\textsubscript{2}({\small\ensuremath{\dfrac{{S}}{96}}}).
+\item Multiply by \ensuremath{-}4: \textit{t} = \ensuremath{-}4 log\textsubscript{2}({\small\ensuremath{\dfrac{{S}}{96}}}). A reciprocal inside the logarithm is the power \ensuremath{-}1, so \ensuremath{-}log\textsubscript{2}({\small\ensuremath{\dfrac{{S}}{96}}}) = log\textsubscript{2}({\small\ensuremath{\dfrac{96}{{S}}}}), and \textit{t} = 4 log\textsubscript{2}({\small\ensuremath{\dfrac{96}{{S}}}}).
+\item For \textit{S} = 1.5: {\small\ensuremath{\dfrac{96}{1.5}}} = 64 = 2\textsuperscript{6}, so log\textsubscript{2} 64 = 6 and \textit{t} = 4 \ensuremath{\cdot} 6 = 24.
+\item At 4 m/s the crawler is then 96 m from E, still inside the 100 m tunnel.
+\item \textbf{Check:} \textit{S}(24) = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}24/4} = 96 \ensuremath{\cdot} 2\textsuperscript{\ensuremath{-}6} = {\small\ensuremath{\dfrac{96}{64}}} = 1.5 units, the reading we started with.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing \textit{t} = 4 log\textsubscript{2}({\small\ensuremath{\dfrac{{S}}{96}}}) without the sign change, which would give a negative time of \ensuremath{-}24 s.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §3.4}
+
+\textbf{Answer:} The sprocket makes {\small\ensuremath{\dfrac{96}{π}}} turns, about 30.6.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Rolling without slipping means the arc length on the rim equals the distance driven: \textit{s} = 48 m.
+\item The angle turned is \textit{θ} = {\small\ensuremath{\dfrac{{s}}{{r}}}} = {\small\ensuremath{\dfrac{48}{0.25}}} = 192 radians.
+\item A complete revolution is 2π radians, so the number of turns is {\small\ensuremath{\dfrac{192}{2π}}} = {\small\ensuremath{\dfrac{96}{π}}}.
+\item With π \ensuremath{\approx} 3.1416 this is about 30.6 turns.
+\item \textbf{Check:} one turn rolls the circumference 2π \ensuremath{\cdot} 0.25 = {\small\ensuremath{\dfrac{π}{2}}} m, so {\small\ensuremath{\dfrac{96}{π}}} turns roll {\small\ensuremath{\dfrac{96}{π}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{π}{2}}} = 48 m.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the 192 radians as 192 turns, forgetting that one revolution is 2π radians.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §3.4}
+
+\textbf{Answer:} The sway has period {\small\ensuremath{\dfrac{3}{4}}} s.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item At 4 m/s over ripples 3 m apart the crawler crosses {\small\ensuremath{\dfrac{4}{3}}} ripples each second.
+\item So \textit{B} = 2π \ensuremath{\cdot} {\small\ensuremath{\dfrac{4}{3}}} = {\small\ensuremath{\dfrac{8π}{3}}} radians per second.
+\item The period is {\small\ensuremath{\dfrac{2π}{{B}}}} = 2π \ensuremath{\cdot} {\small\ensuremath{\dfrac{3}{8π}}} = {\small\ensuremath{\dfrac{3}{4}}} s.
+\item The amplitude is |0.04| = 0.04 m, so the mast tip swings 4 cm to each side of the centre line every {\small\ensuremath{\dfrac{3}{4}}} s.
+\item \textbf{Check:} the mast sways once per ripple, and crossing one 3 m ripple at 4 m/s takes {\small\ensuremath{\dfrac{3}{4}}} s.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using \textit{B} = 4 or \textit{B} = 3 alone, so the period is {\small\ensuremath{\dfrac{2π}{4}}} or {\small\ensuremath{\dfrac{2π}{3}}} instead of 2π divided by {\small\ensuremath{\dfrac{8π}{3}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §3.4}
+
+\textbf{Answer:} The first time is \textit{t} = 2 hours after low tide.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Set \textit{D} = 4:
+
+\begin{equation*}5\, -\, 2\, \cos \left(\dfrac{π{t}}{6}\right)\, =\, 4,\, \text{so}\, \cos \left(\dfrac{π{t}}{6}\right)\, =\, \dfrac{1}{2}\end{equation*}
+\item From the table, cos {\small\ensuremath{\dfrac{π}{3}}} = {\small\ensuremath{\dfrac{1}{2}}}, and {\small\ensuremath{\dfrac{π}{3}}} is the first positive angle with that cosine, because the cosine falls from 1 at angle 0.
+\item So {\small\ensuremath{\dfrac{π{t}}{6}}} = {\small\ensuremath{\dfrac{π}{3}}}, which gives \textit{t} = 2.
+\item Before \textit{t} = 2 the depth is below 4 m: at low tide \textit{D}(0) = 5 \ensuremath{-} 2 = 3 m.
+\item \textbf{Check:} \textit{D}(2) = 5 \ensuremath{-} 2 cos {\small\ensuremath{\dfrac{π}{3}}} = 5 \ensuremath{-} 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = 4 m.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Isolating the cosine as \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} through a sign slip, which gives \textit{t} = 4 hours instead of 2.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §3.2, §3.4}
+
+\textbf{Answer:} The boat must stay within 4 m of the centre line, on either side.
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item At \textit{t} = 2 the depth is \textit{D} = 4 m, from (a), so the water is 4 \ensuremath{-} 3 = 1 m above its low-tide level.
+\item The mast tip is then at 1 + 4 = 5 m above the low-tide level.
+\item \Needspace{4\baselineskip}
+It clears the arch where its tip is no higher than the arch:
+
+\begin{equation*}5\, \leq \, 9\, -\, \dfrac{{y}^{2}}{4},\, \text{so}\, \dfrac{{y}^{2}}{4}\, \leq \, 4,\, \text{so}\, {y}^{2}\, \leq \, 16\end{equation*}
+\item The quadratic \textit{y}\textsuperscript{2} \ensuremath{-} 16 = (\textit{y} \ensuremath{-} 4)(\textit{y} + 4) is 0 at \textit{y} = \ensuremath{\pm}4 and is negative between them, so \ensuremath{-}4 \ensuremath{\leq} \textit{y} \ensuremath{\leq} 4.
+\item The boat can be at most 4 m from the centre line on either side.
+\item \textbf{Check:} at \textit{y} = 4 the arch is 9 \ensuremath{-} {\small\ensuremath{\dfrac{16}{4}}} = 5 m high, exactly the mast tip height. At \textit{y} = 5 it is 9 \ensuremath{-} {\small\ensuremath{\dfrac{25}{4}}} = 2.75 m, lower than the mast tip, so the mast would hit.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the depth \textit{D} = 4 m as the rise of the water instead of \textit{D} \ensuremath{-} 3 = 1 m, which shrinks the allowed band to 2 m on each side.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §3.6}
+
+\textbf{Answer:} B = (48, 20).
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Use \textit{x} = \textit{r} cos \textit{α} with \textit{r} = 52: \textit{x} = 52 \ensuremath{\cdot} {\small\ensuremath{\dfrac{12}{13}}} = 48.
+\item Use \textit{y} = \textit{r} sin \textit{α}: \textit{y} = 52 \ensuremath{\cdot} {\small\ensuremath{\dfrac{5}{13}}} = 20.
+\item So B = (48, 20): 48 m east and 20 m north of O. Both coordinates are positive, as cos \textit{α} and sin \textit{α} are.
+\item \textbf{Check:} \textit{x}\textsuperscript{2} + \textit{y}\textsuperscript{2} = 2304 + 400 = 2704 = 52\textsuperscript{2}, so B is 52 m from O.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Swapping the roles of cosine and sine, which puts B at (20, 48) instead of (48, 20).
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §3.5}
+
+\textbf{Answer:} cos(\textit{α} + \textit{β}) = {\small\ensuremath{\dfrac{12\sqrt{3}\, -\, 5}{26}}}.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Use the cosine-sum rule:
+
+\begin{equation*}\cos ({α}\, +\, {β})\, =\, \cos \, {α}\, \cos \, {β}\, -\, \sin \, {α}\, \sin \, {β}\end{equation*}
+\item Put in the values: cos \textit{α} = {\small\ensuremath{\dfrac{12}{13}}}, sin \textit{α} = {\small\ensuremath{\dfrac{5}{13}}}, cos \textit{β} = {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} and sin \textit{β} = {\small\ensuremath{\dfrac{1}{2}}}.
+\item The cosines multiply to {\small\ensuremath{\dfrac{12}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} = {\small\ensuremath{\dfrac{12\sqrt{3}}{26}}}, and the sines to {\small\ensuremath{\dfrac{5}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{5}{26}}}.
+\item Subtract: cos(\textit{α} + \textit{β}) = {\small\ensuremath{\dfrac{12\sqrt{3}}{26}}} \ensuremath{-} {\small\ensuremath{\dfrac{5}{26}}} = {\small\ensuremath{\dfrac{12\sqrt{3}\, -\, 5}{26}}}, about 0.607.
+\item \textbf{Check:} the sine-sum rule gives sin(\textit{α} + \textit{β}) = {\small\ensuremath{\dfrac{5}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{12}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{5\sqrt{3}\, +\, 12}{26}}}. Then (12\ensuremath{\sqrt{3}} \ensuremath{-} 5)\textsuperscript{2} + (5\ensuremath{\sqrt{3}} + 12)\textsuperscript{2} = 432 \ensuremath{-} 120\ensuremath{\sqrt{3}} + 25 + 75 + 120\ensuremath{\sqrt{3}} + 144 = 676 = 26\textsuperscript{2}, so cos\textsuperscript{2}(\textit{α} + \textit{β}) + sin\textsuperscript{2}(\textit{α} + \textit{β}) = 1.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the two products instead of subtracting, as in the sine-sum rule, which gives {\small\ensuremath{\dfrac{12\sqrt{3}\, +\, 5}{26}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §3.5, §3.6}
+
+\textbf{Answer:} C = (43 + 12\ensuremath{\sqrt{3}}, 32 + 5\ensuremath{\sqrt{3}}), about (63.8, 40.7).
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item Sine-sum rule: sin(\textit{α} + \textit{β}) = sin \textit{α} cos \textit{β} + cos \textit{α} sin \textit{β} = {\small\ensuremath{\dfrac{5}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{\sqrt{3}}{2}}} + {\small\ensuremath{\dfrac{12}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{1}{2}}} = {\small\ensuremath{\dfrac{5\sqrt{3}\, +\, 12}{26}}}.
+\item Change in \textit{x}: 26 cos(\textit{α} + \textit{β}) = 26 \ensuremath{\cdot} {\small\ensuremath{\dfrac{12\sqrt{3}\, -\, 5}{26}}} = 12\ensuremath{\sqrt{3}} \ensuremath{-} 5.
+\item Change in \textit{y}: 26 sin(\textit{α} + \textit{β}) = 26 \ensuremath{\cdot} {\small\ensuremath{\dfrac{5\sqrt{3}\, +\, 12}{26}}} = 5\ensuremath{\sqrt{3}} + 12.
+\item Add these to B = (48, 20): \textit{x} = 48 + 12\ensuremath{\sqrt{3}} \ensuremath{-} 5 = 43 + 12\ensuremath{\sqrt{3}} and \textit{y} = 20 + 5\ensuremath{\sqrt{3}} + 12 = 32 + 5\ensuremath{\sqrt{3}}.
+\item With \ensuremath{\sqrt{3}} \ensuremath{\approx} 1.732, C is about (63.8, 40.7).
+\item \textbf{Check:} the move has length \ensuremath{\sqrt{(12\sqrt{3}\, -\, 5)^{2}\, +\, (5\sqrt{3}\, +\, 12)^{2}}} = \ensuremath{\sqrt{676}} = 26, so the leg from B to C is 26 m long, as stated.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the 26 m to each coordinate of B, which gives (74, 46), instead of adding the components 26 cos(\textit{α} + \textit{β}) and 26 sin(\textit{α} + \textit{β}) along the heading.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §3.5}
+
+\textbf{Answer:} The patch has area 240 m².
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Double-angle rule: sin 2\textit{α} = 2 sin \textit{α} cos \textit{α} = 2 \ensuremath{\cdot} {\small\ensuremath{\dfrac{5}{13}}} \ensuremath{\cdot} {\small\ensuremath{\dfrac{12}{13}}} = {\small\ensuremath{\dfrac{120}{169}}}.
+\item Area = {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{\cdot} 26 \ensuremath{\cdot} 26 \ensuremath{\cdot} sin 2\textit{α} = 338 \ensuremath{\cdot} {\small\ensuremath{\dfrac{120}{169}}}.
+\item Since 338 = 2 \ensuremath{\cdot} 169, the area is 2 \ensuremath{\cdot} 120 = 240.
+\item The patch has area 240 m².
+\item \textbf{Check:} \textit{α} \ensuremath{\approx} 22.6°, so 2\textit{α} \ensuremath{\approx} 45.2° and sin 2\textit{α} \ensuremath{\approx} 0.710. Then 338 \ensuremath{\cdot} 0.710 \ensuremath{\approx} 240, the same area.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing sin 2\textit{α} as 2 sin \textit{α}, which gives {\small\ensuremath{\dfrac{10}{13}}} instead of {\small\ensuremath{\dfrac{120}{169}}}.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{Precalculus 2e} by Jay Abramson et al., OpenStax (OSP; CC BY-NC-SA 4.0, book); \emph{College Algebra 2e} by OpenStax (OSA; CC BY-NC-SA 4.0, §2.5) for the quadratic formula and the discriminant; and \emph{Mathematical Reasoning: Writing and Proof} by Ted Sundstrom, Version 3 (SUN; CC BY-NC-SA 3.0, §6.3) for the one-to-one language of L2.1. Changes: results restated, new questions, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
