@@ -1,17 +1,15 @@
 # Graph Report - Autonomy-Technologies  (2026-12-29)
 
 ## Corpus Check
-- 209 files · ~1,015,002 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 12 file(s) not represented in the graph (top: .css 5, (none) 4, .woff2 1)
+- cluster-only mode — file stats not available
 
 ## Summary
-- 3529 nodes · 6897 edges · 176 communities (159 shown, 17 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 881 edges (avg confidence: 0.85)
+- 3529 nodes · 6880 edges · 178 communities (159 shown, 19 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 864 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6f92ee5a`
+- Built from commit: `6a7ec955`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -176,7 +174,7 @@
 - Print copy: converting text blocks
 - Maths 6 lab: drawing helpers
 - Hub tabs tests
-- Print copy: inline text and frame strips
+- Print copy: step-figure frames
 - Maths 2 formulas: binomials and induction
 - Print copy: coordinates and axis labels
 - Matrix markup tests
@@ -187,18 +185,19 @@
 - Guide checker: report and baseline
 - Checker tests: rule ID table
 - Guide checker: skipped markup
+- Home-page graph orb layout
 
 ## God Nodes (most connected - your core abstractions)
 1. `run()` - 32 edges
 2. `fieldPlayground()` - 27 edges
 3. `Components` - 26 edges
-4. `find()` - 24 edges
-5. `opt()` - 23 edges
-6. `check()` - 23 edges
-7. `rule()` - 22 edges
-8. `PyError()` - 22 edges
-9. `whole()` - 22 edges
-10. `V()` - 21 edges
+4. `opt()` - 23 edges
+5. `rule()` - 22 edges
+6. `check()` - 22 edges
+7. `PyError()` - 22 edges
+8. `whole()` - 22 edges
+9. `V()` - 21 edges
+10. `fmt()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Markup` --references--> `T()`  [INFERRED]
@@ -215,7 +214,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (176 total, 17 thin omitted)
+## Communities (178 total, 19 thin omitted)
 
 ### Community 0 - "EEI 1 lab: capacitor bench"
 Cohesion: 0.19
@@ -290,7 +289,7 @@ Cohesion: 0.28
 Nodes (4): errors(), figure(), frames(), VizChecks
 
 ### Community 19 - "Tools: graph notes and offline check"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (13): open_sources(), check(), main(), comment_above(), describe(), file_phrase(), find_parents(), from_name() (+5 more)
 
 ### Community 22 - "Concept map"
@@ -438,8 +437,8 @@ Cohesion: 0.29
 Nodes (7): Acceptance (Q), Core standard, Files and hub (H), Markup and signs (M), Print copy (P), Readability (A), Visuals (V)
 
 ### Community 59 - "Guide checker: page and rule checks"
-Cohesion: 0.10
-Nodes (41): all_nodes(), answers_of(), card_rules(), check(), check_appendix(), check_case(), check_lab(), check_practice() (+33 more)
+Cohesion: 0.09
+Nodes (40): all_nodes(), answers_of(), card_rules(), check(), check_appendix(), check_case(), check_lab(), check_practice() (+32 more)
 
 ### Community 60 - "APDR 7 physics: a small Python interpreter"
 Cohesion: 0.11
@@ -518,7 +517,7 @@ Cohesion: 0.60
 Nodes (4): mount(), calculate(), challenge(), paint()
 
 ### Community 79 - "Tool: build the search index"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (7): build(), add(), clean(), descendants(), Element, main(), PageParser
 
 ### Community 80 - "Maths 4 lab: complex number experiments"
@@ -591,7 +590,7 @@ Nodes (9): assetResponse(), codeResponse(), fetchPage(), isSaved(), keepSaved(),
 
 ### Community 99 - "Source profiles"
 Cohesion: 0.50
-Nodes (4): Both profiles, Profile `notes` (APDR, EEI, MATLAB), Profile `open` (maths): the clean room, Source profiles
+Nodes (4): Both profiles, Profile `notes` (APDR, EEI, MATLAB), Profile `open` (maths): original work, Source profiles
 
 ### Community 101 - "Content error form"
 Cohesion: 0.15
@@ -642,16 +641,12 @@ Cohesion: 0.09
 Nodes (54): badge(), challengeOf(), paint(), stage(), claimText(), countFixed(), countGen(), countModel() (+46 more)
 
 ### Community 114 - "Tools: source check and shared Python imports"
-Cohesion: 0.12
-Nodes (13): lab_counts(), load_baseline(), main(), refresh_font_cmap(), shrink_baseline(), viz_frames(), check_paths(), load_register() (+5 more)
+Cohesion: 0.23
+Nodes (7): lab_counts(), refresh_font_cmap(), check_paths(), load_register(), main(), published_paths(), specificity()
 
 ### Community 115 - "APDR 18 lab: hashing drawings"
 Cohesion: 0.06
 Nodes (20): build(), scene(), color(), draw(), boxes(), text(), keysLine(), listName() (+12 more)
-
-### Community 116 - "Print copy: reading the page tree"
-Cohesion: 0.18
-Nodes (3): frame_figure(), Node, Tree
 
 ### Community 117 - "Maths 6 formulas and tests: matrices"
 Cohesion: 0.08
@@ -798,8 +793,8 @@ Cohesion: 0.13
 Nodes (17): assert, defs, expected(), fake(), fs, guide, lab, loadDefs() (+9 more)
 
 ### Community 155 - "Print copy: converting maths to LaTeX"
-Cohesion: 0.18
-Nodes (10): amap_data(), amap_label(), amap_tikz(), big_op(), mat_tex(), math(), math_text(), math_wrap() (+2 more)
+Cohesion: 0.20
+Nodes (11): amap_data(), amap_label(), amap_tikz(), big_op(), inline(), mat_tex(), math(), math_text() (+3 more)
 
 ### Community 156 - "Maths 6 lab: challenge generators"
 Cohesion: 0.22
@@ -818,16 +813,16 @@ Cohesion: 0.19
 Nodes (13): assert, CLAIM_TABLE, definitions(), fake(), fs, independentChoose(), independentInduction(), independentlyCheck() (+5 more)
 
 ### Community 160 - "Print copy: converting text blocks"
-Cohesion: 0.21
-Nodes (3): Conv, est(), main()
+Cohesion: 0.19
+Nodes (7): Conv, labelled(), est(), find(), grow_delims(), main(), tex_text()
 
 ### Community 162 - "Hub tabs tests"
 Cohesion: 0.17
 Nodes (8): assert, chapters, fs, hub, maths, path, ROOT, test
 
-### Community 163 - "Print copy: inline text and frame strips"
-Cohesion: 0.24
-Nodes (7): labelled(), frames_strip(), grow_delims(), inline(), key_frames(), tex_text(), viz_frames()
+### Community 163 - "Print copy: step-figure frames"
+Cohesion: 0.25
+Nodes (4): frame_figure(), frames_strip(), key_frames(), viz_frames()
 
 ### Community 164 - "Maths 2 formulas: binomials and induction"
 Cohesion: 0.24
@@ -842,7 +837,7 @@ Cohesion: 0.44
 Nodes (3): mat(), MatrixMarkup, tex()
 
 ### Community 167 - "Guide checker: icons, share card and files"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (5): check_files(), check_icons(), check_share(), font_supports(), text_mode_tex()
 
 ### Community 168 - "Typed answer checker tests"
@@ -853,29 +848,28 @@ Nodes (4): assert, fs, path, test
 Cohesion: 0.25
 Nodes (3): assert, src2, test
 
+### Community 171 - "Guide checker: report and baseline"
+Cohesion: 0.20
+Nodes (5): load_baseline(), main(), Report, rule_order(), shrink_baseline()
+
 ## Knowledge Gaps
 - **10 isolated node(s):** `PATH`, `Jekyll site CI`, `LaTeX, Pandoc, and KaTeX publishing pipeline`, `Active-recall study workflow`, `Bernhard Kainz` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1054 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
-
-## Work-memory lessons
-
-**Preferred sources** — corroborated by past sessions; start here.
-- `GitHub Pages hosting` (2× useful, score=1.999999899) _(code changed — re-verify)_
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1055 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolve()` connect `Maths 5 lab: vector experiments` to `Check runner: choosing and running page checks`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+- **Why does `Practice standard` connect `Home page and saved study progress` to `Project docs map`?**
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `run()` (e.g. with `apdr/ch7-physics.js` and `integer()`) actually correct?**
   _`run()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `Jekyll site CI`, `LaTeX, Pandoc, and KaTeX publishing pipeline` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Site look: design rules` be split into smaller, more focused modules?**
   _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
-- **Why does `g` connect `APDR 6 physics: Python semantics and traces` to `Maths 5 lab: vector experiments`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+- **Why does `no()` connect `Home page and saved study progress` to `Typed answer checker tests`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `fieldPlayground()` (e.g. with `eei/ch1-lab.js` and `endDrag()`) actually correct?**
   _`fieldPlayground()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `APDR 3 lab: number formats` be split into smaller, more focused modules?**

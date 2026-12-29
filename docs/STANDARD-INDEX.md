@@ -20,7 +20,7 @@ A new page type needs a row here and its own standard before its first page ship
 
 ## Source profile
 
-The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which clean-room rules apply. A page names it on its body: `<body data-source="notes">` or `<body data-source="open">`. The path must agree, `maths/` is `open` and every other subject `notes`, and the checker reports a page that names neither or the wrong one (SRC-B2). Rules and the book list: [SOURCE-PROFILES.md](SOURCE-PROFILES.md), [OPEN-SOURCES.md](OPEN-SOURCES.md).
+The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which originality rules apply. A page names it on its body: `<body data-source="notes">` or `<body data-source="open">`. The path must agree, `maths/` is `open` and every other subject `notes`, and the checker reports a page that names neither or the wrong one (SRC-B2). Rules and the book list: [SOURCE-PROFILES.md](SOURCE-PROFILES.md), [OPEN-SOURCES.md](OPEN-SOURCES.md).
 
 ## How rules are written
 
