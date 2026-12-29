@@ -6,7 +6,7 @@ Licences checked: 2026-12-24 (#136). This is a reading of public licence texts, 
 
 ## Rules
 
-The clean-room rules (credit note, approved IDs, register, comparison before publishing, own words, site licence) are OS-1 to OS-6 in [SOURCE-PROFILES.md](SOURCE-PROFILES.md#profile-open-maths-the-clean-room). This file is the book list and the credit template.
+The originality rules (credit note, approved IDs, register, review before publishing, own words, site licence) are OS-1 to OS-6 in [SOURCE-PROFILES.md](SOURCE-PROFILES.md#profile-open-maths-original-work). This file is the book list and the credit template.
 
 ## Use these
 

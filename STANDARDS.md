@@ -9,7 +9,7 @@ The rules every change to the course site has to meet, and how to check them. Ea
 | **STANDARDS.md** (this file) | Engineering rules, lessons from past mistakes, checks, definition of done |
 | [docs/STANDARD-INDEX.md](docs/STANDARD-INDEX.md) | The entry point for any page: its type, source profile, the standards that apply and the check command |
 | [docs/CORE-STANDARD.md](docs/CORE-STANDARD.md) | The rules every study page shares (files, hub, markup, readability, visuals, acceptance), each with an ID, a level and a check |
-| [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md) | Where content may come from: the `notes` and `open` profiles, their source notes and the clean-room rules ([docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md) is the book list) |
+| [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md) | Where content may come from: the `notes` and `open` profiles, their source notes and the originality rules ([docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md) is the book list) |
 | [docs/MARKUP-STANDARD.md](docs/MARKUP-STANDARD.md) | How maths, signs and diagrams are written (reference for CORE) |
 | [docs/GUIDE-STANDARD.md](docs/GUIDE-STANDARD.md) · [docs/LAB-STANDARD.md](docs/LAB-STANDARD.md) · [docs/PRACTICE-STANDARD.md](docs/PRACTICE-STANDARD.md) · [docs/APPENDIX-STANDARD.md](docs/APPENDIX-STANDARD.md) | What only a study guide, a lab, a practice page, and an appendix must contain |
 | [docs/TOOLING-STANDARD.md](docs/TOOLING-STANDARD.md) | The authoring and verification tools and how to change them |
@@ -68,7 +68,7 @@ In this order, for the parts a change touches:
 
 New subject material starts private. Publish it only when it is original, covered by a compatible licence, or supported by written permission. Register each published path in [docs/SOURCES.json](docs/SOURCES.json) before it reaches the Pages build. The register's `enforce` setting is `warn` while existing course material is audited; change it to `block` after those audits, so any uncleared published file fails the quick checks.
 
-Which sources a page may use depends on its profile: `notes` pages follow the lecture notes, and new `maths/` pages are written only from the books in [docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md), under the clean-room rules OS-1 to OS-6 in [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md). Changing the book list takes its own PR, after the licence is checked on the publisher's site.
+Which sources a page may use depends on its profile: `notes` pages follow the lecture notes, and new `maths/` pages are written only from the books in [docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md), under the originality rules OS-1 to OS-6 in [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md). Changing the book list takes its own PR, after the licence is checked on the publisher's site.
 
 ## Definition of done
 
