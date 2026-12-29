@@ -4,26 +4,9 @@ const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { fake, context, loadExperiments } = require("../tools/lab-load.cjs");
 
 const ROOT = path.join(__dirname, "..");
-
-// An object that answers any property, call or construction, so draw code loads without a browser.
-function fake() {
-  return new Proxy(function () {}, {
-    get: (t, p) => (p === Symbol.toPrimitive ? () => "" : p === "forEach" ? () => {} : p === "length" ? 0 : fake()),
-    apply: () => fake(),
-    construct: () => fake(),
-    set: () => true,
-  });
-}
-
-function context(extra) {
-  // EEI finds its experiments with querySelectorAll, so those selectors must return one element each.
-  const document = new Proxy(fake(), { get: (t, p) => (p === "querySelectorAll" ? (sel) => (sel.includes("data-experiment=") ? [fake()] : []) : t[p]) });
-  const w = { document, getComputedStyle: fake(), matchMedia: fake(), requestAnimationFrame: () => {}, cancelAnimationFrame: () => {}, addEventListener: () => {}, ResizeObserver: fake(), console, ...extra };
-  w.window = w;
-  return vm.createContext(w);
-}
 
 function labPages() {
   return ["apdr", "eei", "maths"].flatMap((dir) =>
@@ -32,15 +15,6 @@ function labPages() {
       .filter((f) => f.endsWith("-lab.html"))
       .map((f) => dir + "/" + f),
   );
-}
-
-function loadExperiments(page, extra = {}) {
-  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  const scripts = [...html.matchAll(/<script src="\.\.\/(js\/[^"]+)"/g)].map((m) => m[1]).filter((s) => s !== "js/lab.js" && s !== "js/tooltip.js");
-  const defs = [];
-  const ctx = context({ Lab: { experiment: (d) => (defs.push(d), {}), tween: () => Promise.resolve(), reduce: true }, ...extra });
-  for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(ROOT, s), "utf8"), ctx);
-  return defs;
 }
 
 function problems(defs) {

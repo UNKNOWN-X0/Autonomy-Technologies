@@ -20,11 +20,11 @@ A new page type needs a row here and its own standard before its first page ship
 
 ## Source profile
 
-The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which clean-room rules apply. A page names it on its body: `<body data-source="notes">` or `<body data-source="open">`. Until the checker reads that attribute (step 2 of [#153](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/153)) the path decides: `maths/` is `open`, every other subject `notes`. Rules and the book list: [SOURCE-PROFILES.md](SOURCE-PROFILES.md), [OPEN-SOURCES.md](OPEN-SOURCES.md).
+The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which clean-room rules apply. A page names it on its body: `<body data-source="notes">` or `<body data-source="open">`. The path must agree, `maths/` is `open` and every other subject `notes`, and the checker reports a page that names neither or the wrong one (SRC-B2). Rules and the book list: [SOURCE-PROFILES.md](SOURCE-PROFILES.md), [OPEN-SOURCES.md](OPEN-SOURCES.md).
 
 ## How rules are written
 
-Every rule is a table row with a permanent ID: file prefix, group letter, number (`CORE-A6`). IDs are never reused or renumbered; a retired rule keeps its row marked "retired". Once the checker prints IDs (step 2) a message reads `error CORE-A6 #sec-12: …`, and an author searches the standards for the ID.
+Every rule is a table row with a permanent ID: file prefix, group letter, number (`CORE-A6`). IDs are never reused or renumbered; a retired rule keeps its row marked "retired". A checker message reads `warning CORE-A6 #sec-12: …`, and an author searches the standards for the ID. `TOOL` marks a check that no rule row covers.
 
 | Column | Meaning |
 |---|---|

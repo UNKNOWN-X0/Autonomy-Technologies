@@ -377,10 +377,11 @@ def design(ctx, pages, folder):
 REGISTRY = {
     "markup": Check("course", "quick", command_check(python("check-guide"), batch=True),
                     ("tools/check-guide.py", "tools/guide-to-tex.py", "tools/stack-fractions.py", "tools/build-search.py",
-                     *COURSE_HTML, "assets/search.json", "index.html")),
+                     "tools/check-sources.py", "tools/check-baseline.json", "tools/lab-load.cjs", "docs/SOURCES.json",
+                     "docs/OPEN-SOURCES.md", *COURSE_HTML, "assets/search.json", "index.html")),
     "fractions": Check("course", "quick", command_check(python("stack-fractions", "--check"), batch=True),
                        ("tools/stack-fractions.py",)),
-    "unit": Check("repo", "quick", unit, ("tests/**/*", *SITE_JS, *COURSE_HTML, "assets/search.json", "tools/check*")),
+    "unit": Check("repo", "quick", unit, ("tests/**/*", *SITE_JS, *COURSE_HTML, "assets/search.json", "tools/check*", "docs/*.md")),
     "search": Check("repo", "quick", command_check(python("build-search", "--check")),
                     ("tools/build-search.py", *COURSE_HTML, "assets/search.json")),
     "offline": Check("repo", "quick", command_check(python("check-offline")),
@@ -469,12 +470,17 @@ def affected(name, page, changed):
         return True
     if name == "fractions":
         return False
-    for ref in references(page):
+    refs = references(page)
+    if name == "markup":
+        # a guide is checked together with its lab, whose challenges are counted by running the lab's scripts
+        lab_page = page.with_name(page.stem + "-lab.html")
+        refs = refs | (references(lab_page) if (ROOT / lab_page).is_file() else set())
+    for ref in refs:
         if ref.as_posix() not in changed:
             continue
         if name == "markup":
-            # The checker checks link existence and reads the printable siblings.
-            if ref.suffix in {".tex", ".pdf"} or not (ROOT / ref).exists():
+            # The checker checks link existence, reads the printable siblings and runs the lab scripts.
+            if ref.suffix in {".tex", ".pdf", ".js"} or not (ROOT / ref).exists():
                 return True
         elif name in {"tex", "pdf", "contact"}:
             if ref.suffix in {".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf"}:
@@ -514,7 +520,8 @@ def plan(args, preset):
         elif changed is not None:
             if check.tier == "quick":
                 all_targets = shared or any(path.startswith("tools/") and matches(path, check.inputs)
-                                            or name == "markup" and path in ("index.html", "assets/search.json")
+                                            or name == "markup" and path in ("index.html", "assets/search.json",
+                                                                             "docs/SOURCES.json", "docs/OPEN-SOURCES.md")
                                             for path in changed)
             elif name in ("tex", "pdf", "contact"):
                 all_targets = any(matches(path, check.inputs) for path in changed)
