@@ -1376,13 +1376,13 @@ def load_baseline():
 def shrink_baseline(paths):
     """Lower the baseline to what the pages hold now. It only lowers or removes counts: never raises, never adds."""
     baseline = load_baseline()
-    wanted = [os.path.abspath(p) for p in paths] or [os.path.join(ROOT, page) for page in baseline]
     if not paths:  # entries for pages that no longer exist
         for page in [page for page in baseline if not os.path.exists(os.path.join(ROOT, page))]:
             del baseline[page]
             print("removed %s: the page is gone" % page)
+    wanted = [os.path.abspath(p) for p in paths] or [os.path.join(ROOT, page) for page in baseline]
     guides = {p[: -len("-lab.html")] + ".html" if p.endswith("-lab.html") else p for p in wanted}
-    for guide in sorted(g for g in guides if os.path.exists(g)):
+    for guide in sorted(guides):
         rep = check(guide)
         for page in rep.pages:
             counts = baseline.get(page, {})
