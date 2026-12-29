@@ -1,4 +1,4 @@
-const VERSION = "3.0.6";
+const VERSION = "3.0.7";
 const CACHE_PREFIX = "autonomy-technologies-site-v";
 const CACHE = CACHE_PREFIX + VERSION;
 // Visited pages and opened PDFs live outside the versioned cache, so a release does not wipe them.
@@ -81,10 +81,10 @@ function tellClients() {
   }));
 }
 
-function fetchPage(request) {
+function fetchPage(request, options) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3000);
-  return fetch(new Request(request, { signal: controller.signal })).finally(() => clearTimeout(timeout));
+  return fetch(new Request(request, { ...options, signal: controller.signal })).finally(() => clearTimeout(timeout));
 }
 
 function pageResponse(request, event) {
@@ -93,6 +93,16 @@ function pageResponse(request, event) {
     event.waitUntil(cache.put(request, response.clone()).then(tellClients).catch(() => {}));
     return response;
   }).catch(() => caches.match(request).then((saved) => saved || Response.redirect(new URL("offline.html", self.registration.scope).href, 302))));
+}
+
+// Scripts and styles come from the network first, like the page that uses them, so a new page never runs last release's
+// script. "no-cache" asks the server whether the browser's copy is still current. Offline or slow, the saved copy is used.
+function codeResponse(request, event) {
+  return caches.open(CACHE).then((cache) => fetchPage(request, { cache: "no-cache" }).then((response) => {
+    if (!response.ok) return cache.match(request).then((saved) => saved || response);
+    event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+    return response;
+  }).catch(() => cache.match(request).then((saved) => saved || new Response("", { status: 503, statusText: "Offline" }))));
 }
 
 function assetResponse(request, event) {
@@ -124,5 +134,6 @@ self.addEventListener("fetch", (event) => {
     scope = new URL(self.registration.scope);
   if (request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (request.mode === "navigate" || url.pathname.endsWith(".html")) event.respondWith(pageResponse(request, event));
+  else if (/\.(js|css)$/.test(url.pathname)) event.respondWith(codeResponse(request, event));
   else event.respondWith(assetResponse(request, event));
 });
