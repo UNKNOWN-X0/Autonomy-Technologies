@@ -1,0 +1,1053 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 7}
+\fancyhead[R]{\small\sffamily Linear Maps Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Linear Maps Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 7\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on the chapter: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{9\baselineskip}
+\begin{itemize}
+\item A whole number as \texttt{16} or \texttt{-26}; a decimal as \texttt{0.46} or \texttt{-4.5}.
+\item A fraction as \texttt{-2/3} or \texttt{37/128}. A fraction and the decimal for the same number both count.
+\item Every box takes one number. A number with units is typed without the units, and the question names the unit.
+\item Decimals must be accurate to ten digits unless the question says otherwise, so type a fraction when the decimal does not end.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+About 8 short questions. Each applies one formula or theorem from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §7.1}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} A linear map \textit{T} takes a vector \textit{u} to \textit{T}(\textit{u}) = (4, \ensuremath{-}3) and a vector \textit{v} to \textit{T}(\textit{v}) = (\ensuremath{-}1, 5). Neither \textit{u} nor \textit{v} is given. Find the first coordinate of \textit{T}(3\textit{u} \ensuremath{-} 2\textit{v}).
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §7.1” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §7.2}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the nullity of \textit{A} = {\ensuremath{\begin{bmatrix}1 & -4 & 3 \\ -2 & 8 & -6 \\ 3 & -12 & 9\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §7.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §7.3}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Let \textit{S}(\textit{x}, \textit{y}) = (\textit{x} \ensuremath{-} 2\textit{y}, 3\textit{x} + \textit{y}) and \textit{T}(\textit{x}, \textit{y}) = (2\textit{x} + \textit{y}, \ensuremath{-}\textit{x} + 4\textit{y}). Find the entry in row 1, column 2 of the matrix of \textit{S}\ensuremath{\circ}\textit{T}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §7.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §7.4}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} \textit{Q} is a 3 \ensuremath{\times} 3 orthogonal matrix. Its entries are not given. For \textit{u} = (4, \ensuremath{-}4, 7), find the length ‖\textit{Q}\textit{u}‖.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §7.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §7.5}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the larger eigenvalue of \textit{A} = {\ensuremath{\begin{bmatrix}7 & 2 \\ -3 & 0\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §7.5” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §7.6}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} A square matrix \textit{A} has the eigenvector \textit{v} = (3, \ensuremath{-}1) with eigenvalue \ensuremath{-}2. Find the first coordinate of \textit{A}\textsuperscript{5}\textit{v}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §7.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §7.7}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} For which number \textit{k} is {\ensuremath{\begin{bmatrix}4 & {k}\, -\, 1 \\ 2{k}\, -\, 7 & 5\end{bmatrix}}} symmetric?
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §7.7” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{11\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §7.8}
+
+\Needspace{8\baselineskip}
+\textbf{Try first:} Project \textit{b} = (10, 1, 4) onto the line through \textit{u} = (2, \ensuremath{-}1, 2). Give the second coordinate of the projection.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §7.8” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 2: Work it out}
+
+6 questions with several steps or a proof, at the level of a self-study sheet. Work on paper first, then open the hints one at a time.
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §7.1, §7.2}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Let \textit{T} be a linear map with kernel \{0\}, and let \textit{v}\textsubscript{1}, \textit{v}\textsubscript{2}, \textit{v}\textsubscript{3} be linearly independent inputs. Prove that \textit{T}(\textit{v}\textsubscript{1}), \textit{T}(\textit{v}\textsubscript{2}), \textit{T}(\textit{v}\textsubscript{3}) are linearly independent. Then give a map whose kernel holds more than 0, and three independent inputs whose outputs are dependent.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §7.1, §7.2” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §7.2, §7.3}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Let \textit{A} = {\ensuremath{\begin{bmatrix}1 & 2 & -1 \\ 2 & 5 & 1 \\ 1 & 4 & {k}\end{bmatrix}}}. For which \textit{k} does the map \textit{x} \ensuremath{\mapsto} \textit{A}\textit{x} have no inverse? For that \textit{k}, find the kernel, the rank and an equation satisfied by every point (\textit{p}, \textit{q}, \textit{r}) of the image, and describe all inputs with the same output as (1, 1, 0).
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §7.2, §7.3” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §7.1, §7.3, §7.4}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} The map \textit{F} reflects the plane in the line through the origin and (2, 1), and \textit{G} reflects it in the line through the origin and (3, 1). Find the matrices of \textit{F}, \textit{G} and \textit{G}\ensuremath{\circ}\textit{F}. Show that \textit{G}\ensuremath{\circ}\textit{F} is orthogonal, find the matrix that undoes it, and say what kind of motion it is.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §7.1, §7.3, §7.4” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §7.5, §7.6}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} A square matrix \textit{A} satisfies \textit{A}\textsuperscript{2} = 9\textit{I}, but \textit{A} is neither 3\textit{I} nor \ensuremath{-}3\textit{I}. Prove that both 3 and \ensuremath{-}3 are eigenvalues of \textit{A} and that there is no other eigenvalue. Then, for \textit{A} = {\ensuremath{\begin{bmatrix}5 & -2 \\ 8 & -5\end{bmatrix}}}, give \textit{P} and \textit{D} with \textit{A} = \textit{P}\textit{D}\textit{P}\textsuperscript{\ensuremath{-}1}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §7.5, §7.6” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §7.5, §7.7}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Let \textit{q}(\textit{x}, \textit{y}) = \textit{x}\textsuperscript{2} + 12\textit{x}\textit{y} \ensuremath{-} 4\textit{y}\textsuperscript{2}. Write \textit{q} as a sum of two squared terms along perpendicular axes. Then find the largest and the smallest value of \textit{q} on the circle \textit{x}\textsuperscript{2} + \textit{y}\textsuperscript{2} = 1, with the points where they occur.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §7.5, §7.7” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{8\baselineskip}
+\subsection{L2.6 \ensuremath{\cdot} §7.8}
+
+\Needspace{5\baselineskip}
+\textbf{Try first:} Suppose \textit{x}\textsubscript{ls} satisfies \textit{A}\textsuperscript{T}(\textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls}) = 0. Prove that ‖\textit{b} \ensuremath{-} \textit{A}\textit{x}‖ \ensuremath{\geq} ‖\textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls}‖ for every \textit{x}. Then, for the columns (1, 1, 1, 1) and (1, \ensuremath{-}1, 1, \ensuremath{-}1) of \textit{A} and \textit{b} = (5, 2, 9, 0), find \textit{x}\textsubscript{ls}, the nearest point and the size of the smallest miss.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.6 \ensuremath{\cdot} §7.8” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\section{Level 3: In the field}
+
+2 case studies with a robot or a vehicle. Each is one scenario in 6 or 7 parts that build on each other, and uses ideas from at least 4 sections. Draw the situation first, work each part on paper, then open its hints one at a time.
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §7.1, §7.3, §7.4, §7.5, §7.6, §7.7}
+
+\Needspace{13\baselineskip}
+\textbf{Try first:} \textbf{A compliant wrist on an assembly arm.} A robot arm presses parts into place through a compliant wrist, two sets of springs that let the tool give way sideways. Look down the tool: the plan has the rest position of the tool tip as its origin, \textit{x} to the right and \textit{y} away from the robot, in millimetres. A deflection \textit{d} is how far, and which way, the tip has moved from rest. It needs a force \textit{f}, in newtons. Sketch the plan before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.736,-2.864) -- (6.208,-2.864);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.298,-3.044) {\textit{x (mm)}};
+\draw[-{Stealth[length=4pt]},black!80] (3.472,-5.068) -- (3.472,-0.660);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.346,-0.660) {\textit{y (mm)}};
+\draw[black!80] (1.192,-2.792) -- (1.192,-2.936);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.192,-3.062) {\ensuremath{-}3};
+\draw[black!80] (2.712,-2.792) -- (2.712,-2.936);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.712,-3.062) {\ensuremath{-}1};
+\draw[black!80] (4.232,-2.792) -- (4.232,-2.936);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.232,-3.062) {1};
+\draw[black!80] (5.752,-2.792) -- (5.752,-2.936);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.752,-3.062) {3};
+\draw[black!80] (3.400,-3.624) -- (3.544,-3.624);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.346,-3.624) {\ensuremath{-}1};
+\draw[black!80] (3.400,-2.104) -- (3.544,-2.104);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.346,-2.104) {1};
+\draw[black!55,dashed] (3.472,-2.864) circle (1.520);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.472,-2.864) -- (4.232,-2.864);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.472,-2.864) -- (3.472,-2.104);
+\fill[FAUblue] (3.472,-2.864) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.928,-3.442) {\textit{test 1}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.255,-2.408) {\textit{test 2}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.740,-1.524) {\textit{length 2 mm}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan of the tool tip.} The origin is the rest position. The two short arrows are the test deflections of 1 mm, and the dashed circle holds every deflection of length 2 mm.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §7.1}
+
+\Needspace{9\baselineskip}
+A test pushes the tool 1 mm along \textit{x} and needs the force (14, 3) N. A second test pushes it 1 mm along \textit{y} and needs (3, 6) N. The map \textit{d} \ensuremath{\mapsto} \textit{f} from deflection to force is linear; call its matrix \textit{K}. Find the force for the deflection \textit{d} = (0.5, \ensuremath{-}1) mm, and type its \textit{y}-component in N.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §7.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §7.3}
+
+\Needspace{5\baselineskip}
+While the tool presses a bearing into place, the wrist sensor reads \textit{f} = (48, 21) N. Find the deflection \textit{d} with the inverse of \textit{K}, and type its \textit{x}-component in mm.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{K} = {\ensuremath{\begin{bmatrix}14 & 3 \\ 3 & 6\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §7.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §7.5}
+
+\Needspace{7\baselineskip}
+In some directions the force points exactly along the deflection, so the wrist does not drift sideways while it is pushed. There the force is a number λ times the deflection, and λ is called the stiffness in that direction. Find the two stiffness values that belong to these directions, and type the smaller one in N/mm.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use \textit{K} = {\ensuremath{\begin{bmatrix}14 & 3 \\ 3 & 6\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §7.5” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §7.7}
+
+\Needspace{5\baselineskip}
+The springs store the energy \textit{E} = {\small\ensuremath{\dfrac{1}{2}}} \textit{d}\textsuperscript{T}\textit{K}\textit{d}, in mJ when \textit{d} is in mm. Write \textit{K} = \textit{Q}\textit{D}\textit{Q}\textsuperscript{T} with \textit{Q} orthogonal. Of all deflections of length 2 mm, find the largest stored energy and type it in mJ.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use stiffness 15 along (3, 1) and stiffness 5 along (\ensuremath{-}1, 3).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §7.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §7.4, §7.7}
+
+\Needspace{6\baselineskip}
+The controller reports the pressing deflection \textit{d} = (3, 2) mm from (b) in the wrist’s own axes, \textit{c} = \textit{Q}\textsuperscript{T}\textit{d}. Find \textit{c}, show that no length was lost, and use \textit{c} to type the stored energy in mJ.
+
+\Needspace{8\baselineskip}
+If you did not get (b), use \textit{d} = (3, 2) mm. If you did not get (c), use stiffness 15 and 5, in that order. If you did not get (d), use \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{10}}}} {\ensuremath{\begin{bmatrix}3 & -1 \\ 1 & 3\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §7.4, §7.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §7.6}
+
+\Needspace{8\baselineskip}
+To take the load off the part, the arm now moves a little with the force in each control cycle, one update of the controller: \textit{d}\textsubscript{new} = \textit{d} \ensuremath{-} 0.05\textit{K}\textit{d}, where 0.05 is in mm per newton. So \textit{d}\textsubscript{\textit{n}} = \textit{M}\textsuperscript{\textit{n}}\textit{d}\textsubscript{0} with \textit{M} = \textit{I} \ensuremath{-} 0.05\textit{K}. Start from \textit{d}\textsubscript{0} = (3, 2) mm and find the deflection after 4 cycles. Type its \textit{y}-component in mm.
+
+\Needspace{8\baselineskip}
+If you did not get (b) or (c), use \textit{d}\textsubscript{0} = (3, 2) mm, with stiffness 15 along (3, 1) and 5 along (\ensuremath{-}1, 3).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (f) \ensuremath{\cdot} §7.6” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{11\baselineskip}
+\begin{itemize}
+\item (a) §7.1 the matrix of a linear map from the images of the unit arrows.
+\item (b) §7.3 the inverse of a 2 \ensuremath{\times} 2 matrix, to go from force back to deflection.
+\item (c) §7.5 eigenvalues and eigenvectors from the trace and the determinant.
+\item (d) §7.7 orthogonal diagonalisation and the largest value of a quadratic form.
+\item (e) §7.4, §7.7 an orthogonal change of axes, which keeps lengths, and the form in coordinates along the eigenvectors.
+\item (f) §7.6 a power of a matrix through its eigenvectors.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{17\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §7.1, §7.2, §7.3, §7.4, §7.5, §7.7, §7.8}
+
+\Needspace{14\baselineskip}
+\textbf{Try first:} \textbf{A velocity log on an underwater robot.} An underwater survey robot measures its speed over the seabed with a Doppler velocity log, four sound beams that point down and outwards. It holds a height of 10 m above a flat seabed. Each beam is tilted from the vertical towards one side, so the spot where it meets the seabed, its footprint, lies 7.5 m ahead, behind, to the right or to the left. In the vehicle’s axes \textit{x} points forward, \textit{y} to the right and \textit{z} down. All speeds are in m/s. Sketch the plan before you start. Later parts use earlier answers, and each part tells you what to use if you missed one.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.655,-3.363) -- (6.351,-3.363);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.441,-3.543) {\textit{y (m)}};
+\draw[-{Stealth[length=4pt]},black!80] (3.503,-6.099) -- (3.503,-0.627);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.377,-0.627) {\textit{x (m)}};
+\draw[black!80] (2.107,-3.291) -- (2.107,-3.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.107,-3.561) {\ensuremath{-}5};
+\draw[black!80] (4.899,-3.291) -- (4.899,-3.435);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.899,-3.561) {5};
+\draw[black!80] (3.431,-4.759) -- (3.575,-4.759);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.377,-4.759) {\ensuremath{-}5};
+\draw[black!80] (3.431,-1.968) -- (3.575,-1.968);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.377,-1.968) {5};
+\filldraw[draw=FAUblue,fill=FAUblue] (3.363,-3.698) rectangle (3.643,-3.028);
+\fill[FAUblue] (3.503,-1.270) circle (0.063);
+\fill[FAUblue] (3.503,-5.457) circle (0.063);
+\fill[FAUblue] (5.597,-3.363) circle (0.063);
+\fill[FAUblue] (1.409,-3.363) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.741,-1.270) {\textit{beam 1}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.741,-5.457) {\textit{beam 2}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.597,-3.054) {\textit{beam 3}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.409,-3.054) {\textit{beam 4}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.816,-2.811) {\textit{robot}};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Plan of the beam footprints.} Seen from above, with forward up the page and the vehicle’s right side to the right. The dots mark where the four beams meet the seabed; the robot is at the origin.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §7.1}
+
+\Needspace{10\baselineskip}
+Each beam measures the component of the velocity \textit{v} along its unit direction. In the vehicle’s axes (\textit{x} forward, \textit{y} to the right, \textit{z} down) the directions of beams 1 to 4 are (0.6, 0, 0.8), (\ensuremath{-}0.6, 0, 0.8), (0, 0.6, 0.8) and (0, \ensuremath{-}0.6, 0.8). Write the matrix \textit{A} of the map \textit{v} \ensuremath{\mapsto} \textit{b} from velocity to the four readings, and type the reading of beam 1, in m/s, for \textit{v} = (0.5, 0, 0.2) m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §7.1” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §7.2}
+
+\Needspace{6\baselineskip}
+Find the kernel and the rank of \textit{A}. Then decide whether the log could ever report the four values \textit{b} = (0.59, \ensuremath{-}0.37, 0.17, \ensuremath{-}0.07) m/s without any measurement error. Type the rank.
+
+\Needspace{8\baselineskip}
+If you did not get (a), use \textit{A} with rows (0.6, 0, 0.8), (\ensuremath{-}0.6, 0, 0.8), (0, 0.6, 0.8) and (0, \ensuremath{-}0.6, 0.8).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §7.2” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §7.8}
+
+\Needspace{6\baselineskip}
+Find the least-squares velocity \textit{v}\textsubscript{ls} for the readings \textit{b} = (0.59, \ensuremath{-}0.37, 0.17, \ensuremath{-}0.07) m/s, and type its forward component in m/s.
+
+\Needspace{8\baselineskip}
+If you did not get (a), use \textit{A} with rows (0.6, 0, 0.8), (\ensuremath{-}0.6, 0, 0.8), (0, 0.6, 0.8) and (0, \ensuremath{-}0.6, 0.8).
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §7.8” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §7.8}
+
+\Needspace{5\baselineskip}
+The log rejects a measurement when the residual \textit{r} = \textit{b} \ensuremath{-} \textit{A}\textit{v}\textsubscript{ls} is longer than 0.1 m/s. Find \textit{r}, check that it is at right angles to the columns of \textit{A}, and type its length in m/s.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{v}\textsubscript{ls} = (0.8, 0.2, 0.1) m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §7.8” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §7.5, §7.7}
+
+\Needspace{6\baselineskip}
+How strongly do the beams respond to motion in different directions? For a velocity of length 1 the sum of the squared readings is \textit{v}\textsuperscript{T}(\textit{A}\textsuperscript{T}\textit{A})\textit{v}. Find the eigenvalues of \textit{A}\textsuperscript{T}\textit{A}, say in which directions the response is weakest, and type the largest eigenvalue.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{A}\textsuperscript{T}\textit{A} with diagonal entries 0.72, 0.72, 2.56 and zeros elsewhere.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §7.5, §7.7” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(f) \ensuremath{\cdot} §7.4}
+
+\Needspace{6\baselineskip}
+The compass gives the heading ψ, measured from north towards east, with cos ψ = 0.6 and sin ψ = 0.8. The velocity in (north, east, down) is \textit{w} = \textit{R}\textit{v}\textsubscript{ls} with \textit{R} = {\ensuremath{\begin{bmatrix}\cos \, ψ & -\sin \, ψ & 0 \\ \sin \, ψ & \cos \, ψ & 0 \\ 0 & 0 & 1\end{bmatrix}}}. Show that \textit{R} is orthogonal, find \textit{w}, and type the northward speed in m/s.
+
+\Needspace{7\baselineskip}
+If you did not get (c), use \textit{v}\textsubscript{ls} = (0.8, 0.2, 0.1) m/s.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (f) \ensuremath{\cdot} §7.4” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(g) \ensuremath{\cdot} §7.3}
+
+\Needspace{7\baselineskip}
+The navigation computer should use one matrix \textit{N} that takes the four readings straight to the velocity in (north, east, down). Build \textit{N} from \textit{R} and the least-squares step \textit{v}\textsubscript{ls} = \textit{W}\textit{b}, and type the entry in row 1, column 3.
+
+\Needspace{8\baselineskip}
+If you did not get (c), use \textit{A}\textsuperscript{T}\textit{A} with diagonal entries 0.72, 0.72, 2.56. If you did not get (f), use \textit{R} = {\ensuremath{\begin{bmatrix}0.6 & -0.8 & 0 \\ 0.8 & 0.6 & 0 \\ 0 & 0 & 1\end{bmatrix}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (g) \ensuremath{\cdot} §7.3” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{12\baselineskip}
+\begin{itemize}
+\item (a) §7.1 the matrix of a linear map, one row for each measured value.
+\item (b) §7.2 the kernel, the rank and the image of a map that cannot reach every list of readings.
+\item (c) §7.8 the normal equations for the best velocity.
+\item (d) §7.8 the residual, its right angle to the columns and its length.
+\item (e) §7.5, §7.7 the eigenvalues of a symmetric matrix and the sign and size of its quadratic form.
+\item (f) §7.4 an orthogonal matrix that turns a velocity without changing its speed.
+\item (g) §7.3 the composition of the least-squares map and the turn.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §7.1}
+
+\textbf{Answer:} 14
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item By the two linearity rules, \textit{T}(3\textit{u} \ensuremath{-} 2\textit{v}) = 3\textit{T}(\textit{u}) \ensuremath{-} 2\textit{T}(\textit{v}).
+\item \Needspace{4\baselineskip}
+The first coordinates of \textit{T}(\textit{u}) and \textit{T}(\textit{v}) are 4 and \ensuremath{-}1:
+
+\begin{equation*}3\, \cdot \, 4\, -\, 2\, \cdot \, (-1)\, =\, 12\, +\, 2\, =\, 14\end{equation*}
+\item \textbf{Check:} work out the whole output: 3(4, \ensuremath{-}3) \ensuremath{-} 2(\ensuremath{-}1, 5) = (12, \ensuremath{-}9) + (2, \ensuremath{-}10) = (14, \ensuremath{-}19). Its first coordinate is 14.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Losing the minus sign of the second coordinate value, which gives 12 \ensuremath{-} 2 = 10 instead of 12 + 2 = 14.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §7.2}
+
+\textbf{Answer:} 2
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item Column 2 is \ensuremath{-}4 times column 1 and column 3 is 3 times column 1. So every column lies on the line of (1, \ensuremath{-}2, 3).
+\item One column direction means rank \textit{A} = 1.
+\item \textit{A} has 3 columns, so nullity \textit{A} = 3 \ensuremath{-} 1 = 2.
+\item \textbf{Check:} the equations reduce to the single equation \textit{x} \ensuremath{-} 4\textit{y} + 3\textit{z} = 0. It has two free parameters, \textit{y} and \textit{z}, so the nullity is 2.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading three non-zero rows as rank 3, without noticing that every row is a multiple of the first.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §7.3}
+
+\textbf{Answer:} \ensuremath{-}7
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The matrices are [\textit{S}] = {\ensuremath{\begin{bmatrix}1 & -2 \\ 3 & 1\end{bmatrix}}} and [\textit{T}] = {\ensuremath{\begin{bmatrix}2 & 1 \\ -1 & 4\end{bmatrix}}}.
+\item \Needspace{5\baselineskip}
+\textit{T} acts first, so it stands on the right. Row 1 of [\textit{S}] is (1, \ensuremath{-}2) and column 2 of [\textit{T}] is (1, 4):
+
+\begin{equation*}1\, \cdot \, 1\, +\, (-2)\, \cdot \, 4\, =\, -7\end{equation*}
+\item \textbf{Check:} follow the unit arrow (0, 1) through both rules. \textit{T}(0, 1) = (1, 4), then \textit{S}(1, 4) = (1 \ensuremath{-} 8, 3 + 4) = (\ensuremath{-}7, 7). This is column 2, and its first entry is \ensuremath{-}7.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying in the order [\textit{T}][\textit{S}], which applies \textit{S} first and gives \ensuremath{-}3 in that place.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §7.4}
+
+\textbf{Answer:} 9
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{Q} is orthogonal, so ‖\textit{Q}\textit{u}‖ = ‖\textit{u}‖.
+\item \Needspace{4\baselineskip}
+The length of \textit{u} is
+
+\begin{equation*}‖{u}‖\, =\, \sqrt{16\, +\, 16\, +\, 49}\, =\, \sqrt{81}\, =\, 9\end{equation*}
+\item \textbf{Check:} try the orthogonal matrix that swaps the first two entries: it sends \textit{u} to (\ensuremath{-}4, 4, 7), whose squared length is 16 + 16 + 49 = 81 again.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Believing the entries of \textit{Q} are needed, when orthogonality alone already fixes the length.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §7.5}
+
+\textbf{Answer:} 6
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The trace is 7 + 0 = 7 and the determinant is 7 \ensuremath{\cdot} 0 \ensuremath{-} 2 \ensuremath{\cdot} (\ensuremath{-}3) = 6.
+\item \Needspace{4\baselineskip}
+The characteristic equation factors:
+
+\begin{equation*}λ^{2}\, -\, 7λ\, +\, 6\, =\, (λ\, -\, 1)(λ\, -\, 6)\, =\, 0\end{equation*}
+\item The eigenvalues are 1 and 6, so the larger one is 6.
+\item \textbf{Check:} the arrow (2, \ensuremath{-}1) goes to {\ensuremath{\begin{bmatrix}7 & 2 \\ -3 & 0\end{bmatrix}}}{\ensuremath{\begin{bmatrix}2 \\ -1\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}12 \\ -6\end{bmatrix}}} = 6 {\ensuremath{\begin{bmatrix}2 \\ -1\end{bmatrix}}}, so 6 is an eigenvalue.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the diagonal entries 7 and 0 as the eigenvalues although the matrix is not triangular.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §7.6}
+
+\textbf{Answer:} \ensuremath{-}96
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item \textit{A}\textit{v} = \ensuremath{-}2\textit{v}. Applying \textit{A} again multiplies by \ensuremath{-}2 again, so \textit{A}\textsuperscript{5}\textit{v} = (\ensuremath{-}2)\textsuperscript{5}\textit{v}.
+\item (\ensuremath{-}2)\textsuperscript{5} = \ensuremath{-}32, so \textit{A}\textsuperscript{5}\textit{v} = \ensuremath{-}32 (3, \ensuremath{-}1) = (\ensuremath{-}96, 32). The first coordinate is \ensuremath{-}96.
+\item \textbf{Check:} apply the factor \ensuremath{-}2 one step at a time to the first coordinate: 3, \ensuremath{-}6, 12, \ensuremath{-}24, 48, \ensuremath{-}96. That is five steps.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying by five times the eigenvalue, \ensuremath{-}10, instead of raising it to the fifth power.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §7.7}
+
+\textbf{Answer:} \textit{k} = 6
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The entry in row 1, column 2 is \textit{k} \ensuremath{-} 1 and the entry in row 2, column 1 is 2\textit{k} \ensuremath{-} 7.
+\item \Needspace{4\baselineskip}
+Symmetry needs them equal:
+
+\begin{equation*}{k}\, -\, 1\, =\, 2{k}\, -\, 7\end{equation*}
+\item So \textit{k} = 6.
+\item \textbf{Check:} with \textit{k} = 6 the matrix is {\ensuremath{\begin{bmatrix}4 & 5 \\ 5 & 5\end{bmatrix}}}, which equals its transpose.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Setting the two diagonal entries equal, which symmetry never asks for.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §7.8}
+
+\textbf{Answer:} \ensuremath{-}3
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \textit{b} \ensuremath{\cdot} \textit{u} = 20 \ensuremath{-} 1 + 8 = 27 and \textit{u} \ensuremath{\cdot} \textit{u} = 4 + 1 + 4 = 9.
+\item The quotient is 27 divided by 9, which is 3, so the projection is 3\textit{u} = (6, \ensuremath{-}3, 6). Its second coordinate is \ensuremath{-}3.
+\item \textbf{Check:} the leftover \textit{b} \ensuremath{-} 3\textit{u} = (4, 4, \ensuremath{-}2) has dot product 8 \ensuremath{-} 4 \ensuremath{-} 4 = 0 with \textit{u}, as a residual must.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing by the length of \textit{u}, which is 3, instead of by \textit{u} \ensuremath{\cdot} \textit{u} = 9.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §7.1, §7.2}
+
+\textbf{Answer:} Every combination of the outputs that equals 0 has \textit{c}\textsubscript{1} = \textit{c}\textsubscript{2} = \textit{c}\textsubscript{3} = 0. A counterexample without the kernel condition is \textit{T}(\textit{x}, \textit{y}, \textit{z}) = (\textit{x} \ensuremath{-} 2\textit{z}, \textit{y} + 3\textit{z}, 0), with the three unit arrows as inputs.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Suppose \textit{c}\textsubscript{1}\textit{T}(\textit{v}\textsubscript{1}) + \textit{c}\textsubscript{2}\textit{T}(\textit{v}\textsubscript{2}) + \textit{c}\textsubscript{3}\textit{T}(\textit{v}\textsubscript{3}) = 0.
+\item \Needspace{4\baselineskip}
+By linearity the left side is one output:
+
+\begin{equation*}{T}({c}_{1}{v}_{1}\, +\, {c}_{2}{v}_{2}\, +\, {c}_{3}{v}_{3})\, =\, 0\end{equation*}
+\item So \textit{c}\textsubscript{1}\textit{v}\textsubscript{1} + \textit{c}\textsubscript{2}\textit{v}\textsubscript{2} + \textit{c}\textsubscript{3}\textit{v}\textsubscript{3} lies in the kernel. The kernel holds only 0, so that combination is 0.
+\item The inputs are independent, so \textit{c}\textsubscript{1} = \textit{c}\textsubscript{2} = \textit{c}\textsubscript{3} = 0. This is exactly independence of the three outputs.
+\item For the example, \textit{T}(\textit{x}, \textit{y}, \textit{z}) = (\textit{x} \ensuremath{-} 2\textit{z}, \textit{y} + 3\textit{z}, 0) sends the three unit arrows to (1, 0, 0), (0, 1, 0) and (\ensuremath{-}2, 3, 0).
+\item \textbf{Check:} the third output is \ensuremath{-}2 times the first plus 3 times the second, so the outputs are dependent. The kernel is not \{0\}: it holds (2, \ensuremath{-}3, 1), since \textit{T}(2, \ensuremath{-}3, 1) = (2 \ensuremath{-} 2, \ensuremath{-}3 + 3, 0) = (0, 0, 0).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming that any linear map keeps independent vectors independent, which fails as soon as the kernel is not zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §7.2, §7.3}
+
+\textbf{Answer:} \textit{k} = 5. The rank is 2, the kernel is all multiples of (7, \ensuremath{-}3, 1), the image is the plane 3\textit{p} \ensuremath{-} 2\textit{q} + \textit{r} = 0, and the inputs with the output of (1, 1, 0) are (1, 1, 0) + \textit{t}(7, \ensuremath{-}3, 1).
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The two row moves give
+
+\begin{equation*}\begin{bmatrix}1 & 2 & -1 \\ 0 & 1 & 3 \\ 0 & 2 & {k}\, +\, 1\end{bmatrix}\end{equation*}
+\item Then \textit{R}\textsubscript{3} ← \textit{R}\textsubscript{3} \ensuremath{-} 2\textit{R}\textsubscript{2} leaves (0, 0, \textit{k} \ensuremath{-} 5) in row 3. There is a free column exactly when \textit{k} = 5, so only then is there no inverse.
+\item With \textit{k} = 5 there are two pivots, so the rank is 2. Row 2 gives \textit{y} = \ensuremath{-}3\textit{z}, and row 1 gives \textit{x} = \ensuremath{-}2\textit{y} + \textit{z} = 7\textit{z}. The kernel is all multiples of (7, \ensuremath{-}3, 1).
+\item The rows of \textit{A} are (1, 2, \ensuremath{-}1), (2, 5, 1) and (1, 4, 5), and 3 \ensuremath{\cdot} row 1 \ensuremath{-} 2 \ensuremath{\cdot} row 2 + row 3 = (0, 0, 0). So every output (\textit{p}, \textit{q}, \textit{r}) satisfies 3\textit{p} \ensuremath{-} 2\textit{q} + \textit{r} = 0. The image has dimension 2, so it is that whole plane.
+\item (1, 1, 0) has output (3, 7, 5). Another input has the same output exactly when it differs from (1, 1, 0) by a kernel vector: (1, 1, 0) + \textit{t}(7, \ensuremath{-}3, 1).
+\item \textbf{Check:} rank + nullity = 2 + 1 = 3. At \textit{t} = 1 the input is (8, \ensuremath{-}2, 1), and \textit{A} sends it to (8 \ensuremath{-} 4 \ensuremath{-} 1, 16 \ensuremath{-} 10 + 1, 8 \ensuremath{-} 8 + 5) = (3, 7, 5). Also 3 \ensuremath{\cdot} 3 \ensuremath{-} 2 \ensuremath{\cdot} 7 + 5 = 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Thinking that a matrix without a zero row or zero column must have an inverse.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §7.1, §7.3, §7.4}
+
+\textbf{Answer:} [\textit{F}] = {\small\ensuremath{\dfrac{1}{5}}} {\ensuremath{\begin{bmatrix}3 & 4 \\ 4 & -3\end{bmatrix}}}, [\textit{G}] = {\small\ensuremath{\dfrac{1}{5}}} {\ensuremath{\begin{bmatrix}4 & 3 \\ 3 & -4\end{bmatrix}}} and [\textit{G}\ensuremath{\circ}\textit{F}] = {\small\ensuremath{\dfrac{1}{25}}} {\ensuremath{\begin{bmatrix}24 & 7 \\ -7 & 24\end{bmatrix}}}. It is orthogonal, its inverse is {\small\ensuremath{\dfrac{1}{25}}} {\ensuremath{\begin{bmatrix}24 & -7 \\ 7 & 24\end{bmatrix}}}, and it is a clockwise rotation.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{16\baselineskip}
+\begin{enumerate}
+\item Since (1, 0) = {\small\ensuremath{\dfrac{1}{5}}} (2 (2, 1) \ensuremath{-} (\ensuremath{-}1, 2)), linearity gives \textit{F}(1, 0) = {\small\ensuremath{\dfrac{1}{5}}} (2 (2, 1) \ensuremath{-} (1, \ensuremath{-}2)) = {\small\ensuremath{\dfrac{1}{5}}} (3, 4). Since (0, 1) = {\small\ensuremath{\dfrac{1}{5}}} ((2, 1) + 2 (\ensuremath{-}1, 2)), it gives \textit{F}(0, 1) = {\small\ensuremath{\dfrac{1}{5}}} (4, \ensuremath{-}3). These are the columns of [\textit{F}].
+\item \textit{G} keeps (3, 1) and turns (\ensuremath{-}1, 3) into (1, \ensuremath{-}3). In the same way (1, 0) = {\small\ensuremath{\dfrac{1}{10}}} (3 (3, 1) \ensuremath{-} (\ensuremath{-}1, 3)) and (0, 1) = {\small\ensuremath{\dfrac{1}{10}}} ((3, 1) + 3 (\ensuremath{-}1, 3)). So \textit{G}(1, 0) = {\small\ensuremath{\dfrac{1}{5}}} (4, 3) and \textit{G}(0, 1) = {\small\ensuremath{\dfrac{1}{5}}} (3, \ensuremath{-}4).
+\item \Needspace{4\baselineskip}
+\textit{F} acts first, so it stands on the right:
+
+\begin{equation*}[{G}\circ {F}]\, =\, \dfrac{1}{25}\, \begin{bmatrix}4 & 3 \\ 3 & -4\end{bmatrix}\, \begin{bmatrix}3 & 4 \\ 4 & -3\end{bmatrix}\, =\, \dfrac{1}{25}\, \begin{bmatrix}24 & 7 \\ -7 & 24\end{bmatrix}\end{equation*}
+\item The columns (24, \ensuremath{-}7) and (7, 24) have dot product 168 \ensuremath{-} 168 = 0, and each has squared length 576 + 49 = 625, which is 25\textsuperscript{2}. So the columns are orthonormal and the matrix is orthogonal.
+\item Its inverse is its transpose, {\small\ensuremath{\dfrac{1}{25}}} {\ensuremath{\begin{bmatrix}24 & -7 \\ 7 & 24\end{bmatrix}}}. The matrix has the pattern of a rotation with cos θ = {\small\ensuremath{\dfrac{24}{25}}} and sin θ = \ensuremath{-}{\small\ensuremath{\dfrac{7}{25}}}, so it turns the plane clockwise.
+\item \textbf{Check:} follow (2, 1): \textit{F} leaves it, then \textit{G} gives {\small\ensuremath{\dfrac{1}{5}}} (8 + 3, 6 \ensuremath{-} 4) = {\small\ensuremath{\dfrac{1}{5}}} (11, 2). The product matrix gives {\small\ensuremath{\dfrac{1}{25}}} (48 + 7, \ensuremath{-}14 + 24) = {\small\ensuremath{\dfrac{1}{25}}} (55, 10), the same vector.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming that two reflections in a row give another reflection, when the result is a rotation.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §7.5, §7.6}
+
+\textbf{Answer:} If \textit{A}\textit{v} = λ\textit{v} then λ = \ensuremath{\pm}3, and both occur. For the example, \textit{P} = {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 4\end{bmatrix}}} and \textit{D} = {\ensuremath{\begin{bmatrix}3 & 0 \\ 0 & -3\end{bmatrix}}}.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item No other eigenvalue: if \textit{A}\textit{v} = λ\textit{v} with \textit{v} \ensuremath{\neq} 0, then 9\textit{v} = \textit{A}\textsuperscript{2}\textit{v} = λ\textsuperscript{2}\textit{v}. So λ\textsuperscript{2} = 9 and λ is 3 or \ensuremath{-}3.
+\item \Needspace{4\baselineskip}
+The two factors multiply to
+
+\begin{equation*}({A}\, +\, 3{I})({A}\, -\, 3{I})\, =\, {A}^{2}\, -\, 9{I}\, =\, 0\end{equation*}
+\item \textit{A} \ensuremath{\neq} 3\textit{I}, so some \textit{w} has \textit{u} = (\textit{A} \ensuremath{-} 3\textit{I})\textit{w} \ensuremath{\neq} 0. Then (\textit{A} + 3\textit{I})\textit{u} = 0, that is \textit{A}\textit{u} = \ensuremath{-}3\textit{u}. So \ensuremath{-}3 is an eigenvalue.
+\item \textit{A} \ensuremath{\neq} \ensuremath{-}3\textit{I}, so some \textit{z} has (\textit{A} + 3\textit{I})\textit{z} \ensuremath{\neq} 0. The factors commute, so (\textit{A} \ensuremath{-} 3\textit{I})(\textit{A} + 3\textit{I})\textit{z} = 0, and (\textit{A} + 3\textit{I})\textit{z} is an eigenvector for 3.
+\item For \textit{A} = {\ensuremath{\begin{bmatrix}5 & -2 \\ 8 & -5\end{bmatrix}}}: \textit{A} \ensuremath{-} 3\textit{I} = {\ensuremath{\begin{bmatrix}2 & -2 \\ 8 & -8\end{bmatrix}}} gives the eigenvector (1, 1) for 3, and \textit{A} + 3\textit{I} = {\ensuremath{\begin{bmatrix}8 & -2 \\ 8 & -2\end{bmatrix}}} gives (1, 4) for \ensuremath{-}3. These are the columns of \textit{P}, with 3 and \ensuremath{-}3 in the same order in \textit{D}.
+\item \textbf{Check:} \textit{A}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}25\, -\, 16 & -10\, +\, 10 \\ 40\, -\, 40 & -16\, +\, 25\end{bmatrix}}} = 9\textit{I}, and \textit{A}\textit{P} = {\ensuremath{\begin{bmatrix}3 & -3 \\ 3 & -12\end{bmatrix}}} = \textit{P}\textit{D}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Concluding from \textit{A}\textsuperscript{2} = 9\textit{I} that \textit{A} must be 3\textit{I} or \ensuremath{-}3\textit{I}, as for plain numbers.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §7.5, §7.7}
+
+\textbf{Answer:} \textit{q} = 5\textit{s}\textsuperscript{2} \ensuremath{-} 8\textit{t}\textsuperscript{2} with \textit{s} = {\small\ensuremath{\dfrac{3{x}\, +\, 2{y}}{\sqrt{13}}}} and \textit{t} = {\small\ensuremath{\dfrac{-2{x}\, +\, 3{y}}{\sqrt{13}}}}. The largest value is 5, at \ensuremath{\pm}{\small\ensuremath{\dfrac{1}{\sqrt{13}}}} (3, 2), and the smallest is \ensuremath{-}8, at \ensuremath{\pm}{\small\ensuremath{\dfrac{1}{\sqrt{13}}}} (\ensuremath{-}2, 3).
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item \textit{q} = \textit{x}\textsuperscript{T}\textit{A}\textit{x} with \textit{A} = {\ensuremath{\begin{bmatrix}1 & 6 \\ 6 & -4\end{bmatrix}}}.
+\item \Needspace{4\baselineskip}
+The trace is \ensuremath{-}3 and the determinant is \ensuremath{-}4 \ensuremath{-} 36 = \ensuremath{-}40:
+
+\begin{equation*}λ^{2}\, +\, 3λ\, -\, 40\, =\, (λ\, -\, 5)(λ\, +\, 8)\, =\, 0\end{equation*}
+\item For 5 the eigenvector is (3, 2) and for \ensuremath{-}8 it is (\ensuremath{-}2, 3). They are perpendicular and both have length \ensuremath{\sqrt{13}}.
+\item With \textit{s} and \textit{t} the coordinates along the two unit eigenvectors, \textit{q} = 5\textit{s}\textsuperscript{2} \ensuremath{-} 8\textit{t}\textsuperscript{2} and \textit{s}\textsuperscript{2} + \textit{t}\textsuperscript{2} = \textit{x}\textsuperscript{2} + \textit{y}\textsuperscript{2} = 1.
+\item So \textit{q} = 5 \ensuremath{-} 13\textit{t}\textsuperscript{2} with 0 \ensuremath{\leq} \textit{t}\textsuperscript{2} \ensuremath{\leq} 1. It is largest at \textit{t} = 0, value 5, and smallest at \textit{t}\textsuperscript{2} = 1, value \ensuremath{-}8. The form is indefinite.
+\item \textbf{Check:} put the points in the original formula. At {\small\ensuremath{\dfrac{1}{\sqrt{13}}}} (3, 2): {\small\ensuremath{\dfrac{9\, +\, 72\, -\, 16}{13}}} = 5. At {\small\ensuremath{\dfrac{1}{\sqrt{13}}}} (\ensuremath{-}2, 3): {\small\ensuremath{\dfrac{4\, -\, 72\, -\, 36}{13}}} = \ensuremath{-}8.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Judging the sign of the form from its square terms alone and ignoring what the mixed term does.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.6 \ensuremath{\cdot} §7.8}
+
+\textbf{Answer:} ‖\textit{b} \ensuremath{-} \textit{A}\textit{x}‖\textsuperscript{2} = ‖\textit{r}‖\textsuperscript{2} + ‖\textit{A}\textit{w}‖\textsuperscript{2}, which is at least ‖\textit{r}‖\textsuperscript{2}. In the example \textit{x}\textsubscript{ls} = (4, 3), the nearest point is (7, 1, 7, 1) and the smallest miss is \ensuremath{\sqrt{10}}.
+
+\begin{workedbox}{L2.6 \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Let \textit{r} = \textit{b} \ensuremath{-} \textit{A}\textit{x}\textsubscript{ls} and \textit{w} = \textit{x}\textsubscript{ls} \ensuremath{-} \textit{x}. Then \textit{b} \ensuremath{-} \textit{A}\textit{x} = \textit{r} + \textit{A}\textit{w}.
+\item \Needspace{4\baselineskip}
+The cross term vanishes, because \textit{r} \ensuremath{\cdot} (\textit{A}\textit{w}) = (\textit{A}\textsuperscript{T}\textit{r}) \ensuremath{\cdot} \textit{w} = 0. Therefore
+
+\begin{equation*}‖{b}\, -\, {A}{x}‖^{2}\, =\, ‖{r}‖^{2}\, +\, ‖{A}{w}‖^{2}\end{equation*}
+\item A squared length is never negative, so ‖\textit{b} \ensuremath{-} \textit{A}\textit{x}‖ \ensuremath{\geq} ‖\textit{r}‖. This proves the claim.
+\item In the example \textit{A}\textsuperscript{T}\textit{A} = 4\textit{I} and \textit{A}\textsuperscript{T}\textit{b} = (16, 12), so 4\textit{x}\textsubscript{ls} = (16, 12) and \textit{x}\textsubscript{ls} = (4, 3).
+\item The nearest point is \textit{A}\textit{x}\textsubscript{ls} = (7, 1, 7, 1), the residual is (\ensuremath{-}2, 1, 2, \ensuremath{-}1) and its length is \ensuremath{\sqrt{4\, +\, 1\, +\, 4\, +\, 1}} = \ensuremath{\sqrt{10}}.
+\item \textbf{Check:} try another input, (5, 3): \textit{A}\textit{x} = (8, 2, 8, 2) and \textit{b} \ensuremath{-} \textit{A}\textit{x} = (\ensuremath{-}3, 0, 1, \ensuremath{-}2), with squared length 14 = 10 + 4, which is larger than 10 by exactly ‖\textit{A}\textit{w}‖\textsuperscript{2} = 4.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Treating the least-squares answer as an exact solution and expecting the residual to be zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §7.1}
+
+\textbf{Answer:} \textit{K} = {\ensuremath{\begin{bmatrix}14 & 3 \\ 3 & 6\end{bmatrix}}} and \textit{f} = (4, \ensuremath{-}4.5) N, so the \textit{y}-component is \ensuremath{-}4.5 N.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The test deflections are the unit arrows, in millimetres, so the test forces are the columns:
+
+\begin{equation*}{K}\, =\, \begin{bmatrix}14 & 3 \\ 3 & 6\end{bmatrix}\end{equation*}
+\item Each entry of \textit{K} is in newtons per millimetre.
+\item Multiply: \textit{f}\textsubscript{\textit{x}} = 14 \ensuremath{\cdot} 0.5 + 3 \ensuremath{\cdot} (\ensuremath{-}1) = 4 and \textit{f}\textsubscript{\textit{y}} = 3 \ensuremath{\cdot} 0.5 + 6 \ensuremath{\cdot} (\ensuremath{-}1) = \ensuremath{-}4.5.
+\item \textbf{Check:} use linearity instead: 0.5 (14, 3) \ensuremath{-} 1 (3, 6) = (7 \ensuremath{-} 3, 1.5 \ensuremath{-} 6) = (4, \ensuremath{-}4.5).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the two test forces as they are, without scaling each by its share of the deflection.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §7.3}
+
+\textbf{Answer:} \textit{d} = (3, 2) mm, so the \textit{x}-component is 3 mm.
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item det \textit{K} = 14 \ensuremath{\cdot} 6 \ensuremath{-} 3 \ensuremath{\cdot} 3 = 75. It is not 0, so every force belongs to exactly one deflection.
+\item \Needspace{4\baselineskip}
+The inverse is
+
+\begin{equation*}{K}^{-1}\, =\, \dfrac{1}{75}\, \begin{bmatrix}6 & -3 \\ -3 & 14\end{bmatrix}\end{equation*}
+\item Then \textit{d} = {\small\ensuremath{\dfrac{1}{75}}} (6 \ensuremath{\cdot} 48 \ensuremath{-} 3 \ensuremath{\cdot} 21, \ensuremath{-}3 \ensuremath{\cdot} 48 + 14 \ensuremath{\cdot} 21) = {\small\ensuremath{\dfrac{1}{75}}} (225, 150) = (3, 2).
+\item \textbf{Check:} send it forward: \textit{K}(3, 2) = (42 + 6, 9 + 12) = (48, 21).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying the force by the stiffness matrix again, when going back from force to deflection needs the inverse.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §7.5}
+
+\textbf{Answer:} The stiffnesses are 15 N/mm along (3, 1) and 5 N/mm along (\ensuremath{-}1, 3). The smaller is 5.
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The trace is 20 and the determinant is 75:
+
+\begin{equation*}λ^{2}\, -\, 20λ\, +\, 75\, =\, (λ\, -\, 5)(λ\, -\, 15)\, =\, 0\end{equation*}
+\item For 15, \textit{K} \ensuremath{-} 15\textit{I} = {\ensuremath{\begin{bmatrix}-1 & 3 \\ 3 & -9\end{bmatrix}}} gives the direction (3, 1). For 5, \textit{K} \ensuremath{-} 5\textit{I} = {\ensuremath{\begin{bmatrix}9 & 3 \\ 3 & 1\end{bmatrix}}} gives (\ensuremath{-}1, 3).
+\item So the wrist is softest along (\ensuremath{-}1, 3), with 5 N/mm, and stiffest along (3, 1), with 15 N/mm.
+\item \textbf{Check:} \textit{K}(3, 1) = (45, 15) = 15 (3, 1) and \textit{K}(\ensuremath{-}1, 3) = (\ensuremath{-}5, 15) = 5 (\ensuremath{-}1, 3).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the diagonal entries 14 and 6 as the two stiffnesses although the coupling entry is not zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §7.7}
+
+\textbf{Answer:} \textit{Q} = {\small\ensuremath{\dfrac{1}{\sqrt{10}}}} {\ensuremath{\begin{bmatrix}3 & -1 \\ 1 & 3\end{bmatrix}}}, \textit{D} = {\ensuremath{\begin{bmatrix}15 & 0 \\ 0 & 5\end{bmatrix}}}, and the largest energy is 30 mJ, for a deflection along (3, 1).
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Both eigenvectors have length \ensuremath{\sqrt{10}}, so
+
+\begin{equation*}{Q}\, =\, \dfrac{1}{\sqrt{10}}\, \begin{bmatrix}3 & -1 \\ 1 & 3\end{bmatrix},\, \quad \, {D}\, =\, \begin{bmatrix}15 & 0 \\ 0 & 5\end{bmatrix}\end{equation*}
+\item With (\textit{c}\textsubscript{1}, \textit{c}\textsubscript{2}) the coordinates of \textit{d} along the columns of \textit{Q}, \textit{E} = {\small\ensuremath{\dfrac{1}{2}}} (15\textit{c}\textsubscript{1}\textsuperscript{2} + 5\textit{c}\textsubscript{2}\textsuperscript{2}). \textit{Q} keeps lengths and \textit{d} has length 2, so \textit{c}\textsubscript{1}\textsuperscript{2} + \textit{c}\textsubscript{2}\textsuperscript{2} = 4.
+\item The number 15 is larger than 5, so the energy is largest when all of the 4 goes to \textit{c}\textsubscript{1}\textsuperscript{2}, that is \textit{c}\textsubscript{2} = 0: \textit{E} = {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{\cdot} 15 \ensuremath{\cdot} 4 = 30. It is smallest with \textit{c}\textsubscript{1} = 0, at 10 mJ. Both are positive, so \textit{K} is positive definite.
+\item \textbf{Check:} the deflection (2, 0) also has length 2 and stores {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{\cdot} 14 \ensuremath{\cdot} 4 = 28 mJ, which lies between 10 and 30.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Looking for the largest energy along the \textit{x}-axis, the direction with the largest diagonal entry, instead of along an eigenvector.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §7.4, §7.7}
+
+\textbf{Answer:} \textit{c} = {\small\ensuremath{\dfrac{1}{\sqrt{10}}}} (11, 3) and \textit{E} = 93 mJ.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Each entry of \textit{Q}\textsuperscript{T}\textit{d} is \textit{d} dotted with one column of \textit{Q}. So \textit{c}\textsubscript{1} = {\small\ensuremath{\dfrac{3\, \cdot \, 3\, +\, 1\, \cdot \, 2}{\sqrt{10}}}} and \textit{c}\textsubscript{2} = {\small\ensuremath{\dfrac{-1\, \cdot \, 3\, +\, 3\, \cdot \, 2}{\sqrt{10}}}}, so \textit{c} = {\small\ensuremath{\dfrac{1}{\sqrt{10}}}} (11, 3).
+\item Lengths: \textit{c}\textsubscript{1}\textsuperscript{2} + \textit{c}\textsubscript{2}\textsuperscript{2} = {\small\ensuremath{\dfrac{121\, +\, 9}{10}}} = 13, the same as 3\textsuperscript{2} + 2\textsuperscript{2}.
+\item \Needspace{4\baselineskip}
+The energy is
+
+\begin{equation*}{E}\, =\, \dfrac{1}{2}\, (15\, \cdot \, 12.1\, +\, 5\, \cdot \, 0.9)\, =\, \dfrac{1}{2}\, (181.5\, +\, 4.5)\, =\, 93\end{equation*}
+\item \textbf{Check:} without rotating, \textit{E} = {\small\ensuremath{\dfrac{1}{2}}} \textit{d} \ensuremath{\cdot} (\textit{K}\textit{d}) = {\small\ensuremath{\dfrac{1}{2}}} (3 \ensuremath{\cdot} 48 + 2 \ensuremath{\cdot} 21) = 93.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using \textit{Q}\textit{d} in place of \textit{Q}\textsuperscript{T}\textit{d}, which turns the arrow the wrong way, so the two numbers are not the coordinates along the eigenvectors.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (f) \ensuremath{\cdot} §7.6}
+
+\textbf{Answer:} \textit{d}\textsubscript{4} = {\small\ensuremath{\dfrac{1}{256}}} (\ensuremath{-}21, 74) mm, so the \textit{y}-component is {\small\ensuremath{\dfrac{37}{128}}} mm, about 0.29 mm.
+
+\begin{workedbox}{L3.1(f) \ensuremath{\cdot} worked solution}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item For an eigenvector \textit{v} of \textit{K}, \textit{M}\textit{v} = \textit{v} \ensuremath{-} 0.05\textit{K}\textit{v} = (1 \ensuremath{-} 0.05λ)\textit{v}.
+\item The eigenvalues of \textit{M} are therefore 1 \ensuremath{-} 0.05 \ensuremath{\cdot} 15 = {\small\ensuremath{\dfrac{1}{4}}} along (3, 1) and 1 \ensuremath{-} 0.05 \ensuremath{\cdot} 5 = {\small\ensuremath{\dfrac{3}{4}}} along (\ensuremath{-}1, 3).
+\item Write \textit{d}\textsubscript{0} = \textit{a}(3, 1) + \textit{b}(\ensuremath{-}1, 3). The two eigenvectors are perpendicular and each has squared length 10, so \textit{a} = {\small\ensuremath{\dfrac{(3,\, 2)\, \cdot \, (3,\, 1)}{10}}} = {\small\ensuremath{\dfrac{11}{10}}} and \textit{b} = {\small\ensuremath{\dfrac{(3,\, 2)\, \cdot \, (-1,\, 3)}{10}}} = {\small\ensuremath{\dfrac{3}{10}}}.
+\item \Needspace{4\baselineskip}
+So
+
+\begin{equation*}{d}_{4}\, =\, \dfrac{11}{10}\, \left(\dfrac{1}{4}\right)^{4}\, (3,\, 1)\, +\, \dfrac{3}{10}\, \left(\dfrac{3}{4}\right)^{4}\, (-1,\, 3)\end{equation*}
+\item With ({\small\ensuremath{\dfrac{1}{4}}})\textsuperscript{4} = {\small\ensuremath{\dfrac{1}{256}}} and ({\small\ensuremath{\dfrac{3}{4}}})\textsuperscript{4} = {\small\ensuremath{\dfrac{81}{256}}}, the \textit{y}-component is {\small\ensuremath{\dfrac{1.1\, +\, 0.9\, \cdot \, 81}{256}}} = {\small\ensuremath{\dfrac{74}{256}}} = {\small\ensuremath{\dfrac{37}{128}}}.
+\item \textbf{Check:} step the rule four times with \textit{M} = {\ensuremath{\begin{bmatrix}0.3 & -0.15 \\ -0.15 & 0.7\end{bmatrix}}}: the second component runs 2, 0.95, 0.575, 0.396875, 0.2890625, and 0.2890625 = {\small\ensuremath{\dfrac{37}{128}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Raising each entry of the update matrix to the fourth power instead of each eigenvalue.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §7.1}
+
+\textbf{Answer:} \textit{A} = {\ensuremath{\begin{bmatrix}0.6 & 0 & 0.8 \\ -0.6 & 0 & 0.8 \\ 0 & 0.6 & 0.8 \\ 0 & -0.6 & 0.8\end{bmatrix}}} and beam 1 reads 0.46 m/s.
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Row \textit{i} of \textit{A} holds the direction of beam \textit{i}:
+
+\begin{equation*}{A}\, =\, \begin{bmatrix}0.6 & 0 & 0.8 \\ -0.6 & 0 & 0.8 \\ 0 & 0.6 & 0.8 \\ 0 & -0.6 & 0.8\end{bmatrix}\end{equation*}
+\item Beam 1: 0.6 \ensuremath{\cdot} 0.5 + 0 \ensuremath{\cdot} 0 + 0.8 \ensuremath{\cdot} 0.2 = 0.3 + 0.16 = 0.46.
+\item \textbf{Check:} column 1 of \textit{A} is the reading for one unit of forward speed, (0.6, \ensuremath{-}0.6, 0, 0), and column 3 that for one unit downwards, (0.8, 0.8, 0.8, 0.8). Since \textit{v} is half a unit forward plus a fifth of a unit down, take half of column 1 plus a fifth of column 3. The first entry is 0.3 + 0.16 = 0.46.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing the four beam directions as the columns of the matrix, which gives a map of the wrong size.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §7.2}
+
+\textbf{Answer:} The kernel is \{0\}, the rank is 3, and these four readings are not in the image.
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textit{A}\textit{v} = 0 asks \ensuremath{\pm}0.6\textit{v}\textsubscript{\textit{x}} + 0.8\textit{v}\textsubscript{\textit{z}} = 0 and \ensuremath{\pm}0.6\textit{v}\textsubscript{\textit{y}} + 0.8\textit{v}\textsubscript{\textit{z}} = 0. Adding the two equations of a pair leaves 1.6\textit{v}\textsubscript{\textit{z}} = 0. Subtracting them leaves 1.2\textit{v}\textsubscript{\textit{x}} = 0 for the first pair and 1.2\textit{v}\textsubscript{\textit{y}} = 0 for the second. So all three components are 0.
+\item So the nullity is 0 and the rank is 3 \ensuremath{-} 0 = 3. Different velocities give different readings.
+\item \Needspace{5\baselineskip}
+The image is only 3-dimensional inside the 4-dimensional space of readings. Every output satisfies
+
+\begin{equation*}{b}_{1}\, +\, {b}_{2}\, =\, 1.6{v}_{{z}}\, =\, {b}_{3}\, +\, {b}_{4}\end{equation*}
+\item Here \textit{b}\textsubscript{1} + \textit{b}\textsubscript{2} = 0.22 but \textit{b}\textsubscript{3} + \textit{b}\textsubscript{4} = 0.10, so no velocity gives these readings.
+\item \textbf{Check:} the vector (1, 1, \ensuremath{-}1, \ensuremath{-}1) has dot product 0 with every column of \textit{A}, but 0.59 \ensuremath{-} 0.37 \ensuremath{-} 0.17 + 0.07 = 0.12 is not 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Expecting four readings of three unknowns to fit exactly, because there is at least one equation for each unknown.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §7.8}
+
+\textbf{Answer:} \textit{v}\textsubscript{ls} = (0.8, 0.2, 0.1) m/s, so the forward speed is 0.8 m/s.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+The squared column lengths are 0.72, 0.72 and 2.56, and the columns are perpendicular:
+
+\begin{equation*}{A}^{\mathrm{T}}{A}\, =\, \begin{bmatrix}0.72 & 0 & 0 \\ 0 & 0.72 & 0 \\ 0 & 0 & 2.56\end{bmatrix}\end{equation*}
+\item \Needspace{5\baselineskip}
+Each entry of \textit{A}\textsuperscript{T}\textit{b} is one column of \textit{A} dotted with \textit{b}. The last column is 0.8 in every place, and the four readings add up to 0.32:
+
+\begin{equation*}{A}^{\mathrm{T}}{b}\, =\, (0.6\, (0.59\, +\, 0.37),\, 0.6\, (0.17\, +\, 0.07),\, 0.8\, \cdot \, 0.32)\, =\, (0.576,\, 0.144,\, 0.256)\end{equation*}
+\item Divide entry by entry: \textit{v}\textsubscript{ls} = (0.8, 0.2, 0.1).
+\item \textbf{Check:} the pairs of beams give the same values. (\textit{b}\textsubscript{1} \ensuremath{-} \textit{b}\textsubscript{2}) = 0.96 = 1.2\textit{v}\textsubscript{\textit{x}} gives 0.8, and (\textit{b}\textsubscript{3} \ensuremath{-} \textit{b}\textsubscript{4}) = 0.24 = 1.2\textit{v}\textsubscript{\textit{y}} gives 0.2.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Solving three of the four equations exactly and throwing the fourth reading away.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §7.8}
+
+\textbf{Answer:} \textit{r} = (0.03, 0.03, \ensuremath{-}0.03, \ensuremath{-}0.03) m/s with length 0.06 m/s, so the measurement is accepted.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The fitted readings are \textit{A}\textit{v}\textsubscript{ls} = (0.56, \ensuremath{-}0.40, 0.20, \ensuremath{-}0.04).
+\item Subtract: \textit{r} = (0.59, \ensuremath{-}0.37, 0.17, \ensuremath{-}0.07) \ensuremath{-} (0.56, \ensuremath{-}0.40, 0.20, \ensuremath{-}0.04) = (0.03, 0.03, \ensuremath{-}0.03, \ensuremath{-}0.03).
+\item \Needspace{4\baselineskip}
+Its length is
+
+\begin{equation*}‖{r}‖\, =\, \sqrt{4\, \cdot \, 0.0009}\, =\, 0.06\end{equation*}
+\item This is less than 0.1 m/s. The product \textit{A}\textsuperscript{T}\textit{r} is (0.6 (0.03 \ensuremath{-} 0.03), 0.6 (\ensuremath{-}0.03 + 0.03), 0.8 (0)) = (0, 0, 0).
+\item \textbf{Check:} the squared lengths add as at a right angle: ‖\textit{A}\textit{v}\textsubscript{ls}‖\textsuperscript{2} = 0.5152 and ‖\textit{r}‖\textsuperscript{2} = 0.0036 give 0.5188, which is ‖\textit{b}‖\textsuperscript{2} = 0.3481 + 0.1369 + 0.0289 + 0.0049.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Adding the four residual entries, which cancel to zero and hide a misfit of any size.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §7.5, §7.7}
+
+\textbf{Answer:} The eigenvalues are 0.72, 0.72 and 2.56. The response is strongest straight down and weakest in every horizontal direction, so the largest eigenvalue is 2.56.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textit{A}\textsuperscript{T}\textit{A} is diagonal, so its eigenvalues are 0.72, 0.72 and 2.56, with the three axes as eigenvectors.
+\item \Needspace{4\baselineskip}
+For a unit velocity the sum of squared readings is
+
+\begin{equation*}0.72\, ({v}_{{x}}^{2}\, +\, {v}_{{y}}^{2})\, +\, 2.56{v}_{{z}}^{2}\end{equation*}
+\item It is 2.56 for (0, 0, 1) and 0.72 for any horizontal unit vector. All eigenvalues are positive, so the form is positive definite: no motion goes unseen.
+\item \textbf{Check:} for (0, 0, 1) every beam reads 0.8 and 4 \ensuremath{\cdot} 0.64 = 2.56. For (1, 0, 0) the readings are 0.6, \ensuremath{-}0.6, 0, 0 and the sum of squares is 0.72.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming the beams are equally sensitive in every direction because there are four of them placed evenly.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (f) \ensuremath{\cdot} §7.4}
+
+\textbf{Answer:} \textit{w} = (0.32, 0.76, 0.1) m/s, so the vehicle moves north at 0.32 m/s.
+
+\begin{workedbox}{L3.2(f) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item \textit{R} = {\ensuremath{\begin{bmatrix}0.6 & -0.8 & 0 \\ 0.8 & 0.6 & 0 \\ 0 & 0 & 1\end{bmatrix}}}. Each column has length 1, because 0.36 + 0.64 = 1, and each pair has dot product 0. So \textit{R} is orthogonal.
+\item \Needspace{4\baselineskip}
+Multiply:
+
+\begin{equation*}{w}\, =\, (0.6\, \cdot \, 0.8\, -\, 0.8\, \cdot \, 0.2,\, 0.8\, \cdot \, 0.8\, +\, 0.6\, \cdot \, 0.2,\, 0.1)\, =\, (0.32,\, 0.76,\, 0.1)\end{equation*}
+\item The northward speed is 0.32 m/s and the eastward speed 0.76 m/s.
+\item \textbf{Check:} the speed is unchanged: 0.32\textsuperscript{2} + 0.76\textsuperscript{2} + 0.1\textsuperscript{2} = 0.69 = 0.8\textsuperscript{2} + 0.2\textsuperscript{2} + 0.1\textsuperscript{2}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the forward speed as the northward speed without turning it through the heading.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (g) \ensuremath{\cdot} §7.3}
+
+\textbf{Answer:} The entry is \ensuremath{-}{\small\ensuremath{\dfrac{2}{3}}}.
+
+\begin{workedbox}{L3.2(g) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \Needspace{4\baselineskip}
+Dividing the rows of \textit{A}\textsuperscript{T} gives
+
+\begin{equation*}{W}\, =\, \begin{bmatrix}\dfrac{5}{6} & -\dfrac{5}{6} & 0 & 0 \\ 0 & 0 & \dfrac{5}{6} & -\dfrac{5}{6} \\ \dfrac{5}{16} & \dfrac{5}{16} & \dfrac{5}{16} & \dfrac{5}{16}\end{bmatrix}\end{equation*}
+\item The least-squares step acts first, so \textit{N} = \textit{R}\textit{W}.
+\item Row 1 of \textit{R} is (0.6, \ensuremath{-}0.8, 0) and column 3 of \textit{W} is (0, {\small\ensuremath{\dfrac{5}{6}}}, {\small\ensuremath{\dfrac{5}{16}}}), so the entry is \ensuremath{-}0.8 \ensuremath{\cdot} {\small\ensuremath{\dfrac{5}{6}}} = \ensuremath{-}{\small\ensuremath{\dfrac{2}{3}}}.
+\item \Needspace{4\baselineskip}
+In full,
+
+\begin{equation*}{N}\, =\, \begin{bmatrix}\dfrac{1}{2} & -\dfrac{1}{2} & -\dfrac{2}{3} & \dfrac{2}{3} \\ \dfrac{2}{3} & -\dfrac{2}{3} & \dfrac{1}{2} & -\dfrac{1}{2} \\ \dfrac{5}{16} & \dfrac{5}{16} & \dfrac{5}{16} & \dfrac{5}{16}\end{bmatrix}\end{equation*}
+\item \textbf{Check:} apply \textit{N} to \textit{b}. Row 1 gives {\small\ensuremath{\dfrac{1}{2}}} (0.59 + 0.37) \ensuremath{-} {\small\ensuremath{\dfrac{2}{3}}} (0.17 + 0.07) = 0.48 \ensuremath{-} 0.16 = 0.32, the northward speed from (f).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Multiplying in the order \textit{W}\textit{R}, which would turn the readings before there is a velocity to turn and does not even have matching sizes.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Linear Algebra} by Ken Kuttler, Lyryx edition (KUT; CC BY 4.0, LibreTexts copy) and \emph{Understanding Linear Algebra} by David Austin (AUS; CC BY 4.0, book). Changes: results restated, new questions, scenarios, hints and worked solutions; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
