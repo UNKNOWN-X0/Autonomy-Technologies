@@ -46,6 +46,8 @@ FILES = {
     "tests/hub-tabs.test.js": "the tests for the home page's Guides, Labs and Practice tabs",
     "tests/test_check_rules.py": "the tests for the checker's rules, rule IDs and baseline",
     "tests/test_check_sources.py": "the tests for the source-clearance check",
+    "tests/test_check_practice.py": "the tests for the checker's practice-page rules: the topic list and question labels",
+    "tests/practice.test.js": "the tests for the practice page script",
     "tests/test_check_viz.py": "the tests for the checker's diagram-frame rules",
     "tests/test_matrix_markup.py": "the tests for matrix markup in the print copy",
     "tests/test_scene_halo.py": "the tests for label halos in diagrams",
