@@ -84,5 +84,34 @@ class QuestionLabel(unittest.TestCase):
         self.assertTrue(self.label_errors(label, label.replace("§1.1", "§2.1")))
 
 
+class LevelCounts(unittest.TestCase):
+    """PRACTICE-L6: the upper limits of Level 1 and Level 2."""
+
+    def count_warnings(self, level, wanted):
+        rel = "maths/ch1-logic-and-sets-practice.html"
+        html = (ROOT / rel).read_text(encoding="utf-8")
+        start = html.index('<section id="level-%d"' % level)
+        end = html.index("</section>", start)
+        first = html.index("<h3", start)
+        have = html[start:end].count("<h3")
+        block = html[first:html.index("<h3", first + 1)]
+        extra = "".join(block.replace("p-l%d-1" % level, "p-l%d-%d" % (level, n)).replace("L%d.1 " % level, "L%d.%d " % (level, n))
+                        for n in range(have + 1, wanted + 1))
+        with tempfile.TemporaryDirectory() as folder:
+            page, guide = Path(folder, Path(rel).name), "ch1-logic-and-sets.html"
+            page.write_text(html[:end] + extra + html[end:], encoding="utf-8")
+            Path(folder, guide).write_text((ROOT / "maths" / guide).read_text(encoding="utf-8"), encoding="utf-8")
+            rep = CHECKER.check_practice(str(page), rel, CHECKER.Report(rel))
+        return [w for w in rep.warnings if w.startswith("PRACTICE-L6") and "Level %d has %d" % (level, wanted) in w]
+
+    def test_level_1_takes_24_questions_and_warns_at_25(self):
+        self.assertEqual(self.count_warnings(1, 24), [])
+        self.assertTrue(self.count_warnings(1, 25))
+
+    def test_level_2_takes_14_questions_and_warns_at_15(self):
+        self.assertEqual(self.count_warnings(2, 14), [])
+        self.assertTrue(self.count_warnings(2, 15))
+
+
 if __name__ == "__main__":
     unittest.main()
