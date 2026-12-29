@@ -16,7 +16,7 @@ This standard describes the authoring and verification tools for the AutonomyTec
 | `tools/sheet-diag.cjs` | Inspect an exam sheet's card positions and column overflow in print media | `node tools/sheet-diag.cjs <page> [--side <section-id>] [--pt <n>] [--json]`; reports per-column card tops, heights and bottoms, plus cards in extra columns. Uses the BrowserTests Playwright install. |
 | `tools/label-check.cjs` | Check diagram labels against lines, picture bounds, and other labels | `node tools/label-check.cjs <page>` runs the BrowserTests geometry rule in Chromium and WebKit, one step stricter: a halo lets a label cross a line but not leave the picture or overlap another label; a step-through figure (`data-frames`) is checked at every frame, through `window.siteViz.show`; `page-check.sh` runs it for pages containing `figure class="viz`. |
 | `tools/fig-shots.cjs` | Capture each diagram's containing card or section | `node tools/fig-shots.cjs <page> <outdir> [--print] [--scale 4]`; screenshots are numbered in document order. |
-| `tools/check-guide.py` | Validate a guide, lab, practice page, or appendix page against the applicable standard | Reads the page and linked project files; prints errors and warnings. Exit 0 means no errors; warnings still need review. Step-through figures: `data-frames` parses, every frame has a caption, at most 8 frames and 4 key frames, a known `data-play`, `viz-play.js` loaded, and a section marked `data-needs="motion"` holds one (CORE-V2, V7, V8); tests in `tests/test_check_viz.py`. |
+| `tools/check-guide.py` | Validate a guide, lab, practice page, or appendix page against the applicable standard | Reads the page and linked project files; prints errors and warnings. Exit 0 means no errors; warnings still need review. Each message starts with the rule's ID, or `TOOL`. Counting the challenges of a lab (LAB-C8) runs Node. Rule tests are in `tests/test_check_rules.py`. Step-through figures: `data-frames` parses, every frame has a caption, at most 8 frames and 4 key frames, a known `data-play`, `viz-play.js` loaded, and a section marked `data-needs="motion"` holds one (CORE-V2, V7, V8); tests in `tests/test_check_viz.py`. |
 | `tools/check-sources.py` | Check the source register against the files staged for GitHub Pages | Uses `docs/SOURCES.json`; the most specific matching glob classifies each published file. `--report` prints counts by kind. `enforce: warn` reports uncleared files; `enforce: block` fails until they are cleared. |
 | `tools/release-entry.py` | Add a dated version-log entry and update the service-worker version | `python3 -I tools/release-entry.py VERSION "TITLE" --entry ENTRY.html [--log-rows ROWS.md] [--date YYYY-MM-DD]`; the entry file contains `<li>` rows. It updates the first version section and both contents lists, and appends optional fact-check rows. |
 | `node --test` | Check pure subject calculations, lab challenge data, and generators | Reads the `tests/` suite and shared JavaScript modules; makes no site build output. The `unit` check also runs the checkers' own Python tests (`tests/test_*.py`) with `unittest`. |
@@ -33,6 +33,21 @@ The tools are local authoring and verification helpers. The published site is st
 - Standard probes two engines at 390 and 1440 px. Full adds 1288 px. The probe currently runs light and dark for each engine and width pair. `--engines` and `--widths` change the matrix, and `--themes` prints a SKIP note until Developer-Workspace#30. The reload check always uses WebKit. The phone and desktop lab checks use four Playwright workers by default with `--fully-parallel`. Use `--workers N` to change the worker count.
 - The runner caches successful checks by input content. `--no-cache` forces fresh execution. Input changes since the newest recorded fact-check are warnings. `report.json` holds the latest result, and `history.jsonl` records each run under `check-out/`. The report links each result to its logs and artifacts. Sub-command output streams into its log as it arrives, and the lab checks show live test progress with an ETA.
 - The runner builds print artifacts under `check-out/` for verification. Run `tools/page-check.sh` to regenerate the published copies beside their HTML. It will become a wrapper around the runner later.
+
+## The baseline
+
+Pages written before the rules of rollout step 2 ([#153](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/153)) break many of them. `tools/check-baseline.json` records how many times each page broke each of those rules, `{page: {rule ID: count}}`. It covers the step 2 rules only (`NEW_RULES` in `tools/check-guide.py`); every other check fails as before.
+
+| Violations on the page | Result |
+|---|---|
+| more than the baseline | each one is printed at the rule's level, so an error fails |
+| equal | one line, `baseline: 7 known (CORE-A6 3, GUIDE-T7 4)`, no failure |
+| fewer | a failure that gives the command to lower the count |
+
+- A page with no entry, which includes every new page, must be clean.
+- After fixing violations run `python3 -I tools/check-guide.py --shrink-baseline <page>` and commit the file. Without a page it covers every entry and drops the entries of deleted pages.
+- Counts only go down. The tool has no option that raises or adds one; do not edit the file by hand to let a new violation through.
+- A count does not say which violation is the old one. When a rule goes over its count, the checker lists all of that rule's violations on the page.
 
 ## Source and generated files
 
