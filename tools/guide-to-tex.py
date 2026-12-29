@@ -329,14 +329,14 @@ def P(x, y):
 
 
 def T(x, y, s, size=r"\small", anchor="", italic=False, color="", halo=False):
-    # "e_z" or "e_{ρ0}" sets the part after _ as a subscript, as the page does; a halo is a white backing that keeps
-    # a label legible where it has to cross a line
+    # "e_z" or "e_{ρ0}" sets the part after _ as a subscript, as the page does; a halo is a backing that keeps a label
+    # legible where it has to cross a line: white, or the colour given as halo where the label sits on a filled region
     bits = re.split(r"_(\{[^}]+\}|[^\s_,{])", s)
     body = "".join(r"\textsubscript{%s}" % tex_text(b.strip("{}")) if i % 2 else tex_text(b) for i, b in enumerate(bits))
     if italic:
         body = r"\textit{%s}" % body
     opts = ",".join(o for o in (anchor, ("text=" + color) if color else "",
-                                "fill=white,fill opacity=0.85,text opacity=1" if halo else "") if o)
+                                ("fill=%s,fill opacity=0.85,text opacity=1" % ("white" if halo is True else halo)) if halo else "") if o)
     return r"\node[%s,inner sep=1pt,font=%s] at %s {%s};" % (opts, size, P(x, y), body)
 
 
@@ -558,10 +558,21 @@ def scene_tikz(spec):
            "line": "draw=black!80", "dash": "draw=black!55,dashed,fill=none", "dark": "draw=FAUblue,fill=FAUblue"}
     out = []
 
+    # filled regions drawn so far, as (contains(px, py), halo colour); a later one covers an earlier one
+    TINT, under = {"fill": "FAUblue!25", "light": "Paperblue", "bg": "white"}, []
+
+    def tint(style, inside):
+        if style in TINT:
+            under.append((inside, TINT[style]))
+
     def label(x, y, text, side="c", flags=""):
         dx, dy, anchor = SIDE.get(side or "c", SIDE["c"])
-        out.append(T(X(x) + dx, Y(y) + dy - 4, text, r"\large" if "big" in flags else r"\footnotesize", anchor,
-                     "up" not in flags, "FAUblue" if "acc" in flags else "", True))
+        px, py, halo = X(x) + dx, Y(y) + dy - 4, True
+        for inside, colour in under:
+            if inside(px, py):
+                halo = colour
+        out.append(T(px, py, text, r"\large" if "big" in flags else r"\footnotesize", anchor,
+                     "up" not in flags, "FAUblue" if "acc" in flags else "", halo))
 
     def ring_pts(cx, cy, r, t0, t1, n=48):
         return [(cx + r * math.cos(math.radians(t0 + (t1 - t0) * i / n)), cy - r * math.sin(math.radians(t0 + (t1 - t0) * i / n))) for i in range(n + 1)]
@@ -590,6 +601,8 @@ def scene_tikz(spec):
                 out.append(r"\fill[FAUblue] %s rectangle %s;" % (P(X(a[0]), Y(a[1]) + 2), P(X(a[2]), Y(a[3]) - 2)))
             else:
                 out.append(r"\filldraw[%s] %s rectangle %s;" % (BOX.get(style, BOX["line"]) if style != "line" else "draw=black!80,fill=none", P(X(a[0]), Y(a[1])), P(X(a[2]), Y(a[3]))))
+            xs, ys = sorted((X(a[0]), X(a[2]))), sorted((Y(a[1]), Y(a[3])))
+            tint(style, lambda px, py, xs=xs, ys=ys: xs[0] <= px <= xs[1] and ys[0] <= py <= ys[1])
         elif t == "line":
             out.append(r"\draw[%s] %s -- %s;" % (LINE.get(a[4] if len(a) > 4 else "ink"), P(X(a[0]), Y(a[1])), P(X(a[2]), Y(a[3]))))
         elif t == "arrow":
@@ -598,6 +611,7 @@ def scene_tikz(spec):
             st = a[3] if len(a) > 3 else "ink"
             opt = LINE.get(st) if st in LINE else BOX.get(st, "black!80")
             out.append(r"\draw[%s] %s circle (%.3f);" % (opt, P(X(a[0]), Y(a[1])), float(a[2]) * k * VS))
+            tint(st, lambda px, py, c=(X(a[0]), Y(a[1])), r=float(a[2]) * k: math.hypot(px - c[0], py - c[1]) <= r)
         elif t == "sector":
             cx, cy, r0, r1, t0, t1 = X(a[0]), Y(a[1]), float(a[2]) * k, float(a[3]) * k, float(a[4]), float(a[5])
             style = BOX.get(a[6] if len(a) > 6 else "fill")
@@ -606,6 +620,9 @@ def scene_tikz(spec):
             else:
                 pts = ring_pts(cx, cy, r1, t0, t1) + ring_pts(cx, cy, r0, t1, t0)
                 out.append(r"\filldraw[%s] %s -- cycle;" % (style, " -- ".join(P(x, y) for x, y in pts)))
+            tint(a[6] if len(a) > 6 else "fill",
+                 lambda px, py, c=(cx, cy), r=(r0, r1), t=(t0, t1): r[0] <= math.hypot(px - c[0], py - c[1]) <= r[1]
+                 and (math.degrees(math.atan2(c[1] - py, px - c[0])) - min(t)) % 360 <= abs(t[1] - t[0]))
         elif t == "dot":
             out.append(r"\fill[FAUblue] %s circle (%.3f);" % (P(X(a[0]), Y(a[1])), 3.5 * VS))
         elif t == "charge":
@@ -620,6 +637,10 @@ def scene_tikz(spec):
             if style in BOX and style not in LINE:  # a filled region, as in VIZ.scene
                 fill = BOX[style].split("fill=")[-1]
                 out.append(r"\fill[%s] %s -- cycle;" % (fill, " -- ".join(P(X(q[0]), Y(q[1])) for q in pts)))
+                xy = [(X(q[0]), Y(q[1])) for q in pts]
+                tint(style, lambda px, py, xy=xy: sum(  # even-odd ray cast
+                    (p[1] > py) != (q[1] > py) and px < (q[0] - p[0]) * (py - p[1]) / (q[1] - p[1]) + p[0]
+                    for p, q in zip(xy, xy[-1:] + xy[:-1])) % 2 == 1)
             else:
                 out.append(r"\draw[%s] %s;" % (LINE.get(style), " -- ".join(P(X(q[0]), Y(q[1])) for q in pts)))
         elif t == "cap":

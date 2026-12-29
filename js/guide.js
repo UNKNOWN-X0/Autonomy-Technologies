@@ -1213,7 +1213,8 @@
     // dot|x|y   charge|x|y|sign   wire|x|y (a line charge seen end-on)   path|x,y x,y …|style (an open polyline)
     // cap|x|y|h or v (a capacitor symbol)   dim|x0|y0|x1|y1|label|side (a dimension line)
     // label|x|y|text|side (c n s e w ne nw se sw)|flags (acc: blue, up: upright words, big: larger)
-    // Every label has a halo, so it stays legible where it must sit on a line. tools/guide-to-tex.py reads the same data.
+    // Every label has a halo, so it stays legible where it must sit on a line. The halo takes the colour of the filled
+    // region under the label, so it never shows as an outline there. tools/guide-to-tex.py reads the same data.
     scene: function (svg, d) {
       var items = d.scene.split(";").map(function (x) { return x.trim().split("|").map(function (f) { return f.trim(); }); }).filter(function (x) { return x[0]; }),
         v = (items.filter(function (x) { return x[0] === "view"; })[0] || ["view", 0, 0, 1, 1, 240]).slice(1).map(Number),
@@ -1222,8 +1223,14 @@
       function Y(y) { return +(M + (v[3] - +y) * k).toFixed(1); }
       var SIDE = { c: [0, 4, "middle"], n: [0, -7, "middle"], s: [0, 15, "middle"], e: [7, 4, "start"], w: [-7, 4, "end"],
         ne: [5, -5, "start"], nw: [-5, -5, "end"], se: [5, 14, "start"], sw: [-5, 14, "end"] };
+      // filled regions drawn so far, as [contains(px, py), halo class]; a later one covers an earlier one
+      var TINT = { fill: " on-fill", light: " on-cell", bg: "" }, under = [];
+      function tint(style, inside) { if (style in TINT) under.push([inside, TINT[style]]); }
       function label(x, y, s, side, flags) {
         var o = SIDE[side || "c"] || SIDE.c, f = flags || "", cls = (/big/.test(f) ? "vz-text" : "vz-small") + (/up/.test(f) ? "" : " vz-it") + (/acc/.test(f) ? " vz-acc" : "") + " vz-halo";
+        var px = X(x) + o[0], py = Y(y) + o[1] - 4, on = "";
+        under.forEach(function (u) { if (u[0](px, py)) on = u[1]; });
+        cls += on;
         txt(svg, X(x) + o[0], Y(y) + o[1], s, cls, o[2]);
       }
       var LINE = { ink: "vz-line", thick: "vz-line thick", dash: "vz-dash", seg: "vz-seg" },
@@ -1242,10 +1249,13 @@
           var x0 = Math.min(X(a[0]), X(a[2])), y0 = Math.min(Y(a[1]), Y(a[3]));
           if (a[4] === "plate") el("rect", { x: x0, y: y0 - 2, width: Math.abs(X(a[2]) - X(a[0])), height: Math.max(4, Math.abs(Y(a[3]) - Y(a[1]))), class: "vz-charge" }, svg);
           else el("rect", { x: x0, y: y0, width: Math.abs(X(a[2]) - X(a[0])), height: Math.abs(Y(a[3]) - Y(a[1])), class: BOX[a[4] || "line"] }, svg);
+          tint(a[4], function (px, py) { return px >= x0 && px <= x0 + Math.abs(X(a[2]) - X(a[0])) && py >= y0 && py <= y0 + Math.abs(Y(a[3]) - Y(a[1])); });
         } else if (t === "line") el("line", { x1: X(a[0]), y1: Y(a[1]), x2: X(a[2]), y2: Y(a[3]), class: LINE[a[4] || "ink"] }, svg);
         else if (t === "arrow") arrow(svg, X(a[0]), Y(a[1]), X(a[2]), Y(a[3]), a[4] === "seg" ? "vz-seg" : undefined);
-        else if (t === "circle") el("circle", { cx: X(a[0]), cy: Y(a[1]), r: +a[2] * k, class: BOX[a[3]] || LINE[a[3]] || "vz-line" }, svg);
-        else if (t === "sector") {
+        else if (t === "circle") {
+          el("circle", { cx: X(a[0]), cy: Y(a[1]), r: +a[2] * k, class: BOX[a[3]] || LINE[a[3]] || "vz-line" }, svg);
+          tint(a[3], function (px, py) { return Math.hypot(px - X(a[0]), py - Y(a[1])) <= +a[2] * k; });
+        } else if (t === "sector") {
           var cx = X(a[0]), cy = Y(a[1]), r0 = +a[2] * k, r1 = +a[3] * k, t0 = (+a[4] * Math.PI) / 180, t1 = (+a[5] * Math.PI) / 180, big = Math.abs(t1 - t0) > Math.PI ? 1 : 0,
             P = function (r, t) { return (cx + r * Math.cos(t)).toFixed(1) + " " + (cy - r * Math.sin(t)).toFixed(1); };
           if (Math.abs(+a[5] - +a[4]) >= 359.9) {
@@ -1253,6 +1263,10 @@
             var ring = function (r) { return r ? "M" + P(r, 0) + "A" + r + " " + r + " 0 1 0 " + P(r, Math.PI) + "A" + r + " " + r + " 0 1 0 " + P(r, 2 * Math.PI) + "Z" : ""; };
             el("path", { d: ring(r1) + ring(r0), "fill-rule": "evenodd", class: BOX[a[6] || "fill"] }, svg);
           } else el("path", { d: "M" + P(r1, t0) + "A" + r1 + " " + r1 + " 0 " + big + " 0 " + P(r1, t1) + "L" + P(r0, t1) + "A" + r0 + " " + r0 + " 0 " + big + " 1 " + P(r0, t0) + "Z", class: BOX[a[6] || "fill"] }, svg);
+          tint(a[6] || "fill", function (px, py) {
+            var r = Math.hypot(px - cx, py - cy), turn = (((Math.atan2(cy - py, px - cx) * 180) / Math.PI - Math.min(+a[4], +a[5])) % 360 + 360) % 360;
+            return r >= r0 && r <= r1 && turn <= Math.abs(+a[5] - +a[4]);
+          });
         } else if (t === "dot") el("circle", { cx: X(a[0]), cy: Y(a[1]), r: 3.5, class: "vz-dot" }, svg);
         else if (t === "charge") {
           el("circle", { cx: X(a[0]), cy: Y(a[1]), r: 7, class: "vz-charge" }, svg);
@@ -1262,9 +1276,17 @@
           el("circle", { cx: X(a[0]), cy: Y(a[1]), r: 1.8, class: "vz-dot" }, svg);
         } else if (t === "path") {
           // a line style draws the open path; a box style (light, fill) fills the closed region, e.g. a solution set
-          var pts = a[0].split(/\s+/).map(function (p) { var q = p.split(","); return X(q[0]) + "," + Y(q[1]); }).join(" ");
-          if (BOX[a[1]] && !LINE[a[1]]) el("polygon", { points: pts, class: BOX[a[1]], style: "stroke:none" }, svg);
-          else el("polyline", { points: pts, class: LINE[a[1] || "ink"] }, svg);
+          var xy = a[0].split(/\s+/).map(function (p) { var q = p.split(","); return [X(q[0]), Y(q[1])]; }), pts = xy.join(" ");
+          if (BOX[a[1]] && !LINE[a[1]]) {
+            el("polygon", { points: pts, class: BOX[a[1]], style: "stroke:none" }, svg);
+            tint(a[1], function (px, py) {
+              // even-odd ray cast
+              return xy.reduce(function (inside, p, i) {
+                var q = xy[(i || xy.length) - 1];
+                return p[1] > py !== q[1] > py && px < ((q[0] - p[0]) * (py - p[1])) / (q[1] - p[1]) + p[0] ? !inside : inside;
+              }, false);
+            });
+          } else el("polyline", { points: pts, class: LINE[a[1] || "ink"] }, svg);
         } else if (t === "cap") {
           // two plates 12 px long and 7 px apart, across the wire through (x, y)
           var px = X(a[0]), py = Y(a[1]);
