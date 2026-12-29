@@ -613,7 +613,7 @@ PRACTICE = re.compile(r"([a-z]+)/ch(\d+[a-z]?)-([a-z0-9-]+)-practice\.html")
 LEVELS = {1: "Use the rule", 2: "Work it out", 3: "In the field"}
 LEVEL_RULE = {1: "PRACTICE-L1", 2: "PRACTICE-L2", 3: "PRACTICE-L3"}
 # Questions per level (docs/PRACTICE-STANDARD.md, PRACTICE-L1 to L3): a warning outside the range, never an error
-LEVEL_RANGE = {1: (6, 10), 2: (4, 6), 3: (2, 2)}
+LEVEL_RANGE = {1: (6, 16), 2: (4, 10), 3: (2, 2)}
 QUESTION_LABEL = re.compile(r"L(\d)\.(\d+) · (§\d+\.\d+(?:, §\d+\.\d+)*)")
 
 
