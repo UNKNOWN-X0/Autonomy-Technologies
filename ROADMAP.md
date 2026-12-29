@@ -8,7 +8,11 @@ Cover the whole Autonomy Technologies degree, semester by semester, with materia
 
 ## Now
 
-**APDR: Lectures 12–18** (stated 2026-12-15, [#81](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/81)). The Lecture 12 guide is written and fact-checked on its branch and waits for its lab. *Done when* each new lecture has a guide and a lab checked against its deck, with a hub row.
+**Maths I practice pages** (stated 2026-12-25, [#177](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/177)). Chapters 1 to 6 have practice pages in three levels; Chapter 7 is the last. *Done when* every chapter has a practice page whose answers are recalculated, reviewed independently and linked from the hub.
+
+**Page standards revamp for beginners** (stated 2026-12-24, [#153](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/153)). The Maths guides are rebuilt under the new standard, and the checker step that puts rule IDs on its messages is being built. The APDR and EEI page rebuilds wait for the permission replies. *Done when* the checker enforces the new rules by ID, and the APDR and EEI pages that stay are rebuilt under them.
+
+**Source clearance for APDR and EEI** (stated 2026-12-24, [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) and [#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141), part of [#134](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/134)). The worked solutions are withdrawn; the guides and labs stay while the lecturers' replies are awaited. A refused page is rebuilt from open sources. *Done when* every APDR and EEI file is registered, none is uncleared and the source check blocks a release that breaks this.
 
 ## Next
 
