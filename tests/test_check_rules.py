@@ -96,7 +96,7 @@ CASES = {
     "CORE-A4": (section(card(note=note("Taken on trust here, proved in §1.2.")), title="1.1 A") + section("", 2),
                 section(card(note=note("§1.2 shows why.")), title="1.1 A") + section("", 2), GUIDE),
     "CORE-A6": (section(plain()), section(plain("A set is a thing.")), GUIDE),
-    "CORE-A7": (section(worked(("a = b = c = d", "Check: fine."))), section(worked(("a = b = c = d = e", "Check: fine."))), GUIDE),
+    "CORE-A7": (section(worked(("a = b = c = d", "p = 1, q = 2, r = 3 and s = 4", "Check: fine."))), section(worked(("a = b = c = d = e", "Check: fine."))), GUIDE),
     "CORE-A8": (section(worked() + worked(("Do one.", "Your turn: finish. <details>4</details>"), cls="worked faded")),
                 section(worked()), GUIDE),
     "CORE-A9": (section("<details class='why-works'><summary>Why it works (optional)</summary><h3>Derivation</h3><ol><li>a<li>b<li>c<li>d</ol></details>"),

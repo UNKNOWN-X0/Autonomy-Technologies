@@ -604,7 +604,7 @@ def check(path):
     slips_head = find(sections["slips"], lambda n: n.tag == "h2") if sections.get("slips") else None
     if slips_head and slips_head.text().strip() != SLIPS_TITLE:
         rep.err("SRC-N4", 'the #slips heading must read "%s", got %r' % (SLIPS_TITLE, slips_head.text().strip()))
-    if not sections.get("slips"):
+    if not sections.get("slips") and not rel.startswith("maths/"):  # OS-6 forbids the block there
         rep.warn("SRC-N4", "no #slips section; add one only if you found verified slips in the notes")
     return rep
 
@@ -1086,12 +1086,16 @@ def card_rules(main, add):
             add("CORE-A2", "%s holds %d formulas, at most 4" % (label, len(formulas)))
 
 
+CHAIN_END = re.compile(r"[,;:.]\s|\s(?:and|or|so|but|then)\s|[⇒⇔]")
+
+
 def text_rules(main, add):
     for worked in all_nodes(main, lambda n: has_class(n, "div", "worked")):
         for n, li in enumerate(steps(worked), 1):
-            moves = step_text(li).count("=")
+            # one chain at a time: "a = 1, b = 2 and c = 3" states three facts, not three moves
+            moves = max(part.count("=") for part in CHAIN_END.split(step_text(li)))
             if moves > 3:
-                add("CORE-A7", "%s: worked step %d has %d \"=\", at most 3; split it" % (where(li), n, moves))
+                add("CORE-A7", "%s: worked step %d has a chain of %d \"=\", at most 3; split it" % (where(li), n, moves))
 
     def walk(node):
         for k in node.kids:
