@@ -737,6 +737,35 @@ def part_link(hub, rel, no):
     return tag
 
 
+def check_topics(main, guide, rep):
+    """PRACTICE-F7: the "Find a question by topic" block, between #how and #level-1. Its static list is the one place the
+    page names the guide's sections, so it must match the guide's sec-* titles, in order; js/practice.js adds the links
+    from the question labels (which PRACTICE-L4 checks)."""
+    kids = [k for k in main.kids if isinstance(k, Node)]
+    at = next((i for i, k in enumerate(kids) if k.tag == "nav" and "find-topic" in k.cls), None)
+    if at is None:
+        rep.err("PRACTICE-F7", 'missing nav.find-topic ("Find a question by topic") between #how and #level-1')
+        return
+    if [k.attrs.get("id") for k in kids[max(at - 1, 0):at + 2] if k is not kids[at]] != ["how", "level-1"]:
+        rep.err("PRACTICE-F7", "nav.find-topic sits between #how and #level-1")
+    fold = find(kids[at], lambda n: n.tag == "details")
+    summary = find(fold, lambda n: n.tag == "summary") if fold else None
+    if not summary or summary.text().strip() != "Find a question by topic" or "open" in fold.attrs:
+        rep.err("PRACTICE-F7", 'nav.find-topic holds one closed details with the summary "Find a question by topic"')
+    tree = Tree()
+    tree.feed(guide)
+    want = []
+    for sec in all_nodes(tree.root, lambda n: n.tag == "section" and re.fullmatch(r"sec-\d+", n.attrs.get("id", ""))):
+        h2 = find(sec, lambda n: n.tag == "h2")
+        want.append("§" + " ".join(h2.text().split()) if h2 else sec.attrs["id"])
+    listing = find(kids[at], lambda n: n.tag == "ul")
+    rows = [" ".join(li.text().split()) for li in items(listing)]
+    if rows != want:
+        rep.err("PRACTICE-F7", "the topic list must name the guide's sections in order: missing %s, extra %s%s" % (
+            [w for w in want if w not in rows], [r for r in rows if r not in want],
+            "" if sorted(rows) != sorted(want) else " (wrong order)"))
+
+
 def check_practice(path, rel, rep):
     """Practice pages (docs/PRACTICE-STANDARD.md): the guide's rail and frame, three level sections, and for every
     question a label, a try-first prompt, two hints, an answer with a worked list ending in a Check step, and a named
@@ -779,6 +808,8 @@ def check_practice(path, rel, rep):
         if not head or not find(head, lambda n, p=part: n.tag == p or p in n.cls):
             rep.err("PRACTICE-F4", "sign header is missing its %s" % part)
     check_rail_groups(html, rel, rep, "PRACTICE-F3")
+    if main and guide is not None:
+        check_topics(main, guide, rep)
     toc = find(root, lambda n: n.tag == "nav" and "toc" in n.cls)
     switch = find(toc, lambda n: n.tag == "nav" and "chapter-switch" in n.cls) if toc else None
     if not switch:

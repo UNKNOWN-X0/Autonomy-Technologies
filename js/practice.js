@@ -3,8 +3,67 @@
    data-form ("polar" or "cartesian"), data-mod (a period such as 2pi), data-tol and data-kind ("bool" or "set"). The comparison is in
    js/answer-check.js. Worked it and Redo, and the study day they log, come from js/guide.js. Without script the box
    stays hidden and the hints and answer below the question still work. The two hints of a question become a row of two
-   buttons; each opens a panel under the row, full width. Without script they stay as two closed details. */
+   buttons; each opens a panel under the row, full width. Without script they stay as two closed details.
+   "Find a question by topic" gets its links from the section labels of the questions, so it cannot go stale. */
 (function () {
+  // Groups questions ({id, label: "L2.3 · §1.1, §1.3"}, in page order) by guide section: {"1.3": [[Level 1], [Level 2]]},
+  // each question as {id, name: "L2.3"}; a level with no question for the section is left out.
+  function bySection(questions) {
+    var found = {};
+    questions.forEach(function (q) {
+      var label = /^\s*(L(\d)\.\d+) ·(.*)$/.exec(q.label);
+      if (!label) return;
+      (label[3].match(/\d+\.\d+/g) || []).forEach(function (section) {
+        var levels = found[section] || (found[section] = []);
+        (levels[label[2] - 1] || (levels[label[2] - 1] = [])).push({ id: q.id, name: label[1] });
+      });
+    });
+    Object.keys(found).forEach(function (section) {
+      found[section] = found[section].filter(Boolean);
+    });
+    return found;
+  }
+  if (typeof module === "object" && module.exports) module.exports = { bySection: bySection };
+  if (typeof document === "undefined") return;
+
+  // The page lists every guide section; each row gets its question links, and a section without a question is dropped.
+  var topics = document.querySelector(".find-topic ul");
+  if (topics) {
+    var found = bySection(
+      Array.prototype.map.call(document.querySelectorAll("h3[data-p]"), function (h) {
+        return { id: h.id, label: h.textContent };
+      })
+    );
+    Array.prototype.slice.call(topics.children).forEach(function (row) {
+      var section = /§(\d+\.\d+)/.exec(row.textContent),
+        levels = section && found[section[1]];
+      if (!levels) return row.remove();
+      var links = document.createElement("div");
+      links.className = "topic-links";
+      levels.forEach(function (questions) {
+        var group = document.createElement("span");
+        group.className = "topic-level";
+        questions.forEach(function (q) {
+          var a = document.createElement("a");
+          a.className = "btn";
+          a.href = "#" + q.id;
+          a.textContent = q.name;
+          group.appendChild(a);
+        });
+        links.appendChild(group);
+      });
+      row.appendChild(links);
+    });
+    // The link scrolls as any anchor does; the focus goes with it, so Tab carries on from the question.
+    topics.addEventListener("click", function (event) {
+      var a = event.target.closest("a");
+      if (!a) return;
+      var question = document.getElementById(a.hash.slice(1));
+      question.tabIndex = -1;
+      question.focus({ preventScroll: true });
+    });
+  }
+
   var A = window.answerCheck;
   if (!A) return;
   document.querySelectorAll(".answer-check[data-answer]").forEach(function (box, n) {
