@@ -1,0 +1,878 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 6a}
+\fancyhead[R]{\small\sffamily Möbius Maps Practice}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Möbius Maps Practice}
+\author{Mathematics \ensuremath{\cdot} Chapter 6a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{9\baselineskip}
+{\large Three levels of questions on this advanced page: apply the rule, work a problem through, then use it on a robot or a vehicle. Try each question on paper first.}
+
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{How practice works}
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item \textbf{Step 1: try first.} Work on paper before you open anything. A wrong try that you commit to teaches more than a hint read too early.
+\item \textbf{Step 2: type or hint.} In Level 1 and in the short parts of Level 3, type your answer and press Check. If you are stuck, open Hint 1 (the rule) and then Hint 2 (the set-up), one at a time. A Level 3 case study has its own hints and answer for each part.
+\item \textbf{Step 3: open the answer.} It shows the answer and the worked steps; press Step through to read them one at a time. The last step is always a check you can repeat.
+\item \textbf{Step 4: mark it.} Press Worked it when you solved it yourself, or Redo to come back to it. Both count on the hub and set your review schedule.
+\end{enumerate}
+
+\section{How to type an answer}
+
+\Needspace{7\baselineskip}
+\begin{itemize}
+\item A complex number as \texttt{4 - 7i}, with any spacing; \texttt{j} works as well as \texttt{i}.
+\item Fractions and roots as \texttt{5/9}, \texttt{2i/7} and \texttt{sqrt(2)/2}.
+\item Several answers in braces, in any order: \texttt{\{3, -8\}}.
+\item Decimals must be accurate to ten digits, so type the fraction when you have one.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{6\baselineskip}
+\section{Level 1: Use the rule}
+
+Nine short questions. Each applies one formula from the guide directly. Type the answer in the box and press Check.
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.1 \ensuremath{\cdot} §6.9}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Which input is excluded from \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, +\, 7}{3{z}\, -\, 2{i}}}}? Give it as a complex number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.1 \ensuremath{\cdot} §6.9” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.2 \ensuremath{\cdot} §6.8}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} The points with |\textit{z} \ensuremath{-} 13| = 5|\textit{z} + 11| lie on a circle. Find its centre.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.2 \ensuremath{\cdot} §6.8” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.3 \ensuremath{\cdot} §6.9}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find \textit{f}(\ensuremath{\infty}) for \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{8\, -\, 3{i}{z}}{2{z}\, +\, 5}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.3 \ensuremath{\cdot} §6.9” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.4 \ensuremath{\cdot} §6.12}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Let \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, +\, 7}{{z}\, -\, 3}}}. Find \textit{f}\textsuperscript{\ensuremath{-}1}(5).
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.4 \ensuremath{\cdot} §6.12” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.5 \ensuremath{\cdot} §6.8}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the radius of the circle |\textit{z} + 6\textit{i}| = 4|\textit{z} \ensuremath{-} 9\textit{i}|.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.5 \ensuremath{\cdot} §6.8” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.6 \ensuremath{\cdot} §6.10}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Write \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{6{z}\, +\, 5}{2{z}\, -\, 4}}} as \textit{p} + {\small\ensuremath{\dfrac{{q}}{{z}\, -\, 2}}}. Find \textit{q}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.6 \ensuremath{\cdot} §6.10” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.7 \ensuremath{\cdot} §6.12}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find all fixed points of \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{7{z}\, -\, 10}{{z}}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.7 \ensuremath{\cdot} §6.12” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.8 \ensuremath{\cdot} §6.11}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} The circle |\textit{z} \ensuremath{-} 4| = 3 is sent through {\small\ensuremath{\dfrac{1}{{z}}}}. Find the centre of the image circle.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.8 \ensuremath{\cdot} §6.11” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\subsection{L1.9 \ensuremath{\cdot} §6.11}
+
+\Needspace{7\baselineskip}
+\textbf{Try first:} Find the radius of the image of the line Re \textit{z} = 1 under \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{3{z}\, +\, 1}{{z}\, -\, 5}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L1.9 \ensuremath{\cdot} §6.11” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Level 2: Work it out}
+
+Five questions with several steps or a proof. Write your reasoning before you open a hint.
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.1 \ensuremath{\cdot} §6.8}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Describe the region of points with |\textit{z} \ensuremath{-} 4\textit{i}| \ensuremath{<} 3|\textit{z} + 4\textit{i}|. Give the boundary and say which side belongs.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.1 \ensuremath{\cdot} §6.8” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.2 \ensuremath{\cdot} §6.9}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} A Möbius map \textit{f} has \textit{f}(0) = 0 and \textit{f}(\ensuremath{\infty}) = \ensuremath{\infty}. Prove that \textit{f}(\textit{z}) = \textit{q}\textit{z} with \textit{q} \ensuremath{\neq} 0. Then find the map of this kind with \textit{f}(1 + \textit{i}) = 5.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.2 \ensuremath{\cdot} §6.9” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.3 \ensuremath{\cdot} §6.12}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Let \textit{a}\textsuperscript{2} + \textit{b}\textit{c} \ensuremath{\neq} 0 and \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{a}{z}\, +\, {b}}{{c}{z}\, -\, {a}}}}. Prove that \textit{f}(\textit{f}(\textit{z})) = \textit{z} for every point \textit{z}. Then find the fixed points for \textit{a} = 3, \textit{b} = \ensuremath{-}5 and \textit{c} = 1.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.3 \ensuremath{\cdot} §6.12” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.4 \ensuremath{\cdot} §6.11}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} Find the image of the circle |\textit{z} \ensuremath{-} 2\textit{i}| = 1 under \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}}{{z}\, -\, {i}}}}, and say where the inside of the circle goes.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.4 \ensuremath{\cdot} §6.11” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{7\baselineskip}
+\subsection{L2.5 \ensuremath{\cdot} §6.8, §6.11}
+
+\Needspace{4\baselineskip}
+\textbf{Try first:} The circle |\textit{z} \ensuremath{-} \textit{m}| = \textit{r} does not pass through 0. Prove that its image under {\small\ensuremath{\dfrac{1}{{z}}}} is the circle with centre {\small\ensuremath{\dfrac{{\overline{m}}}{|{m}|^{2}\, -\, {r}^{2}}}} and radius {\small\ensuremath{\dfrac{{r}}{|\, |{m}|^{2}\, -\, {r}^{2}\, |}}}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L2.5 \ensuremath{\cdot} §6.8, §6.11” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{5\baselineskip}
+\section{Level 3: In the field}
+
+Two case studies. Each tells one situation, then asks a chain of questions about it.
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{L3.1 \ensuremath{\cdot} §6.8, §6.9, §6.11, §6.12}
+
+\Needspace{10\baselineskip}
+\textbf{Try first:} A warehouse robot listens to two sound beacons on a flat floor, at \textit{A} (2, 1) and \textit{B} (26, 1) in metres. Both send the same power, and the strength falls as 1 over the distance squared. Use the floor as the complex plane, so \textit{a} = 2 + \textit{i} and \textit{b} = 26 + \textit{i}. An aisle runs along the line \textit{x} = 4. Sketch the floor before you start.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.753,-2.198) -- (5.569,-2.198);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.659,-2.378) {\textit{x (m)}};
+\draw[-{Stealth[length=4pt]},black!80] (0.914,-2.680) -- (0.914,-0.833);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.788,-0.833) {\textit{y (m)}};
+\draw[black!55,dashed] (1.556,-2.680) -- (1.556,-0.914);
+\draw[black!55,dashed] (1.235,-2.037) -- (5.088,-2.037);
+\fill[FAUblue] (1.235,-2.037) circle (0.063);
+\fill[FAUblue] (5.088,-2.037) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.235,-1.839) {\textit{A}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.088,-1.839) {\textit{B}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.682,-1.074) {\textit{aisle}};
+\draw[black!80] (5.088,-2.126) -- (5.088,-2.270);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.088,-2.396) {26};
+\draw[black!80] (3.161,-2.126) -- (3.161,-2.270);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.161,-2.396) {14};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{The floor.} The two beacons, the line through them and the aisle, with \textit{x} and \textit{y} in metres.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §6.8}
+
+\Needspace{8\baselineskip}
+At one moment the robot hears \textit{A} 25 times as strong as \textit{B}. It is then on a circle. Find the radius and the centre. Type the centre as a complex number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (a) \ensuremath{\cdot} §6.8” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §6.8}
+
+\Needspace{5\baselineskip}
+The robot is also in the aisle, above the line through the beacons. Where is it? Answer as a complex number.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use the circle with centre 1 + \textit{i} and radius 5.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (b) \ensuremath{\cdot} §6.8” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §6.9}
+
+\Needspace{4\baselineskip}
+The software relabels the floor with \textit{w} = {\small\ensuremath{\dfrac{{z}\, -\, {a}}{{z}\, -\, {b}}}}. Find \textit{w} at the robot’s position.
+
+\Needspace{7\baselineskip}
+If you did not get (b), use \textit{z} = 4 + 5\textit{i}.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (c) \ensuremath{\cdot} §6.9” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §6.11}
+
+\Needspace{7\baselineskip}
+Where does the software draw the whole aisle \textit{x} = 4? Give the centre of that circle.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (d) \ensuremath{\cdot} §6.11” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §6.12}
+
+\Needspace{8\baselineskip}
+To go back, write the matrix of the inverse map. Then find the floor position \textit{z} that has \textit{w} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{5}}}. Type \textit{z} as a complex number.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.1 (e) \ensuremath{\cdot} §6.12” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item (a) §6.8 turning a distance ratio into a circle.
+\item (b) §6.8 meeting that circle with a line.
+\item (c) §6.9 evaluating a Möbius map.
+\item (d) §6.11 the image of a line that misses the pole.
+\item (e) §6.12 undoing a map with its matrix.
+\end{itemize}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{L3.2 \ensuremath{\cdot} §6.8, §6.9, §6.11, §6.12}
+
+\Needspace{11\baselineskip}
+\textbf{Try first:} The radio of a delivery rover feeds its antenna through a 75 Ω cable. The antenna has impedance \textit{Z} = \textit{R} + \textit{X}\textit{i} in ohms (electronics writes j for \textit{i}). The fraction of the voltage wave sent back is Γ = {\small\ensuremath{\dfrac{{Z}\, -\, 75}{{Z}\, +\, 75}}}, and |Γ| measures how bad the match is. Sketch the plane of \textit{Z} before you start.
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (1.025,-2.408) -- (4.976,-2.408);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.066,-2.588) {\textit{R (ohms)}};
+\draw[-{Stealth[length=4pt]},black!80] (1.222,-3.988) -- (1.222,-0.630);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.096,-0.630) {\textit{X (ohms)}};
+\draw[black!55,dashed] (4.186,-3.791) -- (4.186,-1.025);
+\fill[FAUblue] (2.210,-2.408) circle (0.063);
+\fill[FAUblue] (2.210,-1.091) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.300,-2.246) {\textit{match}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.336,-1.091) {\textit{rain}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.312,-1.222) {R = 225};
+\draw[black!80] (2.210,-2.336) -- (2.210,-2.480);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.210,-2.606) {75};
+\draw[black!80] (4.186,-2.336) -- (4.186,-2.480);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.186,-2.606) {225};
+\draw[black!80] (1.150,-1.091) -- (1.294,-1.091);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.096,-1.091) {100};
+\draw[black!80] (1.150,-3.725) -- (1.294,-3.725);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.096,-3.725) {\ensuremath{-}100};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{The impedance plane.} \textit{R} runs across and \textit{X} runs up, both in ohms. The matched load, a rainy-day reading and one line of constant \textit{R} are marked.\par}\end{minipage}
+\end{center}
+
+\Needspace{6\baselineskip}\paragraph*{(a) \ensuremath{\cdot} §6.9}
+
+\Needspace{7\baselineskip}
+In rain the antenna measures \textit{Z} = 75 + 100\textit{i} Ω. Find Γ.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (a) \ensuremath{\cdot} §6.9” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(b) \ensuremath{\cdot} §6.9}
+
+\Needspace{7\baselineskip}
+A second antenna gives Γ = {\small\ensuremath{\dfrac{1}{4}}}. What is its impedance in ohms? Type the number only.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (b) \ensuremath{\cdot} §6.9” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(c) \ensuremath{\cdot} §6.11}
+
+\Needspace{8\baselineskip}
+Ice builds up and changes \textit{X} through all real values while \textit{R} stays 225 Ω. Γ then moves on a circle. Find its centre.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (c) \ensuremath{\cdot} §6.11” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(d) \ensuremath{\cdot} §6.12}
+
+\Needspace{9\baselineskip}
+A lossless 75 Ω cable a quarter of a wavelength long is put in front of the antenna. The radio then sees the reflected fraction \ensuremath{-}Γ. Use matrices to find the impedance \textit{Z}\textsubscript{1} that the radio sees. Type \textit{Z}\textsubscript{1} in ohms for \textit{Z} = 225.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (d) \ensuremath{\cdot} §6.12” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{(e) \ensuremath{\cdot} §6.8}
+
+\Needspace{6\baselineskip}
+The rover accepts an antenna when |Γ| \ensuremath{\leq} {\small\ensuremath{\dfrac{1}{2}}}. The accepted impedances fill a disc in the plane of \textit{Z}. Say whether the rainy reading passes, and find the centre of the disc. Type the centre in ohms.
+
+\Needspace{7\baselineskip}
+If you did not get (a), use |Γ| = {\small\ensuremath{\dfrac{2}{\sqrt{13}}}} in rain.
+
+\nopagebreak[4]{\small\itshape Answers: see “L3.2 (e) \ensuremath{\cdot} §6.8” under Answers at the end.}
+
+\Needspace{6\baselineskip}\paragraph*{What you used}
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item (a) §6.9 evaluating a Möbius map.
+\item (b) §6.9 its inverse.
+\item (c) §6.11 the image of a line that misses the pole.
+\item (d) §6.12 composing maps with matrices.
+\item (e) §6.8 the disc where a distance ratio stays below a limit.
+\end{itemize}
+\end{keepsection}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{L1.1 \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{2{i}}{3}}}
+
+\begin{workedbox}{L1.1 \ensuremath{\cdot} worked solution}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Set the bottom to zero: 3\textit{z} \ensuremath{-} 2\textit{i} = 0.
+\item Add 2\textit{i} and divide by 3: \textit{z} = {\small\ensuremath{\dfrac{2{i}}{3}}}.
+\item \textbf{Check:} the bottom at {\small\ensuremath{\dfrac{2{i}}{3}}} is 2\textit{i} \ensuremath{-} 2\textit{i} = 0, and the top there is not 0.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Setting the top to zero and answering \ensuremath{-}7, which is where the value is 0, not where the map fails.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.2 \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} \ensuremath{-}12
+
+\begin{workedbox}{L1.2 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Read off \textit{a} = 13, \textit{b} = \ensuremath{-}11 and \textit{k} = 5.
+\item The top is 13 \ensuremath{-} 25 \ensuremath{\cdot} (\ensuremath{-}11) = 288.
+\item The bottom is 1 \ensuremath{-} 25 = \ensuremath{-}24.
+\item So \textit{c} = {\small\ensuremath{\dfrac{288}{-24}}} = \ensuremath{-}12.
+\item \textbf{Check:} |\ensuremath{-}12 \ensuremath{-} 13| = 25 and |\ensuremath{-}12 + 11| = 1. Their product 25 is the square of the radius 5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the ratio itself instead of its square in the centre rule, which gives a centre of \ensuremath{-}17.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.3 \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} \ensuremath{-}{\small\ensuremath{\dfrac{3{i}}{2}}}
+
+\begin{workedbox}{L1.3 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write the top as \ensuremath{-}3\textit{i}\textit{z} + 8, so \textit{a} = \ensuremath{-}3\textit{i}.
+\item The bottom is 2\textit{z} + 5, so \textit{c} = 2.
+\item Then \textit{f}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{{a}}{{c}}}} = \ensuremath{-}{\small\ensuremath{\dfrac{3{i}}{2}}}.
+\item \textbf{Check:} at \textit{z} = 1000 the value is close to \ensuremath{-}1.5\textit{i}, because 8 and 5 are tiny beside the terms with \textit{z}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading the constants as \textit{a} and \textit{c} and answering 8 over 5, which is the value at zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.4 \ensuremath{\cdot} §6.12}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{22}{3}}}
+
+\begin{workedbox}{L1.4 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The matrix of \textit{f} is {\ensuremath{\begin{bmatrix}2 & 7 \\ 1 & -3\end{bmatrix}}}.
+\item Swap the diagonal and change the other signs: {\ensuremath{\begin{bmatrix}-3 & -7 \\ -1 & 2\end{bmatrix}}}.
+\item So \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{w}) = {\small\ensuremath{\dfrac{-3{w}\, -\, 7}{-{w}\, +\, 2}}}.
+\item At \textit{w} = 5 this is {\small\ensuremath{\dfrac{-22}{-3}}} = {\small\ensuremath{\dfrac{22}{3}}}.
+\item \textbf{Check:} \textit{f}({\small\ensuremath{\dfrac{22}{3}}}) has top {\small\ensuremath{\dfrac{65}{3}}} and bottom {\small\ensuremath{\dfrac{13}{3}}}, so it is 5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Putting 5 into the map itself, which finds the output at 5 instead of the input that gives 5.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.5 \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} 4
+
+\begin{workedbox}{L1.5 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The two points are \textit{a} = \ensuremath{-}6\textit{i} and \textit{b} = 9\textit{i}.
+\item Their distance is |\textit{a} \ensuremath{-} \textit{b}| = 15.
+\item The radius is {\small\ensuremath{\dfrac{4\, \cdot \, 15}{|1\, -\, 16|}}} = {\small\ensuremath{\dfrac{60}{15}}} = 4.
+\item \textbf{Check:} the centre is 10\textit{i}. It is 16 from \ensuremath{-}6\textit{i} and 1 from 9\textit{i}, and 16 \ensuremath{\cdot} 1 is the radius squared.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Leaving the factor \textit{k} off the top of the radius rule, which gives a radius of 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.6 \ensuremath{\cdot} §6.10}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{17}{2}}}
+
+\begin{workedbox}{L1.6 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Here \textit{b}\textit{c} = 10 and \textit{a}\textit{d} = \ensuremath{-}24.
+\item So \textit{b}\textit{c} \ensuremath{-} \textit{a}\textit{d} = 34.
+\item Divide by \textit{c}\textsuperscript{2} = 4: \textit{q} = {\small\ensuremath{\dfrac{17}{2}}}.
+\item \textbf{Check:} at \textit{z} = 3 the fraction is {\small\ensuremath{\dfrac{23}{2}}}, and \textit{p} + \textit{q} = 3 + {\small\ensuremath{\dfrac{17}{2}}} = {\small\ensuremath{\dfrac{23}{2}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Writing the remainder 17 over \textit{z} \ensuremath{-} 2 without halving it, which gives \textit{q} = 17.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.7 \ensuremath{\cdot} §6.12}
+
+\textbf{Answer:} 2 and 5
+
+\begin{workedbox}{L1.7 \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Set \textit{f}(\textit{z}) = \textit{z} and multiply by \textit{z}: 7\textit{z} \ensuremath{-} 10 = \textit{z}\textsuperscript{2}.
+\item Rearrange: \textit{z}\textsuperscript{2} \ensuremath{-} 7\textit{z} + 10 = 0.
+\item Factor: (\textit{z} \ensuremath{-} 2)(\textit{z} \ensuremath{-} 5) = 0.
+\item \textbf{Check:} \textit{f}(2) = {\small\ensuremath{\dfrac{4}{2}}} = 2 and \textit{f}(5) = {\small\ensuremath{\dfrac{25}{5}}} = 5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Stopping after one root of the quadratic, or adding \ensuremath{\infty}, which this map sends to 7.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.8 \ensuremath{\cdot} §6.11}
+
+\textbf{Answer:} {\small\ensuremath{\dfrac{4}{7}}}
+
+\begin{workedbox}{L1.8 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The pole 0 is 4 from the centre, so it is not on the circle.
+\item The real points 1 and 7 go to 1 and {\small\ensuremath{\dfrac{1}{7}}}.
+\item The map uses real numbers, so these two images are the ends of a diameter.
+\item The centre is halfway: {\small\ensuremath{\dfrac{4}{7}}}.
+\item \textbf{Check:} the point 4 + 3\textit{i} goes to {\small\ensuremath{\dfrac{4\, -\, 3{i}}{25}}}, which is {\small\ensuremath{\dfrac{3}{7}}} from {\small\ensuremath{\dfrac{4}{7}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Sending the old centre through the map and answering one quarter as the new centre.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L1.9 \ensuremath{\cdot} §6.11}
+
+\textbf{Answer:} 2
+
+\begin{workedbox}{L1.9 \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The pole 5 is not on the line, so the image is a circle.
+\item \textit{f}(1) = \ensuremath{-}1 and \textit{f}(\ensuremath{\infty}) = 3.
+\item Both are real and the map uses real numbers, so they are the ends of a diameter.
+\item The radius is half of 4, which is 2.
+\item \textbf{Check:} the point 1 + 4\textit{i} goes to 1 \ensuremath{-} 2\textit{i}, which is straight below the centre 1 at distance 2.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking the distance 4 between the two real images as the radius, although it is the diameter.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.1 \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} All points outside the circle with centre \ensuremath{-}5\textit{i} and radius 3.
+
+\begin{workedbox}{L2.1 \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The boundary is |\textit{z} \ensuremath{-} 4\textit{i}| = 3|\textit{z} + 4\textit{i}|, so \textit{a} = 4\textit{i}, \textit{b} = \ensuremath{-}4\textit{i} and \textit{k} = 3.
+\item The centre is {\small\ensuremath{\dfrac{4{i}\, -\, 9\, \cdot \, (-4{i})}{1\, -\, 9}}} = \ensuremath{-}5\textit{i}.
+\item The radius is {\small\ensuremath{\dfrac{3\, \cdot \, 8}{8}}} = 3.
+\item Since \textit{k} \ensuremath{>} 1, the points with |\textit{z} \ensuremath{-} \textit{a}| \ensuremath{<} \textit{k}|\textit{z} \ensuremath{-} \textit{b}| are outside the circle.
+\item \textbf{Check:} \textit{z} = 0 is 4 from 4\textit{i} and 4 from \ensuremath{-}4\textit{i}, so 4 \ensuremath{<} 12 holds, and 0 is 5 from the centre, which is outside.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming that “less than” always means the inside of the circle, although for a ratio above 1 it is the outside.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.2 \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} \textit{f}(\textit{z}) = \textit{q}\textit{z}, and here \textit{q} = {\small\ensuremath{\dfrac{5\, -\, 5{i}}{2}}}.
+
+\begin{workedbox}{L2.2 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item If \textit{c} \ensuremath{\neq} 0, then \textit{f}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{{a}}{{c}}}}, a number and not \ensuremath{\infty}. So \textit{c} = 0.
+\item With \textit{c} = 0 the condition reads \textit{a}\textit{d} \ensuremath{\neq} 0, so \textit{a} \ensuremath{\neq} 0 and \textit{d} \ensuremath{\neq} 0.
+\item Then \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{a}}{{d}}}}\textit{z} + {\small\ensuremath{\dfrac{{b}}{{d}}}}.
+\item \textit{f}(0) = 0 gives {\small\ensuremath{\dfrac{{b}}{{d}}}} = 0. So \textit{f}(\textit{z}) = \textit{q}\textit{z} with \textit{q} = {\small\ensuremath{\dfrac{{a}}{{d}}}}, which is not 0.
+\item For the second part, \textit{q}(1 + \textit{i}) = 5.
+\item Multiply top and bottom by 1 \ensuremath{-} \textit{i}: \textit{q} = {\small\ensuremath{\dfrac{5\, -\, 5{i}}{2}}}.
+\item \textbf{Check:} {\small\ensuremath{\dfrac{5\, -\, 5{i}}{2}}} times 1 + \textit{i} is {\small\ensuremath{\dfrac{5\, \cdot \, 2}{2}}}, which is 5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming the form \textit{q}\textit{z} from the start, without showing why the number \textit{c} must be zero.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.3 \ensuremath{\cdot} §6.12}
+
+\textbf{Answer:} \textit{M}\textsuperscript{2} is (\textit{a}\textsuperscript{2} + \textit{b}\textit{c}) times the identity, so \textit{f}(\textit{f}(\textit{z})) = \textit{z}. The fixed points are 1 and 5.
+
+\begin{workedbox}{L2.3 \ensuremath{\cdot} worked solution}
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item The matrix is \textit{M} = {\ensuremath{\begin{bmatrix}{a} & {b} \\ {c} & -{a}\end{bmatrix}}}, with determinant \ensuremath{-}(\textit{a}\textsuperscript{2} + \textit{b}\textit{c}). It is not 0, so \textit{f} is a Möbius map.
+\item Multiply: \textit{M}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}{a}^{2}\, +\, {b}{c} & {a}{b}\, -\, {b}{a} \\ {c}{a}\, -\, {a}{c} & {c}{b}\, +\, {a}^{2}\end{bmatrix}}}.
+\item The corners off the diagonal are 0, so \textit{M}\textsuperscript{2} = \textit{t}\textit{I} with \textit{t} = \textit{a}\textsuperscript{2} + \textit{b}\textit{c} \ensuremath{\neq} 0.
+\item \textit{f}(\textit{f}(\textit{z})) is the map of \textit{M}\textsuperscript{2}, which is a multiple of \textit{I}, so it leaves every point where it is.
+\item For the numbers given, \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{3{z}\, -\, 5}{{z}\, -\, 3}}}. Setting this equal to \textit{z} gives \textit{z}\textsuperscript{2} \ensuremath{-} 6\textit{z} + 5 = 0.
+\item So the fixed points are 1 and 5.
+\item \textbf{Check:} \textit{f}(1) = {\small\ensuremath{\dfrac{-2}{-2}}} = 1 and \textit{f}(5) = {\small\ensuremath{\dfrac{10}{2}}} = 5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Squaring the fraction itself, or composing the maps only at one test point, which proves nothing for the rest.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.4 \ensuremath{\cdot} §6.11}
+
+\textbf{Answer:} The line Re \textit{w} = {\small\ensuremath{\dfrac{3}{2}}}. The inside goes to the half plane Re \textit{w} \ensuremath{>} {\small\ensuremath{\dfrac{3}{2}}}.
+
+\begin{workedbox}{L2.4 \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The pole is \textit{i}, and |\textit{i} \ensuremath{-} 2\textit{i}| = 1, so the image is a line.
+\item \textit{f}(3\textit{i}) = {\small\ensuremath{\dfrac{3}{2}}}.
+\item \textit{f}(1 + 2\textit{i}) = {\small\ensuremath{\dfrac{1\, +\, 2{i}}{1\, +\, {i}}}}, which is {\small\ensuremath{\dfrac{3\, +\, {i}}{2}}}.
+\item Both have real part {\small\ensuremath{\dfrac{3}{2}}}, so the line is Re \textit{w} = {\small\ensuremath{\dfrac{3}{2}}}.
+\item The centre 2\textit{i} is inside the circle and lands at 2, so the inside goes to Re \textit{w} \ensuremath{>} {\small\ensuremath{\dfrac{3}{2}}}.
+\item \textbf{Check:} a third point, \ensuremath{-}1 + 2\textit{i}, lands at {\small\ensuremath{\dfrac{3\, -\, {i}}{2}}}, which has real part {\small\ensuremath{\dfrac{3}{2}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Sending three points and fitting a circle without first testing whether the pole lies on the given circle.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L2.5 \ensuremath{\cdot} §6.8, §6.11}
+
+\textbf{Answer:} The image is the circle with that centre and radius.
+
+\begin{workedbox}{L2.5 \ensuremath{\cdot} worked solution}
+\begin{enumerate}
+\item The circle misses 0, so |\textit{m}| \ensuremath{\neq} \textit{r}, and no point \textit{z} on it is 0.
+\item If \textit{m} = 0, then |\textit{z}| = \textit{r} gives |\textit{w}| = {\small\ensuremath{\dfrac{1}{{r}}}}. The formulas give centre 0 and radius {\small\ensuremath{\dfrac{{r}}{{r}^{2}}}}, the same.
+\item If \textit{m} \ensuremath{\neq} 0, a number \textit{w} \ensuremath{\neq} 0 is on the image when |{\small\ensuremath{\dfrac{1}{{w}}}} \ensuremath{-} \textit{m}| = \textit{r}.
+\item Multiply by |\textit{w}|: |1 \ensuremath{-} \textit{m}\textit{w}| = \textit{r}|\textit{w}|.
+\item Take \textit{m} out on the left: |\textit{w} \ensuremath{-} {\small\ensuremath{\dfrac{1}{{m}}}}| = {\small\ensuremath{\dfrac{{r}}{|{m}|}}}|\textit{w}|.
+\item This is a ratio circle with \textit{a} = {\small\ensuremath{\dfrac{1}{{m}}}}, \textit{b} = 0 and \textit{k} = {\small\ensuremath{\dfrac{{r}}{|{m}|}}} \ensuremath{\neq} 1.
+\item Its centre is {\small\ensuremath{\dfrac{{a}}{1\, -\, {k}^{2}}}}. With {\small\ensuremath{\dfrac{1}{{m}}}} = {\small\ensuremath{\dfrac{{\overline{m}}}{|{m}|^{2}}}} this is {\small\ensuremath{\dfrac{{\overline{m}}}{|{m}|^{2}\, -\, {r}^{2}}}}.
+\item Its radius is {\small\ensuremath{\dfrac{{k}|{a}|}{|1\, -\, {k}^{2}|}}}, which simplifies to {\small\ensuremath{\dfrac{{r}}{|\, |{m}|^{2}\, -\, {r}^{2}\, |}}}.
+\item \textbf{Check:} for \textit{m} = 4 and \textit{r} = 3 the formulas give centre {\small\ensuremath{\dfrac{4}{7}}} and radius {\small\ensuremath{\dfrac{3}{7}}}, and the real points 1 and 7 do land at 1 and {\small\ensuremath{\dfrac{1}{7}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Claiming that the old centre goes to the new centre, which would give {\small\ensuremath{\dfrac{1}{{m}}}} as the centre.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (a) \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} Centre 1 + \textit{i}, radius 5 m.
+
+\begin{workedbox}{L3.1(a) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Strength falls as the square of distance, so |\textit{z} \ensuremath{-} \textit{b}| = 5|\textit{z} \ensuremath{-} \textit{a}|, which gives \textit{k} = {\small\ensuremath{\dfrac{1}{5}}}.
+\item The centre is {\small\ensuremath{\dfrac{25{a}\, -\, {b}}{24}}}, found by multiplying top and bottom of the centre rule by 25.
+\item That is {\small\ensuremath{\dfrac{24\, +\, 24{i}}{24}}} = 1 + \textit{i}.
+\item The radius is {\small\ensuremath{\dfrac{\dfrac{1}{5}\, \cdot \, 24}{1\, -\, \dfrac{1}{25}}}} = 5.
+\item \textbf{Check:} the point \ensuremath{-}4 + \textit{i} of the circle is 6 m from \textit{A} and 30 m from \textit{B}, and 30 = 5 \ensuremath{\cdot} 6.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Taking the strength ratio 25 as the distance ratio, without the square root.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (b) \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} 4 + 5\textit{i}
+
+\begin{workedbox}{L3.1(b) \ensuremath{\cdot} worked solution}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item The circle is (\textit{x} \ensuremath{-} 1)\textsuperscript{2} + (\textit{y} \ensuremath{-} 1)\textsuperscript{2} = 25.
+\item At \textit{x} = 4 this gives (\textit{y} \ensuremath{-} 1)\textsuperscript{2} = 16.
+\item So \textit{y} = 5 or \textit{y} = \ensuremath{-}3, and above the line \textit{y} = 1 means \textit{y} = 5.
+\item \textbf{Check:} |\textit{z} \ensuremath{-} \textit{a}| = \ensuremath{\sqrt{20}} and |\textit{z} \ensuremath{-} \textit{b}| = \ensuremath{\sqrt{500}}, five times as much.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Keeping both solutions of the quadratic and forgetting which side of the beacons the robot is on.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (c) \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} \ensuremath{-}{\small\ensuremath{\dfrac{7}{125}}} \ensuremath{-} {\small\ensuremath{\dfrac{24}{125}}}\textit{i}
+
+\begin{workedbox}{L3.1(c) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The top is \textit{z} \ensuremath{-} \textit{a} = 2 + 4\textit{i}.
+\item The bottom is \textit{z} \ensuremath{-} \textit{b} = \ensuremath{-}22 + 4\textit{i}.
+\item Multiply top and bottom by \ensuremath{-}22 \ensuremath{-} 4\textit{i}: the bottom becomes 500.
+\item The top becomes \ensuremath{-}28 \ensuremath{-} 96\textit{i}, so \textit{w} = \ensuremath{-}{\small\ensuremath{\dfrac{7}{125}}} \ensuremath{-} {\small\ensuremath{\dfrac{24}{125}}}\textit{i}.
+\item \textbf{Check:} |\textit{w}| = {\small\ensuremath{\dfrac{1}{5}}}, which is the distance ratio of part (a).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Dividing the real parts and the imaginary parts separately.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (d) \ensuremath{\cdot} §6.11}
+
+\textbf{Answer:} A circle with centre {\small\ensuremath{\dfrac{5}{11}}} and radius {\small\ensuremath{\dfrac{6}{11}}}.
+
+\begin{workedbox}{L3.1(d) \ensuremath{\cdot} worked solution}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The pole is \textit{b} = 26 + \textit{i}, not on the aisle, so the image is a circle.
+\item The point 4 + \textit{i} goes to {\small\ensuremath{\dfrac{2}{-22}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{11}}}, and \ensuremath{\infty} goes to 1.
+\item With \textit{u} = \textit{z} \ensuremath{-} \textit{i} the map is {\small\ensuremath{\dfrac{{u}\, -\, 2}{{u}\, -\, 26}}}, with real numbers only. So the two real images are the ends of a diameter.
+\item The centre is {\small\ensuremath{\dfrac{5}{11}}} and the radius is {\small\ensuremath{\dfrac{6}{11}}}.
+\item \textbf{Check:} the point of part (c) is {\small\ensuremath{\dfrac{5}{11}}} + {\small\ensuremath{\dfrac{7}{125}}} to the left of the centre and {\small\ensuremath{\dfrac{24}{125}}} below it, a distance of {\small\ensuremath{\dfrac{6}{11}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Expecting a line to stay a line, although it misses the pole.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.1 (e) \ensuremath{\cdot} §6.12}
+
+\textbf{Answer:} The matrix is {\ensuremath{\begin{bmatrix}-{b} & {a} \\ -1 & 1\end{bmatrix}}}, and \textit{z} = 6 + \textit{i}.
+
+\begin{workedbox}{L3.1(e) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The matrix of the map is {\ensuremath{\begin{bmatrix}1 & -{a} \\ 1 & -{b}\end{bmatrix}}}.
+\item The inverse map has the matrix {\ensuremath{\begin{bmatrix}-{b} & {a} \\ -1 & 1\end{bmatrix}}}, so \textit{z} = {\small\ensuremath{\dfrac{-{b}{w}\, +\, {a}}{1\, -\, {w}}}}.
+\item At \textit{w} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{5}}} the top is {\small\ensuremath{\dfrac{{b}\, +\, 5{a}}{5}}} and the bottom is {\small\ensuremath{\dfrac{6}{5}}}.
+\item So \textit{z} = {\small\ensuremath{\dfrac{{b}\, +\, 5{a}}{6}}} = {\small\ensuremath{\dfrac{36\, +\, 6{i}}{6}}} = 6 + \textit{i}.
+\item \textbf{Check:} 6 + \textit{i} is 4 m from \textit{A} and 20 m from \textit{B}, the ratio of part (a).
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Putting \textit{w} into the forward map instead of the inverse map.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (a) \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} Γ = {\small\ensuremath{\dfrac{4}{13}}} + {\small\ensuremath{\dfrac{6}{13}}}\textit{i}
+
+\begin{workedbox}{L3.2(a) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The top is \textit{Z} \ensuremath{-} 75 = 100\textit{i} and the bottom is \textit{Z} + 75 = 150 + 100\textit{i}.
+\item Cancel 50: Γ = {\small\ensuremath{\dfrac{2{i}}{3\, +\, 2{i}}}}.
+\item Multiply top and bottom by 3 \ensuremath{-} 2\textit{i}: the bottom is 13 and the top is 4 + 6\textit{i}.
+\item So Γ = {\small\ensuremath{\dfrac{4}{13}}} + {\small\ensuremath{\dfrac{6}{13}}}\textit{i}, and |Γ| = {\small\ensuremath{\dfrac{2}{\sqrt{13}}}}, about 0.55.
+\item \textbf{Check:} |2\textit{i}| = 2 and |3 + 2\textit{i}| = \ensuremath{\sqrt{13}}, so the modulus of the fraction agrees.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Subtracting 75 from the bottom as well, or taking |Γ| from the real part alone.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (b) \ensuremath{\cdot} §6.9}
+
+\textbf{Answer:} \textit{Z} = 125 Ω
+
+\begin{workedbox}{L3.2(b) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Multiply by the bottom: Γ\textit{Z} + 75Γ = \textit{Z} \ensuremath{-} 75.
+\item Collect \textit{Z}: \textit{Z}(1 \ensuremath{-} Γ) = 75(1 + Γ).
+\item So \textit{Z} = 75 \ensuremath{\cdot} {\small\ensuremath{\dfrac{1\, +\, Γ}{1\, -\, Γ}}}.
+\item With Γ = {\small\ensuremath{\dfrac{1}{4}}} this is 75 \ensuremath{\cdot} {\small\ensuremath{\dfrac{5}{3}}} = 125 Ω.
+\item \textbf{Check:} {\small\ensuremath{\dfrac{125\, -\, 75}{125\, +\, 75}}} = {\small\ensuremath{\dfrac{50}{200}}} = {\small\ensuremath{\dfrac{1}{4}}}.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Using the map again instead of its inverse.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (c) \ensuremath{\cdot} §6.11}
+
+\textbf{Answer:} A circle with centre {\small\ensuremath{\dfrac{3}{4}}} and radius {\small\ensuremath{\dfrac{1}{4}}}.
+
+\begin{workedbox}{L3.2(c) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The pole is \ensuremath{-}75, not on the line, so Γ moves on a circle.
+\item At \textit{X} = 0, Γ = {\small\ensuremath{\dfrac{150}{300}}} = {\small\ensuremath{\dfrac{1}{2}}}. At \ensuremath{\infty}, Γ = 1.
+\item The map has real numbers and the line is its own mirror image, so these are the ends of a diameter.
+\item The centre is {\small\ensuremath{\dfrac{3}{4}}} and the radius is {\small\ensuremath{\dfrac{1}{4}}}.
+\item \textbf{Check:} at \textit{X} = 300, Γ = {\small\ensuremath{\dfrac{150\, +\, 300{i}}{300\, +\, 300{i}}}} = {\small\ensuremath{\dfrac{3\, +\, {i}}{4}}}, which is {\small\ensuremath{\dfrac{1}{4}}} above the centre.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Assuming the line stays a line, or taking the distance between the two images as the radius, although it is the diameter.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (d) \ensuremath{\cdot} §6.12}
+
+\textbf{Answer:} \textit{Z}\textsubscript{1} = {\small\ensuremath{\dfrac{5625}{{Z}}}}, so 25 Ω.
+
+\begin{workedbox}{L3.2(d) \ensuremath{\cdot} worked solution}
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item The inverse map of Γ belongs to {\ensuremath{\begin{bmatrix}75 & 75 \\ -1 & 1\end{bmatrix}}}.
+\item First \textit{N}\textit{M} = {\ensuremath{\begin{bmatrix}-1 & 75 \\ 1 & 75\end{bmatrix}}}.
+\item Then {\ensuremath{\begin{bmatrix}75 & 75 \\ -1 & 1\end{bmatrix}}}{\ensuremath{\begin{bmatrix}-1 & 75 \\ 1 & 75\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}0 & 11250 \\ 2 & 0\end{bmatrix}}}.
+\item That is a multiple of {\ensuremath{\begin{bmatrix}0 & 5625 \\ 1 & 0\end{bmatrix}}}, so \textit{Z}\textsubscript{1} = {\small\ensuremath{\dfrac{5625}{{Z}}}}. For \textit{Z} = 225 this is 25 Ω.
+\item \textbf{Check:} at 225 Ω, Γ = {\small\ensuremath{\dfrac{1}{2}}}. At 25 Ω it is {\small\ensuremath{\dfrac{-50}{100}}} = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}, as it should be.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Putting the first step on the left of the matrix product, or changing the sign of \textit{Z} instead of the sign of \textit{Γ}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{L3.2 (e) \ensuremath{\cdot} §6.8}
+
+\textbf{Answer:} Centre 125 Ω, radius 100 Ω. The rainy reading fails.
+
+\begin{workedbox}{L3.2(e) \ensuremath{\cdot} worked solution}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item The boundary is |\textit{Z} \ensuremath{-} 75| = {\small\ensuremath{\dfrac{1}{2}}}|\textit{Z} + 75|, so \textit{a} = 75, \textit{b} = \ensuremath{-}75 and \textit{k} = {\small\ensuremath{\dfrac{1}{2}}}.
+\item The centre is {\small\ensuremath{\dfrac{75\, +\, \dfrac{1}{4}\, \cdot \, 75}{1\, -\, \dfrac{1}{4}}}} = 125.
+\item The radius is {\small\ensuremath{\dfrac{\dfrac{1}{2}\, \cdot \, 150}{1\, -\, \dfrac{1}{4}}}} = 100.
+\item Since \textit{k} \ensuremath{<} 1, the points with |Γ| \ensuremath{\leq} {\small\ensuremath{\dfrac{1}{2}}} are inside the circle.
+\item \textbf{Check:} 75 + 100\textit{i} is \ensuremath{\sqrt{12500}}, about 112 Ω, from 125, so it is outside. This agrees with |Γ| \ensuremath{\approx} 0.55 \ensuremath{>} 0.5.
+\end{enumerate}
+\end{workedbox}
+
+\textbf{Misconception targeted:} Reading a limit on the size of Γ as a limit on the impedance itself.
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Complex Analysis} by Beck, Marchesi, Pixton and Sabalka, v1.6 (BEC; CC BY 4.0, book; §§3.1 and 3.2 and exercises 3.6.5 and 3.6.10). The circle from a ratio of distances was not taken from a book: the guide proves it. The inverse square law for sound, the reflection coefficient and the quarter-wave cable are general knowledge of physics and electronics. Changes: results restated, new questions, scenarios, hints, worked solutions and figures; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}

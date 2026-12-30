@@ -13,13 +13,13 @@ const maths = hub.slice(hub.indexOf('<li class="subject s-maths-1">'), hub.index
 const tab = (name) => (maths.match(new RegExp('<li [^>]*data-tab="' + name + '"[^>]*>([\\s\\S]*?)</li>')) || [])[1] || "";
 const links = (html) => [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
 const attr = (tag, name) => (tag.match(new RegExp(name + '="([^"]*)"')) || [])[1];
-const chapters = [...maths.matchAll(/<li class="chapter"[^>]*data-key="([^"]+)"[^>]*data-no="(\d+)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ key: m[1], no: m[2], html: m[3] }));
+const chapters = [...maths.matchAll(/<li class="chapter"[^>]*data-key="([^"]+)"[^>]*data-no="(\d+[a-z]?)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ key: m[1], no: m[2], html: m[3], lab: m[0].slice(0, m[0].indexOf(">")).includes(" data-lab=") }));
 
 test("the Mathematics card has Guides, Labs and Practice tabs, the first one the chapter route", () => {
   assert.match(maths, /<li [^>]*data-route[^>]*data-tab="Guides"/);
   assert.ok(tab("Labs") && tab("Practice"));
   assert.strictEqual((maths.match(/<li [^>]*data-route/g) || []).length, 1);
-  assert.strictEqual(chapters.length, 7);
+  assert.strictEqual(chapters.length, 8);
 });
 
 test("EEI and APDR keep their Lecture route", () => {
@@ -34,7 +34,7 @@ test("each Guides row holds only the Study guide button", () => {
   }
 });
 
-test("every chapter has a Lab link, and a Practice link where its practice page exists, joined by data-no", () => {
+test("every numbered chapter has a Lab link, and a Practice link where its practice page exists, joined by data-no", () => {
   for (const [name, suffix] of [["Labs", "-lab.html"], ["Practice", "-practice.html"]]) {
     const tags = links(tab(name));
     assert.ok(tags.length >= 6, name);
@@ -53,5 +53,7 @@ test("every chapter has a Lab link, and a Practice link where its practice page 
     }
     assert.strictEqual(new Set(tags.map((t) => attr(t, "data-no"))).size, tags.length, name + " has one row per chapter");
   }
-  assert.strictEqual(links(tab("Labs")).length, chapters.length);
+  // An advanced "a" page has no lab.
+  assert.deepStrictEqual(chapters.filter((c) => !c.lab).map((c) => c.no), ["6a"]);
+  assert.strictEqual(links(tab("Labs")).length, chapters.filter((c) => c.lab).length);
 });
