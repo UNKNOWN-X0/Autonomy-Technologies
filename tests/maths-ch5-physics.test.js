@@ -457,10 +457,10 @@ test("the guide links every section to its experiment, the lab links back, and t
     assert.ok((exp.match(/<canvas/g) || []).length === 1, d.id + " draws on its own canvas");
     assert.ok(/data-view/.test(exp), d.id + " has a sandbox view control");
   }
-  assert.match(lab, /<body class="s-maths-1 lab" data-key="maths1-ch5" data-guide="ch5-vectors\.html" data-skills="15" data-source="open">/);
+  assert.match(lab, /<body class="s-maths-1 lab" data-key="maths1-ch5" data-guide="ch5-vectors\.html" data-skills="20" data-source="open">/);
   assert.ok(!/<style/.test(lab), "styles live in css/lab.css, scoped by data-key");
   const hub = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.match(hub, /data-key="maths1-ch5" data-total="20" data-lab="5"/);
+  assert.match(hub, /data-key="maths1-ch5" data-total="25" data-lab="5"/);
 });
 
 test("stage CSS is scoped to this chapter", () => {
