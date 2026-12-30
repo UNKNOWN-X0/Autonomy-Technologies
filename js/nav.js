@@ -446,8 +446,10 @@
       return c.kind === "chapter" ? "Chapter " + c.no + ": " + c.title : c.title;
     }
     // The list: the subject being read first and open, the others one row each; inside a subject one fold per kind
-    // (lectures, each kind of exercise, tutorials, appendix), with only the fold holding this page open. Whether the
-    // list and each fold is open is remembered in localStorage (nav-folds); this page's subject and fold always open.
+    // (lectures, each kind of exercise, tutorials, appendix), with only the fold holding this page open. A subject with
+    // chapters only (Mathematics, APDR) lists its chapters straight away. A chapter with a lab or practice page is a fold of
+    // its own holding its Guide, Lab and Practice links; only the chapter being read starts open. Whether the list and
+    // each other fold is open is remembered in localStorage (nav-folds); this page's subject and fold always open.
     var FOLDS = "nav-folds",
       saved = {};
     try {
@@ -472,7 +474,7 @@
       d.addEventListener("toggle", function () {
         var own = initial && d.open;
         initial = false;
-        if (!own) remember(key, d.open);
+        if (!own && key) remember(key, d.open);
         if (d.open) reveal(d);
       });
       return d;
@@ -495,6 +497,28 @@
           return;
         }
       }
+    }
+    function link(to, on, parts) {
+      var a = document.createElement("a");
+      a.href = "../" + to;
+      parts.forEach(function (n) { a.appendChild(n); });
+      if (on) a.setAttribute("aria-current", "page");
+      return a;
+    }
+    // One chapter: a fold with its pages, or a plain link when the guide is its only page.
+    function chapter(c, open) {
+      var name = [span("fold-no", c.no), span("fold-title", c.title)],
+        pages = [["Guide", c.guide], ["Lab", c.lab], ["Practice", c.practice]].filter(function (p) { return p[1]; });
+      if (pages.length < 2) return link(c.guide, open, name);
+      var d = fold("fold-ch", null, open, name),
+        ul = document.createElement("ul");
+      pages.forEach(function (p) {
+        var li = document.createElement("li");
+        li.appendChild(link(p[1], p[1] === here, [span("fold-title", p[0])]));
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+      return d;
     }
     function build() {
       var subjects = [],
@@ -519,23 +543,18 @@
         S.kinds.forEach(function (list) {
           var kind = chs[list[0]].kind,
             key = "k:" + S.code + ":" + kind,
-            here = kind === me.kind && mine,
+            holds = kind === me.kind && mine,
             word = kind === "chapter" ? (/s$/.test(chs[list[0]].tab) ? chs[list[0]].tab : plural(chs[list[0]].tab)) : plural(kind.charAt(0).toUpperCase() + kind.slice(1)),
-            gd = fold("fold-kind", key, here || saved[key] === true, [span("fold-kind-name", word), span("fold-count", String(list.length))]),
+            only = S.kinds.length === 1 && kind === "chapter",
+            gd = only ? document.createElement("div") : fold("fold-kind", key, holds || saved[key] === true, [span("fold-kind-name", word), span("fold-count", String(list.length))]),
             gl = document.createElement("ul");
           list.forEach(function (i) {
             var c = chs[i],
-              item = document.createElement("li"),
-              a = document.createElement("a");
-            a.href = href(c);
-            if (c.kind === "chapter") {
-              a.appendChild(span("fold-no", c.no));
-              a.appendChild(span("fold-title", c.title));
-            } else a.appendChild(span("fold-title", c.title.replace(/:.*/, "")));
-            if (i === cur) a.setAttribute("aria-current", "page");
-            item.appendChild(a);
+              item = document.createElement("li");
+            item.appendChild(c.kind === "chapter" ? chapter(c, i === cur) : link(c.guide, i === cur, [span("fold-title", c.title.replace(/:.*/, ""))]));
             gl.appendChild(item);
           });
+          if (only) gd.className = "fold-kind";
           gd.appendChild(gl);
           sd.appendChild(gd);
         });
