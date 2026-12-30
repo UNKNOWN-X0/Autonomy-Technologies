@@ -153,6 +153,8 @@ FILES = {
     "maths/ch5-vectors.html": "the Mathematics Chapter 5 study guide (vectors, geometry and vector spaces)",
     "maths/ch7-linear-maps.html": "the Mathematics Chapter 7 study guide (linear maps, eigenvalues, orthogonality and least squares)",
     "maths/ch6-matrices.html": "the Mathematics Chapter 6 study guide (matrices, systems, inverses and determinants)",
+    "maths/ch6a-moebius-maps.html": "the Mathematics Chapter 6a advanced study guide (Möbius maps, images of lines and circles)",
+    "maths/ch6a-moebius-maps-practice.html": "the Mathematics Chapter 6a practice page (Möbius maps)",
     "maths/ch1-logic-and-sets.html": "the Mathematics Chapter 1 study guide (logic and sets)",
     ".github/workflows/jekyll-docker.yml": "the GitHub workflow that builds the site",
     ".agents/skills/autonomy-course-site/SKILL.md": "the agent skill notes for this site",

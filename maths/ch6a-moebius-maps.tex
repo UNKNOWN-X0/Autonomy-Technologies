@@ -1,0 +1,1486 @@
+\documentclass[11pt]{article}
+\usepackage[margin=18mm,headheight=22pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{NewCM10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookItalic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NewCMSans10}[Extension=.otf,UprightFont=*-Book,BoldFont=*-Bold,ItalicFont=*-BookOblique,BoldItalicFont=*-BoldOblique]
+\setmathfont{NewCMMath-Book.otf}
+\usepackage{xcolor}
+\definecolor{FAUblue}{HTML}{04316A}
+\definecolor{Paperblue}{HTML}{EEF2F7}
+\definecolor{EEIgold}{HTML}{CC9C42}
+\usepackage{etoolbox,enumitem,booktabs,tabularx,array,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{draftwatermark}
+\SetWatermarkText{Made by Thanate Amornjiraporn (Focus)}
+\SetWatermarkColor{black!7}\SetWatermarkFontSize{30pt}\SetWatermarkAngle{45}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em,beginpenalty=10000,endpenalty=10000}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \interlinepenalty=10000
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{FAUblue} From Fundamentals to AI Apocalypse · MATHS · Chapter 6a}
+\fancyhead[R]{\small\sffamily Möbius Maps}
+\fancyfoot[C]{\small\thepage}
+\titleformat{\section}{\Large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{FAUblue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{6\baselineskip}}
+\newtcolorbox{equationcard}[1]{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,before skip=8pt,after skip=8pt}
+\newtcolorbox{recallbox}[1]{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,title={#1},fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}
+\usepackage{environ}
+\tcbset{workedstyle/.style={colback=white,colframe=EEIgold,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=4pt,bottom=4pt,fonttitle=\small\bfseries\sffamily,coltitle=FAUblue,attach title to upper={\par},before skip=8pt,after skip=8pt}}
+\newsavebox\boxmeasure
+% A worked box that fits on a page never splits: it is typeset whole, so it moves to the next page when the
+% rest of this one is too short. Only a box taller than 78% of a page may break (CORE-P2).
+\NewEnviron{workedbox}[1]{%
+  \setbox\boxmeasure\vbox{\hsize\linewidth\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}}%
+  \dimen2=\ht\boxmeasure \advance\dimen2\dp\boxmeasure
+  \ifdim\dimen2<.78\textheight
+    \begingroup\def\Needspace##1{}\begin{tcolorbox}[workedstyle,title={#1}]\BODY\end{tcolorbox}\endgroup
+  \else
+    \typeout{TALL-WORKEDBOX: \the\dimen2}%
+    \begin{tcolorbox}[workedstyle,breakable,title={#1}]\BODY\end{tcolorbox}%
+  \fi}
+\newsavebox\measurebox
+% Typeset the section once invisibly to measure it; start a new page if it will not fit in what is left.
+\makeatletter
+\newif\ifkeep@measuring
+\NewEnviron{keepsection}{%
+  \ifkeep@measuring \BODY \else
+    \edef\keep@sec{\the\value{section}}\edef\keep@sub{\the\value{subsection}}%
+    \setbox\measurebox\vbox{\hsize\linewidth\keep@measuringtrue\def\Needspace##1{}\BODY}%
+    \setcounter{section}{\keep@sec}\setcounter{subsection}{\keep@sub}%
+    \dimen2=\ht\measurebox \advance\dimen2\dp\measurebox
+    \dimen@=\textheight
+    \ifdim\pagegoal<\maxdimen
+      \dimen@=\pagegoal \advance\dimen@-\pagetotal
+      % a fresh page only helps when the whole section fits on one
+      \ifdim\dimen2>\dimen@ \ifdim\dimen2>\textheight\else \clearpage \dimen@=\textheight \fi\fi
+    \fi
+    % if it fits, nothing inside may force an early break
+    \ifdim\dimen2>\dimen@ \BODY \else \begingroup\def\Needspace##1{}\BODY\endgroup \fi
+  \fi}
+\makeatother
+\newenvironment{codeblock}{\par\vspace{4pt}\begingroup\small\setlength{\fboxsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{0pt}\setlength{\lineskip}{0pt}\setlength{\lineskiplimit}{0pt}\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par}{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\rule{0pt}{5pt}}}\par\endgroup\vspace{4pt}}
+\newcommand{\codeline}[2]{\noindent\colorbox{Paperblue}{\parbox{\linewidth}{\strut\hspace*{7pt}\hspace*{#1}\texttt{#2}}}\par}
+\newtcolorbox{notebox}{colback=Paperblue,colframe=Paperblue,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{plainbox}{colback=white,colframe=FAUblue,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=8pt}
+\usetikzlibrary{arrows.meta}
+\title{\sffamily\bfseries\color{FAUblue}Möbius Maps}
+\author{Mathematics \ensuremath{\cdot} Chapter 6a\\[2pt]\small From Fundamentals to AI Apocalypse · personal study guide}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\footnotesize\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\Needspace{5\baselineskip}
+{\large An advanced page. It builds on complex numbers (Chapter 4) and matrices (Chapter 6), and shows what one fraction does to lines and circles.}
+
+
+\Needspace{7\baselineskip}
+\textbf{20-minute path:} §6.8 (4 min) \ensuremath{\to} §6.9 (4 min) \ensuremath{\to} §6.10 (3 min) \ensuremath{\to} §6.11 (5 min) \ensuremath{\to} §6.12 (4 min).
+
+\begin{keepsection}
+\section{Start from memory (3 min)}
+
+Try these six prompts before reading. Guess first: the misses show where to read closely.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item From §4.2: which points \textit{z} satisfy |\textit{z} \ensuremath{-} 2\textit{i}| = 5?
+\item From §4.2: write |\textit{w}|\textsuperscript{2} with the conjugate.
+\item Write {\small\ensuremath{\dfrac{1}{1\, +\, {i}}}} as \textit{a} + \textit{b}\textit{i}.
+\item From §6.5: find the inverse of {\ensuremath{\begin{bmatrix}3 & 1 \\ 5 & 2\end{bmatrix}}}.
+\item Complete the square in \textit{x}\textsuperscript{2} + 10\textit{x}.
+\item Guess before you read: what happens to {\small\ensuremath{\dfrac{1}{{x}}}} as the number \textit{x} gets very large?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Start from memory (3 min)” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Plan your study}
+
+Close the guide to answer each section’s recall check before you move on: pulling an idea from memory beats rereading it.
+
+\Needspace{11\baselineskip}
+\begin{enumerate}
+\item \textbf{Day 0:} do the six prompts above. Then read §6.8 to §6.10, and answer each recall check with the page closed.
+\item \textbf{Day 1:} read §6.11 and §6.12. Then rebuild the derivations in Derive it cold on blank paper.
+\item \textbf{Day 3:} mixed practice 1–10 without notes. Mark misses and read the section named in each answer.
+\item \textbf{Day 7:} mixed practice 11–20, then answer the Explain it questions aloud.
+\item \textbf{Day 14 and the day before the exam:} do the two exam-style problems against the clock. Tick a self-check line only when you have done it cold on a later day.
+\end{enumerate}
+
+\begin{notebox}\textbf{When stuck:} find the pole first, then send one easy point through the map. After about ten minutes, peek at one step of the answer only, then redo the problem later from a blank page.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\section{How the chapter fits together}
+
+Every idea rests on others. Choose one to see what it is built on and why.
+
+\Needspace{6\baselineskip}
+\textbf{Starting points} \ensuremath{\cdot} from Chapters 4 and 6
+
+\Needspace{4\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Ratio of distances} \hfill{\small\color{FAUblue}§6.8}
+
+\Needspace{4\baselineskip}
+|\textit{z} \ensuremath{-} \textit{a}| = \textit{k}|\textit{z} \ensuremath{-} \textit{b}|
+
+\emph{Rests on:} distance and the conjugate, from Chapter 4.
+\item \Needspace{4\baselineskip}
+\textbf{Möbius map} \hfill{\small\color{FAUblue}§6.9}
+
+\Needspace{4\baselineskip}
+one linear expression over another
+
+\emph{Rests on:} complex division, from Chapter 4.
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\textbf{Definitions and methods} \ensuremath{\cdot} built on those
+
+\Needspace{8\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{The point \ensuremath{\infty}} \hfill{\small\color{FAUblue}§6.9}
+
+\Needspace{4\baselineskip}
+what goes to it and what it goes to
+
+\emph{Rests on:} Möbius map. It fills the one gap at the pole.
+\item \Needspace{4\baselineskip}
+\textbf{Simple steps} \hfill{\small\color{FAUblue}§6.10}
+
+\Needspace{4\baselineskip}
+shift, turn and stretch, reciprocal
+
+\emph{Rests on:} Möbius map. Long division cuts the fraction apart.
+\item \Needspace{4\baselineskip}
+\textbf{Matrix of a map} \hfill{\small\color{FAUblue}§6.12}
+
+\Needspace{4\baselineskip}
+four numbers in a 2 \ensuremath{\times} 2 table
+
+\emph{Rests on:} Möbius map, The point \ensuremath{\infty}, and matrix products from Chapter 6.
+\end{itemize}
+
+\Needspace{7\baselineskip}
+\textbf{Results} \ensuremath{\cdot} shown from the rest
+
+\Needspace{5\baselineskip}
+\begin{itemize}
+\item \Needspace{4\baselineskip}
+\textbf{Images of lines and circles} \hfill{\small\color{FAUblue}§6.11}
+
+\Needspace{4\baselineskip}
+always a line or a circle
+
+\emph{Rests on:} Ratio of distances, Simple steps, The point \ensuremath{\infty}.
+\item \Needspace{4\baselineskip}
+\textbf{Composing and undoing} \hfill{\small\color{FAUblue}§6.12}
+
+\Needspace{4\baselineskip}
+product and inverse of matrices
+
+\emph{Rests on:} Matrix of a map.
+\end{itemize}
+
+\section{Which tool for which question}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{If the question asks for…} & \textbf{reach for…} \\ \midrule
+the points whose two distances have a fixed ratio & the centre and radius rules of §6.8 \\
+where a map is not defined, or where \ensuremath{\infty} goes & the bottom, and the two numbers in front of \textit{z} \\
+the input that gives a chosen output & solve the equation, or use the inverse \\
+what a map does to the plane, move by move & the splitting rule \\
+whether an image is a line or a circle & for \textit{c} \ensuremath{\neq} 0: does the curve pass through the pole? \\
+the image of a circle & three points, or the ratio-circle formula \\
+one map after another, or the undoing map & the matrices: product and inverse \\
+\bottomrule\end{tabularx}\end{center}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.8 Circles from a ratio of distances}
+
+\Needspace{7\baselineskip}
+Chapter 4 showed that one fixed distance from a point gives a circle. Now the distances to two points are compared instead.
+
+\Needspace{13\baselineskip}
+\begin{plainbox}\textbf{In plain words:} A \textbf{ratio of distances} says how many times farther a point is from one mark than from another. Keep only the points with one chosen ratio. They form a circle or a straight line. A point 6 steps from one mark and 2 from the other has ratio 3.\end{plainbox}
+
+\begin{equationcard}{Distance-ratio circle}
+\[ \begin{gathered} \text{(1) Set:}\quad |{z}\, -\, {a}|\, =\, {k}|{z}\, -\, {b}|,\, \text{with}\, {a}\, ≠\, {b}\, \text{and}\, {k}\, >\, 0 \\ \text{(2) Equal distances:}\quad {k}\, =\, 1:\, \mathrm{a}\, \text{line} \\ \text{(3) Centre:}\quad {c}\, =\, \dfrac{{a}\, -\, {k}^{2}{b}}{1\, -\, {k}^{2}},\, \text{for}\, {k}\, ≠\, 1 \\ \text{(4) Radius:}\quad {r}\, =\, \dfrac{{k}|{a}\, -\, {b}|}{|1\, -\, {k}^{2}|},\, \text{for}\, {k}\, ≠\, 1 \end{gathered} \]
+{\small \emph{Read it as: “the distance from z to a is k times the distance from z to b”.}\par  In words: \textit{a} and \textit{b} are two fixed complex numbers and \textit{z} is the point being tested. By (2), equal distances give the line halfway between \textit{a} and \textit{b}, at right angles to the segment that joins them (the bisector of §4.3). Any other ratio gives a circle with centre (3) and radius (4).}
+\end{equationcard}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.950\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.523,-1.917) -- (6.281,-1.917);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (6.371,-2.097) {\textit{Re}};
+\draw[FAUblue,line width=1.6pt] (3.402,-3.288) -- (3.402,-0.546);
+\draw[black!80] (2.260,-1.917) circle (0.685);
+\draw[black!80] (1.879,-1.917) circle (1.218);
+\draw[black!80] (4.544,-1.917) circle (0.685);
+\draw[black!80] (4.925,-1.917) circle (1.218);
+\fill[FAUblue] (2.488,-1.917) circle (0.063);
+\fill[FAUblue] (4.316,-1.917) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.488,-1.719) {\textit{a}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.316,-1.719) {\textit{b}};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.260,-2.260) {1/3};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.894,-1.015) {1/2};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.910,-1.015) {2};
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.544,-2.260) {3};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.528,-0.683) {k = 1};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{One family of ratio circles} for \textit{a} = \ensuremath{-}4 and \textit{b} = 4. The number on each circle is its ratio \textit{k}. Look at which point each circle closes round.\par}\end{minipage}
+\end{center}
+
+\Needspace{12\baselineskip}
+For \textit{k} \ensuremath{<} 1 the circle closes round \textit{a}, the point its members stay closer to. For \textit{k} \ensuremath{>} 1 it closes round \textit{b}. Neither point lies on a circle of the family. The centre lies on the straight line through \textit{a} and \textit{b}, outside the piece between them.
+
+\begin{equationcard}{Checks and regions}
+\[ \begin{gathered} \text{(1) Product:}\quad |{c}\, -\, {a}|\, \cdot \, |{c}\, -\, {b}|\, =\, {r}^{2} \\ \text{(2) Region:}\quad |{z}\, -\, {a}|\, <\, {k}|{z}\, -\, {b}| \end{gathered} \]
+{\small \emph{Read it as: “the distances from c to a and to b multiply to r squared”, and “z to a is less than k times z to b”.}\par  In words: (1) is a quick check on a centre and radius. The points of (2) form the inside of the circle when \textit{k} \ensuremath{<} 1 and the outside when \textit{k} \ensuremath{>} 1. When \textit{k} = 1 they form the side of the line that holds \textit{a}.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): centre and radius}
+\begin{enumerate}
+\item Both sides of the set rule are distances, so neither is negative. Squaring them keeps exactly the same points.
+\item Write one square with the conjugate (§4.2): |\textit{z} \ensuremath{-} \textit{a}|\textsuperscript{2} = (\textit{z} \ensuremath{-} \textit{a})(\textit{z̅} \ensuremath{-} \textit{a̅}).
+\item Multiply out: |\textit{z}|\textsuperscript{2} \ensuremath{-} \textit{a̅}\textit{z} \ensuremath{-} \textit{a}\textit{z̅} + |\textit{a}|\textsuperscript{2}. The two middle products are conjugates, so together the middle terms are \ensuremath{-}2 Re(\textit{a̅}\textit{z}).
+\item Do the same for \textit{b} and collect: (1 \ensuremath{-} \textit{k}\textsuperscript{2})|\textit{z}|\textsuperscript{2} \ensuremath{-} 2 Re((\textit{a̅} \ensuremath{-} \textit{k}\textsuperscript{2}\textit{b̅})\textit{z}) + |\textit{a}|\textsuperscript{2} \ensuremath{-} \textit{k}\textsuperscript{2}|\textit{b}|\textsuperscript{2} = 0.
+\item For \textit{k} = 1 the first term drops out. What is left is linear in the coordinates \textit{x} and \textit{y} of \textit{z}. Since \textit{a} \ensuremath{\neq} \textit{b}, their two coefficients are not both 0, so it is a line.
+\item For \textit{k} \ensuremath{\neq} 1 divide by 1 \ensuremath{-} \textit{k}\textsuperscript{2} and name the centre \textit{c} as in the rule. The equation becomes |\textit{z}|\textsuperscript{2} \ensuremath{-} 2 Re(\textit{c̅}\textit{z}) + {\small\ensuremath{\dfrac{|{a}|^{2}\, -\, {k}^{2}|{b}|^{2}}{1\, -\, {k}^{2}}}} = 0.
+\item Since |\textit{z} \ensuremath{-} \textit{c}|\textsuperscript{2} = |\textit{z}|\textsuperscript{2} \ensuremath{-} 2 Re(\textit{c̅}\textit{z}) + |\textit{c}|\textsuperscript{2}, this says that |\textit{z} \ensuremath{-} \textit{c}|\textsuperscript{2} is |\textit{c}|\textsuperscript{2} minus that last fraction.
+\item Put the right side over (1 \ensuremath{-} \textit{k}\textsuperscript{2})\textsuperscript{2}. Its top is |\textit{a} \ensuremath{-} \textit{k}\textsuperscript{2}\textit{b}|\textsuperscript{2} \ensuremath{-} (1 \ensuremath{-} \textit{k}\textsuperscript{2})(|\textit{a}|\textsuperscript{2} \ensuremath{-} \textit{k}\textsuperscript{2}|\textit{b}|\textsuperscript{2}).
+\item Multiply both parts out. The terms |\textit{a}|\textsuperscript{2} and \textit{k}\textsuperscript{4}|\textit{b}|\textsuperscript{2} cancel, and \textit{k}\textsuperscript{2}|\textit{a} \ensuremath{-} \textit{b}|\textsuperscript{2} remains.
+\item So |\textit{z} \ensuremath{-} \textit{c}| equals the radius of the rule, a positive number. Every step can be run backwards, so the circle holds no extra points.
+\end{enumerate}
+\end{notebox}
+
+\begin{notebox}\textbf{Why it works (optional): the product and the two regions}
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item From the centre rule, \textit{c} \ensuremath{-} \textit{a} = {\small\ensuremath{\dfrac{{k}^{2}({a}\, -\, {b})}{1\, -\, {k}^{2}}}}.
+\item In the same way \textit{c} \ensuremath{-} \textit{b} = {\small\ensuremath{\dfrac{{a}\, -\, {b}}{1\, -\, {k}^{2}}}}.
+\item So |\textit{c} \ensuremath{-} \textit{a}| = \textit{k}\textit{r} and |\textit{c} \ensuremath{-} \textit{b}| = {\small\ensuremath{\dfrac{{r}}{{k}}}}. Their product is \textit{r}\textsuperscript{2}.
+\item For \textit{k} \ensuremath{<} 1 the first of these is smaller than \textit{r}, so \textit{a} is inside. For \textit{k} \ensuremath{>} 1 the second is smaller than \textit{r}, so \textit{b} is inside.
+\item For the region, repeat the proof with \ensuremath{<} in place of =. Dividing by 1 \ensuremath{-} \textit{k}\textsuperscript{2} keeps \ensuremath{<} when \textit{k} \ensuremath{<} 1 and turns it round when \textit{k} \ensuremath{>} 1.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Find the set |\textit{z} \ensuremath{-} 2 \ensuremath{-} 7\textit{i}| = 2|\textit{z} + 1 \ensuremath{-} \textit{i}|.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Read off the two points and the ratio: \textit{a} = 2 + 7\textit{i}, \textit{b} = \ensuremath{-}1 + \textit{i} and \textit{k} = 2.
+\item Use the centre rule (3). Its bottom is 1 \ensuremath{-} 4 = \ensuremath{-}3 and its top is \textit{a} \ensuremath{-} 4\textit{b} = 6 + 3\textit{i}.
+\item Divide: \textit{c} = \ensuremath{-}2 \ensuremath{-} \textit{i}.
+\item Use the radius rule (4). First |\textit{a} \ensuremath{-} \textit{b}| = |3 + 6\textit{i}| = 3\ensuremath{\sqrt{5}}.
+\item Then \textit{r} = {\small\ensuremath{\dfrac{2\, \cdot \, 3\sqrt{5}}{3}}} = 2\ensuremath{\sqrt{5}}.
+\item Check: |\textit{c} \ensuremath{-} \textit{a}| = 4\ensuremath{\sqrt{5}} and |\textit{c} \ensuremath{-} \textit{b}| = \ensuremath{\sqrt{5}}. Their product is 20, which is \textit{r}\textsuperscript{2}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the set |\textit{z} \ensuremath{-} 10\textit{i}| = 3|\textit{z} \ensuremath{-} 2\textit{i}|.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Here \textit{a} = 10\textit{i}, \textit{b} = 2\textit{i} and \textit{k} = 3.
+\item Your turn: find the centre with rule (3).
+\nopagebreak[4]{\small\itshape Answers: see “6.8 Circles from a ratio of distances” under Answers at the end.}
+\item Your turn: find the radius with rule (4), and test the point 4\textit{i}.
+\nopagebreak[4]{\small\itshape Answers: see “6.8 Circles from a ratio of distances” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Trap:} The formulas use \textit{k}\textsuperscript{2}, not \textit{k}. Only the radius has a single \textit{k} on top.\end{notebox}
+
+\Needspace{5\baselineskip}
+\begin{notebox}\textbf{Near miss:} |\textit{z} \ensuremath{-} \textit{a}| = |\textit{z} \ensuremath{-} \textit{b}| + 2 also compares two distances, but it fixes their difference and not their ratio. The rules of this section do not apply to it.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Memory hook:} The circle closes round the point it stays closer to.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which rule gives the shape of |\textit{z} \ensuremath{-} 7| = |\textit{z} + \textit{i}|, and why?
+\item Which point is inside the circle |\textit{z} \ensuremath{-} \textit{a}| = 5|\textit{z} \ensuremath{-} \textit{b}|, and why?
+\item Find the centre and radius of |\textit{z}| = 3|\textit{z} \ensuremath{-} 8\textit{i}|.
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.8 Circles from a ratio of distances” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.9 Möbius maps and the point at infinity}
+
+\Needspace{7\baselineskip}
+A rule such as 3\textit{i}\textit{z} + 2 only turns, stretches and shifts. Dividing one such expression by another bends the plane.
+
+\begin{plainbox}\textbf{In plain words:} A \textbf{Möbius map} feeds a number into two straight-line rules and divides one result by the other. Its \textbf{pole} is the input that would mean dividing by zero. When 1 is divided by the input minus 2, the pole is 2.\end{plainbox}
+
+\begin{keepsection}
+\begin{keepsection}
+\subsection{The map and its pole}
+
+\begin{equationcard}{Möbius map}
+\[ \begin{gathered} \text{(1) Rule:}\quad {f}({z})\, =\, \dfrac{{a}{z}\, +\, {b}}{{c}{z}\, +\, {d}} \\ \text{(2) Condition:}\quad {a}{d}\, -\, {b}{c}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: “f of z is a z plus b over c z plus d, where a d minus b c is not zero”.}\par  In words: \textit{a}, \textit{b}, \textit{c} and \textit{d} are fixed complex numbers and \textit{z} is the input. The map is not defined where \textit{c}\textit{z} + \textit{d} = 0. For \textit{c} \ensuremath{\neq} 0 that happens only at the pole \textit{z} = \ensuremath{-}{\small\ensuremath{\dfrac{{d}}{{c}}}}. For \textit{c} = 0 the map is linear and has no pole. These letters are new: \textit{a}, \textit{b} and \textit{c} no longer mean the points and the centre of §6.8.}
+\end{equationcard}
+\end{keepsection}
+
+\Needspace{12\baselineskip}
+The condition is there to stop the map from being constant. Take \textit{a} = 6, \textit{b} = 3, \textit{c} = 4 and \textit{d} = 2. Then \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 0, and the fraction {\small\ensuremath{\dfrac{6{z}\, +\, 3}{4{z}\, +\, 2}}} is {\small\ensuremath{\dfrac{3}{2}}} for every \textit{z} where it is defined. The next rule shows that this is what always happens.
+
+\begin{equationcard}{Difference of two values}
+\[ \begin{gathered} {f}({z})\, -\, {f}({w})\, =\, \dfrac{({a}{d}\, -\, {b}{c})({z}\, -\, {w})}{({c}{z}\, +\, {d})({c}{w}\, +\, {d})} \end{gathered} \]
+{\small \emph{Read it as: “the difference of two values is a d minus b c, times z minus w, over the two bottoms”.}\par  In words: both \textit{z} and \textit{w} are inputs other than the pole. If \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 0, the difference is always 0, so the map is constant. If it is not 0, two different inputs give two different values: the map is \emph{one-to-one} (§3.1).}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): the difference}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Put \textit{f}(\textit{z}) \ensuremath{-} \textit{f}(\textit{w}) over the common bottom (\textit{c}\textit{z} + \textit{d})(\textit{c}\textit{w} + \textit{d}).
+\item The top is (\textit{a}\textit{z} + \textit{b})(\textit{c}\textit{w} + \textit{d}) \ensuremath{-} (\textit{a}\textit{w} + \textit{b})(\textit{c}\textit{z} + \textit{d}).
+\item Multiply out. The terms \textit{a}\textit{c}\textit{z}\textit{w} cancel, and so do the terms \textit{b}\textit{d}.
+\item What remains is \textit{a}\textit{d}(\textit{z} \ensuremath{-} \textit{w}) \ensuremath{-} \textit{b}\textit{c}(\textit{z} \ensuremath{-} \textit{w}), which is (\textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c})(\textit{z} \ensuremath{-} \textit{w}).
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Take \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, +\, 5{i}}{3{z}\, -\, 7}}}. Is it a Möbius map, where is it not defined, and what is \textit{f}(2) \ensuremath{-} \textit{f}(1)?
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Read off \textit{a} = 2, \textit{b} = 5\textit{i}, \textit{c} = 3 and \textit{d} = \ensuremath{-}7.
+\item Test the condition: \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = \ensuremath{-}14 \ensuremath{-} 15\textit{i}, which is not 0. So it is a Möbius map.
+\item The bottom is 0 at \textit{z} = {\small\ensuremath{\dfrac{7}{3}}}, the pole.
+\item Use the difference rule with \textit{z} = 2 and \textit{w} = 1. The two bottoms are \ensuremath{-}1 and \ensuremath{-}4.
+\item So \textit{f}(2) \ensuremath{-} \textit{f}(1) = {\small\ensuremath{\dfrac{-14\, -\, 15{i}}{4}}}.
+\item Check: \textit{f}(2) = \ensuremath{-}4 \ensuremath{-} 5\textit{i} and \textit{f}(1) = \ensuremath{-}{\small\ensuremath{\dfrac{2\, +\, 5{i}}{4}}}. Their difference is the same.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Do the same for \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, -\, 4{i}}{2{z}\, +\, 1}}}, and find \textit{f}(1) \ensuremath{-} \textit{f}(0).
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Here \textit{a} = 1, \textit{b} = \ensuremath{-}4\textit{i}, \textit{c} = 2 and \textit{d} = 1.
+\item Your turn: test the condition and find the pole.
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\item Your turn: find \textit{f}(1) \ensuremath{-} \textit{f}(0) with the difference rule.
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The pole comes from the bottom alone. A zero of the top is where the value is 0, not where the map fails.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} {\small\ensuremath{\dfrac{{\overline{z}}\, +\, 1}{{z}\, -\, 2}}} looks like the rule, but its top uses the conjugate of \textit{z}. It is not a Möbius map.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule shows that {\small\ensuremath{\dfrac{3{z}\, +\, 6}{{z}\, +\, 2}}} is not a Möbius map, and what is its value?
+\item Which number stands in front of \textit{z} \ensuremath{-} \textit{w} in the difference rule, and why does it matter?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{16\baselineskip}
+\subsection{Infinity and the inverse}
+
+\Needspace{13\baselineskip}
+The pole leaves a gap. To close it we add one extra point to the plane, written \ensuremath{\infty} and called \textbf{infinity}. It is not a number, so we do no arithmetic with it. The plane together with \ensuremath{\infty} is the \textbf{extended plane}.
+
+\begin{equationcard}{Values at the pole and at \ensuremath{\infty}}
+\[ \begin{gathered} \text{(1) Pole:}\quad {f}\left(-\dfrac{{d}}{{c}}\right)\, =\, \infty ,\, \text{for}\, {c}\, ≠\, 0 \\ \text{(2) Far away:}\quad {f}(\infty )\, =\, \dfrac{{a}}{{c}},\, \text{for}\, {c}\, ≠\, 0 \\ \text{(3) Linear case:}\quad {f}(\infty )\, =\, \infty ,\, \text{for}\, {c}\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: “the pole goes to infinity, and infinity goes to a over c”.}\par  In words: these three lines are choices that we make, and they are chosen to fit what happens nearby. Near the pole the bottom is tiny and the top is not, so |\textit{f}(\textit{z})| is huge. Far from 0, divide top and bottom by \textit{z}: the parts {\small\ensuremath{\dfrac{{b}}{{z}}}} and {\small\ensuremath{\dfrac{{d}}{{z}}}} are tiny, so the value is close to {\small\ensuremath{\dfrac{{a}}{{c}}}}. For \textit{c} = 0 the map is {\small\ensuremath{\dfrac{{a}}{{d}}}}\textit{z} + {\small\ensuremath{\dfrac{{b}}{{d}}}}, which is huge far from 0, so \ensuremath{\infty} goes to \ensuremath{\infty}.}
+\end{equationcard}
+
+\Needspace{10\baselineskip}
+The top cannot be 0 at the pole: there it equals \ensuremath{-}{\small\ensuremath{\dfrac{{a}{d}\, -\, {b}{c}}{{c}}}}.
+
+\begin{equationcard}{Inverse}
+\[ \begin{gathered} {f}^{-1}({w})\, =\, \dfrac{{d}{w}\, -\, {b}}{-{c}{w}\, +\, {a}} \end{gathered} \]
+{\small \emph{Read it as: “f inverse of w is d w minus b over minus c w plus a”.}\par  In words: this gives back the input that produced \textit{w}. Its own four numbers are \textit{d}, \ensuremath{-}\textit{b}, \ensuremath{-}\textit{c} and \textit{a}, and \textit{d}\textit{a} \ensuremath{-} \textit{b}\textit{c} is not 0, so it is a Möbius map too. For \textit{c} \ensuremath{\neq} 0 it sends {\small\ensuremath{\dfrac{{a}}{{c}}}} to \ensuremath{\infty} and \ensuremath{\infty} to \ensuremath{-}{\small\ensuremath{\dfrac{{d}}{{c}}}}. So on the extended plane each point is the value of exactly one input: the map is one-to-one and onto (§3.1).}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): every value is taken exactly once}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item Start from \textit{w} = \textit{f}(\textit{z}) with \textit{w} a number, and multiply by the bottom: \textit{w}(\textit{c}\textit{z} + \textit{d}) = \textit{a}\textit{z} + \textit{b}.
+\item Collect \textit{z}: \textit{z}(\textit{c}\textit{w} \ensuremath{-} \textit{a}) = \textit{b} \ensuremath{-} \textit{d}\textit{w}.
+\item For \textit{c} \ensuremath{\neq} 0 and \textit{w} \ensuremath{\neq} {\small\ensuremath{\dfrac{{a}}{{c}}}} we may divide, which gives the inverse rule. There is exactly one solution.
+\item This solution is not the pole. At the pole the bottom is 0 and the top is not, so the equation of the first step would fail.
+\item For \textit{w} = {\small\ensuremath{\dfrac{{a}}{{c}}}} no number works, because it would force \textit{a}\textit{d} = \textit{b}\textit{c}. The one input is \ensuremath{\infty}.
+\item For \textit{w} = \ensuremath{\infty} the one input is the pole. For \textit{c} = 0 the map is linear with \textit{a} \ensuremath{\neq} 0, so the claim is clear from solving it, with \ensuremath{\infty} going to \ensuremath{\infty}.
+\item So on the extended plane a Möbius map is one-to-one and \emph{onto}: every point is a value.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Take \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{4{z}\, -\, 7}{2{z}\, +\, {i}}}}. Find the pole, \textit{f}(\ensuremath{\infty}), and the input with output \textit{i}.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item Test the condition: \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 4\textit{i} + 14, which is not 0.
+\item The pole makes the bottom 0: 2\textit{z} + \textit{i} = 0, so \textit{z} = \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{2}}}.
+\item By rule (2) for \ensuremath{\infty}, \textit{f}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{4}{2}}} = 2.
+\item For the output \textit{i}, multiply by the bottom: 4\textit{z} \ensuremath{-} 7 = \textit{i}(2\textit{z} + \textit{i}).
+\item Use \textit{i}\textsuperscript{2} = \ensuremath{-}1 and collect \textit{z}: (4 \ensuremath{-} 2\textit{i})\textit{z} = 6.
+\item Divide, using the conjugate of 4 \ensuremath{-} 2\textit{i}: \textit{z} = {\small\ensuremath{\dfrac{6\, +\, 3{i}}{5}}}.
+\item Check: the top is then {\small\ensuremath{\dfrac{-11\, +\, 12{i}}{5}}} and the bottom is {\small\ensuremath{\dfrac{12\, +\, 11{i}}{5}}}. Their quotient is \textit{i}, since \textit{i}(12 + 11\textit{i}) = \ensuremath{-}11 + 12\textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Take \textit{g}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, +\, 3{i}}{2{z}\, -\, 8}}}.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Here \textit{a} = 1, \textit{b} = 3\textit{i}, \textit{c} = 2 and \textit{d} = \ensuremath{-}8, so \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = \ensuremath{-}8 \ensuremath{-} 6\textit{i}, not 0.
+\item Your turn: find the pole and \textit{g}(\ensuremath{\infty}).
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\item Your turn: write the inverse.
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+Electronics uses such a map every day. Impedance is a complex number that says how a part resists alternating current. A load of impedance \textit{Z} at the end of a cable of impedance \textit{Z}\textsubscript{0} sends back the fraction Γ of the voltage wave, with Γ = {\small\ensuremath{\dfrac{{Z}\, -\, {Z}_{0}}{{Z}\, +\, {Z}_{0}}}}. This is a Möbius map of \textit{Z}.
+
+\Needspace{11\baselineskip}
+\begin{notebox}\textbf{Trap:} \ensuremath{\infty} is not a number. Expressions such as \ensuremath{\infty} \ensuremath{-} \ensuremath{\infty} or {\small\ensuremath{\dfrac{\infty }{\infty }}} have no meaning, so read the value at \ensuremath{\infty} from the rule.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Find the pole and \textit{f}(\ensuremath{\infty}) for \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{5{z}}{{z}\, -\, 9{i}}}}.
+\item Which method finds the input that has a given output, and why does it always end in one answer?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.9 Möbius maps and the point at infinity” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.10 Splitting a map into simple steps}
+
+\Needspace{7\baselineskip}
+One fraction hides what happens to the plane. Cut it into moves you already know, and each move can be pictured.
+
+\Needspace{14\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Every Möbius map is a chain of \textbf{simple steps}. A shift slides every point the same way. A turn-and-stretch spins and resizes the plane about zero. The \textbf{reciprocal} step sends 2 to one half.\end{plainbox}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+(1) Shift & \textit{z} \ensuremath{\mapsto} \textit{z} + \textit{p} & a fixed number \textit{p} is added: every point moves along the arrow \textit{p} \\
+(2) Turn and stretch & \textit{z} \ensuremath{\mapsto} \textit{q}\textit{z}, with \textit{q} \ensuremath{\neq} 0 & a fixed number \textit{q} multiplies: distances from 0 are multiplied by |\textit{q}|, and the angle of \textit{q} is added to every angle (§4.4) \\
+(3) Reciprocal & \textit{z} \ensuremath{\mapsto} {\small\ensuremath{\dfrac{1}{{z}}}} & 1 is divided by the input: a distance \textit{r} from 0 becomes {\small\ensuremath{\dfrac{1}{{r}}}}, and the angle changes sign \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{11\baselineskip}
+Read \ensuremath{\mapsto} as “is sent to”. On the extended plane, shifts and turn-and-stretches leave \ensuremath{\infty} where it is. The reciprocal swaps 0 and \ensuremath{\infty}.
+
+\begin{equationcard}{Splitting rule}
+\[ \begin{gathered} \text{(1) Linear case:}\quad {f}({z})\, =\, \dfrac{{a}}{{d}}{z}\, +\, \dfrac{{b}}{{d}},\, \text{for}\, {c}\, =\, 0 \\ \text{(2) Split form:}\quad {f}({z})\, =\, {p}\, +\, \dfrac{{q}}{{z}\, -\, {s}},\, \text{for}\, {c}\, ≠\, 0 \\ \text{(3) Shifts:}\quad {p}\, =\, \dfrac{{a}}{{c}}\, \text{and}\, {s}\, =\, -\dfrac{{d}}{{c}} \\ \text{(4) Factor:}\quad {q}\, =\, \dfrac{{b}{c}\, -\, {a}{d}}{{c}^{2}} \end{gathered} \]
+{\small \emph{Read it as: “f of z is p plus q over z minus s”.}\par  In words: \textit{s} is the pole and \textit{p} is the value at \ensuremath{\infty}. The factor \textit{q} is not 0, because \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} is not 0. So a linear case is a turn-and-stretch then a shift. Any other case is shift by \ensuremath{-}\textit{s}, reciprocal, turn-and-stretch by \textit{q}, shift by \textit{p}.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): the split form}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Write \textit{p} + {\small\ensuremath{\dfrac{{q}}{{z}\, -\, {s}}}} with \textit{a}, \textit{b}, \textit{c} and \textit{d}. First, the shifted input is \textit{z} \ensuremath{-} \textit{s} = {\small\ensuremath{\dfrac{{c}{z}\, +\, {d}}{{c}}}}.
+\item So the second term is {\small\ensuremath{\dfrac{{b}{c}\, -\, {a}{d}}{{c}({c}{z}\, +\, {d})}}}.
+\item Add {\small\ensuremath{\dfrac{{a}}{{c}}}} over the same bottom. The top is \textit{a}(\textit{c}\textit{z} + \textit{d}) + \textit{b}\textit{c} \ensuremath{-} \textit{a}\textit{d}.
+\item The terms \textit{a}\textit{d} cancel and leave \textit{c}(\textit{a}\textit{z} + \textit{b}). Cancel \textit{c}, and the fraction is \textit{f}(\textit{z}).
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Split \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{(2\, -\, {i}){z}\, +\, 2\, +\, 3{i}}{{z}\, +\, 1}}} and send \textit{z} = \textit{i} through the steps.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Read off \textit{a} = 2 \ensuremath{-} \textit{i}, \textit{b} = 2 + 3\textit{i}, \textit{c} = 1 and \textit{d} = 1.
+\item By rule (3), \textit{p} = 2 \ensuremath{-} \textit{i} and \textit{s} = \ensuremath{-}1.
+\item By rule (4), \textit{q} = (2 + 3\textit{i}) \ensuremath{-} (2 \ensuremath{-} \textit{i}) = 4\textit{i}. So \textit{f}(\textit{z}) = 2 \ensuremath{-} \textit{i} + {\small\ensuremath{\dfrac{4{i}}{{z}\, +\, 1}}}.
+\item Shift: \textit{i} goes to 1 + \textit{i}.
+\item Reciprocal: 1 + \textit{i} goes to {\small\ensuremath{\dfrac{1\, -\, {i}}{2}}}.
+\item Turn and stretch by 4\textit{i}: the point goes to 2 + 2\textit{i}.
+\item Shift by 2 \ensuremath{-} \textit{i}: the point lands at 4 + \textit{i}.
+\item Check: the fraction itself gives \textit{f}(\textit{i}) = {\small\ensuremath{\dfrac{3\, +\, 5{i}}{1\, +\, {i}}}}, which is 4 + \textit{i}.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.625,-3.036) -- (5.639,-3.036);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.729,-3.216) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-4.096) -- (1.203,-0.625);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-0.625) {\textit{Im}};
+\draw[black!80] (3.132,-2.964) -- (3.132,-3.108);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-3.234) {2};
+\draw[black!80] (1.131,-1.107) -- (1.275,-1.107);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-1.107) {2};
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.203,-2.071) -- (2.168,-2.071);
+\fill[FAUblue] (1.203,-2.071) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.113,-1.909) {\textit{z}};
+\fill[FAUblue] (2.168,-2.071) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.168,-1.873) {\textit{A}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 2.\ Shift by 1: the point moves to A = 1 + i.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.625,-3.036) -- (5.639,-3.036);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.729,-3.216) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-4.096) -- (1.203,-0.625);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-0.625) {\textit{Im}};
+\draw[black!80] (3.132,-2.964) -- (3.132,-3.108);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-3.234) {2};
+\draw[black!80] (1.131,-1.107) -- (1.275,-1.107);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-1.107) {2};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-2.071) -- (2.168,-2.071);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (2.168,-2.071) -- (1.686,-3.518);
+\fill[FAUblue] (1.203,-2.071) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.113,-1.909) {\textit{z}};
+\fill[FAUblue] (2.168,-2.071) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.168,-1.873) {\textit{A}};
+\fill[FAUblue] (1.686,-3.518) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.686,-3.716) {\textit{B}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 3.\ Reciprocal: A goes to B, below the axis and closer to 0.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.625,-3.036) -- (5.639,-3.036);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.729,-3.216) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-4.096) -- (1.203,-0.625);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-0.625) {\textit{Im}};
+\draw[black!80] (3.132,-2.964) -- (3.132,-3.108);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-3.234) {2};
+\draw[black!80] (1.131,-1.107) -- (1.275,-1.107);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-1.107) {2};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-2.071) -- (2.168,-2.071);
+\draw[-{Stealth[length=4pt]},black!80] (2.168,-2.071) -- (1.686,-3.518);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (1.686,-3.518) -- (3.132,-1.107);
+\fill[FAUblue] (1.203,-2.071) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.113,-1.909) {\textit{z}};
+\fill[FAUblue] (2.168,-2.071) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.168,-1.873) {\textit{A}};
+\fill[FAUblue] (1.686,-3.518) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.686,-3.716) {\textit{B}};
+\fill[FAUblue] (3.132,-1.107) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-0.909) {\textit{C}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 4.\ Times 4i: a quarter turn and a stretch by 4 take B to C.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.223\linewidth}\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.625,-3.036) -- (5.639,-3.036);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.729,-3.216) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-4.096) -- (1.203,-0.625);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-0.625) {\textit{Im}};
+\draw[black!80] (3.132,-2.964) -- (3.132,-3.108);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-3.234) {2};
+\draw[black!80] (1.131,-1.107) -- (1.275,-1.107);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.077,-1.107) {2};
+\draw[-{Stealth[length=4pt]},black!80] (1.203,-2.071) -- (2.168,-2.071);
+\draw[-{Stealth[length=4pt]},black!80] (2.168,-2.071) -- (1.686,-3.518);
+\draw[-{Stealth[length=4pt]},black!80] (1.686,-3.518) -- (3.132,-1.107);
+\draw[-{Stealth[length=4pt]},FAUblue,line width=1.6pt] (3.132,-1.107) -- (5.061,-2.071);
+\fill[FAUblue] (1.203,-2.071) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.113,-1.909) {\textit{z}};
+\fill[FAUblue] (2.168,-2.071) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.168,-1.873) {\textit{A}};
+\fill[FAUblue] (1.686,-3.518) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.686,-3.716) {\textit{B}};
+\fill[FAUblue] (3.132,-1.107) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.132,-0.909) {\textit{C}};
+\fill[FAUblue] (5.061,-2.071) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (5.061,-2.269) {\textit{f(z)}};
+\end{tikzpicture}}\par\smallskip{\small\raggedright 5.\ Shift by 2 \ensuremath{-} i: C lands at f(z) = 4 + i.\par}\end{minipage}
+\par\smallskip{\small\raggedright \textbf{One map in four steps.} Step through it and follow the newest arrow.\par}
+\end{center}
+
+\begin{workedbox}{Your turn}
+Split \textit{h}(\textit{z}) = {\small\ensuremath{\dfrac{{i}{z}\, +\, 4}{{z}\, -\, 2{i}}}} and find \textit{h}(2 + 2\textit{i}).
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Here \textit{a} = \textit{i}, \textit{b} = 4, \textit{c} = 1 and \textit{d} = \ensuremath{-}2\textit{i}.
+\item Your turn: find \textit{p}, \textit{s} and \textit{q}.
+\nopagebreak[4]{\small\itshape Answers: see “6.10 Splitting a map into simple steps” under Answers at the end.}
+\item Your turn: put in \textit{z} = 2 + 2\textit{i}, and check with the fraction.
+\nopagebreak[4]{\small\itshape Answers: see “6.10 Splitting a map into simple steps” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{7\baselineskip}
+\begin{notebox}\textbf{Trap:} The order of the steps matters. Shifting by \textit{p} before multiplying by \textit{q} also multiplies \textit{p}.\end{notebox}
+
+\Needspace{13\baselineskip}
+\begin{notebox}\textbf{Near miss:} The mirror step \textit{z} \ensuremath{\mapsto} \textit{z̅} is simple, but it is not a Möbius map. It leaves 0 and 1 in place and sends far points far away, so as a Möbius map it would keep \ensuremath{\infty} fixed too. A Möbius map that keeps \ensuremath{\infty} fixed has \textit{c} = 0, so it is \textit{z} \ensuremath{\mapsto} \textit{q}\textit{z} + \textit{p}. Keeping 0 and 1 then forces \textit{z} \ensuremath{\mapsto} \textit{z}, but the mirror sends \textit{i} to \ensuremath{-}\textit{i}.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Which method splits {\small\ensuremath{\dfrac{3{z}\, +\, 1}{{z}}}}, and what are the pieces?
+\item Which simple step swaps 0 and \ensuremath{\infty}?
+\item Which rule explains why \textit{q} is never 0, and why would 0 be a problem?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.10 Splitting a map into simple steps” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{6.11 Images of lines and circles}
+
+\Needspace{6\baselineskip}
+The steps of §6.10 are simple enough to follow a whole curve through them. The answer is short: put in a line or a circle, and a line or a circle comes out.
+
+\begin{plainbox}\textbf{In plain words:} The \textbf{image} of a shape is where all its points land. These maps send lines and circles to lines and circles. A circle through the pole opens into a line.\end{plainbox}
+
+\begin{keepsection}
+\begin{keepsection}
+\subsection{One equation for both}
+
+\begin{equationcard}{Lines and circles}
+\[ \begin{gathered} \text{(1) Equation:}\quad {E}({x}^{2}\, +\, {y}^{2})\, +\, {F}{x}\, +\, {G}{y}\, +\, {H}\, =\, 0 \\ \text{(2) Condition:}\quad {F}^{2}\, +\, {G}^{2}\, >\, 4{E}{H} \end{gathered} \]
+{\small \emph{Read it as: “E times x squared plus y squared, plus F x, plus G y, plus H is zero”.}\par  In words: \textit{z} = \textit{x} + \textit{y}\textit{i}, and \textit{E}, \textit{F}, \textit{G}, \textit{H} are real. \textit{E} = 0 gives a line and \textit{E} \ensuremath{\neq} 0 gives a circle, and every line and circle arises. A line counts as passing through \ensuremath{\infty}.}
+\end{equationcard}
+\end{keepsection}
+
+\begin{notebox}\textbf{Why it works (optional): the two cases}
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item For \textit{E} = 0 the condition says that \textit{F} and \textit{G} are not both 0, so the equation is that of a line.
+\item For \textit{E} \ensuremath{\neq} 0 divide by \textit{E} and complete the square in \textit{x} and in \textit{y}.
+\item The result says that the squared distance of (\textit{x}, \textit{y}) from (\ensuremath{-}{\small\ensuremath{\dfrac{{F}}{2{E}}}}, \ensuremath{-}{\small\ensuremath{\dfrac{{G}}{2{E}}}}) is {\small\ensuremath{\dfrac{{F}^{2}\, +\, {G}^{2}\, -\, 4{E}{H}}{4{E}^{2}}}}.
+\item By the condition this number is positive, so it is the square of a radius.
+\end{enumerate}
+\end{notebox}
+
+\begin{equationcard}{Image under the reciprocal}
+\[ \begin{gathered} \text{(1) Old coordinates:}\quad {x}\, =\, \dfrac{{u}}{{u}^{2}\, +\, {v}^{2}},\, {y}\, =\, -\dfrac{{v}}{{u}^{2}\, +\, {v}^{2}} \\ \text{(2) New equation:}\quad {H}({u}^{2}\, +\, {v}^{2})\, +\, {F}{u}\, -\, {G}{v}\, +\, {E}\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: “the image has H where E stood, and E where H stood”.}\par  In words: \textit{w} = \textit{u} + \textit{v}\textit{i} is the image {\small\ensuremath{\dfrac{1}{{z}}}}. Put (1) into the common equation and multiply by \textit{u}\textsuperscript{2} + \textit{v}\textsuperscript{2} to get (2). Then \textit{E} and \textit{H} have changed places and \textit{G} has changed sign.}
+\end{equationcard}
+
+\begin{equationcard}{Circle theorem}
+\[ \begin{gathered} \text{line}\, \text{or}\, \text{circle}\, \mapsto \, \text{line}\, \text{or}\, \text{circle} \end{gathered} \]
+{\small \emph{Read it as: “lines and circles go to lines and circles”.}\par  In words: a circle may become a line and a line may become a circle. Which of the two comes out is settled by the pole: the image is a line exactly when the curve passes through the pole, with \textit{c} \ensuremath{\neq} 0, because only the pole goes to \ensuremath{\infty}. For \textit{c} = 0 lines stay lines and circles stay circles.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): the circle theorem}
+\Needspace{14\baselineskip}
+\begin{enumerate}
+\item By §6.10 it is enough to prove the claim for each simple step.
+\item A circle |\textit{z} \ensuremath{-} \textit{m}| = \textit{r} becomes, under \textit{w} = \textit{q}\textit{z} + \textit{p}, the circle |\textit{w} \ensuremath{-} (\textit{q}\textit{m} + \textit{p})| = |\textit{q}|\textit{r}.
+\item A line is the bisector of two points \textit{a} and \textit{b}: the set of points equally far from both (§4.3). Its image is the set of points equally far from \textit{q}\textit{a} + \textit{p} and \textit{q}\textit{b} + \textit{p}: again a line.
+\item For the reciprocal, \textit{z} = {\small\ensuremath{\dfrac{1}{{w}}}} = {\small\ensuremath{\dfrac{{u}\, -\, {v}{i}}{{u}^{2}\, +\, {v}^{2}}}} (§4.2), which gives the old coordinates. Also \textit{x}\textsuperscript{2} + \textit{y}\textsuperscript{2} = {\small\ensuremath{\dfrac{1}{{u}^{2}\, +\, {v}^{2}}}}.
+\item The new equation still meets the condition, because \textit{F}\textsuperscript{2} + (\ensuremath{-}\textit{G})\textsuperscript{2} \ensuremath{>} 4\textit{H}\textit{E}. Every step runs backwards for \textit{w} \ensuremath{\neq} 0.
+\item The points 0 and \ensuremath{\infty} fit too. The curve passes through 0 when \textit{H} = 0, and then the image is a line, which holds \ensuremath{\infty}. The curve is a line when \textit{E} = 0, and then the image passes through 0.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Find the image of the circle |\textit{z}| = 2 under \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{4{z}\, +\, 2}{{z}\, -\, 4}}}.
+
+\Needspace{12\baselineskip}
+\begin{enumerate}
+\item The pole is 4. The circle has centre 0 and radius 2, so 4 is not on it, and the image is a circle.
+\item Send three points of the circle through the map: \ensuremath{-}2 goes to 1, 2 goes to \ensuremath{-}5, and 2\textit{i} goes to {\small\ensuremath{\dfrac{2}{5}}} \ensuremath{-} {\small\ensuremath{\dfrac{9}{5}}}\textit{i}.
+\item All of \textit{a}, \textit{b}, \textit{c}, \textit{d} are real, so conjugate inputs give conjugate outputs. The circle is symmetric about the real axis, so its image is too.
+\item So its two real points, \ensuremath{-}5 and 1, are the ends of a diameter. The centre is \ensuremath{-}2 and the radius is 3.
+\item Check: the third image is {\small\ensuremath{\dfrac{12}{5}}} to the right of the centre and {\small\ensuremath{\dfrac{9}{5}}} below it. That distance is 3.
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{14\baselineskip}
+\begin{center}
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.550,-2.090) -- (4.814,-2.090);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.904,-2.270) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (2.090,-3.629) -- (2.090,-0.550);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (1.964,-0.550) {\textit{Im}};
+\draw[black!80] (2.090,-2.090) circle (1.184);
+\fill[FAUblue] (4.458,-2.090) circle (0.063);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-1.892) {\textit{pole}};
+\fill[FAUblue] (0.906,-2.090) circle (0.063);
+\fill[FAUblue] (3.274,-2.090) circle (0.063);
+\fill[FAUblue] (2.090,-0.906) circle (0.063);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.816,-1.780) {\textit{z\textsubscript{1}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.364,-1.780) {\textit{z\textsubscript{2}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.180,-0.744) {\textit{z\textsubscript{3}}};
+\draw[black!80] (2.682,-2.018) -- (2.682,-2.162);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-2.288) {1};
+\draw[black!80] (4.458,-2.018) -- (4.458,-2.162);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.458,-2.288) {4};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{Before.} The circle |\textit{z}| = 2 with three marked points and the pole outside.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\centering
+\begin{tikzpicture}[line join=round]
+\draw[-{Stealth[length=4pt]},black!80] (0.550,-2.682) -- (4.814,-2.682);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.904,-2.862) {\textit{Re}};
+\draw[-{Stealth[length=4pt]},black!80] (3.866,-4.814) -- (3.866,-0.550);
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (3.740,-0.550) {\textit{Im}};
+\draw[black!80] (2.682,-2.682) circle (1.776);
+\fill[FAUblue] (4.458,-2.682) circle (0.063);
+\fill[FAUblue] (0.906,-2.682) circle (0.063);
+\fill[FAUblue] (4.103,-3.748) circle (0.063);
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.548,-2.372) {\textit{w\textsubscript{1}}};
+\node[anchor=east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (0.816,-2.372) {\textit{w\textsubscript{2}}};
+\node[anchor=west,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (4.193,-3.928) {\textit{w\textsubscript{3}}};
+\draw[black!80] (2.682,-2.610) -- (2.682,-2.754);
+\node[fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt,font=\footnotesize] at (2.682,-2.880) {\ensuremath{-}2};
+\end{tikzpicture}\par\smallskip{\small\raggedright \textbf{After.} The image circle. \textit{z}\textsubscript{1}, \textit{z}\textsubscript{2} and \textit{z}\textsubscript{3} have landed at \textit{w}\textsubscript{1}, \textit{w}\textsubscript{2} and \textit{w}\textsubscript{3}.\par}\end{minipage}
+\end{center}
+
+\begin{workedbox}{Your turn}
+Find the image of |\textit{z} \ensuremath{-} 1| = 3 under the same \textit{f}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The pole 4 is 3 away from 1, so it lies on this circle.
+\item Your turn: say what shape comes out, and send \ensuremath{-}2 and 1 + 3\textit{i} through the map.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\item Your turn: name the line.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule decides whether an image is a line or a circle, and why?
+\item How many image points fix the image, when it is a circle?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{14\baselineskip}
+\subsection{The image of a circle in one line}
+
+\Needspace{11\baselineskip}
+Three points are not always easy to handle. There is a second way: put the inverse into the equation of the circle, and read the result as a ratio circle of §6.8.
+
+\begin{equationcard}{Image of the circle |z \ensuremath{-} m| = r}
+\[ \begin{gathered} \text{(1) Ratio form:}\quad |{w}\, -\, {A}|\, =\, {k}|{w}\, -\, {B}| \\ \text{(2) Two points:}\quad {A}\, =\, \dfrac{{a}{m}\, +\, {b}}{{c}{m}\, +\, {d}}\, \text{and}\, {B}\, =\, \dfrac{{a}}{{c}} \\ \text{(3) Ratio:}\quad {k}\, =\, \dfrac{{r}|{c}|}{|{c}{m}\, +\, {d}|} \end{gathered} \]
+{\small \emph{Read it as: “the image is where the distance to A is k times the distance to B”.}\par  In words: \textit{c} \ensuremath{\neq} 0 and \textit{m} is not the pole. \textit{A} is the image of the old centre and \textit{B} is the image of \ensuremath{\infty}. The ratio \textit{k} is the radius \textit{r} divided by the distance from \textit{m} to the pole, so \textit{k} = 1 exactly when the circle passes through the pole.}
+\end{equationcard}
+
+\Needspace{4\baselineskip}
+When the centre \textit{m} is the pole, \textit{A} would be \ensuremath{\infty}. Then \textit{f}(\textit{z}) \ensuremath{-} {\small\ensuremath{\dfrac{{a}}{{c}}}} = {\small\ensuremath{\dfrac{{q}}{{z}\, -\, {m}}}}, with \textit{q} from §6.10. So the image is the circle with centre {\small\ensuremath{\dfrac{{a}}{{c}}}} and radius {\small\ensuremath{\dfrac{|{q}|}{{r}}}}.
+
+\begin{notebox}\textbf{Why it works (optional): the ratio form}
+\Needspace{9\baselineskip}
+\begin{enumerate}
+\item A point \textit{w} is on the image when its input \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{w}) is on the circle: |{\small\ensuremath{\dfrac{{d}{w}\, -\, {b}}{{a}\, -\, {c}{w}}}} \ensuremath{-} \textit{m}| = \textit{r}.
+\item Multiply by |\textit{a} \ensuremath{-} \textit{c}\textit{w}|: the left side is |\textit{d}\textit{w} \ensuremath{-} \textit{b} \ensuremath{-} \textit{m}(\textit{a} \ensuremath{-} \textit{c}\textit{w})|.
+\item Collect \textit{w}: |(\textit{c}\textit{m} + \textit{d})\textit{w} \ensuremath{-} (\textit{a}\textit{m} + \textit{b})| = \textit{r}|\textit{a} \ensuremath{-} \textit{c}\textit{w}|.
+\item Take \textit{c}\textit{m} + \textit{d} out on the left and \textit{c} out on the right, then divide by |\textit{c}\textit{m} + \textit{d}|.
+\item Step 2 assumed \textit{w} \ensuremath{\neq} {\small\ensuremath{\dfrac{{a}}{{c}}}}. That point comes from \ensuremath{\infty}, which is not on the circle, and it does not satisfy the last line either.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+Find the image of |\textit{z} \ensuremath{-} \textit{i}| = 3 under \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{1}{{z}\, -\, 2{i}}}}.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Read off \textit{a} = 0, \textit{b} = 1, \textit{c} = 1, \textit{d} = \ensuremath{-}2\textit{i}, \textit{m} = \textit{i} and \textit{r} = 3.
+\item The two points are \textit{A} = {\small\ensuremath{\dfrac{1}{-{i}}}} = \textit{i} and \textit{B} = 0.
+\item The ratio is \textit{k} = {\small\ensuremath{\dfrac{3\, \cdot \, 1}{|-{i}|}}} = 3, so the image is |\textit{w} \ensuremath{-} \textit{i}| = 3|\textit{w}|.
+\item By §6.8 the centre is {\small\ensuremath{\dfrac{{i}\, -\, 9\, \cdot \, 0}{1\, -\, 9}}} = \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{8}}}.
+\item The radius is {\small\ensuremath{\dfrac{3\, \cdot \, 1}{8}}} = {\small\ensuremath{\dfrac{3}{8}}}.
+\item Check: \textit{z} = 4\textit{i} is on the old circle and lands at \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{2}}}, which is {\small\ensuremath{\dfrac{3}{8}}} from \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{8}}}.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the image of |\textit{z} \ensuremath{-} \textit{i}| = {\small\ensuremath{\dfrac{1}{2}}} under the same \textit{f}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Now \textit{r} = {\small\ensuremath{\dfrac{1}{2}}}, while \textit{A} = \textit{i} and \textit{B} = 0 as before.
+\item Your turn: find \textit{k}.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\item Your turn: find the centre and radius of the image.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which method gives the image of a circle without choosing points on it?
+\item Which rule tells you from \textit{k} alone that the image is a line?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+
+\begin{keepsection}
+\begin{keepsection}
+\subsection{Inside and outside}
+
+\begin{equationcard}{Where the disc goes}
+\[ \begin{gathered} \text{(1) Pole outside:}\quad \text{inside}\, \mapsto \, \text{inside} \\ \text{(2) Pole inside:}\quad \text{inside}\, \mapsto \, \text{outside} \end{gathered} \]
+{\small \emph{Read it as: “the disc stays a disc unless it holds the pole”.}\par  In words: a \textbf{disc} is the inside of a circle. By (1), with the pole outside, the disc goes to the inside of the image circle. By (2), with the pole inside, it goes to the outside, \ensuremath{\infty} included. With no pole (\textit{c} = 0), inside goes to inside. These rules are for an image that is a circle. When the image is a line, the disc fills one whole side of it, and one test point says which side.}
+\end{equationcard}
+\end{keepsection}
+
+\begin{notebox}\textbf{Why it works (optional): inside and outside}
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item For \textit{c} = 0 the map only turns, stretches and shifts, so inside stays inside. Now let \textit{c} \ensuremath{\neq} 0, and let \textit{m} not be the pole.
+\item The ratio \textit{k} is \textit{r} divided by the distance from \textit{m} to the pole. So \textit{k} \ensuremath{<} 1 when the pole is outside the circle, and \textit{k} \ensuremath{>} 1 when it is inside.
+\item Repeat the steps of the ratio form with \ensuremath{<} in place of =. Every multiplier is positive, so \ensuremath{<} stays. So a number \textit{w} comes from inside the disc exactly when |\textit{w} \ensuremath{-} \textit{A}| \ensuremath{<} \textit{k}|\textit{w} \ensuremath{-} \textit{B}|.
+\item By §6.8 that is the inside of the image circle for \textit{k} \ensuremath{<} 1, and the outside for \textit{k} \ensuremath{>} 1. When \textit{k} \ensuremath{>} 1 the disc holds the pole, so \ensuremath{\infty} is reached too, and \ensuremath{\infty} belongs to the outside.
+\item When \textit{m} is the pole, |\textit{f}(\textit{z}) \ensuremath{-} {\small\ensuremath{\dfrac{{a}}{{c}}}}| = {\small\ensuremath{\dfrac{|{q}|}{|{z}\, -\, {m}|}}}. This is more than {\small\ensuremath{\dfrac{|{q}|}{{r}}}} exactly when |\textit{z} \ensuremath{-} \textit{m}| \ensuremath{<} \textit{r}, so the disc goes outside.
+\end{enumerate}
+\end{notebox}
+
+\begin{workedbox}{Worked example}
+For \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{4{z}\, +\, 2}{{z}\, -\, 4}}}, where does the disc |\textit{z}| \ensuremath{<} 2 go?
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The image circle has centre \ensuremath{-}2 and radius 3, from the example above.
+\item The pole 4 is outside the disc, so by rule (1) the disc goes inside.
+\item Check: the old centre gives \textit{f}(0) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}, which is {\small\ensuremath{\dfrac{3}{2}}} from the new centre, less than 3.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Where does the disc |\textit{z} \ensuremath{-} \textit{i}| \ensuremath{<} 3 go under {\small\ensuremath{\dfrac{1}{{z}\, -\, 2{i}}}}?
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item The image circle has centre \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{8}}} and radius {\small\ensuremath{\dfrac{3}{8}}}.
+\item Your turn: say whether the pole is inside the disc, and name the side.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\item Your turn: test the point \textit{z} = \textit{i}.
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} When \textit{c} \ensuremath{\neq} 0, the centre of a circle never goes to the centre of the image. In the example, \textit{f}(0) = \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}} while the new centre is \ensuremath{-}2.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} \textit{z} \ensuremath{\mapsto} \textit{z}\textsuperscript{2} looks harmless, but it is not a Möbius map. It sends both 3 and \ensuremath{-}3 to 9, and a Möbius map never gives two inputs the same value (§6.9).\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule says where a disc goes, and what single fact does it need?
+\item The disc |\textit{z}| \ensuremath{<} 1 is sent through {\small\ensuremath{\dfrac{1}{{z}\, -\, 7}}}. Inside or outside the image circle?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.11 Images of lines and circles” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{10\baselineskip}
+\section{6.12 Möbius maps as matrices}
+
+\Needspace{7\baselineskip}
+Doing one Möbius map after another gives fractions inside fractions. A matrix from Chapter 6 does the same work in one product.
+
+\Needspace{11\baselineskip}
+\begin{plainbox}\textbf{In plain words:} Put the four numbers of a map into a small table, its \textbf{matrix}. Doing one map and then another matches one product of two tables. Doubling all four numbers changes nothing, just as 2 over 4 equals 1 over 2.\end{plainbox}
+
+\begin{equationcard}{Matrix of a map}
+\[ \begin{gathered} \text{(1) Matrix:}\quad {M}\, =\, \begin{bmatrix}{a} & {b} \\ {c} & {d}\end{bmatrix} \\ \text{(2) Map:}\quad {f}_{{M}}({z})\, =\, \dfrac{{a}{z}\, +\, {b}}{{c}{z}\, +\, {d}} \\ \text{(3) Condition:}\quad \text{det}\, {M}\, =\, {a}{d}\, -\, {b}{c}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: “f sub M of z is the map whose four numbers are the entries of M”.}\par  In words: the top row gives the top of the fraction and the bottom row gives the bottom. The condition of §6.9 says that the determinant is not 0, so \textit{M} has an inverse (§6.6).}
+\end{equationcard}
+
+\begin{equationcard}{Composing and undoing}
+\[ \begin{gathered} \text{(1) Composition:}\quad {f}_{{M}}({f}_{{N}}({z}))\, =\, {f}_{{M}{N}}({z}) \\ \text{(2) Inverse:}\quad {f}_{{M}}({f}_{{N}}({z}))\, =\, {z},\, \text{for}\, {N}\, =\, {M}^{-1} \\ \text{(3) Multiples:}\quad {f}_{{λ}{M}}\, =\, {f}_{{M}},\, \text{for}\, {λ}\, ≠\, 0 \end{gathered} \]
+{\small \emph{Read it as: “first N, then M, is the map of the product M N”.}\par  In words: (1) holds at every point of the extended plane. By (3) the factor {\small\ensuremath{\dfrac{1}{\text{det}\, {M}}}} in front of \textit{M}\textsuperscript{\ensuremath{-}1} may be dropped, so the inverse map has the matrix {\ensuremath{\begin{bmatrix}{d} & -{b} \\ -{c} & {a}\end{bmatrix}}}. Two matrices give the same map only when one is a multiple of the other.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): the matrix rules}
+\Needspace{21\baselineskip}
+\begin{enumerate}
+\item Let a column (\textit{p}, \textit{q}), not both 0, stand for the point {\small\ensuremath{\dfrac{{p}}{{q}}}} when \textit{q} \ensuremath{\neq} 0, and for \ensuremath{\infty} when \textit{q} = 0. A non-zero multiple of the column stands for the same point.
+\item The column (\textit{z}, 1) stands for \textit{z}. Multiply it by \textit{M}: the result (\textit{a}\textit{z} + \textit{b}, \textit{c}\textit{z} + \textit{d}) stands for \textit{f}\textsubscript{\textit{M}}(\textit{z}), and for \ensuremath{\infty} at the pole.
+\item The column (1, 0) stands for \ensuremath{\infty}. \textit{M} turns it into (\textit{a}, \textit{c}), which stands for {\small\ensuremath{\dfrac{{a}}{{c}}}}, or for \ensuremath{\infty} when \textit{c} = 0. These are the values of §6.9.
+\item The result is never (0, 0): \textit{M} has an inverse, so only the zero column goes to zero.
+\item So applying a map means multiplying the column by its matrix. First \textit{N} and then \textit{M} gives \textit{M}(\textit{N}\textit{v}) = (\textit{M}\textit{N})\textit{v} for the column \textit{v} (§6.3). Also det(\textit{M}\textit{N}) = det \textit{M} \ensuremath{\cdot} det \textit{N} \ensuremath{\neq} 0 (§6.6), so \textit{M}\textit{N} is the matrix of a Möbius map.
+\item \textit{M}\textit{M}\textsuperscript{\ensuremath{-}1} = \textit{I}, and the identity matrix \textit{I} leaves every point where it is. This proves the inverse rule.
+\item \textit{λ}\textit{M} turns a column into \textit{λ} times the old result, which is the same point.
+\item Last, suppose two matrices \textit{M} and \textit{N} give the same map. Then \textit{N}\textsuperscript{\ensuremath{-}1}\textit{M} gives the identity map. Call its rows (\textit{α}, \textit{β}) and (\textit{γ}, \textit{δ}). The point 0 forces \textit{β} = 0, the point \ensuremath{\infty} forces \textit{γ} = 0, and the point 1 forces \textit{α} = \textit{δ}. So \textit{N}\textsuperscript{\ensuremath{-}1}\textit{M} = \textit{δ}\textit{I}, which means \textit{M} = \textit{δ}\textit{N}.
+\end{enumerate}
+\end{notebox}
+
+\Needspace{10\baselineskip}
+A matrix with determinant 0 gives no Möbius map. One of its rows is then a multiple of the other. So the fraction has one value only, or, when the bottom row is (0, 0), no value at all.
+
+\begin{workedbox}{Worked example}
+Let \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{5{z}\, -\, 2}{{z}\, +\, 4}}} and \textit{g}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, +\, 3}{2{z}\, -\, 1}}}. Find \textit{f}(\textit{g}(\textit{z})).
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write the matrices: \textit{M} = {\ensuremath{\begin{bmatrix}5 & -2 \\ 1 & 4\end{bmatrix}}} for \textit{f} and \textit{N} = {\ensuremath{\begin{bmatrix}1 & 3 \\ 2 & -1\end{bmatrix}}} for \textit{g}.
+\item \textit{g} acts first, so the order is \textit{M}\textit{N}.
+\item Multiply row by column: \textit{M}\textit{N} = {\ensuremath{\begin{bmatrix}1 & 17 \\ 9 & -1\end{bmatrix}}}.
+\item Read the map from the rows: \textit{f}(\textit{g}(\textit{z})) = {\small\ensuremath{\dfrac{{z}\, +\, 17}{9{z}\, -\, 1}}}.
+\item Check: \textit{g}(0) = \ensuremath{-}3 and \textit{f}(\ensuremath{-}3) = \ensuremath{-}17, which the new fraction also gives at 0.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find \textit{f}(\textit{f}(\textit{z})) for the same \textit{f}.
+
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item Now \textit{f} acts twice, so the product is \textit{M}\textit{M}.
+\item Your turn: multiply \textit{M}\textit{M}.
+\nopagebreak[4]{\small\itshape Answers: see “6.12 Möbius maps as matrices” under Answers at the end.}
+\item Your turn: write the map and test it at 0.
+\nopagebreak[4]{\small\itshape Answers: see “6.12 Möbius maps as matrices” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\Needspace{6\baselineskip}
+\begin{notebox}\textbf{Trap:} The map done first stands on the right of the product. \textit{M}\textit{N} and \textit{N}\textit{M} are usually different maps.\end{notebox}
+
+\Needspace{10\baselineskip}
+\begin{notebox}\textbf{Near miss:} Adding matrices does not add maps. The matrices of \textit{z} and of {\small\ensuremath{\dfrac{1}{{z}}}} add to {\ensuremath{\begin{bmatrix}1 & 1 \\ 1 & 1\end{bmatrix}}}, which has determinant 0 and gives the constant 1.\end{notebox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which rule gives the matrix of the inverse map, and why may the determinant be left out?
+\item Which matrix gives the reciprocal step?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.12 Möbius maps as matrices” under Answers at the end.}
+\end{recallbox}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{Fixed points}
+
+\Needspace{10\baselineskip}
+A \textbf{fixed point} of a map is a point that the map leaves where it is.
+
+\begin{equationcard}{Fixed points}
+\[ \begin{gathered} \text{(1) Condition:}\quad {f}({z})\, =\, {z} \\ \text{(2) Equation:}\quad {c}{z}^{2}\, +\, ({d}\, -\, {a}){z}\, -\, {b}\, =\, 0 \end{gathered} \]
+{\small \emph{Read it as: “a fixed point satisfies f of z equals z”.}\par  In words: (2) comes from multiplying (1) by the bottom. For \textit{c} \ensuremath{\neq} 0 it is a quadratic (§4.7), so there are one or two fixed points, and \ensuremath{\infty} is not one of them. For \textit{c} = 0 the point \ensuremath{\infty} is fixed, and there is at most one more, unless the map is \textit{z} \ensuremath{\mapsto} \textit{z}.}
+\end{equationcard}
+
+\begin{notebox}\textbf{Why it works (optional): no false solutions}
+\Needspace{6\baselineskip}
+\begin{enumerate}
+\item A solution of (2) cannot be the pole. There \textit{c}\textit{z} + \textit{d} = 0, so (2) would give \textit{a}\textit{z} + \textit{b} = 0 as well, and that forces \textit{a}\textit{d} = \textit{b}\textit{c}.
+\item For \textit{c} = 0 equation (2) is (\textit{d} \ensuremath{-} \textit{a})\textit{z} = \textit{b}. It has one solution when \textit{a} \ensuremath{\neq} \textit{d}, none when \textit{a} = \textit{d} and \textit{b} \ensuremath{\neq} 0, and every number when \textit{a} = \textit{d} and \textit{b} = 0.
+\end{enumerate}
+\end{notebox}
+
+\Needspace{9\baselineskip}
+So a Möbius map other than \textit{z} \ensuremath{\mapsto} \textit{z} has one or two fixed points on the extended plane.
+
+\begin{workedbox}{Worked example}
+Find the fixed points of \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{6{z}\, -\, 2}{{z}\, +\, 3}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Set \textit{f}(\textit{z}) = \textit{z} and multiply by the bottom: 6\textit{z} \ensuremath{-} 2 = \textit{z}(\textit{z} + 3).
+\item Bring all to one side: \textit{z}\textsuperscript{2} \ensuremath{-} 3\textit{z} + 2 = 0.
+\item Factor: (\textit{z} \ensuremath{-} 1)(\textit{z} \ensuremath{-} 2) = 0, so the fixed points are 1 and 2.
+\item Check: \textit{f}(1) = {\small\ensuremath{\dfrac{4}{4}}} = 1 and \textit{f}(2) = {\small\ensuremath{\dfrac{10}{5}}} = 2.
+\end{enumerate}
+\end{workedbox}
+
+\begin{workedbox}{Your turn}
+Find the fixed points of \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, -\, 9}{{z}\, -\, 5}}}.
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Multiply by the bottom: \textit{z} \ensuremath{-} 9 = \textit{z}\textsuperscript{2} \ensuremath{-} 5\textit{z}.
+\item Your turn: solve, and count the fixed points.
+\nopagebreak[4]{\small\itshape Answers: see “6.12 Möbius maps as matrices” under Answers at the end.}
+\end{enumerate}
+\end{workedbox}
+
+\begin{recallbox}{Recall check}
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Which method finds fixed points, and which equation does it lead to?
+\item Which points does \textit{z} \ensuremath{\mapsto} \textit{z} + 4\textit{i} keep fixed?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “6.12 Möbius maps as matrices” under Answers at the end.}
+\end{recallbox}
+\end{keepsection}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{19\baselineskip}
+\section{Formula map}
+
+\Needspace{16\baselineskip}
+Close the page and rebuild these tables from memory before you check them. All the quantities are pure numbers, so there are no units.
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Ratio circle & |\textit{z} \ensuremath{-} \textit{a}| = \textit{k}|\textit{z} \ensuremath{-} \textit{b}|; line if \textit{k} = 1 & two distances have a fixed ratio \\
+Centre and radius & \textit{c} = {\small\ensuremath{\dfrac{{a}\, -\, {k}^{2}{b}}{1\, -\, {k}^{2}}}}, \textit{r} = {\small\ensuremath{\dfrac{{k}|{a}\, -\, {b}|}{|1\, -\, {k}^{2}|}}} & \textit{a} \ensuremath{\neq} \textit{b}, \textit{k} \ensuremath{>} 0, \textit{k} \ensuremath{\neq} 1 \\
+Möbius map & \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{a}{z}\, +\, {b}}{{c}{z}\, +\, {d}}}}, \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} \ensuremath{\neq} 0 & naming the four numbers \\
+Pole and \ensuremath{\infty} & for \textit{c} \ensuremath{\neq} 0: \textit{f}(\ensuremath{-}{\small\ensuremath{\dfrac{{d}}{{c}}}}) = \ensuremath{\infty}, \textit{f}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{{a}}{{c}}}}; for \textit{c} = 0: \textit{f}(\ensuremath{\infty}) = \ensuremath{\infty} & the bottom is 0, or the input is \ensuremath{\infty} \\
+Inverse & \textit{f}\textsuperscript{\ensuremath{-}1}(\textit{w}) = {\small\ensuremath{\dfrac{{d}{w}\, -\, {b}}{-{c}{w}\, +\, {a}}}} & which input gave \textit{w} \\
+Split form & \textit{p} + {\small\ensuremath{\dfrac{{q}}{{z}\, -\, {s}}}}, \textit{p} = {\small\ensuremath{\dfrac{{a}}{{c}}}}, \textit{s} = \ensuremath{-}{\small\ensuremath{\dfrac{{d}}{{c}}}}, \textit{q} = {\small\ensuremath{\dfrac{{b}{c}\, -\, {a}{d}}{{c}^{2}}}} & seeing the steps, for \textit{c} \ensuremath{\neq} 0 \\
+\bottomrule\end{tabularx}\end{center}
+
+\Needspace{10\baselineskip}
+\begin{center}\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Use it when} \\ \midrule
+Line or circle & \textit{E}(\textit{x}\textsuperscript{2} + \textit{y}\textsuperscript{2}) + \textit{F}\textit{x} + \textit{G}\textit{y} + \textit{H} = 0, \textit{F}\textsuperscript{2} + \textit{G}\textsuperscript{2} \ensuremath{>} 4\textit{E}\textit{H} & one equation for both \\
+Pole test & for \textit{c} \ensuremath{\neq} 0, the image is a line exactly when the curve passes through the pole & before computing an image \\
+Image of a circle & |\textit{w} \ensuremath{-} \textit{A}| = \textit{k}|\textit{w} \ensuremath{-} \textit{B}|, \textit{A} = \textit{f}(\textit{m}), \textit{B} = {\small\ensuremath{\dfrac{{a}}{{c}}}}, \textit{k} = {\small\ensuremath{\dfrac{{r}|{c}|}{|{c}{m}\, +\, {d}|}}} & \textit{c} \ensuremath{\neq} 0 and \textit{m} is not the pole \\
+Disc & pole inside: disc goes outside; pole outside: disc goes inside & the image is a circle \\
+Matrices & \textit{f}\textsubscript{\textit{M}}(\textit{f}\textsubscript{\textit{N}}(\textit{z})) = \textit{f}\textsubscript{\textit{M}\textit{N}}(\textit{z}); inverse {\ensuremath{\begin{bmatrix}{d} & -{b} \\ -{c} & {a}\end{bmatrix}}} & composing and undoing \\
+Fixed points & \textit{c}\textit{z}\textsuperscript{2} + (\textit{d} \ensuremath{-} \textit{a})\textit{z} \ensuremath{-} \textit{b} = 0 & points that stay put \\
+\bottomrule\end{tabularx}\end{center}
+
+\begin{notebox}\textbf{Check every answer:} Send one point through the map and see that it lands where you say. Test a centre and radius with a point of the circle.\end{notebox}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{15\baselineskip}
+\section{Derive it cold}
+
+\Needspace{12\baselineskip}
+Rebuild each derivation on blank paper, every step, without looking.
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item Derive the centre and radius of |\textit{z} \ensuremath{-} \textit{a}| = \textit{k}|\textit{z} \ensuremath{-} \textit{b}|. \hfill{\small\color{FAUblue}§6.8}
+\item Prove the difference rule, and use it to show that a Möbius map is one-to-one. \hfill{\small\color{FAUblue}§6.9}
+\item Solve \textit{w} = \textit{f}(\textit{z}) for \textit{z}, and list the two special values of \textit{w}. \hfill{\small\color{FAUblue}§6.9}
+\item Derive the split form for \textit{c} \ensuremath{\neq} 0. \hfill{\small\color{FAUblue}§6.10}
+\item Show that the reciprocal sends lines and circles to lines and circles. \hfill{\small\color{FAUblue}§6.11}
+\item Show with columns that composing maps is multiplying matrices. \hfill{\small\color{FAUblue}§6.12}
+\end{enumerate}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{18\baselineskip}
+\section{Explain it}
+
+\Needspace{15\baselineskip}
+Answer aloud in full sentences, as if teaching someone. If you stall, that is the gap to fix.
+
+\Needspace{13\baselineskip}
+\begin{enumerate}
+\item Why do equal distances give a line while every other ratio gives a circle?
+\item Why must \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} not be 0?
+\item Why do we add the point \ensuremath{\infty}?
+\item When does a Möbius map send a circle to a line?
+\item Why is it enough to prove the circle theorem for three kinds of step?
+\item Why does multiplying a matrix by 5 not change its map?
+\item When does the inside of a circle go to the outside of the image?
+\item Why can a Möbius map other than \textit{z} \ensuremath{\mapsto} \textit{z} not keep three points fixed?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Explain it” under Answers at the end.}
+\end{keepsection}
+
+\clearpage
+
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Mixed practice}
+
+\Needspace{6\baselineskip}
+Try these 20 problems without notes. Give exact answers.
+
+\begin{enumerate}
+\item Which input is excluded from \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, -\, 9}{5{z}\, +\, 15{i}}}}, and what is \textit{f}(\ensuremath{\infty})?
+\item Find the centre and radius of |\textit{z} \ensuremath{-} 9| = 3|\textit{z} \ensuremath{-} 1|.
+\item Write the matrix of \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{4\, -\, {z}}{2{z}\, +\, {i}}}} and find its determinant.
+\item Is the image of |\textit{z} \ensuremath{-} 1 \ensuremath{-} \textit{i}| = \ensuremath{\sqrt{2}} under {\small\ensuremath{\dfrac{1}{{z}}}} a line or a circle? Give its equation.
+\item Which steps make up \textit{f}(\textit{z}) = 3\textit{i}\textit{z} + 7 \ensuremath{-} \textit{i}, and what is the image of |\textit{z}| = 2?
+\item Which equation in \textit{x} and \textit{y} describes |\textit{z} \ensuremath{-} 5| = |\textit{z} + 2\textit{i}|?
+\item Why is {\small\ensuremath{\dfrac{6{z}\, -\, 15{i}}{4{z}\, -\, 10{i}}}} not a Möbius map, and what value does it take?
+\item For \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{1}{{z}\, +\, 3}}} and \textit{g}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, +\, 2}{{z}\, -\, 5}}}, find \textit{f}(\textit{g}(\textit{z})) with matrices.
+\item Find the image of the real axis under \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, +\, 2{i}}{{z}\, -\, 6{i}}}}.
+\item Which of the points 4 and 28 does |\textit{z} \ensuremath{-} 4| = {\small\ensuremath{\dfrac{1}{5}}}|\textit{z} \ensuremath{-} 28| surround? Give the circle.
+\item Write {\small\ensuremath{\dfrac{{z}\, +\, 5}{{z}\, +\, 2}}} in split form and list the steps.
+\item Solve \textit{f}(\textit{z}) = 1 + \textit{i} for \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, -\, 2}{{z}\, +\, {i}}}}.
+\item How many fixed points has \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{z}\, -\, 4}{{z}\, -\, 3}}}?
+\item Find the centre and radius of the image of the line \textit{x} + \textit{y} = 6 under {\small\ensuremath{\dfrac{1}{{z}}}}.
+\item The points twice as far from 5\textit{i} as from \ensuremath{-}\textit{i} form a curve. Which?
+\item For \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, +\, 1}{{z}\, -\, 4}}}, write \textit{f}(\textit{z}) \ensuremath{-} \textit{f}(\textit{w}) as one fraction. What does it show?
+\item Find the inverse of \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{{i}{z}\, +\, 2}{{z}\, +\, 3{i}}}} and check it with one point.
+\item Does the disc |\textit{z} \ensuremath{-} 1| \ensuremath{<} 4 go inside or outside the image circle under {\small\ensuremath{\dfrac{{z}\, +\, 9}{{z}\, -\, 3}}}? Give that circle.
+\item Is “multiply by \textit{q}, then take the reciprocal” the same as “take the reciprocal, then multiply by \textit{q}”?
+\item Where does the circle |\textit{z} \ensuremath{-} 4\textit{i}| = 5 go under {\small\ensuremath{\dfrac{{z}\, +\, 3}{{z}\, -\, 9{i}}}}?
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Mixed practice” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\section{Exam-style problems}
+
+\begin{keepsection}
+\Needspace{12\baselineskip}
+\subsection{A. One map from end to end \ensuremath{\cdot} 20 minutes}
+
+\Needspace{9\baselineskip}
+Let \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, -\, 8}{{z}\, +\, 2}}}.
+
+\Needspace{7\baselineskip}
+\begin{enumerate}
+\item Find the pole, \textit{f}(\ensuremath{\infty}) and \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}. \hfill{\small\color{FAUblue}§6.9}
+\item Which input has the output \ensuremath{-}1? \hfill{\small\color{FAUblue}§6.9}
+\item Find the image of the circle |\textit{z}| = 4, and say where its inside goes. \hfill{\small\color{FAUblue}§6.11}
+\item Which points \textit{z} give |\textit{f}(\textit{z})| = 1? \hfill{\small\color{FAUblue}§6.8}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+
+\begin{keepsection}
+\Needspace{13\baselineskip}
+\subsection{B. A map that undoes itself \ensuremath{\cdot} 20 minutes}
+
+\Needspace{10\baselineskip}
+Let \textit{f}(\textit{z}) = {\small\ensuremath{\dfrac{2{z}\, +\, 5}{{z}\, -\, 2}}}.
+
+\Needspace{8\baselineskip}
+\begin{enumerate}
+\item Write the matrix \textit{M}, compute \textit{M}\textsuperscript{2} and say what \textit{f}(\textit{f}(\textit{z})) is. \hfill{\small\color{FAUblue}§6.12}
+\item Write \textit{f} in split form. \hfill{\small\color{FAUblue}§6.10}
+\item Find the image of the line Re \textit{z} = 2. \hfill{\small\color{FAUblue}§6.11}
+\item Find the fixed points. \hfill{\small\color{FAUblue}§6.12}
+\item Find the image of the circle |\textit{z} \ensuremath{-} 2| = 3, and say where its inside goes. \hfill{\small\color{FAUblue}§6.11}
+\end{enumerate}
+
+\nopagebreak[4]{\small\itshape Answers: see “Exam-style problems” under Answers at the end.}
+\end{keepsection}
+\end{keepsection}
+
+\Needspace{34\baselineskip}
+\begin{keepsection}
+\Needspace{9\baselineskip}
+\section{Self-check}
+
+\Needspace{6\baselineskip}
+Tick a skill after solving its problems from memory on a later day.
+
+\begin{itemize}[label={}]
+\item $\mdlgwhtsquare$\ You can find the centre and radius of a ratio circle, or see that it is a line. (2, 6, 10, 15)
+\item $\mdlgwhtsquare$\ You can test the condition and say why a map is constant without it. (7, 16)
+\item $\mdlgwhtsquare$\ You can give the pole and the value at \ensuremath{\infty}. (1)
+\item $\mdlgwhtsquare$\ You can find the input of a given output. (12)
+\item $\mdlgwhtsquare$\ You can split a map into shifts, a turn-and-stretch and a reciprocal. (5, 11, 19)
+\item $\mdlgwhtsquare$\ You can say whether an image is a line or a circle, and find it. (4, 9, 20)
+\item $\mdlgwhtsquare$\ You can get the image of a line or circle that avoids the pole. (9, 14)
+\item $\mdlgwhtsquare$\ You can say where the inside of a circle goes. (18)
+\item $\mdlgwhtsquare$\ You can compose and undo maps with matrices. (3, 8, 17)
+\item $\mdlgwhtsquare$\ You can find the fixed points. (13)
+\item $\mdlgwhtsquare$\ You can rebuild the derivations in Derive it cold.
+\item $\mdlgwhtsquare$\ You can finish both exam-style problems in 20 minutes each.
+\end{itemize}
+\end{keepsection}
+
+
+\clearpage
+\section{Answers}
+\begin{keepsection}\subsection{Start from memory (3 min)}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item A circle with centre 2\textit{i} and radius 5.
+\item |\textit{w}|\textsuperscript{2} = \textit{w}\textit{w̅}.
+\item {\small\ensuremath{\dfrac{1}{2}}} \ensuremath{-} {\small\ensuremath{\dfrac{1}{2}}}\textit{i}.
+\item The determinant is 1, so the inverse is {\ensuremath{\begin{bmatrix}2 & -1 \\ -5 & 3\end{bmatrix}}}.
+\item (\textit{x} + 5)\textsuperscript{2} \ensuremath{-} 25.
+\item It gets close to 0.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.8 Circles from a ratio of distances}
+
+\textit{c} = {\small\ensuremath{\dfrac{10{i}\, -\, 18{i}}{-8}}} = \textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.8 Circles from a ratio of distances}
+
+\textit{r} = {\small\ensuremath{\dfrac{3\, \cdot \, 8}{8}}} = 3. The point 4\textit{i} is 6 from 10\textit{i} and 2 from 2\textit{i}, and 6 = 3 \ensuremath{\cdot} 2. It is also 3 from \textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.8 Circles from a ratio of distances}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Rule (2): the two distances are equal, so \textit{k} = 1 and the set is a straight line.
+\item \textit{b}: the centre is only {\small\ensuremath{\dfrac{{r}}{5}}} away from it, which is less than the radius.
+\item \textit{c} = {\small\ensuremath{\dfrac{0\, -\, 9\, \cdot \, 8{i}}{-8}}} = 9\textit{i}, and \textit{r} = {\small\ensuremath{\dfrac{3\, \cdot \, 8}{8}}} = 3.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+\textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 1 + 8\textit{i}, not 0. The pole is \ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+The bottoms are 3 and 1, so it is {\small\ensuremath{\dfrac{1\, +\, 8{i}}{3}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The condition: \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 6 \ensuremath{-} 6 = 0. For \textit{z} \ensuremath{\neq} \ensuremath{-}2 the value is 3.
+\item \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}. If it is not 0, different inputs give different values.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+The pole is 4, where 2\textit{z} \ensuremath{-} 8 = 0. \textit{g}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{1}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+\textit{g}\textsuperscript{\ensuremath{-}1}(\textit{w}) = {\small\ensuremath{\dfrac{-8{w}\, -\, 3{i}}{-2{w}\, +\, 1}}}, which is also {\small\ensuremath{\dfrac{8{w}\, +\, 3{i}}{2{w}\, -\, 1}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.9 Möbius maps and the point at infinity}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The pole is 9\textit{i}, and \textit{f}(\ensuremath{\infty}) = 5.
+\item Multiply by the bottom and solve for \textit{z}: the equation is linear. The map is one-to-one and onto, so there is exactly one such point on the extended plane.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.10 Splitting a map into simple steps}
+
+\textit{p} = \textit{i}, \textit{s} = 2\textit{i} and \textit{q} = 4 \ensuremath{-} \textit{i}(\ensuremath{-}2\textit{i}) = 2. So \textit{h}(\textit{z}) = \textit{i} + {\small\ensuremath{\dfrac{2}{{z}\, -\, 2{i}}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.10 Splitting a map into simple steps}
+
+\textit{i} + {\small\ensuremath{\dfrac{2}{2}}} = 1 + \textit{i}. The fraction gives {\small\ensuremath{\dfrac{2\, +\, 2{i}}{2}}}, the same.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.10 Splitting a map into simple steps}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Divide the top by the bottom: 3 + {\small\ensuremath{\dfrac{1}{{z}}}}, so a reciprocal and then a shift by 3.
+\item The reciprocal.
+\item Rule (4): its top is \ensuremath{-}(\textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c}). With \textit{q} = 0 the map would be the constant \textit{p}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+A line. \textit{f}(\ensuremath{-}2) = 1 and \textit{f}(1 + 3\textit{i}) = 1 \ensuremath{-} 3\textit{i}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+Through 1 and 1 \ensuremath{-} 3\textit{i}: the upright line Re \textit{w} = 1.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item Test whether the curve passes through the pole. Only the pole goes to \ensuremath{\infty}, and only a line passes through \ensuremath{\infty}.
+\item Three, since three points not on a line lie on exactly one circle.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+\textit{k} = {\small\ensuremath{\dfrac{1}{2}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+Centre {\small\ensuremath{\dfrac{{i}}{1\, -\, \dfrac{1}{4}}}}, which is {\small\ensuremath{\dfrac{4{i}}{3}}}. Radius {\small\ensuremath{\dfrac{{k}\, \cdot \, 1}{1\, -\, {k}^{2}}}} = {\small\ensuremath{\dfrac{2}{3}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The ratio form: find \textit{A}, \textit{B} and \textit{k}, then use the centre and radius of §6.8.
+\item \textit{k} = 1: the ratio set of §6.8 is then a straight line.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+The pole 2\textit{i} is 1 away from \textit{i}, so it is inside. The disc goes outside the image circle.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+It lands at \textit{i}, which is {\small\ensuremath{\dfrac{9}{8}}} from \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{8}}}, more than {\small\ensuremath{\dfrac{3}{8}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.11 Images of lines and circles}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item The inside and outside rule: it needs to know whether the pole lies inside the circle.
+\item The pole 7 is outside the disc, so inside.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.12 Möbius maps as matrices}
+
+{\ensuremath{\begin{bmatrix}23 & -18 \\ 9 & 14\end{bmatrix}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.12 Möbius maps as matrices}
+
+{\small\ensuremath{\dfrac{23{z}\, -\, 18}{9{z}\, +\, 14}}}. At 0 it gives \ensuremath{-}{\small\ensuremath{\dfrac{9}{7}}}, and \textit{f}(\textit{f}(0)) = \textit{f}(\ensuremath{-}{\small\ensuremath{\dfrac{1}{2}}}) = \ensuremath{-}{\small\ensuremath{\dfrac{9}{7}}}.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.12 Möbius maps as matrices}
+
+\Needspace{5\baselineskip}
+\begin{enumerate}
+\item The inverse rule, then the multiples rule: a factor in front of all four entries cancels in the fraction.
+\item {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}}}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.12 Möbius maps as matrices}
+
+\textit{z}\textsuperscript{2} \ensuremath{-} 6\textit{z} + 9 = 0 is (\textit{z} \ensuremath{-} 3)\textsuperscript{2} = 0. There is one fixed point, 3.
+
+\end{keepsection}
+\begin{keepsection}\subsection{6.12 Möbius maps as matrices}
+
+\Needspace{4\baselineskip}
+\begin{enumerate}
+\item Set \textit{f}(\textit{z}) = \textit{z} and clear the bottom: \textit{c}\textit{z}\textsuperscript{2} + (\textit{d} \ensuremath{-} \textit{a})\textit{z} \ensuremath{-} \textit{b} = 0.
+\item Only \ensuremath{\infty}.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Explain it}
+
+\Needspace{20\baselineskip}
+\begin{enumerate}
+\item The squared equation has the term |\textit{z}|\textsuperscript{2} with the factor 1 \ensuremath{-} \textit{k}\textsuperscript{2}. For \textit{k} = 1 that factor is 0 and only linear terms remain.
+\item The difference of two values carries that number as a factor. If it is 0, all values are equal and the map cannot be undone.
+\item It gives the pole a value and gives \textit{a} over \textit{c} an input. After that every Möbius map is one-to-one and onto, with no exceptions to remember.
+\item Exactly when the circle passes through the pole. That point goes to \ensuremath{\infty}, and lines are the curves that pass through \ensuremath{\infty}.
+\item Every Möbius map is a chain of shifts, turn-and-stretches and a reciprocal. If each step keeps the family of lines and circles, so does the chain.
+\item The factor stands in the top and in the bottom of the fraction. It cancels.
+\item When the pole lies inside the circle. The disc then holds the input of \ensuremath{\infty}, and \ensuremath{\infty} belongs to the outside.
+\item A fixed number solves an equation of degree at most 2. When \ensuremath{\infty} is fixed, \textit{c} = 0 and the equation has degree at most 1.
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Mixed practice}
+
+\begin{enumerate}
+\item The bottom is 0 at \textit{z} = \ensuremath{-}3\textit{i}. \textit{f}(\ensuremath{\infty}) = {\small\ensuremath{\dfrac{2}{5}}}. \hfill{\small\color{FAUblue}§6.9}
+\item \textit{c} = {\small\ensuremath{\dfrac{9\, -\, 9\, \cdot \, 1}{1\, -\, 9}}} = 0 and \textit{r} = {\small\ensuremath{\dfrac{3\, \cdot \, 8}{8}}} = 3. The point 3 is 6 from 9 and 2 from 1. \hfill{\small\color{FAUblue}§6.8}
+\item {\ensuremath{\begin{bmatrix}-1 & 4 \\ 2 & {i}\end{bmatrix}}}, with determinant (\ensuremath{-}1)\textit{i} \ensuremath{-} 4 \ensuremath{\cdot} 2 = \ensuremath{-}8 \ensuremath{-} \textit{i}. \hfill{\small\color{FAUblue}§6.12}
+\item |1 + \textit{i}| = \ensuremath{\sqrt{2}}, so the circle passes through the pole 0: a line. The points 2 and 2\textit{i} land at {\small\ensuremath{\dfrac{1}{2}}} and \ensuremath{-}{\small\ensuremath{\dfrac{{i}}{2}}}, so the line is \textit{u} \ensuremath{-} \textit{v} = {\small\ensuremath{\dfrac{1}{2}}}. \hfill{\small\color{FAUblue}§6.11}
+\item A quarter turn with a stretch by 3, then a shift by 7 \ensuremath{-} \textit{i}. The image is the circle with centre 7 \ensuremath{-} \textit{i} and radius 6. \hfill{\small\color{FAUblue}§6.10}
+\item \textit{k} = 1, a line. (\textit{x} \ensuremath{-} 5)\textsuperscript{2} + \textit{y}\textsuperscript{2} = \textit{x}\textsuperscript{2} + (\textit{y} + 2)\textsuperscript{2} gives 10\textit{x} + 4\textit{y} = 21. \hfill{\small\color{FAUblue}§6.8}
+\item \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = \ensuremath{-}60\textit{i} + 60\textit{i} = 0. It is constant, with value {\small\ensuremath{\dfrac{3}{2}}}, except at {\small\ensuremath{\dfrac{5{i}}{2}}}. \hfill{\small\color{FAUblue}§6.9}
+\item {\ensuremath{\begin{bmatrix}0 & 1 \\ 1 & 3\end{bmatrix}}}{\ensuremath{\begin{bmatrix}1 & 2 \\ 1 & -5\end{bmatrix}}} = {\ensuremath{\begin{bmatrix}1 & -5 \\ 4 & -13\end{bmatrix}}}, so the map is {\small\ensuremath{\dfrac{{z}\, -\, 5}{4{z}\, -\, 13}}}. \hfill{\small\color{FAUblue}§6.12}
+\item The pole 6\textit{i} is not real, so it is a circle. 0 and \ensuremath{\infty} land at \ensuremath{-}{\small\ensuremath{\dfrac{1}{3}}} and 1. The inputs \textit{x} and \ensuremath{-}\textit{x} give conjugate outputs, so the circle is symmetric about the real axis and these two points are the ends of a diameter: centre {\small\ensuremath{\dfrac{1}{3}}}, radius {\small\ensuremath{\dfrac{2}{3}}}. \hfill{\small\color{FAUblue}§6.11}
+\item \textit{k} \ensuremath{<} 1, so 4. The centre is {\small\ensuremath{\dfrac{4\, -\, \dfrac{1}{25}\, \cdot \, 28}{1\, -\, \dfrac{1}{25}}}} = 3 and the radius is {\small\ensuremath{\dfrac{\dfrac{1}{5}\, \cdot \, 24}{1\, -\, \dfrac{1}{25}}}} = 5. \hfill{\small\color{FAUblue}§6.8}
+\item 1 + {\small\ensuremath{\dfrac{3}{{z}\, +\, 2}}}: shift by 2, reciprocal, stretch by 3, shift by 1. \hfill{\small\color{FAUblue}§6.10}
+\item \textit{z} \ensuremath{-} 2 = (1 + \textit{i})(\textit{z} + \textit{i}) gives \ensuremath{-}2 = \textit{i}\textit{z} + \textit{i} \ensuremath{-} 1, so \textit{z} = \ensuremath{-}1 + \textit{i}. \hfill{\small\color{FAUblue}§6.9}
+\item \textit{z}\textsuperscript{2} \ensuremath{-} 3\textit{z} = \textit{z} \ensuremath{-} 4 gives (\textit{z} \ensuremath{-} 2)\textsuperscript{2} = 0: one fixed point, 2. \hfill{\small\color{FAUblue}§6.12}
+\item With \textit{E} = 0, \textit{F} = \textit{G} = 1 and \textit{H} = \ensuremath{-}6 the image is \ensuremath{-}6(\textit{u}\textsuperscript{2} + \textit{v}\textsuperscript{2}) + \textit{u} \ensuremath{-} \textit{v} = 0. Centre {\small\ensuremath{\dfrac{1}{12}}} \ensuremath{-} {\small\ensuremath{\dfrac{1}{12}}}\textit{i}, radius {\small\ensuremath{\dfrac{\sqrt{2}}{12}}}. \hfill{\small\color{FAUblue}§6.11}
+\item |\textit{z} \ensuremath{-} 5\textit{i}| = 2|\textit{z} + \textit{i}|: \textit{c} = {\small\ensuremath{\dfrac{5{i}\, +\, 4{i}}{-3}}} = \ensuremath{-}3\textit{i} and \textit{r} = {\small\ensuremath{\dfrac{2\, \cdot \, 6}{3}}} = 4. \hfill{\small\color{FAUblue}§6.8}
+\item \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = \ensuremath{-}9, so the difference is {\small\ensuremath{\dfrac{-9({z}\, -\, {w})}{({z}\, -\, 4)({w}\, -\, 4)}}}. It is 0 only when \textit{z} = \textit{w}: the map is one-to-one. \hfill{\small\color{FAUblue}§6.9}
+\item The matrix {\ensuremath{\begin{bmatrix}3{i} & -2 \\ -1 & {i}\end{bmatrix}}} gives {\small\ensuremath{\dfrac{3{i}{w}\, -\, 2}{{i}\, -\, {w}}}}. \textit{f}(0) = \ensuremath{-}{\small\ensuremath{\dfrac{2{i}}{3}}}, and the inverse sends this back to 0. \hfill{\small\color{FAUblue}§6.12}
+\item The pole 3 is 2 from the centre 1, so it is inside: the disc goes outside. The points 5 and \ensuremath{-}3 land at 7 and \ensuremath{-}1, ends of a diameter: centre 3, radius 4. \hfill{\small\color{FAUblue}§6.11}
+\item The first gives {\small\ensuremath{\dfrac{1}{{q}{z}}}} and the second {\small\ensuremath{\dfrac{{q}}{{z}}}}. They agree only when \textit{q}\textsuperscript{2} = 1. \hfill{\small\color{FAUblue}§6.10}
+\item The pole 9\textit{i} is 5 from 4\textit{i}, so the circle goes to a line. \ensuremath{-}3 goes to 0 and \ensuremath{-}\textit{i} goes to {\small\ensuremath{\dfrac{1\, +\, 3{i}}{10}}}. With \textit{w} = \textit{u} + \textit{v}\textit{i}, this is the line \textit{v} = 3\textit{u}. \hfill{\small\color{FAUblue}§6.11}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item The pole is \ensuremath{-}2, \textit{f}(\ensuremath{\infty}) = 2 and \textit{a}\textit{d} \ensuremath{-} \textit{b}\textit{c} = 4 + 8 = 12. \hfill{\small\color{FAUblue}§6.9}
+\item 2\textit{z} \ensuremath{-} 8 = \ensuremath{-}\textit{z} \ensuremath{-} 2 gives \textit{z} = 2. \hfill{\small\color{FAUblue}§6.9}
+\item 4 and \ensuremath{-}4 land at 0 and 8. The numbers of the map are real, so these are the ends of a diameter: centre 4, radius 4. The pole \ensuremath{-}2 is inside the circle, so the inside goes outside the image. \hfill{\small\color{FAUblue}§6.11}
+\item |2\textit{z} \ensuremath{-} 8| = |\textit{z} + 2| says |\textit{z} + 2| = 2|\textit{z} \ensuremath{-} 4|. So \textit{a} = \ensuremath{-}2, \textit{b} = 4, \textit{k} = 2: centre {\small\ensuremath{\dfrac{-2\, -\, 16}{-3}}} = 6, radius {\small\ensuremath{\dfrac{2\, \cdot \, 6}{3}}} = 4. The input 2 of part 2 lies on it. \hfill{\small\color{FAUblue}§6.8}
+\end{enumerate}
+
+\end{keepsection}
+\begin{keepsection}\subsection{Exam-style problems}
+
+\Needspace{10\baselineskip}
+\begin{enumerate}
+\item \textit{M} = {\ensuremath{\begin{bmatrix}2 & 5 \\ 1 & -2\end{bmatrix}}} and \textit{M}\textsuperscript{2} = {\ensuremath{\begin{bmatrix}9 & 0 \\ 0 & 9\end{bmatrix}}}, a multiple of the identity. So \textit{f}(\textit{f}(\textit{z})) = \textit{z}. \hfill{\small\color{FAUblue}§6.12}
+\item \textit{f}(\textit{z}) = 2 + {\small\ensuremath{\dfrac{9}{{z}\, -\, 2}}}. \hfill{\small\color{FAUblue}§6.10}
+\item The line passes through the pole 2, so the image is a line. \textit{f}(2 + \textit{t}\textit{i}) = 2 \ensuremath{-} {\small\ensuremath{\dfrac{9}{{t}}}}\textit{i}, so it is the same line. \hfill{\small\color{FAUblue}§6.11}
+\item \textit{z}(\textit{z} \ensuremath{-} 2) = 2\textit{z} + 5 gives \textit{z}\textsuperscript{2} \ensuremath{-} 4\textit{z} \ensuremath{-} 5 = 0, so \textit{z} = 5 or \textit{z} = \ensuremath{-}1. \hfill{\small\color{FAUblue}§6.12}
+\item |\textit{f}(\textit{z}) \ensuremath{-} 2| = {\small\ensuremath{\dfrac{9}{|{z}\, -\, 2|}}} = 3: the same circle. Its centre is the pole, so the inside goes outside. \hfill{\small\color{FAUblue}§6.11}
+\end{enumerate}
+
+\end{keepsection}
+
+\vfill{\small \textbf{Sources and licence.} Written for this site in our own words, with our own examples and exercises. Standard results as presented in \emph{A First Course in Complex Analysis} by Beck, Marchesi, Pixton and Sabalka, v1.6 (BEC; CC BY 4.0, book; §§3.1 and 3.2 and exercises 3.6.5 and 3.6.10): Möbius maps and their inverses, the point \ensuremath{\infty}, the splitting into simple steps, the theorem on lines and circles, and matrices and fixed points. The circle from a ratio of distances, the one-line image of a circle and the rule for inside and outside were not taken from a book: the page proves them. The column proof of the matrix rules and the proof for the fixed points are the page’s own. The reflection coefficient of electronics is general knowledge. Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0. Made by \textbf{Thanate Amornjiraporn (Focus)}.}
+
+\end{document}
