@@ -395,7 +395,7 @@ test("the guide links every section to its experiment, and the lab links back", 
     assert.equal((exp.match(/class="challenge"/g) || []).length, 1, d.id);
   }
   assert.match(lab, /data-key="maths1-ch7"/);
-  assert.match(lab, /data-skills="17"/);
+  assert.match(lab, /data-skills="20"/);
   assert.ok(!/<style/.test(lab), "no inline style in the lab page");
 });
 
