@@ -44,6 +44,7 @@ FILES = {
     "js/viz-play.js": "the step-through player for guide diagrams",
     "tests/answer-check.test.js": "the tests for the typed-answer marker",
     "tests/hub-tabs.test.js": "the tests for the home page's Guides, Labs and Practice tabs",
+    "tests/graph-orb.test.js": "the test that every subject has dots and a colour in the home page graph",
     "tests/test_check_rules.py": "the tests for the checker's rules, rule IDs and baseline",
     "tests/test_check_sources.py": "the tests for the source-clearance check",
     "tests/test_check_practice.py": "the tests for the checker's practice-page rules: the topic list and question labels",
