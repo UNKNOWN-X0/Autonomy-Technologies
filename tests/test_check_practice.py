@@ -104,13 +104,13 @@ class LevelCounts(unittest.TestCase):
             rep = CHECKER.check_practice(str(page), rel, CHECKER.Report(rel))
         return [w for w in rep.warnings if w.startswith("PRACTICE-L6") and "Level %d has %d" % (level, wanted) in w]
 
-    def test_level_1_takes_26_questions_and_warns_at_27(self):
-        self.assertEqual(self.count_warnings(1, 26), [])
-        self.assertTrue(self.count_warnings(1, 27))
+    def test_level_1_takes_34_questions_and_warns_at_35(self):
+        self.assertEqual(self.count_warnings(1, 34), [])
+        self.assertTrue(self.count_warnings(1, 35))
 
-    def test_level_2_takes_14_questions_and_warns_at_15(self):
-        self.assertEqual(self.count_warnings(2, 14), [])
-        self.assertTrue(self.count_warnings(2, 15))
+    def test_level_2_takes_17_questions_and_warns_at_18(self):
+        self.assertEqual(self.count_warnings(2, 17), [])
+        self.assertTrue(self.count_warnings(2, 18))
 
 
 if __name__ == "__main__":
