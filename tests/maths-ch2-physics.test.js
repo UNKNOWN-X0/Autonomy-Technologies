@@ -13,7 +13,7 @@ function fake() {
   });
 }
 function definitions() {
-  const sections = Array.from({ length: 5 }, () => fake());
+  const sections = Array.from({ length: 6 }, () => fake());
   const document = new Proxy(fake(), { get: (t, p) => p === "querySelector" ? () => fake() : p === "querySelectorAll" ? () => sections : t[p] });
   const defs = [];
   const w = { document, console, Math, getComputedStyle: fake(), requestAnimationFrame: () => {}, addEventListener: () => {}, Lab: { experiment: d => defs.push(d), tween: () => Promise.resolve(), reduce: true } };
@@ -58,6 +58,20 @@ function independentInduction(x) {
 }
 function independentlyCheck(d, c) {
   const x = c.data;
+  if (d.id === "binary") {
+    const decimal = bits => parseInt(bits, 2);
+    if (x.mode === "value") {
+      const weight = 2 ** (x.bits.length - 1 - x.index);
+      return String(decimal(x.bits) + weight);
+    }
+    if (x.mode === "sum") return `(${(decimal(x.left) + decimal(x.right)).toString(2)})₂`;
+    if (x.mode === "xor") return `(${(decimal(x.left) ^ decimal(x.right)).toString(2).padStart(x.left.length, "0")})₂`;
+    const parity = bits => (bits.match(/1/g) || []).length % 2;
+    const p = parity(x.bits);
+    const flipMask = x.flips.reduce((mask, i) => mask | 1 << (x.bits.length - i), 0);
+    const received = decimal(x.bits + p) ^ flipMask;
+    return `p = ${p}, check = ${parity(received.toString(2))}`;
+  }
   if (d.id === "distance") return `(${String(x.a - x.r).replace("-", "−")}, ${String(x.a + x.r).replace("-", "−")})`;
   if (d.id === "sums") {
     let total = 0;
@@ -88,7 +102,7 @@ test("Chapter 2 physics helpers match independent definitions", () => {
 test("every fixed Chapter 2 lab answer recomputes from its challenge data and links to a guide rule", () => {
   const defs = definitions();
   const guide = fs.readFileSync(path.join(ROOT, "maths/ch2-numbers-and-induction.html"), "utf8");
-  assert.deepEqual(defs.map(d => d.id), ["distance", "sums", "induction", "pascal", "stamps"]);
+  assert.deepEqual(defs.map(d => d.id), ["binary", "distance", "sums", "induction", "pascal", "stamps"]);
   for (const d of defs) {
     assert.equal(d.challenges.length, 4, `${d.id} has four fixed challenges`);
     for (const c of d.challenges) {
@@ -142,6 +156,32 @@ test("interval prompts write a negative centre as x + c", () => {
   assert.ok(c.prompt.startsWith("For |x + 3| < 2,"), c.prompt);
   assert.equal(c.answer, "(−5, −1)");
   for (const g of Array.from({ length: 300 }, () => d.generate())) assert.ok(!g.prompt.includes("− ("), g.prompt);
+});
+
+test("binary challenges use the computed flip, carry chain, XOR and received parity", () => {
+  const [value, sum, xor, parity] = definitions().find(d => d.id === "binary").challenges;
+  assert.equal(value.data.changed, "1101");
+  assert.deepEqual(P.binaryPlaces(value.data.changed).map(place => place.value), [8, 4, 0, 1]);
+  assert.equal(value.answer, "13");
+  assert.deepEqual(Array.from(sum.data.trace.columns, ({ c, d, s }) => [c, d, s]), [
+    [0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 0],
+  ]);
+  assert.equal(sum.answer, "(10000)₂");
+  assert.equal(xor.data.trace.sum, "10010");
+  assert.equal(xor.answer, "(1100)₂");
+  assert.equal(parity.data.sent, "11101");
+  assert.equal(parity.data.received, "10111");
+  assert.deepEqual(P.parityTrace(parity.data.received), [1, 1, 0, 1, 0]);
+  assert.equal(parity.answer, "p = 1, check = 0");
+  assert.deepEqual(Array.from([value, sum, xor, parity], c => c.options.findIndex(o => o[0] === c.answer)), [1, 0, 2, 1]);
+});
+
+test("§2.1 worked examples: 157 plus 107 in binary and the received parity check", () => {
+  assert.equal(P.binaryValue("10011101"), 157);
+  assert.equal(P.addBits("10011101", "1101011").sum, "100001000");
+  assert.equal(P.binaryValue("100001000"), 264);
+  assert.equal(P.parityBit("1101011"), 1);
+  assert.equal(P.parityBit("11000111"), 1);
 });
 
 test("the four fixed induction challenges each target a different misconception", () => {

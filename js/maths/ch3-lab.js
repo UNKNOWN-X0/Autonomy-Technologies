@@ -1,7 +1,7 @@
 /* Mathematics Chapter 3 lab: functions. Needs js/maths/ch3-physics.js (MATHS3) and js/lab.js (Lab).
    Every number on the page (the pictures, the options, the explanations) comes from MATHS3. Each experiment draws and
    animates its own mechanism: a reflection across y = x, a parabola meeting the axis, a logarithm as a mirror image of an
-   exponential, a point turning round the unit circle, a rod swinging about a pin. */
+   exponential, a point turning round the unit circle, two waves adding, a rod swinging about a pin. */
 (function () {
   "use strict";
   var P = window.MATHS3,
@@ -72,6 +72,8 @@
     "Radian measure": "#rule-radians",
     "Unit circle and periodic waves": "#rule-unit-circle",
     "Sum, double-angle and circle rules": "#rule-trig-identities",
+    "Sums into products": "#rule-sum-product",
+    "Products into sums": "#rule-product-sum",
     "Polar and Cartesian conversion": "#rule-polar-conversion",
   };
   // others: two plausible neighbours; at: where the answer sits in the list (0 to 2)
@@ -526,7 +528,7 @@
       }
       placeHandles();
       showRows();
-      if (note) note.textContent = st.locked ? "Predict first, then press Reveal" : noteText;
+      if (note) note.textContent = st.locked ? (cfg.lockedNote ? cfg.lockedNote(st) : "Predict first, then press Reveal") : noteText;
     }
     function showRows() {
       if (!rowsEl) return;
@@ -2123,6 +2125,244 @@
     return trigExtreme("gen-trig-extreme", 2 + rnd(4), 2 + rnd(3), pick([-3, -2, -1, 1, 2, 3]), pick(["greatest", "least"]));
   }
   register(trigb, { id: "trig", title: "3.4 Angles and trigonometric functions" }, trigFixed(), trigGen);
+
+  /* ================= 3.5 Trigonometric identities: adding two waves ================= */
+  var WAVE_INPUTS = ["a1", "p1", "a2", "p2", "sample"],
+    WAVE_X = [-PI, TAU],
+    WAVE_TICKS = [-180, 0, 180, 360].map(function (deg) { return [P.degToRad(deg), P.degRad(deg)]; });
+
+  function setWave(st, i, amplitude, phase) {
+    st.waves[i][0] = clamp(amplitude, 1, 5);
+    st.waves[i][2] = clamp(phase, -180, 180);
+    if (st.mode === "product") st.waves[1 - i][0] = st.waves[i][0];
+  }
+  function peakHandle(i) {
+    return {
+      name: "Wave " + (i + 1),
+      panel: i,
+      get: function (st) { return P.wavePeak(st.waves[i]); },
+      set: function (st, p) {
+        setWave(st, i, Math.round(p[1]), snap(90 - degOf(p[0]) * st.waves[i][1], 30));
+      },
+      nudge: function (st, d, big) {
+        var w = st.waves[i];
+        setWave(st, i, w[0] + d[1] * (big ? 2 : 1), w[2] - d[0] * (big ? 90 : 30));
+      },
+      label: function (st) {
+        var w = st.waves[i];
+        return "Wave " + (i + 1) + " peak. Amplitude " + P.num(w[0]) + ", phase " + P.degRad(w[2]) + " radians.";
+      },
+    };
+  }
+  function wavePairText(waves) {
+    return waves.map(function (w) { return P.sineText(w); }).join(" + ");
+  }
+  var identities = bench({
+    id: "identities",
+    lines: function () { return 2; },
+    lockedNote: function (st) {
+      return st.t > 0 ? "The dashed step adds the second height" : "Predict first, then press Reveal";
+    },
+    defaults: function () {
+      return { mode: "single", waves: [[3, 1, -30], [2, 1, 60]], sample: 45 };
+    },
+    visible: function () { return ["Wave 1", "Wave 2", "Input"]; },
+    panels: function (st) {
+      var height = st.waves[0][0] + st.waves[1][0] + 0.6;
+      return [[0.08, 0.32], [0.40, 0.64], [0.72, 0.96]].map(function (p) {
+        return { x0: WAVE_X[0], x1: WAVE_X[1], y0: -height, y1: height, fy: p };
+      });
+    },
+    handles: [peakHandle(0), peakHandle(1), {
+      name: "Input",
+      panel: 2,
+      get: function (st) { return [P.degToRad(st.sample), 0]; },
+      set: function (st, p) { st.sample = clamp(snap(degOf(p[0]), 15), -180, 360); },
+      nudge: function (st, d, big) { st.sample = clamp(st.sample + d[0] * (big ? 45 : 15), -180, 360); },
+      label: function (st) { return "Input x at " + P.degRad(st.sample) + " radians. Move left or right."; },
+    }],
+    read: function (f, st) {
+      var values = WAVE_INPUTS.map(function (key) { return +f.querySelector("[data-" + key + "]").value; });
+      st.mode = f.querySelector("[data-view]").value;
+      st.waves = [
+        [values[0], st.mode === "product" ? 3 : 1, values[1]],
+        [st.mode === "product" ? values[0] : values[2], 1, values[3]],
+      ];
+      st.sample = values[4];
+    },
+    write: function (f, st) {
+      var product = st.mode === "product",
+        values = [st.waves[0][0], st.waves[0][2], st.waves[1][0], st.waves[1][2], st.sample];
+      f.querySelector("[data-view]").value = st.mode;
+      f.querySelector("[data-height-label]").textContent = product ? "Shared amplitude" : "Wave 1 amplitude";
+      f.querySelector("[data-a2]").closest("label").hidden = product;
+      WAVE_INPUTS.forEach(function (key, i) {
+        var control = f.querySelector("[data-" + key + "]"),
+          angle = key[0] === "p" || key === "sample",
+          label = angle ? P.degRad(values[i]) : P.num(values[i]);
+        control.value = values[i];
+        if (angle) control.setAttribute("aria-valuetext", label + " radians");
+        f.querySelector('[data-val="' + key + '"]').textContent = label;
+      });
+    },
+    rows: function (st) {
+      if (st.challenge) return [];
+      var rows = [["Wave 1", P.sineText(st.waves[0])], ["Wave 2", P.sineText(st.waves[1])]],
+        x = P.degToRad(st.sample);
+      if (st.mode === "product") {
+        rows.push(["Sine plus", P.sineProductText(P.sineProduct(st.waves))]);
+      } else {
+        rows.push(["One sine wave (rounded)", P.oneSineText(P.oneSine(st.waves))]);
+      }
+      rows.push(["Sum at x = " + P.degRad(st.sample), P.num(P.waveTotal(st.waves, x))]);
+      return rows;
+    },
+    draw: drawIdentities,
+  });
+
+  function drawIdentities(g, st) {
+    var c = g.c, waves = st.waves, start = WAVE_X[0], end = WAVE_X[1],
+      trace = st.challenge ? seg(st.t, 0, 0.8) : 1,
+      target = st.probe == null ? P.degToRad(st.sample) : st.probe,
+      x = st.challenge && st.t > 0 && st.t < 1 ? end - (end - target) * seg(st.t, 0.8, 1) : target,
+      product = st.mode === "product" ? P.sineProduct(waves) : null,
+      shown = !st.challenge || st.t > 0,
+      finished = !st.challenge || st.t === 1,
+      cols = [c.ink, c.blue],
+      a, b;
+    if (trace < 1 && shown) x = start + (end - start) * trace;
+    a = P.shiftedSine(waves[0], x);
+    b = P.shiftedSine(waves[1], x);
+    var total = P.waveTotal(waves, x),
+      relation = [a, b, total].every(function (n) {
+        return Math.abs(n - Math.round(n * 100) / 100) < 1e-12;
+      }) ? " = " : " ≈ ",
+      caption = shown ? "At x = " + P.radText(x) + ": " + P.num(a) + (b < 0 ? " − " : " + ") + P.num(Math.abs(b)) + relation + P.num(total) : "Add heights at the same input",
+      detail = "Stack the signed heights to trace the sum";
+    if (finished && product) detail = P.sineProductText(product);
+    if (finished && !product) {
+      var sum = P.oneSine(waves);
+      detail = sum.amplitude ? "One sine wave · amplitude " + P.num(sum.amplitude) : "The waves cancel at every input";
+    }
+    g.caption([caption, detail]);
+
+    waves.forEach(function (w, i) {
+      g.use(i);
+      var p = g.panel(), col = cols[i], y = i === 0 ? a : b;
+      g.axes({ stepX: PI, noGrid: true, noLabels: true });
+      if (shown) g.line([x, p.y0], [x, p.y1], { col: c.line, w: 1, dash: [3, 3] });
+      g.fn(function (u) { return P.shiftedSine(w, u); }, start, end, { col: col, w: 2 });
+      g.label(P.sineText(w), p.l + 4, p.t - 3, { align: "left", col: c.ink, size: 11 });
+      if (shown) {
+        g.line([x, 0], [x, y], { col: col, w: 3 });
+        g.dot([x, y], { col: col, r: 4 });
+      }
+      if (!st.challenge) g.dot(P.wavePeak(w), { col: col, r: 6, hollow: true });
+    });
+
+    g.use(2);
+    var p = g.panel();
+    g.axes({ stepX: PI, noGrid: true, noLabels: true });
+    g.label(product && finished ? "Sum · dashed bounds" : "Sum", p.l + 4, p.t - 3, { align: "left", size: 11 });
+    WAVE_TICKS.forEach(function (tick) {
+      g.label(tick[1], g.px([tick[0], 0])[0], p.b + 13, { size: 11, col: c.muted });
+    });
+    if (!shown) return;
+    if (product && finished) {
+      [-1, 1].forEach(function (sign) {
+        g.fn(function (u) { return sign * P.sineEnvelope(product, u); }, start, end, { col: c.muted, w: 1.5, dash: [4, 4], n: 240 });
+      });
+    }
+    g.fn(function (u) {
+      return product && finished ? P.sineProductValue(product, u) : P.waveTotal(waves, u);
+    }, start, end, { col: c.act, w: 2.5, upto: trace, n: 240 });
+    g.line([x, 0], [x, a], { col: cols[0], w: 4 });
+    g.line([x, a], [x, total], { col: cols[1], w: 4, dash: [4, 2] });
+    g.dot([x, total], { col: c.act, r: 4 });
+    if (!st.challenge) g.dot([x, 0], { col: c.ink, r: 6, hollow: true });
+  }
+
+  var ADDITION = "Sum, double-angle and circle rules",
+    SINE_PLUS = "Sums into products",
+    PRODUCTS = "Products into sums";
+  function waveSpec(id, short, waves, mode) {
+    return { id: id, short: short, ref: "3.5", scene: { waves: waves, mode: mode } };
+  }
+  function waveHeight(id, a, b, sample) {
+    var s = waveSpec(id, "Add signed heights", [[a, 1, 90 - sample], [b, 1, -90 - sample]], "single"),
+      x = P.degToRad(sample), waves = s.scene.waves,
+      heights = P.heightPredictions(waves, x);
+    s.scene.sample = sample;
+    s.prompt = "At x = " + P.degRad(sample) + ", what is " + wavePairText(waves) + "?";
+    s.opts = heights.slips.concat(heights.total).map(function (h) {
+      return opt(P.num(h), gpts([[x, h]], 2), same(h, heights.total));
+    });
+    s.why = "The sine sum rule gives heights " + P.num(heights.a) + " and " + P.num(heights.b) + " at " + V("x") + " = " +
+      P.degRadHTML(sample) + ". Add the signed heights to get " + P.num(heights.total) + ". The second wave lowers the sum.";
+    s.rule = rule(ADDITION, [PRODUCTS, SINE_PLUS], 0);
+    return s;
+  }
+  function waveAmplitude(id, a, b, phase) {
+    var s = waveSpec(id, "Amplitude of one wave", [[a, 1, 0], [b, 1, phase]], "single"),
+      sum = P.oneSine(s.scene.waves), height = sum.amplitude;
+    s.scene.probe = sum.peak;
+    s.prompt = "What is the amplitude of " + wavePairText(s.scene.waves) + (Number.isInteger(height) ? "?" : " to two decimal places?");
+    s.opts = P.amplitudeSlips(s.scene.waves).concat(height).map(function (h) {
+      return opt(P.num(h), { t: "hline", panel: 2, y: h }, same(h, height));
+    });
+    s.why = "The sine sum rule gives " + P.num(sum.p) + " sin " + V("x") + P.plus(sum.q) + " cos " + V("x") +
+      ". For a single wave of amplitude A, the same rule gives coefficients A cos φ and A sin φ, whose squares add to A². Taking the square root gives " + P.num(height) +
+      (Number.isInteger(height) ? "." : " to two decimal places.");
+    s.rule = rule(ADDITION, [SINE_PLUS, PRODUCTS], 1);
+    return s;
+  }
+  function waveFactors(id, a, fast, slow) {
+    var s = waveSpec(id, "Find the two factors", [[a, fast, 0], [a, slow, 0]], "product"),
+      product = P.sineProduct(s.scene.waves);
+    s.prompt = "Which product equals " + wavePairText(s.scene.waves) + "?";
+    s.opts = P.sineProductSlips(product).concat(product).map(function (p) {
+      return opt(P.sineProductText(p), { t: "curve", panel: 2, f: function (x) { return P.sineProductValue(p, x); } },
+        same(p.k, product.k) && samePt(p.mean, product.mean));
+    });
+    s.why = "Sine plus uses the half sum of the angles for sine and the half difference for cosine. This gives " +
+      P.sineProductText(product, true) + ". The factor " + P.num(product.k) + " comes from doubling the shared amplitude.";
+    s.rule = rule(SINE_PLUS, [ADDITION, PRODUCTS], 2);
+    return s;
+  }
+  function waveZero(id, a, fast, slow, phase) {
+    var s = waveSpec(id, "First zero of the sum", [[a, fast, phase], [a, slow, phase]], "product"),
+      product = P.sineProduct(s.scene.waves), roots = P.firstFactorZeros(product),
+      zero = Math.min(P.piValue(roots.sine), P.piValue(roots.cosine));
+    s.scene.probe = zero;
+    s.prompt = "What is the first positive zero of " + wavePairText(s.scene.waves) + "?";
+    s.opts = [roots.sine, roots.cosine, roots.slip].map(function (f) {
+      var x = P.piValue(f);
+      return opt(P.piText(f[0], f[1]), { t: "vline", panel: 2, x: x }, same(x, zero));
+    });
+    s.why = "Sine plus gives " + P.sineProductText(product, true) + ". The first positive zero is " +
+      P.piHTML(roots.sine[0], roots.sine[1]) + " for the sine factor and " + P.piHTML(roots.cosine[0], roots.cosine[1]) +
+      " for the cosine factor. Either factor makes the product zero, so choose the smaller input.";
+    s.rule = rule(SINE_PLUS, [PRODUCTS, ADDITION], 1);
+    return s;
+  }
+  var identityFixed = [
+    place(waveHeight("identities-height", 4, 2, 30), 2),
+    place(waveAmplitude("identities-amplitude", 4, 7, 90), 3),
+    place(waveFactors("identities-product", 3, 5, 1), 1),
+    place(waveZero("identities-zero", 2, 7, 3, 30), 2),
+  ];
+  function identityGen() {
+    var a = 2 + rnd(4), kind = rnd(4), b = 1 + rnd(5);
+    if (kind === 0) return waveHeight("gen-identities-height", a, b === a ? 1 : b, pick([30, 45, 60]));
+    if (kind === 1) {
+      if (Math.hypot(a, b) % 1 === 0) return null;
+      return waveAmplitude("gen-identities-amplitude", a, b, pick([-90, 90]));
+    }
+    var pair = pick([[5, 1], [3, 1], [5, 3], [7, 3]]);
+    if (kind === 2) return waveFactors("gen-identities-product", a, pair[0], pair[1]);
+    return waveZero("gen-identities-zero", a, pair[0], pair[1], pick([30, 60, 90]));
+  }
+  register(identities, { id: "identities", title: "3.5 Trigonometric identities" }, identityFixed, identityGen);
 
   /* ================= 3.6 Polar and Cartesian coordinates: a rod swinging about a pin ================= */
   function polarWin(r) {

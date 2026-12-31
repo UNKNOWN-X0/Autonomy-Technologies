@@ -76,6 +76,38 @@ test("eigenvalues, eigenvectors and the stretch factor", () => {
   close(P.quadratic([[1, 3], [3, 1]], [1, -1]), -4);
 });
 
+test("guide §7.7 coupled springs worked answer: stiffness matrix, frequencies, shapes and motion", () => {
+  const { K, modes } = P.springModes(3, [18, 6, 9]);
+  assert.deepEqual(K, [[8, -2], [-2, 5]]);
+  closeVec(modes.map((mode) => mode.lambda), [4, 9]);
+  closeVec(modes.map((mode) => mode.omega), [2, 3]);
+  closeVec(P.springRelease(modes[0], 0.02), [0.01, 0.02]);
+  closeVec(P.springRelease(modes[1], 0.02), [0.02, -0.01]);
+  close(modes[0].period, Math.PI);
+  const motion = P.springMotion(modes, [0.01, 0.02]);
+  closeVec(motion.position(Math.PI / 4), [0, 0]);
+  closeVec(motion.position(Math.PI / 2), [-0.01, -0.02]);
+});
+
+test("lab springs: symmetric release keeps the middle spring at its rest length", () => {
+  const { modes } = P.springModes(2, [6, 4, 6]);
+  const motion = P.springMotion(modes, [0.02, 0.02]);
+  for (const t of [0, 0.3, 0.8, 2]) close(P.springExtension(motion.position(t)), 0);
+});
+
+test("lab springs: a mixed release has both cosine terms and satisfies x″ = −Kx", () => {
+  const { K, modes } = P.springModes(1, [25, 16, 1]);
+  const motion = P.springMotion(modes, [0.03, 0]);
+  closeVec(modes.map((mode) => mode.omega), [3, 7]);
+  closeVec(motion.parts[0], [0.006, 0.012]);
+  closeVec(motion.parts[1], [0.024, -0.012]);
+  closeVec(motion.position(0), [0.03, 0]);
+  closeVec(motion.position(Math.PI / 3), [0.006, -0.018]);
+  const t = 0.4, dt = 1e-4, x = motion.position(t);
+  const before = motion.position(t - dt), after = motion.position(t + dt);
+  closeVec(x.map((v, i) => (before[i] - 2 * v + after[i]) / dt ** 2), mv(K, x).map((v) => -v), 1e-7);
+});
+
 test("projection, residual and the least-squares line", () => {
   closeVec(P.project([3, 4], [1, 0]), [3, 0]); // guide §7.8 recall check
   closeVec(P.project([3, 1], [1, 1]), [2, 2]);
@@ -149,12 +181,48 @@ const STEP = {
 const word = (prompt, who) => { const m = new RegExp("(?:^|\\. )" + who + " ((?:doubles|adds|turns|reflects|swaps|flattens)[^.,]*)").exec(prompt); assert.ok(m, prompt); assert.ok(DO[m[1]], "unknown map: " + m[1]); return DO[m[1]]; };
 const step = (text) => { const k = text.toLowerCase(); assert.ok(STEP[k], "unknown step: " + k); return STEP[k]; };
 
+function springTruth(c, kind, only) {
+  const [m, k1, k2, k3] = /m = ([\d.]+) kg.* are \(([\d.]+), ([\d.]+), ([\d.]+)\) N\/m/.exec(c.prompt).slice(1).map(Number);
+  const K = [[(k1 + k2) / m, -k2 / m], [-k2 / m, (k2 + k3) / m]];
+  const x = pairs(c.prompt)[0]?.map((v) => v / 100);
+  const along = (v, w) => Math.abs(v[0] * w[1] - v[1] * w[0]) < 1e-9;
+  assert.equal(c.scene.m, m);
+  assert.deepEqual(Array.from(c.scene.k), [k1, k2, k3]);
+  if (x) closeVec(c.scene.x, x);
+  if (kind === "middle") {
+    const holds = x[0] === x[1] && same(mv(K, x), [k1 * x[0] / m, k1 * x[1] / m]);
+    return only((label) => label === (holds ? "Keeps its rest length" : "Stretches and squashes"));
+  }
+  if (kind === "frequency") {
+    const w = mv(K, x);
+    assert.ok(along(w, x));
+    const lambda = w[0] / x[0];
+    assert.deepEqual(Array.from(c.options, ([label]) => label.match(/[\d.]+/)[0]).sort(),
+      [fmt(lambda), fmt(Math.sqrt(lambda)), fmt(Math.sqrt(k1 / m))].sort());
+    return only((label) => label.match(/[\d.]+/)[0] === fmt(Math.sqrt(lambda)));
+  }
+  if (kind === "shape") {
+    const answer = only((label) => {
+      const [v] = pairs(label);
+      return along(mv(K, v), v);
+    });
+    closeVec(c.scene.x, pairs(answer)[0].map((v) => v / 100));
+    return answer;
+  }
+  assert.equal(kind, "mixed");
+  assert.ok(!along(mv(K, x), x), "both modes are needed");
+  assert.match(c.why, x[0] > x[1] ? /pushes it/ : /pulls it/);
+  const omegas = roots(K).reverse().map((lambda) => fmt(Math.sqrt(lambda)));
+  return only((label) => (label.match(/[\d.]+/g) || []).join(",") === omegas.join(","));
+}
+
 // For each kind of challenge: recompute every option from the numbers in the prompt and return the one correct label
 function truth(c) {
   const kind = c.id.replace(/^gen-/, "").replace(/^[a-z]+-/, "");
   const q = pairs(c.prompt), labels = c.options.map((o) => o[0]);
   const A = q.length >= 2 ? [q[0], q[1]] : null;
   const only = (test) => { const good = labels.filter(test); assert.equal(good.length, 1, c.id + ": " + good.length + " options pass the independent check: " + labels); return good[0]; };
+  if (c.id.includes("springs-")) return springTruth(c, kind, only);
   switch (kind) {
     case "cols": { // q: (1,0), T(e1), (0,1), T(e2)
       const [a, b] = [q[1], q[3]];
@@ -289,12 +357,13 @@ const FIXED = {
   "compose-order": "(\u22121, 2)", "compose-inverse": "Turn a quarter turn clockwise, then halve every x-coordinate", "compose-orth": "rows (0.6, 0.8) and (\u22120.8, 0.6)", "compose-collapse": "No: inputs such as (0, 1) and (0, 2) land on the same output",
   "eigen-which": "(1, 0)", "eigen-ratio": "2", "eigen-none": "none", "eigen-values": "4 and \u22121",
   "symmetric-axis": "Along (2, 1)", "symmetric-angle": "45\u00b0", "symmetric-qdqt": "rows (3, 2) and (2, 6)", "symmetric-definite": "No: q(1, \u22121) = \u22124",
+  "springs-middle": "Keeps its rest length", "springs-frequency": "6 rad/s", "springs-shape": "(2, 3)", "springs-mixed": "3 and 7 rad/s",
   "least-proj": "(2, 2)", "least-fit": "y = \u22121 + 2.5x", "least-unique": "infinitely many: every pair with c + m = 2", "least-sum": "0",
 };
 
-test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
+test("the lab has seven experiments of four fixed challenges each, in the guide's order", () => {
   assert.deepEqual(errors, []);
-  assert.deepEqual(defs.map((d) => d.id), ["matrix", "kernel", "compose", "eigen", "symmetric", "least"]);
+  assert.deepEqual(defs.map((d) => d.id), ["matrix", "kernel", "compose", "eigen", "symmetric", "springs", "least"]);
   defs.forEach((d) => assert.equal(d.challenges.length, 4, d.id));
 });
 
@@ -387,6 +456,7 @@ test("the guide links every section to its experiment, and the lab links back", 
   const section = (id) => guide.slice(guide.indexOf('<section id="' + id + '"'), guide.indexOf("</section>", guide.indexOf('<section id="' + id + '"')));
   const want = { "sec-71": "matrix", "sec-72": "kernel", "sec-73": "compose", "sec-75": "eigen", "sec-77": "symmetric", "sec-78": "least" };
   for (const [sec, id] of Object.entries(want)) assert.ok(section(sec).includes("ch7-linear-maps-lab.html#exp-" + id), sec + " -> " + id);
+  assert.ok(section("sec-77").includes("ch7-linear-maps-lab.html#exp-springs"));
   for (const d of defs) {
     const exp = lab.slice(lab.indexOf('id="exp-' + d.id + '"'), lab.indexOf("</section>", lab.indexOf('id="exp-' + d.id + '"')));
     assert.match(exp, /You need: <a href="ch7-linear-maps\.html#sec-7\d">/, d.id);

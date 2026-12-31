@@ -25,7 +25,7 @@ Generation: the student commits to a prediction before anything moves. Calibrati
 
 | ID | Rule | Level | Check | Status | Good | Bad |
 |---|---|---|---|---|---|---|
-| LAB-E1 | 4 to 6 experiments per chapter, in the chapter's order. An experiment shows something that moves or changes; pure definitions and static facts stay in the guide | warning | `check-guide.py` counts | now | 5 experiments | 9 experiments |
+| LAB-E1 | 4 to 7 experiments per chapter, in the chapter's order. An experiment shows something that moves or changes; pure definitions and static facts stay in the guide | warning | `check-guide.py` counts | now | 5 experiments | 9 experiments |
 | LAB-E2 | Title: the section numbers, the topic, then what it shows ("1.10 Gauss's law: a charged cylinder"); the rail and results use the short form ("1.10 Gauss's law") | review | reviewer | review | — | — |
 | LAB-E3 | Markup: `<section class="experiment" id="exp-<name>" data-experiment="<name>">` with an `h2`, an intro paragraph, an optional analogy card and a `.bench` holding `.stage`, `.side > .challenge` and `.side > form.controls` | error | `check-guide.py` | now | all parts | no `.controls` |
 | LAB-E4 | The intro starts "You need: §…" with the guide sections the experiment rests on, as links, then one sentence of goal ("You will see why …"). The first challenge can be answered from the intro alone | warning | `check-guide.py`: line and links present; first-challenge test by reviewer | now | "You need: §1.3, §1.4." | an intro that assumes §1.9 |

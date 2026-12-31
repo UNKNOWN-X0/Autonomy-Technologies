@@ -199,10 +199,8 @@
     nxt.tabIndex = -1;
     nxt.addEventListener("click", function () {
       if (gen) return self.practice();
-      if (last && complete(def.id) && window.siteSound) window.siteSound("complete");
       self.stepped = !last;
       self.show(self.next());
-      if (last) refresh();
     });
     // LAB-C6: after the reveal, one "Which rule explains this?" question with the guide's own rule names.
     [mark, said, why, c.rule ? ruleQuestion(c) : null, nxt].forEach(function (n) {
@@ -253,6 +251,10 @@
         answer.removeAttribute("aria-hidden");
         nxt.tabIndex = 0;
         nxt.focus({ preventScroll: true });
+        if (!gen && self.next() < 0) {
+          if (complete(def.id) && window.siteSound) window.siteSound("complete");
+          refresh();
+        }
       });
     });
 
@@ -452,7 +454,11 @@
         li.setAttribute("role", "option");
         li.tabIndex = -1;
         li.setAttribute("aria-selected", String(i === sel.selectedIndex));
-        li.addEventListener("click", function () { choose(i); });
+        li.addEventListener("click", function (ev) {
+          // The enclosing label would otherwise click the trigger and reopen the menu.
+          ev.preventDefault();
+          choose(i);
+        });
         list.appendChild(li);
       });
     }
@@ -519,6 +525,8 @@
   // ([data-task]) whose value must match. Setting .value from lab code redraws the row.
   function bitCells(input) {
     var label = input.closest("label") || input.parentNode, row = document.createElement("span"), form = input.form;
+    var cond = input.getAttribute("data-bitcells"), match = cond && /^(\w+)=(.+)$/.exec(cond);
+    var control = match && form && form.querySelector("[data-" + match[1] + "]");
     row.className = "bitcells";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Bits of " + (label.textContent || "the pattern").trim() + ": press a bit to flip it");
@@ -526,8 +534,7 @@
     if (label.classList) label.classList.add("has-bits");
     var proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
     function wanted() {
-      var cond = input.getAttribute("data-bitcells"), m = cond && /^(\w+)=(.+)$/.exec(cond);
-      if (m && form) { var sel = form.querySelector("[data-" + m[1] + "]"); if (sel && sel.value !== m[2]) return false; }
+      if (control && control.value !== match[2]) return false;
       return /^[01. ]+$/.test(proto.get.call(input)) && /[01]/.test(proto.get.call(input));
     }
     function render() {
@@ -563,10 +570,9 @@
     }
     Object.defineProperty(input, "value", { configurable: true, get: function () { return proto.get.call(input); }, set: function (x) { proto.set.call(input, x); render(); } });
     input.addEventListener("input", render);
-    if (form) {
-      form.addEventListener("change", render);
-      form.addEventListener("reset", function () { setTimeout(render, 0); });
-    }
+    // A text field's change on blur can fire between pointerdown and click on a bit cell.
+    if (control) control.addEventListener("change", render);
+    if (form) form.addEventListener("reset", function () { setTimeout(render, 0); });
     new MutationObserver(render).observe(input, { attributes: true, attributeFilter: ["disabled"] });
     var fs = input.closest("fieldset");
     if (fs) new MutationObserver(render).observe(fs, { attributes: true, attributeFilter: ["disabled"] });

@@ -221,12 +221,32 @@
     };
   }
 
+  /* ---------- the two-loop circuit in §6.4 ---------- */
+  // r = [R₁, R₂, R₃], e = [E₁, E₂]. The outer currents point into A and I₂ points from A to B.
+  function circuit(r, e) {
+    var rows = [[1, -1, 1, 0], [r[0], r[1], 0, e[0]], [0, r[1], r[2], e[1]]],
+      reduction = reduce(rows, r.length),
+      currents = [];
+    // Positive resistances give three pivots. Solve from the bottom as in the guide.
+    for (var i = r.length - 1; i >= 0; i--) {
+      var row = reduction.echelon[i], rhs = row[r.length];
+      for (var j = i + 1; j < r.length; j++) rhs = fsub(rhs, fmul(row[j], currents[j]));
+      currents[i] = fdiv(rhs, row[i]);
+    }
+    return { rows: rows, reduction: reduction, currents: currents };
+  }
+  // Build source voltages for a practice circuit with prescribed outer currents.
+  function circuitVoltages(r, i1, i3) {
+    var i2 = i1 + i3;
+    return [r[0] * i1 + r[1] * i2, r[1] * i2 + r[2] * i3];
+  }
+
   var api = {
     MINUS: MINUS,
     fr: fr, fadd: fadd, fsub: fsub, fmul: fmul, fdiv: fdiv, fneg: fneg, fzero: fzero, fval: fval, lift: lift,
     num: num, numHTML: numHTML,
     mul: mul, mulVec: mulVec, transpose: transpose, det2: det2, inv2: inv2, cramer2: cramer2,
-    solve2: solve2, applyOp: applyOp, opText: opText, reduce: reduce,
+    solve2: solve2, applyOp: applyOp, opText: opText, reduce: reduce, circuit: circuit, circuitVoltages: circuitVoltages,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.MATHS6 = api;

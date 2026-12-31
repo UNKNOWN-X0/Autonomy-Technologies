@@ -87,6 +87,20 @@
   function exp(z) {
     return fromPolar(Math.exp(z[0]), z[1]);
   }
+  // W is fixed. Multiplying it by e^(iωt) turns the arrow, and its real part is the wave at time t.
+  function phasorAt(w, omega, t) {
+    return mul(w, fromPolar(1, omega * t));
+  }
+  function period(omega) {
+    return TAU / omega;
+  }
+  // Series RLC in ohms, with ω in rad/s, L in H and C in F. The caller keeps ω and C positive.
+  function seriesImpedance(r, l, c, omega) {
+    var resistor = [r, 0],
+      coil = [0, omega * l],
+      capacitor = [0, -1 / (omega * c)];
+    return { resistor: resistor, coil: coil, capacitor: capacitor, total: add(add(resistor, coil), capacitor) };
+  }
   // i^k for a whole number k ≥ 0: divide the exponent by 4 and keep the remainder
   function iPower(k) {
     return [[1, 0], [0, 1], [-1, 0], [0, -1]][((k % 4) + 4) % 4];
@@ -163,6 +177,7 @@
   var api = {
     TAU: TAU, add: add, sub: sub, mul: mul, div: div, conj: conj, abs: abs, arg: arg, arctanRatio: arctanRatio, quadrant: quadrant,
     fromPolar: fromPolar, wrapPi: wrapPi, pow: pow, roots: roots, unity: unity, exp: exp, iPower: iPower, near: near,
+    phasorAt: phasorAt, period: period, seriesImpedance: seriesImpedance,
     num: num, cx: cx, ang: ang, angHTML: angHTML, polarText: polarText, sqrtText: sqrtText,
   };
   if (typeof module === "object" && module.exports) module.exports = api;

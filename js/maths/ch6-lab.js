@@ -1,7 +1,7 @@
 /* Mathematics Chapter 6 lab: matrices. Needs js/maths/ch6-physics.js (MATHS6) and js/lab.js (Lab).
    Every number on the page, in the drawings, the options and the explanations, comes from MATHS6.
    Each experiment draws its own mechanism: lines pivoting about their crossing point (6.1), columns carrying the unit
-   square and a row meeting a column (6.3), a row reduction one move at a time (6.4), a parallelogram that grows,
+   square and a row meeting a column (6.3), row reduction and current flow (6.4), a parallelogram that grows,
    shears and flips (6.6) and the areas behind Cramer's rule (6.7). */
 (function () {
   "use strict";
@@ -63,9 +63,9 @@
     return "(" + r.slice(0, -1).map(num).join(", ") + " | " + num(r[r.length - 1]) + ")";
   }
   // a x + b y = c written the usual way, as plain text or with <var> for the page's explanations
-  function eqTxt(r, html) {
-    var names = ["x", "y", "z", "w"],
-      out = "";
+  function eqTxt(r, html, names) {
+    names = names || ["x", "y", "z", "w"];
+    var out = "";
     for (var k = 0; k < r.length - 1; k++) {
       var a = r[k];
       if (!a) continue;
@@ -93,6 +93,9 @@
     "Reduced echelon form": "#rule-reduced",
     "Rank and the number of solutions": "#rule-rank",
     "Homogeneous systems": "#rule-homog",
+    "Node rule": "#rule-circuit",
+    "Loop rule": "#rule-circuit",
+    "Ohm’s law": "#rule-circuit",
     "Identity and inverse": "#rule-inverse",
     "The 2 \u00d7 2 determinant and inverse": "#rule-det2",
     "Expansion along a row": "#rule-cofactor",
@@ -334,12 +337,15 @@
       var cw = stage.clientWidth,
         chh = stage.clientHeight,
         dpr = window.devicePixelRatio || 1,
-        pad = 10;
+        pad = 10,
+        stacked = cfg.id === "circuit" && cw < 350,
+        height = cfg.id === "circuit" ? (stacked ? 456 : 358) : VH;
       view.w = cw;
       view.h = chh;
-      view.s = Math.min((cw - 2 * pad) / VW, (chh - 2 * pad) / VH);
+      view.stacked = stacked;
+      view.s = Math.min((cw - 2 * pad) / VW, (chh - 2 * pad) / height);
       view.ox = (cw - VW * view.s) / 2;
-      view.oy = (chh - VH * view.s) / 2;
+      view.oy = (chh - height * view.s) / 2;
       if (canvas.width !== Math.round(cw * dpr)) canvas.width = Math.round(cw * dpr);
       if (canvas.height !== Math.round(chh * dpr)) canvas.height = Math.round(chh * dpr);
       // the handles share the drawing's units, so each node is placed with the same numbers the drawing used
@@ -404,14 +410,15 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
       g = Graphics(ctx, c);
-      cfg.draw(g, st);
+      cfg.draw(g, st, view);
       // the header: what the stage shows, and the guess the student made
       if (st.caption) g.text(st.caption, 4, 10, { align: "left", size: 13, weight: 800 });
       if (st.guess && st.guess.text) {
         var label = "Your guess: " + st.guess.text,
-          w = g.width(label, { size: 11 }) + 14;
+          size = cfg.id === "circuit" ? 14 : 11,
+          w = g.width(label, { size: size }) + 14;
         g.rect(2, 20, Math.min(w, VW - 4), 17, { stroke: c.muted, dash: [4, 3], w: 1.5, fill: c.paper });
-        g.text(label, 9, 29, { align: "left", size: 11, col: c.muted, halo: false });
+        g.text(label, 9, 29, { align: "left", size: size, col: c.muted, halo: false });
       }
       placeHandles();
       showRows();
@@ -539,6 +546,10 @@
   function build(bn, s) {
     var correct = s.opts.filter(function (o) { return o.ok; }),
       ghosts = {};
+    var circuit = s.id.indexOf("circuit-") !== -1;
+    function label(text) {
+      return circuit ? text.replace(/([\d)]|<\/span>) (?=(?:A|V|Ω)(?:$|[ .,)]))/g, "$1\u00a0") : text;
+    }
     if (correct.length !== 1) console.error("Lab: " + s.id + " has " + correct.length + " correct options");
     s.opts.forEach(function (o) {
       ghosts[o.t] = o.g;
@@ -548,9 +559,9 @@
       short: s.short,
       ref: s.ref,
       prompt: s.prompt,
-      options: s.opts.map(function (o) { return [o.t, o.t]; }),
+      options: s.opts.map(function (o) { return [o.t, label(o.t)]; }),
       answer: (correct[0] || s.opts[0]).t,
-      why: s.why,
+      why: label(s.why),
       rule: s.rule,
       kind: s.kind,
       scene: s.scene,
@@ -563,9 +574,10 @@
         bn.paint();
       },
       reveal: function () {
+        var scene = bn.st;
         return Lab.tween(1600, function (t) {
-          bn.st.t = t;
-          bn.paint();
+          scene.t = t;
+          if (bn.st === scene) bn.paint();
         });
       },
     };
@@ -1577,6 +1589,234 @@
   }
   register(rk, { id: "rank", title: "6.4 Row reduction and rank", section: sectionOf("rank") }, rkFixed(), rkGen);
 
+
+  /* ================= 6.4 A direct current circuit ================= */
+  var CURRENT = ["I₁", "I₂", "I₃"],
+    CIRCUIT_PARTS = [
+      { id: "r1", key: "r", i: 0, name: "R₁", unit: "Ω", x: 52, y: 121, labelX: 68 },
+      { id: "r2", key: "r", i: 1, name: "R₂", unit: "Ω", x: 180, y: 157, labelX: 196 },
+      { id: "r3", key: "r", i: 2, name: "R₃", unit: "Ω", x: 308, y: 121, labelX: 292 },
+      { id: "e1", key: "e", i: 0, name: "E₁", unit: "V", x: 52, y: 174, labelX: 75 },
+      { id: "e2", key: "e", i: 1, name: "E₂", unit: "V", x: 308, y: 174, labelX: 285 },
+    ],
+    // Midpoint and positive direction of each current arrow.
+    CIRCUIT_ARROWS = [[115, 69, 1, 0], [180, 111, 0, 1], [245, 69, -1, 0]],
+    circuitSection = sectionOf("circuit"),
+    circuitForm = circuitSection.querySelector("form");
+
+  function circuitState(r, e) {
+    return { r: r, e: e, model: P.circuit(r, e) };
+  }
+  function partReading(q, p) {
+    return num(q[p.key][p.i]) + " " + p.unit;
+  }
+  function changePart(st, p, value, input) {
+    var q = st.circuit, values = q[p.key].slice();
+    values[p.i] = clamp(value, +input.min, +input.max);
+    st.circuit = circuitState(p.key === "r" ? values : q.r, p.key === "e" ? values : q.e);
+  }
+  function drawCircuit(g, st, view) {
+    var c = g.c, q = st.before && st.t === 0 ? st.before : st.circuit,
+      red = q.model.reduction, target = q.model.currents,
+      start = st.before ? st.before.model.currents : st.given,
+      progress = seg(st.t, 0.79, 1),
+      step = st.t >= 0.75 ? red.steps[1] : st.t >= 0.55 ? red.steps[0] : null,
+      shown = step ? step.M : red.start,
+      wire = { col: c.muted, w: 1.5 },
+      reading = { size: 14, weight: 700 };
+
+    g.line(52, 69, 308, 69, wire);
+    g.line(52, 199, 308, 199, wire);
+    g.line(180, 69, 180, 199, wire);
+    [52, 308].forEach(function (x) { g.line(x, 69, x, 199, wire); });
+    g.dot(180, 69);
+    g.dot(180, 199);
+    g.text("A", 180, 51, reading);
+    g.text("B", 180, 211, reading);
+
+    CIRCUIT_PARTS.forEach(function (p) {
+      var x = p.x, y = p.y, fromLeft = p.labelX > x,
+        label = { align: fromLeft ? "left" : "right", size: 14 };
+      if (p.key === "r") {
+        g.rect(x - 9, y - 15, 18, 30, { fill: c.paper, stroke: c.ink });
+      } else {
+        g.rect(x - 16, y - 6, 32, 12, { fill: c.paper });
+        g.line(x - 13, y - 6, x + 13, y - 6);
+        g.line(x - 7, y + 6, x + 7, y + 6);
+        g.text("+", x + (fromLeft ? 16 : -16), y - 14, reading);
+      }
+      g.text(p.name + " " + partReading(q, p), p.labelX, y, label);
+      if (!st.locked) g.line(p.labelX, y + 11, p.labelX + (fromLeft ? 12 : -12), y + 11, wire);
+    });
+
+    CIRCUIT_ARROWS.forEach(function (a, i) {
+      var x = a[0], y = a[1], dx = a[2], dy = a[3],
+        rx = x - 12 * dy, ry = y - 12 * Math.abs(dx),
+        from = start && start[i] ? P.fval(start[i]) : 0,
+        current = lerp(from, P.fval(target[i]), progress),
+        // A shared scale lets the arrows show small currents while fitting the largest in the sandbox.
+        half = 32 * current / (Math.abs(current) + 2);
+      g.arrow(rx - 15 * dx, ry - 15 * dy, rx + 15 * dx, ry + 15 * dy, wire);
+      g.text(CURRENT[i], rx - 14 * dy, ry - 10 * Math.abs(dx), reading);
+      if (Math.abs(half) > 0) g.arrow(x - half * dx, y - half * dy, x + half * dx, y + half * dy, { col: c.blue, w: 3 });
+    });
+
+    var hint = st.t === 1 ? "Longer blue arrows show more current" :
+      st.before && st.t < 0.79 ? "Solid arrows show currents before the change" :
+      st.t > 0.79 ? "Arrows move to the solved currents" : "Thin arrows show the positive directions";
+    g.text(hint, 180, 225, { col: c.muted, size: 14 });
+    CURRENT.forEach(function (name, i) {
+      var x = 28 + i * 120, value = st.t === 1 ? target[i] : st.t < 0.79 && start ? start[i] : null;
+      g.text(name + " =", x, 245, reading);
+      if (!value) {
+        g.text("?", x + 35, 245, reading);
+        return;
+      }
+      g.num(value, x + 36, 245, { size: 18, weight: 700 });
+      g.text("A", x + 60, 245, reading);
+    });
+
+    var stacked = view.stacked, eqX = stacked ? 54 : 8, matrixX = stacked ? 54 : 209,
+      matrixY = stacked ? 350 : 268, rowHeight = stacked ? 24 : 21,
+      heading = { align: "left", size: 15, weight: 800 };
+    g.text("Circuit equations", eqX, 272, heading);
+    g.text(step === red.steps[1] ? "Echelon form" : "Augmented matrix", matrixX, matrixY + 4, heading);
+    q.model.rows.forEach(function (r, i) {
+      g.text(eqTxt(r, false, CURRENT), eqX, 294 + i * 20, { align: "left", size: 15 });
+    });
+    drawMat(g, shown, matrixX + 5, matrixY + 17, {
+      cw: stacked ? 60 : 34, ch: rowHeight, size: stacked ? 18 : 15,
+      bar: true, hiRows: st.t < 1 && step ? step.rows : null
+    });
+    if (step && st.t < 0.79) g.text(step.text, matrixX, matrixY + 28 + 3 * rowHeight, { align: "left", size: 14, col: c.blue });
+
+    var description = "Two sources and three resistors. " +
+      CIRCUIT_PARTS.map(function (p) { return p.name + " " + partReading(q, p); }).join(", ") + ". " + hint + ". " +
+      q.model.rows.map(function (r) { return eqTxt(r, false, CURRENT); }).join(". ") + ".";
+    if (st.t === 1) description += " Echelon form: " + shown.map(rowTxt).join(", ") + ". " + circuitReadings(target, false) + ".";
+    if (st.guess) description += " Your guess: " + st.guess.text + ".";
+    g.ctx.canvas.setAttribute("aria-label", description);
+  }
+
+  var dc = bench({
+    id: "circuit",
+    defaults: function () {
+      return { circuit: circuitState([2, 4, 3], [16, 15]), before: null, given: null, caption: "Current in a two-loop circuit" };
+    },
+    handles: function (st) {
+      return CIRCUIT_PARTS.map(function (p) {
+        var input = ctl(circuitForm, p.id);
+        return {
+          id: p.id, x: p.x, y: p.y, label: p.name + ": " + partReading(st.circuit, p) + ".",
+          begin: function (s, d) { d.value = s.circuit[p.key][p.i]; },
+          set: function (s, x, y, d) { changePart(s, p, d.value + Math.round((d.y0 - y) / 8), input); },
+          nudge: function (s, dx, dy, big) { changePart(s, p, s.circuit[p.key][p.i] + (dy || dx) * (big ? 3 : 1), input); },
+        };
+      });
+    },
+    read: function (f, st, e) {
+      if (!e) return;
+      var p = CIRCUIT_PARTS.find(function (p) { return ctl(f, p.id) === e.target; });
+      if (p) changePart(st, p, +e.target.value, e.target);
+    },
+    write: function (f, st) {
+      CIRCUIT_PARTS.forEach(function (p) {
+        ctl(f, p.id).value = st.circuit[p.key][p.i];
+        setOut(f, p.id, partReading(st.circuit, p));
+      });
+    },
+    rows: function (st) {
+      return st.circuit.model.currents.map(function (i, k) { return [CURRENT[k], num(i) + " A"]; });
+    },
+    draw: drawCircuit,
+  });
+
+  function circuitReading(k, value, html) {
+    var name = html ? V("I") + "<sub>" + (k + 1) + "</sub>" : CURRENT[k];
+    return name + " = " + (html ? P.numHTML(value) : num(value)) + " A";
+  }
+  function circuitReadings(currents, html) {
+    return listAnd(currents.map(function (value, k) { return circuitReading(k, value, html); }));
+  }
+  function circuitInputs(q, ids) {
+    return listAnd(CIRCUIT_PARTS.filter(function (p) { return ids.indexOf(p.id) >= 0; }).map(function (p) {
+      return p.name + " = " + partReading(q, p);
+    }));
+  }
+  function circuitSpec(kind, q, before, order) {
+    var I = q.model.currents, i1 = I[0], i2 = I[1], i3 = I[2],
+      s = { id: "circuit-" + kind, kind: kind, ref: "6.4", scene: { circuit: q, before: before, given: null } },
+      r = q.r, e = q.e, labels, values, truth;
+
+    if (kind === "node") {
+      s.short = "The current at node A";
+      s.prompt = "With the sources and resistors fixed, " + circuitReading(0, i1) + " and " + circuitReading(2, i3) + " flow into A. What is I₂?";
+      s.scene.given = [i1, null, i3];
+      truth = i2;
+      values = [i2, P.fsub(i1, i3), i1];
+      s.why = "The Node rule says that the total current into A equals the total out. Add the two incoming currents to get " + circuitReading(1, i2, true) + ". Both incoming currents count toward the sum.";
+      s.rule = rule("Node rule", ["Loop rule", "Ohm’s law"], 1);
+    } else if (kind === "reverse") {
+      s.short = "A negative current";
+      s.prompt = "Lower E₂ from " + num(before.e[1]) + " V to " + num(e[1]) + " V. Keep " + circuitInputs(q, ["r1", "r2", "r3", "e1"]) + " fixed. Which way does I₃ flow now?";
+      labels = ["Toward A", "No current", "Away from A"];
+      truth = Math.sign(i3[0]);
+      values = [1, 0, -1];
+      var middleDrop = P.fmul(P.fr(r[1]), i2);
+      s.why = "The Loop rule balances the source and the signed drops. The shared drop is " + P.numHTML(middleDrop) + " V against a source of " + num(e[1]) + " V, so " + circuitReading(2, i3, true) + ". The negative sign means current flows against its reference arrow.";
+      s.rule = rule("Loop rule", ["Node rule", "Transpose"], 1);
+    } else if (kind === "resistor") {
+      s.short = "A resistor shared by two loops";
+      s.prompt = "Raise R₂ from " + num(before.r[1]) + " Ω to " + num(r[1]) + " Ω. Keep " + circuitInputs(q, ["r1", "r3", "e1", "e2"]) + " fixed. What is I₂ now?";
+      truth = i2;
+      var was = before.model.currents[1];
+      values = [i2, was, P.fmul(was, P.fr(before.r[1], r[1]))];
+      var dropBefore = P.fmul(P.fr(before.r[1]), was), dropAfter = P.fmul(P.fr(r[1]), i2);
+      s.why = "By Ohm’s law the drop across R₂ is R₂ times I₂ in both loop equations. Solving changes I₂ from " + P.numHTML(was) + " A to " + P.numHTML(i2) + " A. The drop also changes from " + P.numHTML(dropBefore) + " V to " + P.numHTML(dropAfter) + " V, so the drop cannot be held fixed.";
+      s.rule = rule("Ohm’s law", ["Matrix product", "Transpose"], 2);
+    } else {
+      s.short = "Three currents from the system";
+      s.prompt = "Keep " + circuitInputs(q, ["r1", "r2", "r3", "e1", "e2"]) + " fixed. What are (I₁, I₂, I₃) in amperes?";
+      truth = I;
+      var left = P.fr(e[0], r[0]), right = P.fr(e[1], r[2]);
+      values = [I, [P.fneg(i1), i2, i3], [left, P.fadd(left, right), right]];
+      labels = values.map(function (currents) { return vec(currents) + " A"; });
+      s.why = "The Loop rule gives two equations that both include the drop across R₂. Use the node equation with both loops and row-reduce to find " + circuitReadings(I, true) + ". Solving the branches on their own leaves out the shared drop.";
+      s.rule = rule("Loop rule", ["Matrix product", "Homogeneous systems"], 0);
+    }
+    s.opts = (order || values.map(function (_, i) { return i; })).map(function (i) {
+      var label = labels ? labels[i] : num(values[i]) + " A";
+      return valOpt(label, values[i], truth, { text: label });
+    });
+    return s;
+  }
+
+  function circuitFixed() {
+    return [
+      circuitSpec("node", circuitState([3, 2, 4], [12, 10]), null, [1, 0, 2]),
+      circuitSpec("reverse", circuitState([2, 4, 3], [16, 2]), circuitState([2, 4, 3], [16, 15]), [0, 1, 2]),
+      circuitSpec("resistor", circuitState([2, 3, 2], [10, 6]), circuitState([2, 1, 2], [10, 6]), [0, 2, 1]),
+      circuitSpec("system", circuitState([4, 3, 2], [2, 12]), null, [2, 0, 1]),
+    ];
+  }
+  function circuitGen() {
+    var kind = pick(["node", "resistor", "system"]),
+      r = [between(4, 8), between(1, 5), between(3, 8)],
+      i1 = kind === "system" ? between(-2, -1) : between(1, 3),
+      i3 = between(1, 4),
+      e = P.circuitVoltages(r, i1, i3), before = null;
+    if (i1 === i3 || i1 + i3 <= 0 || e.some(function (v) { return v <= 0 || v > 40; })) return null;
+    if (kind === "resistor") {
+      before = circuitState(r, e);
+      r = [r[0], r[1] + between(1, 3), r[2]];
+    }
+    var s = circuitSpec(kind, circuitState(r, e), before);
+    s.id = "gen-" + s.id;
+    return s;
+  }
+  register(dc, { id: "circuit", title: "6.4 A direct current circuit", section: circuitSection }, circuitFixed(), circuitGen);
+  if (window.MutationObserver) new MutationObserver(dc.paint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dc.paint);
 
   /* ================= 6.6 Determinants: signed area ================= */
   // The determinant is the signed area of the parallelogram on the two edges. Dragging an edge changes it; a row move grows, shears or flips it.

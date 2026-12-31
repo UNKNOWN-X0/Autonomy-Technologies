@@ -37,6 +37,32 @@
   function equivalent(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
   function sameFormula(a, b) { return equivalent(column(a), column(b)); }
 
+  // Each pair names the two wires into a NAND gate. Gates refer only to inputs and earlier outputs.
+  var CIRCUITS = {
+    nand: [["P", "Q"]],
+    not: [["P", "P"]],
+    left: [["P", "Q"], ["P", "G1"]],
+    right: [["P", "Q"], ["G1", "Q"]],
+    onlyP: [["P", "Q"], ["P", "G1"], ["G2", "G2"]],
+    onlyQ: [["P", "Q"], ["G1", "Q"], ["G2", "G2"]],
+    both: [["P", "Q"], ["G1", "G1"]]
+  };
+  function nandTrace(wiring, p, q) {
+    var signals = { P: p, Q: q };
+    return wiring.map(function (sources, i) {
+      var name = "G" + (i + 1), inputs = sources.map(function (wire) { return signals[wire]; });
+      var out = !connective("and", inputs[0], inputs[1]);
+      signals[name] = out;
+      return { name: name, sources: sources, inputs: inputs, out: out };
+    });
+  }
+  function nandRows(wiring) {
+    return ROWS.map(function (row) {
+      var trace = nandTrace(wiring, row[0], row[1]);
+      return { p: row[0], q: row[1], trace: trace, out: trace[trace.length - 1].out };
+    });
+  }
+
   // Quantified claims over a finite domain. kind: all, some, notall (¬∀), notsome (¬∃).
   // A scan stops at the first deciding value: a counterexample for ∀, a witness for ∃.
   var PRED = {
@@ -87,7 +113,7 @@
 
   var api = { ROWS: ROWS, SETOP: SETOP, FORMULAS: Object.keys(FORMULA), PREDICATES: Object.keys(PRED), conditional: conditional, connective: connective,
     truthRow: truthRow, column: column, rowIndex: rowIndex, equivalent: equivalent, sameFormula: sameFormula, quantify: quantify, setOp: setOp, fmtSet: fmtSet,
-    counts: counts, subsets: subsets, pairs: pairs };
+    counts: counts, subsets: subsets, pairs: pairs, CIRCUITS: CIRCUITS, nandTrace: nandTrace, nandRows: nandRows };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.MATHS1 = api;
 })(this);
