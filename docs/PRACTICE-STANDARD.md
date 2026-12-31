@@ -2,7 +2,7 @@
 
 What "done" means for a practice page: a page of graded questions beside a chapter's guide and lab, in three levels, with hints, answers and worked solutions folded away, and typed answers marked automatically at Level 1. Shared rules are in [CORE-STANDARD.md](CORE-STANDARD.md); how things are written is in [MARKUP-STANDARD.md](MARKUP-STANDARD.md); start at the [index](STANDARD-INDEX.md).
 
-**Reference page:** [Mathematics Chapter 4, Complex Numbers Practice](../maths/ch4-complex-numbers-practice.html). **Check:** `tools/page-check.sh <subject>/ch<N>-<topic>-practice.html`. The page frame is the one the worked-solutions pages had ([WORKED-S1 to S5](EXERCISE-SOLUTIONS-STANDARD.md#solutions)); this file reuses those rules by reference and adds the levels, the answer box and the source rule.
+**Reference page:** [Mathematics I Chapter 4, Complex Numbers Practice](../maths/ch4-complex-numbers-practice.html). **Check:** `tools/page-check.sh <subject>/ch<N>-<topic>-practice.html`. The page frame is the one the worked-solutions pages had ([WORKED-S1 to S5](EXERCISE-SOLUTIONS-STANDARD.md#solutions)); this file reuses those rules by reference and adds the levels, the answer box and the source rule.
 
 **Sections:** [Files and page](#files-and-page) · [Levels](#levels) · [Case studies](#case-studies) · [Question parts](#question-parts) · [Answer box](#answer-box) · [Progress](#progress) · [Source rule](#source-rule) · [Acceptance](#acceptance)
 

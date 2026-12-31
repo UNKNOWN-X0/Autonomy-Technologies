@@ -12,7 +12,7 @@ Each [milestone](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestones)
 
 | Version | What it gives you | Issues |
 | --- | --- | --- |
-| [v3.3.1 Maths tidy-up](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/1) | The last small rule breaks in the maths pages are gone | [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235) |
+| [v3.3.2 Maths I tidy-up](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/1) | The last small rule breaks in the maths pages are gone | [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235) |
 | [v3.4.0 APDR: computers and numbers](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/2) | Chapters 2 to 5 from open sources, each with a practice page | [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232), [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234), [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) |
 | [v3.5.0 APDR: Python programming](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/3) | Chapters 6 to 11, from first programs to classes and testing | [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237) |
 | [v3.6.0 APDR: algorithms and data structures](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/4) | Chapters 12 to 18: cost, sorting, trees, Git, graphs and hash maps | [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238) |
