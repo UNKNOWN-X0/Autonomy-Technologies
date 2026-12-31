@@ -6,21 +6,47 @@ Open directions for the study site. Each item leaves this file when it ships and
 
 Cover the whole Autonomy Technologies degree, semester by semester, with material that makes recall and exam practice the default: guides to read and test yourself on, labs to predict and check. Stay static, public, and free to host on GitHub Pages, with progress kept in the student's own browser.
 
+### Milestones
+
+Each [milestone](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestones) is the version that ships its issues. Now, Next and Later below say what comes first; the milestone says what ships together.
+
+| Version | What it gives you | Issues |
+| --- | --- | --- |
+| [v3.3.1 Maths tidy-up](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/1) | The last small rule breaks in the maths pages are gone | [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235) |
+| [v3.4.0 APDR: computers and numbers](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/2) | Chapters 2 to 5 from open sources, each with a practice page | [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232), [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234), [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) |
+| [v3.5.0 APDR: Python programming](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/3) | Chapters 6 to 11, from first programs to classes and testing | [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237) |
+| [v3.6.0 APDR: algorithms and data structures](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/4) | Chapters 12 to 18: cost, sorting, trees, Git, graphs and hash maps | [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238) |
+| [v3.7.0 APDR: advanced chapters, part 1](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/5) | Chapters 7a, 12a, 34a, 56a and 1213a | [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) |
+| [v3.8.0 APDR: advanced chapters, part 2](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/6) | Chapters 89a, 1011a, 14a, 15a, 17a and 18a; all of APDR is cleared | [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240), [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) |
+| [v3.9.0 EEI rebuilt, every source cleared](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/7) | EEI Chapters 1 to 5 under the new page rules, and no uncleared file on the site | [#241](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/241), [#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141), [#138](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/138), [#134](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/134) |
+| [Semester 1: new course material](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/8) | EEI Chapter 6 and MATLAB, when the course delivers them | [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79), [#12](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/12) |
+| [v4.0.0 Semester 2](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/9) | The semester 2 subjects get their hub rows and first pages | [#13](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/13) |
+
+Every issue has a `type:` label, a `course:` label when it belongs to one course, one or two `area:` labels for the part of the project, and a `roadmap:` label that matches its section here. `waiting: material` means the course has not supplied the material yet; `blocked` means another issue, a PR or a reply comes first.
+
 ## Now
 
-**Maths I topic gaps** (stated 2026-12-29, [#187](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/187)). The guides and practice pages leave out several standard first-year topics. They are added in six parts, [#188](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/188) to [#193](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/193), starting with Chapter 1. *Done when* each part is taught in a guide, has practice questions with full solutions, and has passed the page checks and both reviews.
+**APDR from open sources: Chapters 2 and 3** (stated 2026-12-31, [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232)). The first two chapters are rewritten under the page rules for beginners, each with a guide, a lab and a practice page, at the same addresses. *Done when* both are live and the old versions are gone.
 
-**Page standards revamp for beginners** (stated 2026-12-24, [#153](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/153)). The Maths guides are rebuilt under the new standard, and the checker step that puts rule IDs on its messages is merged. The APDR and EEI page rebuilds still wait for the permission replies. *Done when* the checker enforces the new rules by ID, and the APDR and EEI pages that stay are rebuilt under them.
+**The rule question in every new lab** (stated 2026-12-31, [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234)). A lab should ask which named rule explains each result, but nothing checks it. *Done when* the checker fails a new lab without the question.
 
-**Source clearance for APDR and EEI** (stated 2026-12-24, [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) and [#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141), part of [#134](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/134)). The worked solutions are withdrawn; the guides and labs stay while the lecturers' replies are awaited. A refused page is rebuilt from open sources. *Done when* every APDR and EEI file is registered, none is uncleared and the source check blocks a release that breaks this.
+**Source clearance for APDR and EEI** (stated 2026-12-24, [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) and [#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141), part of [#134](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/134)). The worked solutions are withdrawn. APDR is being rewritten from open sources; the EEI guides and labs stay while the lecturers' replies are awaited. *Done when* every APDR and EEI file is registered, none is uncleared and the source check blocks a release that breaks this.
 
 ## Next
+
+**APDR from open sources: Chapters 4 to 11** (stated 2026-12-31, [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) and [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237)). The rest of the number chapters, then Python from first programs to classes and testing. *Done when* each chapter is live with its practice page and has no recorded rule break.
+
+**Maths: the last small rule breaks** (stated 2026-12-31, [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235)). The checker's baseline still lists 108 on 11 pages. *Done when* no maths page has an entry in it.
 
 **Electrical Engineering I: the rest of the course** (stated 2026-12-14, [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79)). Chapters 1 to 5 have guides and labs checked against the course slides. The lectures have reached Chapter 5, so the rest waits for the course. *Done when* each chapter the course delivers has a guide and a lab checked against its slides.
 
 **Introduction to MATLAB course material** (stated 2026-11-19, [#12](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/12)). The only semester 1 subject without pages. The course starts around 20 February 2027; its form is decided once the material is known. *Done when* the subject has a hub row and pages for the material the course supplies, fact-checked against it.
 
 ## Later
+
+**APDR from open sources: Chapters 12 to 18 and the advanced chapters** (stated 2026-12-31, [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238), [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) and [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240)). Algorithms and data structures first, then the eleven advanced chapters, which build on them. *Done when* every APDR page is rewritten and cleared.
+
+**EEI Chapters 1 to 5 under the new page rules** (stated 2026-12-31, [#241](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/241)). They were written before the page rules for beginners. The source question ([#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141)) decides whether they are revised or rewritten. *Done when* every EEI page passes the page rules and is cleared.
 
 **Semester 2** (stated 2026-11-19, [#13](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/13)). System-level Programming (92328), Mathematics II (62767), Machine Learning for Engineers I (95067), Electrical Engineering II (92316), and the Electrical Engineering Laboratory (92319). Electrical Engineering II continues its semester 1 colour family. *Done when* each subject has a hub row and pages for its supplied material.
 
