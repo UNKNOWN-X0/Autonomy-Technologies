@@ -45,7 +45,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | --- | --- | --- | --- |
 | 1 | APDR | Algorithms, programming, and data representation | A guide and a lab for each chapter, basic and advanced |
 | 1 | EEI | Electrical Engineering I | A guide and a lab for each chapter, and two appendices |
-| 1 | MATHS | Mathematics | A guide, a lab and a practice page for each chapter |
+| 1 | MATHS I | Mathematics I | A guide, a lab and a practice page for each chapter |
 | 1 | MATLAB | Introduction to MATLAB | Not started yet |
 
 The [roadmap](ROADMAP.md) says what comes next.
