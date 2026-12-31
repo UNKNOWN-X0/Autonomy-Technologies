@@ -24,7 +24,7 @@ Personal study material based on lecture notes or approved open sources. Each ch
 
 ## Capabilities and Constraints
 
-- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture); 92315 Electrical Engineering I (EEI: lecture); 92317 Introduction to MATLAB (course, not started yet). Later semesters add sections, and some subjects continue as II and III.
+- Structure: **semester → subject → course parts → chapters**. Semester 1 subjects: 92313 Algorithms, programming, and data representation (APDR: lecture); 92315 Electrical Engineering I (EEI: lecture); 92317 Introduction to MATLAB (course, not started yet); and Mathematics (MATHS), written from open textbooks: guides, labs and practice pages. Later semesters add sections, and some subjects continue as II and III.
 - Static HTML, CSS and JS with no build step, published by GitHub Pages from `main`, root folder, with no Jekyll build (`.nojekyll`). The repository must stay public.
 - Pages: hub `index.html`, plus one folder per subject holding its chapter guides (`eei/ch1-electrostatic-fields.html`). Guides share `css/guide.css` and `js/guide.js`.
 - Maths is plain HTML (variables, sub- and superscripts, fraction spans), so it shows without JavaScript and in print.
