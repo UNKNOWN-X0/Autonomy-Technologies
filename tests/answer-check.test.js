@@ -211,6 +211,49 @@ test("a set of plain things in any order (kind set)", () => {
   no("", "{a}", s, "empty");
 });
 
+test("digit strings keep leading zeros and accept a valid optional prefix (kind digits)", () => {
+  const d = { kind: "digits" };
+  ok(" 0b 00_101 ", "00101", d);
+  ok("0O0071", "0071", d);
+  ok("001A", "0x001a", d);
+  ok("0X00_aF", "00AF", d);
+  ok("0x010", "0b010", d); // compare spelling, regardless of the prefix's base
+  ok("0 b_7f", "0B7F", d);
+  ok("0b", "0B", d); // with no digits after it, 0b is not a prefix
+  ok("0B0101", "0B0101", d); // a spelling match can also look like a valid prefix
+  ok("0x0B7F", "0B7F", d);
+  ok("0x0B0101", "0B0101", d);
+  no("7F", "0B7F", d, "wrong");
+  no("102", "0B102", d, "wrong"); // 102 has an invalid binary digit, so 0B is part of the spelling
+  no("0b101", "00101", d, "wrong");
+  no("000101", "00101", d, "wrong");
+  assert.match(A.check("0b101", "00101", d).message, /check the number of digits/i);
+  no("0o89", "89", d, "unreadable");
+  no("0x", "00", d, "unreadable");
+  no("0x1g", "01", d, "unreadable");
+  no("-001", "001", d, "unreadable");
+  no("1 + 1", "2", d, "unreadable");
+  no("", "001", d, "empty");
+  assert.throws(() => A.check("01", "0x1g", d), A.AnswerError);
+});
+
+test("program output preserves case and spacing within a line (kind text)", () => {
+  const t = { kind: "text" };
+  ok("Total:  42  \r\n \r\n", "Total:  42", t);
+  ok("  indented", "  indented  ", t);
+  ok("<b>print('Ready')</b>", "<b>print('Ready')</b>", t);
+  for (const typed of ["total:  42", "Total: 42", " Total:  42", "TOTAL:42"]) {
+    const r = A.check(typed, "Total:  42", t);
+    assert.strictEqual(r.status, "wrong");
+    assert.match(r.message, /check capitals and spaces/i);
+    assert.doesNotMatch(r.message, /Total:  42/);
+  }
+  no("\nTotal:  42", "Total:  42", t, "wrong");
+  no("Total:\n42", "Total:  42", t, "wrong");
+  no("1 + 1", "2", t, "wrong");
+  no("", "Ready", t, "empty");
+});
+
 test("every stored answer on a practice page reads and accepts itself", () => {
   const dir = path.join(__dirname, "..", "maths");
   fs.readdirSync(dir).filter((f) => /-practice\.html$/.test(f)).forEach((file) => {

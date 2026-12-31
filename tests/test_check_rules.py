@@ -16,6 +16,7 @@ CHECKER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECKER)
 
 GUIDE, LAB, APPENDIX, OPEN = "eei/ch1-x.html", "eei/ch1-x-lab.html", "eei/appendix-a-x.html", "maths/ch1-x.html"
+APDR = "apdr/ch1-x.html"
 
 
 def found(html, rel=GUIDE, path=None):
@@ -145,7 +146,48 @@ class Rules(unittest.TestCase):
         self.assertNotIn("SRC-B2", found(page("", "notes"), GUIDE))
         self.assertNotIn("SRC-B2", found(page("", "open"), OPEN))
         self.assertIn("SRC-B2", found("<body><main></main></body>", GUIDE))
+        self.assertIn("SRC-B2", found(page("", "notes"), OPEN))
         self.assertIn("SRC-B2", found(page("", "open"), GUIDE))
+        self.assertNotIn("SRC-B2", found(page("", "notes"), "matlab/ch1-x.html"))
+        self.assertIn("SRC-B2", found(page("", "open"), "matlab/ch1-x.html"))
+
+    def test_apdr_notes_can_omit_the_profile(self):
+        for html in (page(NOTES_NOTE), "<body><main>%s</main></body>" % NOTES_NOTE):
+            self.assertFalse({"SRC-B2", "SRC-N2", "OS-1"} & found(html, APDR).keys())
+        self.assertIn("SRC-B2", found(page(NOTES_NOTE, ""), APDR))
+
+    def test_apdr_open_needs_a_licensed_entry_and_forbids_slips(self):
+        register = CHECKER.sources.load_register()
+        note = OPEN_NOTE.replace("OSP.", "FAX.")
+        html = page(note, "open", META % "FAX")
+        self.assertIn("SRC-B2", found(html, APDR))  # the real APDR wildcard is uncleared
+        with mock.patch.object(CHECKER.sources, "load_register", return_value={"entries": [], "enforce": "warn"}):
+            self.assertIn("SRC-B2", found(html, APDR))
+        register["entries"].append({"path": APDR, "kind": "licensed", "licence": "CC-BY-NC-SA-4.0"})
+        with mock.patch.object(CHECKER.sources, "load_register", return_value=register):
+            rules = {"SRC-B2", "SRC-N2", "OS-1", "OS-2", "OS-3", "OS-6"}
+            self.assertFalse(rules & found(html, APDR).keys())
+            self.assertNotIn("OS-2", found(page(OPEN_NOTE.replace("OSP.", "A fax and MITLICENSE examples."), "open", META % ""), APDR))
+            slips = "<section id='slips'><h2>Slips in the notes</h2></section>"
+            self.assertIn("OS-6", found(page(slips + note, "open", META % "FAX"), APDR))
+            self.assertNotIn("OS-6", found(page(slips + NOTES_NOTE), APDR))
+
+    def test_slips_warning_follows_the_apdr_guide_profile(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(CHECKER, "ROOT", folder), \
+                mock.patch.object(CHECKER, "open_sources", return_value=({"OSP"}, set())):
+            path = Path(folder, APDR)
+            path.parent.mkdir()
+            Path(folder, "index.html").touch()
+            path.write_text(page(OPEN_NOTE, "open", META % "OSP"), encoding="utf-8")
+            self.assertFalse(any(w.startswith("SRC-N4") for w in CHECKER.check(path).warnings))
+            path.write_text(page(NOTES_NOTE), encoding="utf-8")
+            self.assertTrue(any(w.startswith("SRC-N4") for w in CHECKER.check(path).warnings))
+
+    def test_computing_source_ids_are_approved(self):
+        approved, banned = CHECKER.open_sources()
+        computing = set("FAX KUP MITL MITC MITD MITP MITK THP CPH".split())
+        self.assertLessEqual(computing, approved)
+        self.assertFalse(computing & banned)
 
     def test_rules_apply_only_to_their_page_types(self):
         html = page(section(card() * 4))

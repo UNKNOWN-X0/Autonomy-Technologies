@@ -367,8 +367,9 @@ def check_appendix(path, rel, rep):
 def check(path):
     rep = Report(os.path.relpath(path, ROOT))
     with open(path, encoding="utf-8") as page:
-        if re.search(r"https?://fonts\.(?:googleapis|gstatic)\.com", page.read(), re.I):
-            rep.err("CORE-H8", "external Google Fonts request found; use the self-hosted Hanken Grotesk font")
+        html = page.read()
+    if re.search(r"https?://fonts\.(?:googleapis|gstatic)\.com", html, re.I):
+        rep.err("CORE-H8", "external Google Fonts request found; use the self-hosted Hanken Grotesk font")
     rel = os.path.relpath(path, ROOT)
     if not is_study_page(rel):
         rep.note = "not a study page; only site-wide checks ran"
@@ -377,13 +378,12 @@ def check(path):
         return check_appendix(path, rel, rep)
     if PRACTICE.fullmatch(rel):
         return check_practice(path, rel, rep)
-    html = open(path, encoding="utf-8").read()
     t = Tree()
     t.feed(html)
     root = t.root
     page_dir = os.path.dirname(os.path.abspath(path))
     check_viz(root, html, rep)
-    check_rules(rel, path, root, rep.add)
+    profile = check_rules(rel, path, root, rep.add)
 
     # --- files and naming
     rel = os.path.relpath(path, ROOT)
@@ -577,7 +577,8 @@ def check(path):
         for page, name in ((path, "the guide"), (lab_path, "the lab")):
             if os.path.exists(page) and 'href="%s"' % os.path.basename(practice_path) not in open(page, encoding="utf-8").read():
                 rep.err("PRACTICE-F3", "%s does not link to its practice page %s (add it to the Guide | Lab switch)" % (name, os.path.basename(practice_path)))
-    hub = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as page:
+        hub = page.read()
     entry = re.search(r'<li class="chapter" data-key="%s" data-total="(\d+)"[^>]*>(.*?)</li>' % re.escape(key), hub, re.S)
     if not entry:
         rep.err("GUIDE-S3", "index.html has no chapter entry with data-key=%s" % key)
@@ -600,12 +601,15 @@ def check(path):
     check_files(root, html, path, page_dir, rep, "TOOL")
 
     if not find(main, lambda n: "source-note" in n.cls):
-        rep.err("CORE-H10", "missing the source note (personal material, not an official FAU publication)")
-    slips_head = find(sections["slips"], lambda n: n.tag == "h2") if sections.get("slips") else None
-    if slips_head and slips_head.text().strip() != SLIPS_TITLE:
-        rep.err("SRC-N4", 'the #slips heading must read "%s", got %r' % (SLIPS_TITLE, slips_head.text().strip()))
-    if not sections.get("slips") and not rel.startswith("maths/"):  # OS-6 forbids the block there
-        rep.warn("SRC-N4", "no #slips section; add one only if you found verified slips in the notes")
+        rep.err("CORE-H10", "missing the source note for the %s profile" % profile)
+    if profile == "notes":
+        slips = sections.get("slips")
+        if slips is None:
+            rep.warn("SRC-N4", "no #slips section; add one only if you found verified slips in the notes")
+        else:
+            slips_head = find(slips, lambda n: n.tag == "h2")
+            if slips_head and slips_head.text().strip() != SLIPS_TITLE:
+                rep.err("SRC-N4", 'the #slips heading must read "%s", got %r' % (SLIPS_TITLE, slips_head.text().strip()))
     return rep
 
 
@@ -1064,24 +1068,29 @@ def open_sources():
 
 def source_rules(rel, root, main, add):
     body = find(root, lambda n: n.tag == "body")
-    named = body.attrs.get("data-source") if body else None
-    by_path = "open" if rel.startswith("maths/") else "notes"
+    subject = rel.split("/")[0]
+    by_path = "open" if subject == "maths" else "notes"
+    attrs = body.attrs if body else {}
+    named = attrs.get("data-source", "notes" if subject == "apdr" else None)
     if named not in ("notes", "open"):
-        add("SRC-B2", '<body> needs data-source="%s"' % by_path)
-    elif named != by_path:
-        add("SRC-B2", 'data-source="%s" but a page under %s/ is "%s"' % (named, rel.split("/")[0], by_path))
-    if by_path == "open":
+        allowed = '"notes" or "open"' if subject == "apdr" else '"%s"' % by_path
+        add("SRC-B2", '<body> needs data-source=%s' % allowed)
+    elif subject != "apdr" and named != by_path:
+        add("SRC-B2", 'data-source="%s" but a page under %s/ is "%s"' % (named, subject, by_path))
+    profile = named if named in ("notes", "open") else by_path
+    if profile == "open":
         register = sources.load_register()
-        for _, kind, _ in sources.check_paths(register["entries"], [rel], register["enforce"])[2]:
-            if kind != "licensed":
-                add("SRC-B2", 'an open page is "licensed" in docs/SOURCES.json, not "%s"' % kind)
+        _, _, rows = sources.check_paths(register["entries"], [rel], register["enforce"])
+        if not rows or rows[0][1] != "licensed":
+            add("SRC-B2", 'an open page needs a "licensed" entry in docs/SOURCES.json'
+                + (' (found "%s")' % rows[0][1] if rows else ""))
     note = find(main, lambda n: "source-note" in n.cls)
     text = visible(note) if note else ""
-    if (named if named in ("notes", "open") else by_path) == "notes":
+    if profile == "notes":
         missing = [label for label, pattern in NOTE_PARTS if not re.search(pattern, text, re.I)]
         if missing:
             add("SRC-N2", "the source note does not say: %s" % "; ".join(missing))
-        return
+        return profile
     head = find(note, lambda n: n.tag == "strong") if note else None
     if not head or not head.text().strip().startswith("Sources and licence") or "Changes:" not in text:
         add("OS-1", 'needs a p.source-note headed "Sources and licence" with a "Changes:" line')
@@ -1097,10 +1106,11 @@ def source_rules(rel, root, main, add):
         add("OS-2", "meta sources names %s but the credit note names %s" % (", ".join(sorted(listed)), ", ".join(sorted(mentioned)) or "no ID"))
     if (listed | mentioned) & banned:
         add("OS-3", "uses a source that is not to be used: %s" % ", ".join(sorted((listed | mentioned) & banned)))
-    if find(main, lambda n: n.tag == "section" and n.attrs.get("id") == "slips"):
+    if find(main, lambda n: n.attrs.get("id") == "slips"):
         add("OS-6", "an open page has no #slips block")
     for phrase in re.findall(r"lecture (?:notes|slides)", visible(main), re.I):
         add("OS-6", 'an open page does not rest on the "%s"' % phrase)
+    return profile
 
 
 def card_rules(main, add):
@@ -1389,7 +1399,7 @@ def check_rules(rel, path, root, add):
     """The step 2 rules of one study page, each given to the page types whose standards hold it (docs/STANDARD-INDEX.md).
     add(rule, message) records a violation; CORE-V1 and V3 are in check_viz."""
     main = find(root, lambda n: n.tag == "main") or root
-    source_rules(rel, root, main, add)
+    profile = source_rules(rel, root, main, add)
     card_rules(main, add)
     text_rules(main, add)
     if rel.endswith("-lab.html"):
@@ -1399,6 +1409,7 @@ def check_rules(rel, path, root, add):
         proof_rules(main, [], add)
     elif not PRACTICE.fullmatch(rel):
         guide_rules(main, add)
+    return profile
 
 
 def load_baseline():

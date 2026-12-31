@@ -10,11 +10,13 @@
    exact form, an equivalent form and a decimal typed to ten digits all pass, and a rounded decimal fails unless the
    question sets its own tolerance. This file never evaluates typed text as JavaScript.
 
-   Three more kinds of answer, chosen by options.kind (data-kind on the page):
+   Other kinds of answer, chosen by options.kind (data-kind on the page):
    "bool" is true or false (T, F, yes, no), or a list of them in order, as in a truth-table column;
    "set" is a set of things that are not numbers, such as {a, c, e}, {(1, 2), (3, 4)} or {(T, F, T)}, in any order,
    compared by their spelling (case, spaces and the sign − ignored); numbers in it are compared as numbers;
-   "vector" is an ordered list of real numbers, (a, b, c), compared place by place. */
+   "vector" is an ordered list of real numbers, (a, b, c), compared place by place;
+   "digits" is a digit string with significant leading zeros, ignoring case, separators and a valid base prefix;
+   "text" is one line of program output, with case and spacing preserved except for trailing spaces and blank lines. */
 (function (root) {
   var TOL = 1e-9,
     TWO_PI = 2 * Math.PI,
@@ -399,16 +401,46 @@
     return { ok: true, status: "correct", message: "Correct." };
   }
 
+  function digitText(text) {
+    return String(text == null ? "" : text).toLowerCase().replace(/[\s_]/g, "");
+  }
+  function stripBasePrefix(s) {
+    return /^(0b[01]+|0o[0-7]+|0x[0-9a-f]+)$/.test(s) ? s.slice(2) : s;
+  }
+  function checkDigits(typed, answer) {
+    var rawGot = digitText(typed), rawWant = digitText(answer), digits = /^[0-9a-f]+$/;
+    // A hexadecimal string can start with 0b even when it has no prefix.
+    if (rawGot === rawWant && digits.test(rawGot)) return { ok: true, status: "correct", message: "Correct." };
+    var got = stripBasePrefix(rawGot), want = stripBasePrefix(rawWant);
+    if (!digits.test(want)) throw new AnswerError("the stored answer needs digits from 0 to 9 or A to F");
+    if (!digits.test(got)) return { ok: false, status: "unreadable", message: "I cannot read that: use digits from 0 to 9 or A to F." };
+    if (got === want || got === rawWant || rawGot === want) return { ok: true, status: "correct", message: "Correct." };
+    return { ok: false, status: "wrong", message: got.length === want.length ? "Not yet." : "Not yet. Check the number of digits." };
+  }
+
+  function outputText(text) {
+    return String(text == null ? "" : text).replace(/\r\n?/g, "\n").replace(/[ \t]+(?=\n|$)/g, "").replace(/\n+$/, "");
+  }
+  function checkText(typed, answer) {
+    var got = outputText(typed), want = outputText(answer);
+    if (got === want) return { ok: true, status: "correct", message: "Correct." };
+    var spacingOrCase = got.toLowerCase().replace(/[ \t]/g, "") === want.toLowerCase().replace(/[ \t]/g, "");
+    return { ok: false, status: "wrong", message: spacingOrCase ? "Not yet. Check capitals and spaces." : "Not yet." };
+  }
+
   // check(typed, answer, options) → { ok, status, message }. status: correct, wrong, form, count, unreadable, empty.
   // options.tol   tolerance, default 1e-9
   // options.mod   a real answer counts when it differs by a whole number of this (2π for an angle); a number or text
-  // options.kind  "bool" (true or false, or a list of them in order), "set" (a set of plain things) or "vector" (an ordered list of real numbers); see the top of the file
+  // options.kind  "bool", "set", "vector", "digits" or "text" (see the top of the file)
   // options.form  "polar" asks for r e^(iφ) (no cos, sin or a + bi), "cartesian" asks for a + bi (no e^, cos, sin)
   function check(typed, answer, options) {
     options = options || {};
-    if (options.kind === "bool" || options.kind === "set") {
+    if (["bool", "set", "digits", "text"].indexOf(options.kind) >= 0) {
       if (!String(typed == null ? "" : typed).trim()) return { ok: false, status: "empty", message: "Type an answer first." };
-      return options.kind === "bool" ? checkBool(typed, answer) : checkSet(typed, answer);
+      if (options.kind === "bool") return checkBool(typed, answer);
+      if (options.kind === "set") return checkSet(typed, answer);
+      if (options.kind === "digits") return checkDigits(typed, answer);
+      return checkText(typed, answer);
     }
     var tol = options.tol > 0 ? +options.tol : TOL,
       mod = options.mod ? (typeof options.mod === "number" ? options.mod : evaluate(options.mod).re) : 0,

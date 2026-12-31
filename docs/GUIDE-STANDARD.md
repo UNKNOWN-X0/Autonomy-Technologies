@@ -37,7 +37,7 @@ The blocks come in this order; ids are fixed because the rail, the checker and t
 | 11 | Exam-style problems | `exam` | at least 2 multi-part problems, each with a hidden worked answer |
 | 12 | Slips in the notes | `slips` | profile `notes` only, only when verified slips exist ([SRC-N4](SOURCE-PROFILES.md#profile-notes-apdr-eei-matlab)) |
 | 13 | Self-check | `checklist` | see [Practice](#practice-and-testing) |
-| 14 | Source note | — | the note of the page's profile ([CORE-H10](CORE-STANDARD.md#files-and-hub-h)); the lab carries the same note |
+| 14 | Source note | — | the note for the guide's own profile ([CORE-H10](CORE-STANDARD.md#files-and-hub-h)); the lab carries the note for its own profile |
 
 | ID | Rule | Level | Check | Status | Good | Bad |
 |---|---|---|---|---|---|---|

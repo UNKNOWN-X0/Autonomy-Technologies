@@ -6,12 +6,13 @@ The one entry point to the page standards. Find your page in the first table, re
 
 | Page path | Page type | Profile | Read, in this order | Check |
 |---|---|---|---|---|
-| `{apdr,eei,matlab}/ch<N>-<topic>.html` | Guide | `notes` | [CORE](CORE-STANDARD.md) · [MARKUP](MARKUP-STANDARD.md) · [GUIDE](GUIDE-STANDARD.md) · [SOURCE-PROFILES](SOURCE-PROFILES.md) | `tools/page-check.sh <page>` |
+| `{eei,matlab}/ch<N>-<topic>.html` | Guide | `notes` | [CORE](CORE-STANDARD.md) · [MARKUP](MARKUP-STANDARD.md) · [GUIDE](GUIDE-STANDARD.md) · [SOURCE-PROFILES](SOURCE-PROFILES.md) | `tools/page-check.sh <page>` |
+| `apdr/ch<N>-<topic>.html` | Guide | `notes` or `open` | same four files | `tools/page-check.sh <page>` |
 | `maths/ch<N>-<topic>.html` | Guide | `open` | same four files | `tools/page-check.sh <page>` |
-| `<subject>/ch<N>-<topic>-lab.html` | Lab | its guide's | CORE · MARKUP · [LAB](LAB-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <lab>`, then `npm run labs` from the workspace `BrowserTests` |
-| `<subject>/ch<N>-<topic>-practice.html` | Practice | its guide's | CORE · MARKUP · [PRACTICE](PRACTICE-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
-| `<subject>/appendix-<letter>-<topic>.html` | Appendix | its subject's | CORE · MARKUP · [APPENDIX](APPENDIX-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
-| `<subject>/appendix-<letter>-exam-sheet-<roman>.html` | Exam sheet (an appendix) | its subject's | the appendix files, section "Exam sheets" | `tools/page-check.sh <page>` (prints the PDF with `tools/print-sheet.cjs`) |
+| `<subject>/ch<N>-<topic>-lab.html` | Lab | per page, see below | CORE · MARKUP · [LAB](LAB-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <lab>`, then `npm run labs` from the workspace `BrowserTests` |
+| `<subject>/ch<N>-<topic>-practice.html` | Practice | per page, see below | CORE · MARKUP · [PRACTICE](PRACTICE-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
+| `<subject>/appendix-<letter>-<topic>.html` | Appendix | per page, see below | CORE · MARKUP · [APPENDIX](APPENDIX-STANDARD.md) · SOURCE-PROFILES | `tools/page-check.sh <page>` |
+| `<subject>/appendix-<letter>-exam-sheet-<roman>.html` | Exam sheet (an appendix) | per page, see below | the appendix files, section "Exam sheets" | `tools/page-check.sh <page>` (prints the PDF with `tools/print-sheet.cjs`) |
 | `about/*.html`, `index.html` | Site page | none | [DESIGN.md](../DESIGN.md) · [STANDARDS.md](../STANDARDS.md) | `tools/page-check.sh <page>` (probe only) |
 | `js/`, `css/`, `tools/`, `tests/` | Code | none | [STANDARDS.md](../STANDARDS.md) · [TOOLING](TOOLING-STANDARD.md) | `tools/check --level quick --no-cache`, then `scripts/verify.sh Education/Autonomy-Technologies` |
 | `docs/SOURCES.json`, `docs/OPEN-SOURCES.md` | Source register | none | SOURCE-PROFILES | `python3 -I tools/check-sources.py` |
@@ -20,7 +21,7 @@ A new page type needs a row here and its own standard before its first page ship
 
 ## Source profile
 
-The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which originality rules apply. A page names it on its body: `<body data-source="notes">` or `<body data-source="open">`. The path must agree, `maths/` is `open` and every other subject `notes`, and the checker reports a page that names neither or the wrong one (SRC-B2). Rules and the book list: [SOURCE-PROFILES.md](SOURCE-PROFILES.md), [OPEN-SOURCES.md](OPEN-SOURCES.md).
+The profile decides which source note a page carries, whether it may have a "Slips in the notes" block, and which originality rules apply. Each page declares its profile on its body. Maths requires `open`, EEI and MATLAB require `notes`, and APDR allows either under SRC-B2. An APDR page without `data-source` uses `notes`. See the [profile rules](SOURCE-PROFILES.md) and [approved sources](OPEN-SOURCES.md).
 
 ## How rules are written
 

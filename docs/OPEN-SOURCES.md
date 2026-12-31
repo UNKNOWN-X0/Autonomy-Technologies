@@ -1,12 +1,12 @@
 # Approved open sources
 
-This is the fixed list of books that new maths pages under `maths/` may be written from. Use only these sources, at the version shown, and cite them with the IDs below. To add, remove or change the version of a source, open a PR that changes this file, after checking its licence on the publisher's own site.
+This is the list of approved sources for maths pages and rebuilt APDR pages. Use the versions shown and cite each source by its ID. To add, remove or change the version of a source, open a PR that changes this file after checking its licence on the publisher's own site.
 
-Licences checked: 2026-12-24 (#136). This is a reading of public licence texts, not legal advice.
+Maths licences checked 2026-12-24 (#136). The checks here are a reading of public licence texts, not legal advice.
 
 ## Rules
 
-The originality rules (credit note, approved IDs, register, review before publishing, own words, site licence) are OS-1 to OS-6 in [SOURCE-PROFILES.md](SOURCE-PROFILES.md#profile-open-maths-original-work). This file is the book list and the credit template.
+The originality rules (credit note, approved IDs, register, review before publishing, own words, site licence) are OS-1 to OS-6 in [SOURCE-PROFILES.md](SOURCE-PROFILES.md#profile-open-original-work). CC BY-NC text without ShareAlike is acceptable. Write examples and code for the page and leave out code under other licences. MIT OpenCourseWare slides contain third-party figures outside the course licence. Draw every figure for the page.
 
 ## Use these
 
@@ -22,6 +22,24 @@ The originality rules (credit note, approved IDs, register, review before publis
 | AUS | Austin, *Understanding Linear Algebra* ([book](https://davidaustinm.github.io/ula/ula.html)) | 2023 update | CC BY 4.0 | Second source for linear algebra: eigenvalues, orthogonality, least squares |
 | BEC | Beck, Marchesi, Pixton and Sabalka, *A First Course in Complex Analysis* ([book](https://matthbeck.github.io/complex.html)) | v1.6, August 2025 or later only | CC BY 4.0 | Complex exponential, sine and cosine; further reading for the proof of the Fundamental Theorem of Algebra |
 | OLP | Open Logic Project ([about](https://openlogicproject.org/about/)) | current build | CC BY 4.0 | Cross-check for logic and sets |
+
+### Computing sources (APDR)
+
+Licences checked 2026-12-30.
+
+| ID | Book | Version | Licence | Use for |
+|---|---|---|---|---|
+| FAX | *forall x: Calgary* ([book](https://forallx.openlogicproject.org/)) | Calgary edition | CC BY 4.0 | Logic, truth tables |
+| KUP | Kuphaldt, *Lessons in Electric Circuits*, vol. IV Digital ([book](https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/)) | Vol. IV Digital | CC BY 4.0 | Number systems, gates, Boolean algebra |
+| MITL | MIT OpenCourseWare [6.100L](https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/) | Fall 2022 | CC BY-NC-SA 4.0 | Algorithms, Python |
+| MITC | MIT OpenCourseWare [6.004](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/) | Spring 2017 | CC BY-NC-SA 4.0 | Encodings, gates, timing, multiplication |
+| MITD | MIT OpenCourseWare [6.111](https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/) | Spring 2006 | CC BY-NC-SA 4.0 | Binary arithmetic, glitches |
+| MITP | MIT OpenCourseWare [6.172](https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/) | Fall 2018 | CC BY-NC-SA 4.0 | Bit operations |
+| MITK | MIT OpenCourseWare [6.087](https://ocw.mit.edu/courses/6-087-practical-programming-in-c-january-iap-2010/) | IAP 2010 | CC BY-NC-SA 4.0 | C operators |
+| THP | Downey, *Think Python* ([book](https://allendowney.github.io/ThinkPython/)) | 3rd edition | CC BY-NC-SA 4.0 | Python, kinds of error |
+| CPH | Laaksonen, *Competitive Programmer's Handbook* ([draft](https://cses.fi/book/book.pdf)) | Draft of 3 July 2018 | CC BY-NC-SA 4.0 ([README](https://github.com/pllk/cphb#readme)) | Modular integers, shifts |
+
+KUP Chapter 2 has two errors. `011` in three-bit two's complement is +3, and the four-bit range is −8 to 7.
 
 ## Check before use
 
@@ -44,8 +62,12 @@ Two other licence checks are still open. Confirm both before the first page that
 | Hammack, *Book of Proof* | CC BY-NC-ND 4.0 | No derivatives. Link as further reading only |
 | Any course's lecture notes, exercise sheets or solutions | All rights reserved | Not an open source. Never a source for public pages, unless the author gives written permission (recorded as `permission` in SOURCES.json) |
 
+## Facts only
+
+You may link to official documentation for Python 3.14, NumPy, C, LLVM and Rust and restate its facts in your own words. These references need no ID. Leave the documentation's text and code in the original. For a topic without an open source, derive the result yourself and check it by running it. Closed pages may be named as further reading only.
+
 ## Credit template
 
-Put this at the bottom of every page, filled in:
+Fill in this note at the bottom of every open-profile maths or APDR page. Use each source's uppercase ID as a separate word.
 
-> **Sources and licence.** Written for this site in our own words, with our own examples and exercises. Standard results as presented in *Book title* by Author (Licence, link)[; *Book 2* …]. Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0.
+> **Sources and licence.** Written for this site in our own words, with our own examples and exercises. Standard results as presented in *Source title* by Author (ID, licence, link)[; *Source 2* …]. Changes: results restated, new examples, exercises, figures and layout; no text copied. This page is licensed CC BY-NC-SA 4.0.
