@@ -13,11 +13,11 @@ Each [milestone](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestones)
 | Version | What it gives you | Issues |
 | --- | --- | --- |
 | [v3.3.2 Maths I tidy-up](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/1) | The last small rule breaks in the maths pages are gone | [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235) |
-| [v3.4.0 APDR: computers and numbers](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/2) | Chapters 2 to 5 from open sources, each with a practice page | [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232), [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234), [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) |
-| [v3.5.0 APDR: Python programming](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/3) | Chapters 6 to 11, from first programs to classes and testing | [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237) |
-| [v3.6.0 APDR: algorithms and data structures](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/4) | Chapters 12 to 18: cost, sorting, trees, Git, graphs and hash maps | [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238) |
-| [v3.7.0 APDR: advanced chapters, part 1](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/5) | Chapters 7a, 12a, 34a, 56a and 1213a | [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) |
-| [v3.8.0 APDR: advanced chapters, part 2](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/6) | Chapters 89a, 1011a, 14a, 15a, 17a and 18a; all of APDR is cleared | [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240), [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) |
+| [v3.4.0 APDR part 1: computers and data](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/2) | New Chapters 1 to 5, each with a guide, a lab and a practice page | [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232), [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234), [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) |
+| [v3.5.0 APDR part 2: programming](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/3) | New Chapters 6 to 12: Python, functions, collections, recursion, testing, classes and Git | [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237) |
+| [v3.6.0 APDR part 3: algorithms and data structures](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/4) | New Chapters 13 to 17: efficiency, sorting, trees, graphs and hash maps | [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238) |
+| [v3.7.0 APDR advanced chapters, part 1](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/5) | New Chapters 2a, 4a, 5a, 8a, 9a, 11a and 11b | [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) |
+| [v3.8.0 APDR advanced chapters, part 2](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/6) | New Chapters 11c, 13a, 14a, 15a, 16a and 17a; all of APDR is cleared | [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240), [#140](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/140) |
 | [v3.9.0 EEI rebuilt, every source cleared](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/7) | EEI Chapters 1 to 5 under the new page rules, and no uncleared file on the site | [#241](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/241), [#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141), [#138](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/138), [#134](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/134) |
 | [Semester 1: new course material](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/8) | EEI Chapter 6 and MATLAB, when the course delivers them | [#79](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/79), [#12](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/12) |
 | [v4.0.0 Semester 2](https://github.com/UNKNOWN-X0/Autonomy-Technologies/milestone/9) | The semester 2 subjects get their hub rows and first pages | [#13](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/13) |
@@ -26,7 +26,7 @@ Every issue has a `type:` label, a `course:` label when it belongs to one course
 
 ## Now
 
-**APDR from open sources: Chapters 2 and 3** (stated 2026-12-31, [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232)). The first two chapters are rewritten under the page rules for beginners, each with a guide, a lab and a practice page, at the same addresses. *Done when* both are live and the old versions are gone.
+**APDR by topic: new Chapters 1 and 2** (stated 2026-12-31, [#232](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/232)). APDR followed the lecture weeks, so some topics were split and some chapters held two. It is written again from open sources in 17 main and 13 advanced chapters that follow the topics. The first two are Algorithms and computers, and Logic and circuits. *Done when* both are live with a guide, a lab and a practice page, and the old Chapter 2 forwards to them.
 
 **The rule question in every new lab** (stated 2026-12-31, [#234](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/234)). A lab should ask which named rule explains each result, but nothing checks it. *Done when* the checker fails a new lab without the question.
 
@@ -34,7 +34,7 @@ Every issue has a `type:` label, a `course:` label when it belongs to one course
 
 ## Next
 
-**APDR from open sources: Chapters 4 to 11** (stated 2026-12-31, [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) and [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237)). The rest of the number chapters, then Python from first programs to classes and testing. *Done when* each chapter is live with its practice page and has no recorded rule break.
+**APDR by topic: Chapters 3 to 12** (stated 2026-12-31, [#236](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/236) and [#237](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/237)). Numbers and memory, then programming in Python. *Done when* each chapter is live with its practice page and has no recorded rule break.
 
 **Maths: the last small rule breaks** (stated 2026-12-31, [#235](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/235)). The checker's baseline still lists 108 on 11 pages. *Done when* no maths page has an entry in it.
 
@@ -44,7 +44,7 @@ Every issue has a `type:` label, a `course:` label when it belongs to one course
 
 ## Later
 
-**APDR from open sources: Chapters 12 to 18 and the advanced chapters** (stated 2026-12-31, [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238), [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) and [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240)). Algorithms and data structures first, then the eleven advanced chapters, which build on them. *Done when* every APDR page is rewritten and cleared.
+**APDR by topic: Chapters 13 to 17 and the advanced chapters** (stated 2026-12-31, [#238](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/238), [#239](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/239) and [#240](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/240)). Algorithms and data structures first, then the thirteen advanced chapters, which build on them. *Done when* every old APDR page forwards to a new one and all of APDR is cleared.
 
 **EEI Chapters 1 to 5 under the new page rules** (stated 2026-12-31, [#241](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/241)). They were written before the page rules for beginners. The source question ([#141](https://github.com/UNKNOWN-X0/Autonomy-Technologies/issues/141)) decides whether they are revised or rewritten. *Done when* every EEI page passes the page rules and is cleared.
 
