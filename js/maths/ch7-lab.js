@@ -1,7 +1,7 @@
 /* Mathematics Chapter 7 lab: linear maps. Needs js/maths/ch7-physics.js (MATHS7) and js/lab.js (Lab).
    Every number on the page, in the pictures, the options and the explanations, comes from MATHS7.
    Each experiment draws its own mechanism: a morphing grid, a collapsing lattice, a shape pushed through a chain,
-   a sweeping arrow, a circle turning into an ellipse, a foot sliding to the shadow. */
+   a sweeping arrow, a circle turning into an ellipse, two bodies on springs, a foot sliding to the shadow. */
 (function () {
   "use strict";
   var P = window.MATHS7,
@@ -94,6 +94,7 @@
     "Symmetric matrix": "#rule-sym",
     "Spectral theorem": "#rule-spectral",
     "Definite matrices": "#rule-definite",
+    "Coupled springs": "#rule-springs",
     "Projection onto a line": "#rule-proj",
     "Least squares": "#rule-lsq",
   };
@@ -367,7 +368,7 @@
       nodes[h.name] = gn;
       gn.addEventListener("keydown", function (e) {
         var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-        if (!d || b.st.locked) return;
+        if (!d || b.st.locked || (h.horizontal && !d[0])) return;
         e.preventDefault();
         var p = h.get(b.st),
           k = (e.shiftKey ? 4 : 1) * h.step;
@@ -384,7 +385,7 @@
         if (!show) return;
         var p = toPx(h.get(b.st));
         n.setAttribute("transform", "translate(" + p[0] + " " + p[1] + ")");
-        n.setAttribute("aria-label", h.label(b.st) + " Arrow keys move it; hold Shift for bigger steps.");
+        n.setAttribute("aria-label", h.label(b.st) + (h.horizontal ? " Left and Right move it; hold Shift for bigger steps." : " Arrow keys move it; hold Shift for bigger steps."));
       });
     }
 
@@ -402,7 +403,7 @@
       ctx.fillStyle = c.paper;
       ctx.fillRect(0, 0, view.w, view.h);
       g = Graphics(ctx, view, c);
-      g.plane(sp);
+      if (cfg.plane !== false) g.plane(sp);
       cfg.draw(g, st, sp);
       g.ghost(st.guess, sp, st, cfg);
       var cap = cfg.caption ? cfg.caption(st) : "";
@@ -496,8 +497,8 @@
     });
 
     /* Controls */
-    function fromControls() {
-      if (cfg.read) cfg.read(form, b.st);
+    function fromControls(e) {
+      if (cfg.read) cfg.read(form, b.st, e.target);
       changed();
     }
     form.addEventListener("input", fromControls);
@@ -567,6 +568,7 @@
   function build(bn, s) {
     var correct = s.opts.filter(function (o) { return o.ok; }),
       ghosts = {};
+    function label(text) { return s.ref === "7.7" ? text.replace(/ (?=(?:rad\/s|cm|kg|N\/m)(?:$|[ .,)]))/g, "\u00a0") : text; }
     if (correct.length !== 1) console.error("Lab: " + s.id + " has " + correct.length + " correct options");
     s.opts.forEach(function (o) { ghosts[o.t] = o.g; });
     return {
@@ -574,9 +576,9 @@
       short: s.short,
       ref: s.ref,
       prompt: s.prompt,
-      options: s.opts.map(function (o) { return [o.t, o.t]; }),
+      options: s.opts.map(function (o) { return [o.t, label(o.t)]; }),
       answer: (correct[0] || s.opts[0]).t,
-      why: tidy(s.why),
+      why: tidy(label(s.why)),
       rule: s.rule,
       scene: s.scene,
       optionData: s.opts,
@@ -1654,6 +1656,316 @@
     return rnd(2) ? symSpec("definite", { A: [[m2, n2], [n2, m2]], x: [1, -1] }) : symSpec("definite", { A: [[m2, -n2], [-n2, m2]], x: [1, 1] });
   }
   register(symmetric, { id: "symmetric", title: "7.7 Symmetric matrices", section: sectionOf("symmetric") }, symFixed(), symGen);
+
+  /* ================= 7.7 Coupled springs: a release from rest ================= */
+  var SPRING_SHIFT = 0.03,
+    SPRING_SCALE = 55,
+    SPRING_HEIGHT = 3,
+    SPRING_CENTRES = [-2.8, 2.8],
+    SPRING_FIELDS = ["m", "k₁", "k₂", "k₃"],
+    SPRING_STEP = 0.125;
+
+  function springScene(m, k, x) {
+    var st = { m: m, k: k, system: P.springModes(m, k), shape: "free", time: 0 };
+    startSprings(st, x);
+    return st;
+  }
+  function startSprings(st, x) {
+    st.x = x;
+    st.motion = P.springMotion(st.system.modes, x);
+    st.time = 0;
+    st.playing = null;
+  }
+  function springTime(st, progress) {
+    return 0.875 * st.system.modes[0].period * progress;
+  }
+  function springShifts(x) {
+    return vec(x.map(function (n) { return 100 * n; }));
+  }
+  function omegaText(omega) {
+    return (P.near(omega, Math.round(omega)) ? "" : "≈ ") + num(omega);
+  }
+  function springHandle(i) {
+    return {
+      name: "body" + i,
+      horizontal: true,
+      step: SPRING_SCALE * 0.0025,
+      get: function (st) {
+        return [SPRING_CENTRES[i] + SPRING_SCALE * st.motion.position(springTime(st, st.time))[i], SPRING_HEIGHT];
+      },
+      set: function (st, p) {
+        var x = st.motion.position(springTime(st, st.time)).map(function (n) { return clamp(n, -SPRING_SHIFT, SPRING_SHIFT); });
+        x[i] = clamp(snap((p[0] - SPRING_CENTRES[i]) / SPRING_SCALE, 0.0025), -SPRING_SHIFT, SPRING_SHIFT);
+        st.shape = "free";
+        startSprings(st, x);
+      },
+      label: function (st) {
+        return "Body " + (i + 1) + ", shift " + num(100 * st.motion.position(springTime(st, st.time))[i]) + " cm.";
+      },
+    };
+  }
+  function springField(f, key) {
+    return f.querySelector('[data-own="' + key + '"]');
+  }
+  function writeSpringTime(f, st) {
+    var time = f.querySelector("[data-spring-time]"),
+      text = num(springTime(st, st.time)) + " s";
+    time.value = st.time;
+    time.setAttribute("aria-valuetext", text);
+    f.querySelector("[data-spring-seconds]").textContent = text;
+    f.querySelector("[data-spring-play]").textContent = st.playing ? "Pause" : "Play";
+  }
+  function coil(g, a, b) {
+    var y = SPRING_HEIGHT, points = [[a, y], [a + 0.15 * (b - a), y]];
+    for (var i = 0; i < 8; i++) {
+      points.push([a + (0.2 + i * 0.6 / 7) * (b - a), y + (i % 2 ? -0.24 : 0.24)]);
+    }
+    points.push([b - 0.15 * (b - a), y], [b, y]);
+    g.poly(points, { col: g.c.ink, open: true });
+  }
+  function springBody(g, x, y, style) {
+    g.poly([[x - 0.58, y - 0.48], [x + 0.58, y - 0.48], [x + 0.58, y + 0.48], [x - 0.58, y + 0.48]], style);
+  }
+  var springs = bench({
+    id: "springs",
+    plane: false,
+    defaults: function () { return springScene(2, [9, 6, 4], [0.025, -0.0075]); },
+    visible: function () { return ["body0", "body1"]; },
+    span: function () { return 7; },
+    handles: [springHandle(0), springHandle(1)],
+    read: function (f, st, target) {
+      if (!target) return;
+      if (target.matches("[data-spring-time]")) {
+        st.playing = null;
+        st.time = Number(target.value);
+        return;
+      }
+      if (target.matches("[data-spring-shape]")) {
+        st.shape = target.value;
+      } else {
+        var fields = SPRING_FIELDS.map(function (key) { return springField(f, key); }),
+          invalid = fields.find(function (field) { return !field.validity.valid; });
+        fields.forEach(function (field) { field.setAttribute("aria-invalid", String(!field.validity.valid)); });
+        f.querySelector("[data-own-msg]").textContent = invalid
+          ? "Enter " + invalid.dataset.own + " between " + invalid.min + " and " + invalid.max + "."
+          : "";
+        if (invalid) return;
+        var values = fields.map(function (field) { return Number(field.value); });
+        st.m = values[0];
+        st.k = values.slice(1);
+        st.system = P.springModes(st.m, st.k);
+      }
+      var mode = st.system.modes[st.shape === "slow" ? 0 : 1];
+      startSprings(st, st.shape === "free" ? st.x : P.springRelease(mode, SPRING_SHIFT));
+    },
+    write: function (f, st) {
+      if (!st.inputsReady) {
+        var values = [st.m].concat(st.k);
+        SPRING_FIELDS.forEach(function (key, i) {
+          var input = springField(f, key);
+          input.value = values[i];
+          input.removeAttribute("aria-invalid");
+        });
+        f.querySelector("[data-own-msg]").textContent = "";
+        st.inputsReady = true;
+      }
+      var shape = f.querySelector("[data-spring-shape]");
+      if (shape.value !== st.shape) shape.value = st.shape;
+      writeSpringTime(f, st);
+    },
+    rows: function (st) {
+      if (st.locked) return [];
+      var x = st.motion.position(springTime(st, st.time));
+      return [
+        ["Release shifts", springShifts(st.x) + " cm"],
+        ["Current shifts", springShifts(x) + " cm"],
+        ["Middle spring change", num(100 * P.springExtension(x)) + " cm"],
+        ["Slower ω", omegaText(st.system.modes[0].omega) + " rad/s"],
+        ["Faster ω", omegaText(st.system.modes[1].omega) + " rad/s"],
+      ];
+    },
+    draw: function (g, st) {
+      var c = g.c,
+        progress = st.locked ? st.t : st.time,
+        t = springTime(st, progress),
+        x = progress === 0 && st.pickRelease ? [0, 0] : st.motion.position(t),
+        centres = SPRING_CENTRES.map(function (p, i) { return p + SPRING_SCALE * x[i]; }),
+        wall = 6.35;
+      g.text(st.result && progress === 1 ? "Result: " + st.result : "Two bodies on springs", [-6, 6.05], { align: "left", size: 14, weight: 800 });
+      g.line([-wall, 2.45], [-wall, 3.55], { w: 3 });
+      g.line([wall, 2.45], [wall, 3.55], { w: 3 });
+      coil(g, -wall, centres[0] - 0.58);
+      coil(g, centres[0] + 0.58, centres[1] - 0.58);
+      if (st.k[2] > 0) coil(g, centres[1] + 0.58, wall);
+      st.k.forEach(function (k, i) {
+        g.text(SPRING_FIELDS[i + 1] + " = " + num(k) + " N/m", [4.6 * (i - 1), 4.35], { size: 14 });
+      });
+      centres.forEach(function (pos, i) {
+        springBody(g, pos, SPRING_HEIGHT, { col: c.blue, fill: c.course, fillAlpha: 0.25 });
+        g.text(String(i + 1), [pos, SPRING_HEIGHT], { size: 12, weight: 800 });
+        g.line([SPRING_CENTRES[i], 2.38], [SPRING_CENTRES[i], 2.02], { col: c.muted, dash: [3, 3] });
+      });
+
+      // The trail is in displacement space. A pure mode retraces one line through zero.
+      var traceY = -2.45, traceScale = 66, tick = 2, tickPos = traceScale * tick / 100, trail = [];
+      g.line([-6.3, 1.18], [6.3, 1.18], { col: c.line, w: 1 });
+      g.text("Displacement trace (cm)", [-6, 0.55], { align: "left", size: 14, weight: 800 });
+      if (st.locked) g.text("t = " + num(t) + " s", [6, 0.55], { align: "right", col: c.muted, size: 13 });
+      g.arrow([-3.2, traceY], [3.2, traceY], { col: c.muted, w: 1 });
+      g.arrow([0, traceY - 2.3], [0, traceY + 2.3], { col: c.muted, w: 1 });
+      g.text("x₁", [3.6, traceY], { col: c.muted, size: 14 });
+      g.text("x₂", [0.52, traceY + 2.3], { col: c.muted, size: 14 });
+      g.line([tickPos, traceY - 0.14], [tickPos, traceY + 0.14], { col: c.muted, w: 1 });
+      g.line([-0.14, traceY + tickPos], [0.14, traceY + tickPos], { col: c.muted, w: 1 });
+      if (progress > 0) {
+        for (var i = 0; i <= 80; i++) {
+          var p = st.motion.position(t * i / 80);
+          trail.push([traceScale * p[0], traceY + traceScale * p[1]]);
+        }
+        g.poly(trail, { col: c.blue, open: true, w: 2.5 });
+      }
+      g.dot([traceScale * x[0], traceY + traceScale * x[1]], { col: c.blue, r: 4 });
+      g.text(String(tick), [tickPos, traceY], { dy: 18, col: c.muted, size: 13 });
+      g.text(String(tick), [0, traceY + tickPos], { dx: -13, col: c.muted, size: 13 });
+    },
+    ghostDraw: function (g, st, guess, colour) {
+      g.text("Your guess: " + guess.label, [-6, -5.7], { align: "left", col: colour, weight: 800 });
+      if (guess.release) guess.release.forEach(function (x, i) {
+        springBody(g, SPRING_CENTRES[i] + SPRING_SCALE * x, 1.68, { col: colour, dash: [4, 3], w: 1.5 });
+      });
+    },
+  });
+  var springForm = sectionOf("springs").querySelector("form"),
+    springPlay = springForm.querySelector("[data-spring-play]");
+  if (window.MutationObserver) new MutationObserver(springs.paint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", springs.paint);
+  springForm.querySelector("[data-spring-animation]").hidden = Lab.reduce;
+  springForm.querySelectorAll("[data-spring-step]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var st = springs.st;
+      st.playing = null;
+      st.time = clamp(st.time + Number(button.dataset.springStep) * SPRING_STEP, 0, 1);
+      writeSpringTime(springForm, st);
+      springs.paint();
+    });
+  });
+  springPlay.addEventListener("click", function () {
+    var st = springs.st;
+    if (st.playing) {
+      st.playing = null;
+      writeSpringTime(springForm, st);
+      return;
+    }
+    var run = {}, from = st.time === 1 ? 0 : st.time;
+    st.playing = run;
+    writeSpringTime(springForm, st);
+    Lab.tween(1700, function (p) {
+      if (springs.st !== st || st.playing !== run) return;
+      st.time = from + (1 - from) * p;
+      if (p === 1) st.playing = null;
+      writeSpringTime(springForm, st);
+      springs.paint();
+    });
+  });
+
+  function springOption(label, correct, release) {
+    return opt(label, { t: "spring", label: label, release: release }, correct);
+  }
+  function springSpec(kind, m, k, x) {
+    var st = springScene(m, k, x),
+      modes = st.system.modes,
+      s = { id: kind, ref: "7.7", scene: st },
+      setup = "Both bodies start from rest. Each has mass m = " + num(m) + " kg. The spring stiffnesses (k₁, k₂, k₃) are " +
+        "(" + k.map(num).join(", ") + ") N/m. ",
+      release = "The release shifts (x₁, x₂) are " + springShifts(x) + " cm. ",
+      otherRules = ["Matrix of a map", "Inverse"];
+    if (kind === "middle") {
+      var extension = P.springExtension(x),
+        stays = P.near(extension, 0) && P.near(k[0], k[2]);
+      s.short = "The middle spring";
+      s.prompt = setup + release + "What happens to the middle spring?";
+      s.opts = [
+        springOption("Keeps its rest length", stays),
+        springOption("Stretches and squashes", !stays),
+      ];
+      s.why = stays
+        ? "By Coupled springs (1) and (2), equal wall springs exert the same force at equal shifts. " +
+          "Both shifts start at " + num(100 * x[0]) + " cm, so they stay equal. The middle spring changes length by " +
+          V("x") + "<sub>2</sub> − " + V("x") + "<sub>1</sub>, which stays at " + num(100 * extension) + " cm."
+        : "By Coupled springs (1) and (2), opposite shifts stay opposite when the wall springs match. " +
+          "The middle spring starts " + num(100 * Math.abs(extension)) + " cm " + (extension > 0 ? "longer" : "shorter") +
+          " than its rest length. It switches between stretch and squash as the bodies pass their rest positions.";
+      s.rule = rule("Coupled springs", otherRules, 1);
+    } else if (kind === "frequency") {
+      var lambda = P.factor(st.system.K, x),
+        omega = Math.sqrt(lambda);
+      s.short = "Frequency is a square root";
+      s.prompt = setup + release + "What is the natural angular frequency ω?";
+      var frequencies = [lambda, omega, Math.sqrt(k[0] / m)];
+      s.opts = frequencies.map(function (w) {
+        return springOption(omegaText(w) + " rad/s", P.near(w, omega));
+      });
+      s.why = "By Coupled springs (4), the eigenvalue for this shape is " + V("ω") + "². " +
+        "Here " + V("K") + " multiplies the release vector by " + num(lambda) + ", so the square root gives " +
+        omegaText(omega) + " rad/s.";
+      s.rule = rule("Coupled springs", otherRules, 2);
+    } else if (kind === "shape") {
+      var shape = P.springRelease(modes[0], SPRING_SHIFT),
+        starts = [[SPRING_SHIFT, SPRING_SHIFT], shape, [shape[0], -shape[1]]];
+      startSprings(st, shape);
+      st.pickRelease = true;
+      s.short = "A shape that stays fixed";
+      s.prompt = setup + "Which release shifts (x₁, x₂), in cm, keep their shape as the bodies move?";
+      s.opts = starts.map(function (v) {
+        return springOption(springShifts(v), P.keepsLine(st.system.K, v), v);
+      });
+      s.why = "Coupled springs (4) keeps the shape fixed if the release is along an eigenvector of " + V("K") + ". " +
+        "For " + springShifts(shape) + " cm, " + V("K") + " scales both shifts by " + num(modes[0].lambda) +
+        ". Equal shifts would change shape because the wall springs pull with different strengths.";
+      s.rule = rule("Coupled springs", otherRules, 0);
+    } else {
+      var active = st.motion.parts.map(function (p) { return !P.nearVec(p, [0, 0]); }),
+        slow = omegaText(modes[0].omega), fast = omegaText(modes[1].omega);
+      s.short = "Two modes in one release";
+      s.prompt = setup + release + "Which natural angular frequencies make up the motion?";
+      s.opts = [
+        springOption("Only " + slow + " rad/s", active[0] && !active[1]),
+        springOption("Only " + fast + " rad/s", !active[0] && active[1]),
+        springOption(slow + " and " + fast + " rad/s", active[0] && active[1]),
+      ];
+      s.why = "By Coupled springs (4), each shape moves at the square root of its eigenvalue. " +
+        "This release uses both shapes, so both " + slow + " and " + fast + " rad/s appear. " +
+        "Body 2 starts at " + num(100 * x[1]) + " cm, but the middle spring " +
+        (P.springExtension(x) < 0 ? "pushes" : "pulls") + " it as soon as you let go.";
+      s.rule = rule("Coupled springs", otherRules, 1);
+    }
+    st.result = s.opts.find(function (o) { return o.ok; }).t;
+    return s;
+  }
+  function springFixed() {
+    return [
+      place(springSpec("middle", 2, [6, 4, 6], [0.02, 0.02]), 2),
+      place(springSpec("frequency", 1, [10, 13, 10], [0.02, -0.02]), 3),
+      place(springSpec("shape", 2, [9, 6, 4], [0, 0]), 1),
+      place(springSpec("mixed", 1, [25, 16, 1], [0.03, 0]), 2),
+    ];
+  }
+  function springGen() {
+    var kind = pick(["middle", "frequency", "shape", "mixed"]),
+      m = pick([1, 2, 4]),
+      wall = pick([3, 5, 6, 8, 12]) * m,
+      link = pick([2, 4, 5, 7, 9]),
+      shift = pick([-0.03, -0.02, 0.01, 0.03]);
+    if (kind === "middle" || kind === "frequency") {
+      return springSpec(kind, m, [wall, link, wall], [shift, kind === "middle" && rnd(2) ? shift : -shift]);
+    }
+    // Choose the wall stiffnesses so the slow shape has the whole-number ratio u : v.
+    var uv = pick([[1, 2], [2, 1], [2, 3], [3, 2]]),
+      u = uv[0], v = uv[1];
+    wall += link * Math.max(u, v) * Math.abs(v - u);
+    return springSpec(kind, m, [wall + link * v * (v - u), link * u * v, wall - link * u * (v - u)], [shift, 0]);
+  }
+  register(springs, { id: "springs", title: "7.7 Coupled springs", section: sectionOf("springs") }, springFixed(), springGen);
 
   /* ================= 7.8 Projection and least squares: the foot of the perpendicular ================= */
   var least = bench({

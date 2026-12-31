@@ -613,7 +613,7 @@ PRACTICE = re.compile(r"([a-z]+)/ch(\d+[a-z]?)-([a-z0-9-]+)-practice\.html")
 LEVELS = {1: "Use the rule", 2: "Work it out", 3: "In the field"}
 LEVEL_RULE = {1: "PRACTICE-L1", 2: "PRACTICE-L2", 3: "PRACTICE-L3"}
 # Questions per level (docs/PRACTICE-STANDARD.md, PRACTICE-L1 to L3): a warning outside the range, never an error
-LEVEL_RANGE = {1: (6, 24), 2: (4, 14), 3: (2, 2)}
+LEVEL_RANGE = {1: (6, 26), 2: (4, 14), 3: (2, 2)}
 QUESTION_LABEL = re.compile(r"L(\d)\.(\d+) · (§\d+\.\d+(?:, §\d+\.\d+)*)")
 
 
@@ -1372,8 +1372,8 @@ def guide_rules(main, add):
 
 def lab_rules(path, root, add):
     experiments = all_nodes(root, lambda n: has_class(n, "section", "experiment"))
-    if not 4 <= len(experiments) <= 6:
-        add("LAB-E1", "%d experiments, 4 to 6" % len(experiments))
+    if not 4 <= len(experiments) <= 7:
+        add("LAB-E1", "%d experiments, 4 to 7" % len(experiments))
     guide = os.path.basename(path).replace("-lab.html", ".html")
     for x in experiments:
         intro = next((k for k in elements(x) if k.tag == "p"), None)

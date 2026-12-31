@@ -272,6 +272,87 @@
     return s / r;
   }
 
+  /* ---------- §3.5 trigonometric identities ---------- */
+  // A wave is [amplitude, frequency multiplier, phase in degrees]. Plot inputs are in radians.
+  function sineSum(alpha, beta) {
+    return clean(Math.sin(alpha) * Math.cos(beta) + Math.cos(alpha) * Math.sin(beta));
+  }
+  function shiftedSine(wave, x) {
+    return wave[0] * sineSum(wave[1] * x, degToRad(wave[2]));
+  }
+  function waveTotal(waves, x) {
+    return clean(shiftedSine(waves[0], x) + shiftedSine(waves[1], x));
+  }
+  function heightPredictions(waves, x) {
+    var a = shiftedSine(waves[0], x), b = shiftedSine(waves[1], x);
+    return { a: a, b: b, total: clean(a + b), slips: [a, a + Math.abs(b)] };
+  }
+  function wavePeak(wave) {
+    return [(PI / 2 - degToRad(wave[2])) / wave[1], wave[0]];
+  }
+  // For a shared multiplier B, collect the coefficients of sin(Bx) and cos(Bx).
+  function oneSine(waves) {
+    var p = clean(waves[0][0] * Math.cos(degToRad(waves[0][2])) + waves[1][0] * Math.cos(degToRad(waves[1][2]))),
+      q = clean(waves[0][0] * Math.sin(degToRad(waves[0][2])) + waves[1][0] * Math.sin(degToRad(waves[1][2])));
+    var phase = Math.atan2(q, p), rate = waves[0][1];
+    return { p: p, q: q, amplitude: Math.hypot(p, q), rate: rate, phase: phase, peak: (PI / 2 - phase) / rate };
+  }
+  function amplitudeSlips(waves) {
+    return [waves[0][0] + waves[1][0], Math.max(waves[0][0], waves[1][0])];
+  }
+  function oneSineText(sum) {
+    if (!sum.amplitude) return "0";
+    var rate = sum.rate === 1 ? "" : sum.rate,
+      phase = radText(Math.abs(sum.phase)).replace(/ rad$/, ""),
+      shift = phase === "0" ? "" : (sum.phase < 0 ? " " + MINUS + " " : " + ") + phase;
+    return num(sum.amplitude) + " sin(" + rate + "x" + shift + ")";
+  }
+  // Sine plus for equal amplitudes: k sin(mean angle) cos(half difference).
+  function sineProduct(waves) {
+    var a = waves[0], b = waves[1];
+    return {
+      k: 2 * a[0],
+      mean: [(a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+      difference: [(a[1] - b[1]) / 2, (a[2] - b[2]) / 2],
+    };
+  }
+  function sineProductSlips(product) {
+    return [
+      { k: product.k, mean: product.difference, difference: product.mean },
+      { k: product.k / 2, mean: product.mean, difference: product.difference },
+    ];
+  }
+  function sineEnvelope(product, x) {
+    return clean(product.k * Math.cos(product.difference[0] * x + degToRad(product.difference[1])));
+  }
+  function sineProductValue(product, x) {
+    return shiftedSine([1, product.mean[0], product.mean[1]], x) * sineEnvelope(product, x);
+  }
+  // First positive zero of each factor when both rates are positive, as [numerator, denominator] times π.
+  function firstFactorZeros(product) {
+    function first(angle, period, factor) {
+      var d = ((angle - factor[1]) % period + period) % period || period;
+      return [2 * d, 360 * factor[0]];
+    }
+    var sine = first(0, 180, product.mean), cosine = first(90, 180, product.difference);
+    return { sine: sine, cosine: cosine, slip: first(180, 360, product.difference) };
+  }
+  function piValue(fraction) {
+    return PI * fraction[0] / fraction[1];
+  }
+  function waveAngle(rate, phase, html) {
+    var x = html ? "<var>x</var>" : "x",
+      phaseText = (html ? degRadHTML : degRad)(Math.abs(phase));
+    return (rate === 1 ? "" : rate) + x + (phase === 0 ? "" : (phase < 0 ? " " + MINUS + " " : " + ") + phaseText);
+  }
+  function sineText(wave, html) {
+    return (wave[0] === 1 ? "" : num(wave[0]) + " ") + "sin(" + waveAngle(wave[1], wave[2], html) + ")";
+  }
+  function sineProductText(product, html) {
+    return num(product.k) + " sin(" + waveAngle(product.mean[0], product.mean[1], html) + ") cos(" +
+      waveAngle(product.difference[0], product.difference[1], html) + ")";
+  }
+
   /* ---------- §3.6 polar coordinates ---------- */
   function toCart(r, t) {
     return [clean(r * Math.cos(t)), clean(r * Math.sin(t))];
@@ -347,6 +428,10 @@
     degFrac: degFrac, piText: piText, piHTML: piHTML, degRad: degRad, degRadHTML: degRadHTML, radText: radText, degToRad: degToRad, signs: signs, signWord: signWord,
     quadrantDeg: quadrantDeg, periodFrac: periodFrac, periodText: periodText, periodTextHTML: periodTextHTML, waveMax: waveMax, waveMin: waveMin,
     waveText: waveText, arcAngle: arcAngle,
+    sineSum: sineSum, shiftedSine: shiftedSine, waveTotal: waveTotal, wavePeak: wavePeak, oneSine: oneSine, oneSineText: oneSineText,
+    sineProduct: sineProduct, sineEnvelope: sineEnvelope, sineProductValue: sineProductValue, firstFactorZeros: firstFactorZeros, piValue: piValue,
+    heightPredictions: heightPredictions, amplitudeSlips: amplitudeSlips, sineProductSlips: sineProductSlips,
+    sineText: sineText, sineProductText: sineProductText,
     toCart: toCart, toPolar: toPolar, refAngle: refAngle, ratioAngle: ratioAngle, flipPolar: flipPolar, samePoint: samePoint, exactCoords: exactCoords, exactTrig: exactTrig, polarText: polarText,
   };
   if (typeof module === "object" && module.exports) module.exports = api;

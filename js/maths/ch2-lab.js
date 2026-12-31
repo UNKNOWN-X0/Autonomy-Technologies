@@ -3,6 +3,7 @@
   "use strict";
   var P = window.MATHS2, PI = Math.PI, NS = "http://www.w3.org/2000/svg";
   var RULES = {
+    "Binary numbers": "rule-binary", "Arithmetic in F₂": "rule-two-element-field",
     "Close to": "rule-close-to", "Triangle inequality": "rule-triangle",
     "Sum of terms": "rule-sum-of-terms", "Split": "rule-split", "Shift": "rule-shift",
     "Principle of induction": "rule-induction", "Pascal’s identity": "rule-pascal",
@@ -12,6 +13,8 @@
   function pick(a) { return a[rnd(a.length)]; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var RULE_OPTIONS = {
+    "Binary numbers": ["Arithmetic in F₂"],
+    "Arithmetic in F₂": ["Binary numbers"],
     "Close to": ["Triangle inequality", "Reverse triangle"],
     "Sum of terms": ["Split", "Shift"],
     "Principle of induction": ["Strong induction", "Sum of terms"],
@@ -25,6 +28,48 @@
   function c(id, ref, prompt, answer, wrong, why, ruleName, stage) {
     var opts = shuffle([[answer, answer], [wrong[0], wrong[0]], [wrong[1], wrong[1]]]);
     return { id: id, short: id, ref: ref, prompt: prompt, options: opts, answer: answer, why: why, rule: rule(ruleName, rnd(3)), scene: stage };
+  }
+  function numeral(bits) { return "(" + bits + ")₂"; }
+  function binaryValueSpec(id, bits, index) {
+    var changed = P.flipBits(bits, [index]), places = P.binaryPlaces(changed);
+    var placeValue = places[index], total = P.binaryValue(changed);
+    var count = places.reduce(function (ones, place) { return ones + place.bit; }, 0);
+    return c(id, "2.1", "In " + numeral(bits) + ", set bit " + (index + 1) + " from the left to " + placeValue.bit + ". What is the new decimal value?",
+      String(total), [String(count), String(P.binaryValue(changed.split("").reverse().join("")))],
+      "By (1) Value, bit " + (index + 1) + " from the left is worth " + placeValue.weight + " when it is on. The new value is " + places.filter(function (place) { return place.bit; }).map(function (place) { return place.weight; }).join(" + ") + " = " + total + ". Counting the ones gives " + count + " and ignores their place values.",
+      "Binary numbers", { mode: "value", bits: bits, changed: changed, index: index });
+  }
+  function binarySumSpec(id, left, right, mode) {
+    var trace = P.addBits(left, right), operands = numeral(left) + " and " + numeral(right);
+    var scene = { mode: mode, left: left, right: right, trace: trace };
+    if (mode === "xor") {
+      return c(id, "2.1", "Add " + operands + " in F₂, one column at a time with no carries. Which bit pattern do you get?",
+        numeral(trace.xor), [numeral(trace.sum), numeral(trace.either)],
+        "By (1) Sum in F₂, two ones in the same column give zero and send nothing left. The result is " + numeral(trace.xor) + ". Keeping a carry would give the ordinary binary sum " + numeral(trace.sum) + ".",
+        "Arithmetic in F₂", scene);
+    }
+    return c(id, "2.1", "Add " + operands + " as whole numbers. What is the binary sum with carries?",
+      numeral(trace.sum), [numeral(trace.xor), numeral(P.binaryValue(trace.digits).toString(2))],
+      "By (3) Column, write the remainder and carry the quotient when you halve each column total. The carry out of the leftmost column adds a new place, giving " + numeral(trace.sum) + ". If you send no carries, you get " + numeral(trace.xor) + ".",
+      "Binary numbers", scene);
+  }
+  function paritySpec(id, bits, flips) {
+    var p = P.parityBit(bits), sent = bits + p, received = P.flipBits(sent, flips);
+    var check = P.parityBit(received), otherP = P.parityBit(p + "1");
+    var positions = flips.map(function (i) { return i + 1; }).join(" and ");
+    function pair(bit, total) { return "p = " + bit + ", check = " + total; }
+    return c(id, "2.1", "Send " + bits + " with parity bit p at the right. Flip message " + (flips.length === 1 ? "bit " : "bits ") + positions + " from the left and keep p fixed. What are p and the received bits’ sum in F₂?",
+      pair(p, check), [pair(p, P.parityBit(received + "1")), pair(otherP, P.parityBit(P.flipBits(bits + otherP, flips)))],
+      "By (4) Parity bit, the message bits add to " + p + " in F₂, so you send " + sent + ". The bits of " + received + " add to " + check + ". " + (flips.length === 1 ? "One flip changes the check from zero to one." : "Two flips cancel, so the check still gives zero."),
+      "Arithmetic in F₂", { mode: "parity", bits: bits, sent: sent, received: received, flips: flips });
+  }
+  function generatedBinary() {
+    var mode = pick(["value", "sum", "xor", "parity"]);
+    var id = "gen-binary-" + mode;
+    if (mode === "value") return binaryValueSpec(id, pick(["0001", "1000", "1010"]), 1);
+    if (mode === "parity") return paritySpec(id, (8 + rnd(8)).toString(2), pick([[0], [1], [2], [3], [0, 2], [1, 2], [2, 3]]));
+    var left = pick(mode === "sum" ? ["1101", "1110", "1111"] : ["1010", "1101", "1110", "1111"]);
+    return binarySumSpec(id, left, pick(["0011", "0110", "0111"]), mode);
   }
   // Fixed challenges are hand-ordered (LAB-C3): put the answer at 1-based position pos and offset the rule list to match.
   function place(spec, pos) {
@@ -120,6 +165,113 @@
   function colours() {
     var s = getComputedStyle(document.body);
     return { ink: s.getPropertyValue("--ink").trim() || "#17202b", line: s.getPropertyValue("--line").trim() || "#9aa7b5", blue: s.getPropertyValue("--fau-mark").trim() || "#1764aa", paper: s.getPropertyValue("--paper").trim() || "#fff" };
+  }
+  function binaryGrid(width) {
+    var gap = Math.min(60, (width - 99) / 5);
+    var start = (width + 79 - 4 * gap) / 2;
+    return { gap: gap, x: function (i) { return start + i * gap; } };
+  }
+  function drawBinary(canvas, scene, progress, guess) {
+    var w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    var ctx = canvas.getContext("2d"), co = colours(), grid = binaryGrid(w), x = grid.x;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.textBaseline = "middle";
+    function text(value, px, py, align) {
+      ctx.textAlign = align || "left";
+      ctx.fillStyle = co.ink;
+      ctx.font = "600 15px sans-serif";
+      ctx.fillText(value, px, py);
+    }
+    function cell(value, i, y, active) {
+      var half = Math.min(18, grid.gap / 2 - 3);
+      ctx.strokeStyle = active ? co.blue : co.line;
+      ctx.lineWidth = active ? 2 : 1;
+      ctx.strokeRect(x(i) - half, y - 16, 2 * half, 32);
+      text(value, x(i), y, "center");
+    }
+    function row(name, values, y, active, offset) {
+      text(name, 16, y);
+      Array.from(values).forEach(function (bit, i) {
+        cell(bit, i + (offset || 0), y, active && active(i));
+      });
+    }
+    var final = progress === 1;
+    if (scene.mode === "value") {
+      var flipped = progress >= .35, bits = flipped ? scene.changed : scene.bits;
+      var places = P.binaryPlaces(bits);
+      text("Moving left doubles the place value.", w / 2, 28, "center");
+      row("Place", places.map(function (p) { return p.weight; }), 76, null, 1);
+      row("Bit", bits, 120, function (i) { return i === scene.index; }, 1);
+      row("Value", places.map(function (p) { return p.value; }), 190, function (i) { return flipped && i === scene.index; }, 1);
+      if (flipped) {
+        var px = x(scene.index + 1);
+        ctx.fillStyle = co.blue;
+        ctx.fillRect(px - 2, 141, 4, 28 * Math.min(1, (progress - .35) / .4));
+      }
+      text("Decimal value: " + P.binaryValue(bits), 16, 238);
+    } else if (scene.mode === "parity") {
+      var trace = P.parityTrace(scene.received), sent = progress > .15, received = progress > .3;
+      var shown = Math.max(0, Math.floor((progress - .35) / .65 * trace.length));
+      text("The parity bit goes at the right.", 16, 28);
+      row("Message", scene.bits, 69);
+      row("Sent", scene.bits + (sent ? scene.sent.slice(-1) : "·"), 113, function (i) { return i === scene.bits.length; });
+      row("Received", received ? scene.received : "·····", 157, function (i) { return received && scene.flips.indexOf(i) !== -1; });
+      row("F₂ total", trace.map(function (p, i) { return final || i < shown ? p : "·"; }), 201);
+      if (final) text("Check = " + trace[trace.length - 1], 16, 244);
+    } else {
+      var add = scene.trace, cols = add.columns, count = cols.length;
+      var phase = progress * count, done = Math.floor(phase), column = cols[done];
+      var index = count - done, showSum = scene.mode !== "xor", showXor = scene.mode !== "sum";
+      var head = showSum ? "Start at the right and carry left." : "Add each column on its own.";
+      if (column && progress > 0) {
+        head = showSum ? column.a + " + " + column.b + " + " + column.c + " → write " + column.s + ", carry " + column.d
+          : column.a + " + " + column.b + " = " + column.xor + " in F₂";
+      }
+      if (final) head = showSum ? "With carries: " + numeral(add.sum) : "No carries: " + numeral(add.xor);
+      text(head, 16, 26);
+      text("Place", 16, 54);
+      P.binaryPlaces("0".repeat(count + 1)).forEach(function (p, i) { text(p.weight, x(i), 54, "center"); });
+      row("A", scene.left, 107, function (i) { return i + 1 === index; }, 1);
+      row("+ B", scene.right, 151, function (i) { return i + 1 === index; }, 1);
+      if (showSum) {
+        text("Carry", 16, 76);
+        cols.forEach(function (col, i) {
+          if (col.d && i < done) {
+            var from = x(count - i), to = x(count - i - 1);
+            ctx.strokeStyle = co.blue;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(from - 9, 76);
+            ctx.lineTo(to + 13, 76);
+            ctx.lineTo(to + 18, 72);
+            ctx.moveTo(to + 13, 76);
+            ctx.lineTo(to + 18, 80);
+            ctx.stroke();
+            text(col.d, to, 76, "center");
+          }
+        });
+        if (column && column.d && progress > 0) {
+          var t = phase - done, slide = 1 - Math.pow(1 - t, 3);
+          var tokenX = x(index) - grid.gap * slide;
+          ctx.fillStyle = co.blue;
+          ctx.fillRect(tokenX - 9, 67, 18, 18);
+          ctx.fillStyle = co.paper;
+          ctx.textAlign = "center";
+          ctx.fillText(column.d, tokenX, 76);
+        }
+        var carry = cols[count - 1].d;
+        var digits = Array.from(add.digits, function (bit, i) { return i >= count - done ? bit : "·"; });
+        row("Sum", [final && carry ? carry : "·"].concat(digits), 198);
+      }
+      if (showXor) {
+        var xor = Array.from(add.xor, function (bit, i) { return i >= count - done ? bit : "·"; });
+        row("F₂ (XOR)", xor, showSum ? 242 : 198, null, 1);
+      }
+    }
+    if (guess) text("Your prediction: " + guess, 16, h - 49);
   }
   function draw(canvas, scene, progress, guess) {
     if (!canvas || !canvas.getContext) return;
@@ -220,6 +372,154 @@
       var out = form.querySelector("output"); if (out) out.textContent = String(v); paint(); }); }
     window.addEventListener("resize", paint);
   }
+  function registerBinary() {
+    var exp = document.querySelector('[data-experiment="binary"]');
+    var stage = exp.querySelector(".stage"), canvas = stage.querySelector("canvas");
+    var keys = stage.querySelector("[data-binary-keys]"), note = stage.querySelector(".stage-note");
+    var form = exp.querySelector("form.controls"), message = form.querySelector("[data-own-msg]");
+    var output = form.querySelector("output"), play = form.querySelector("[data-binary-trace]");
+    var fields = [form.querySelector("[data-binary-a]"), form.querySelector("[data-binary-b]")];
+    var defaults = ["0111", "0011"], buttons = [];
+    var explore = false, scene, progress, guess, animation = 0, queued = false;
+    function paint() {
+      if (!scene) return;
+      drawBinary(canvas, scene, progress, guess);
+      if (!explore) return;
+      var grid = binaryGrid(canvas.clientWidth);
+      var rows = [scene.left, scene.right];
+      buttons.forEach(function (b, i) {
+        var row = Math.floor(i / 4), col = i % 4, bit = rows[row][col];
+        b.style.left = grid.x(col + 1) + "px";
+        b.style.top = (row ? 151 : 107) + "px";
+        b.style.width = Math.min(38, grid.gap - 3) + "px";
+        b.textContent = bit;
+        b.setAttribute("aria-label", (row ? "B" : "A") + ", place value " + P.binaryPlaces(rows[row])[col].weight);
+        b.setAttribute("aria-pressed", String(bit === "1"));
+      });
+    }
+    function queuePaint() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () { queued = false; paint(); });
+    }
+    function animate() {
+      var run = ++animation;
+      progress = 0;
+      paint();
+      return Lab.tween(1600, function (eased) {
+        if (run !== animation) return;
+        // Give each column equal time, then ease the carry within that column.
+        progress = 1 - Math.cbrt(1 - eased);
+        paint();
+      });
+    }
+    function readSandbox() {
+      if (!explore) return;
+      var valid = fields.map(function (field) {
+        var ok = /^[01]{1,4}$/.test(field.value);
+        field.setAttribute("aria-invalid", String(!ok));
+        return ok;
+      });
+      play.disabled = !valid.every(Boolean);
+      message.textContent = play.disabled ? "Use one to four digits, each 0 or 1, in both rows." : "";
+      if (play.disabled) { output.textContent = ""; return; }
+      var a = fields[0].value.padStart(4, "0"), b = fields[1].value.padStart(4, "0");
+      var trace = P.addBits(a, b);
+      scene = { mode: "compare", left: a, right: b, trace: trace };
+      animation++;
+      progress = 1;
+      output.textContent = "A is " + P.binaryValue(a) + " and B is " + P.binaryValue(b) + " in decimal. "
+        + "With carries: " + numeral(trace.sum) + ". Without carries: " + numeral(trace.xor)
+        + ". The parity bit p for A is " + P.parityBit(a) + ".";
+      queuePaint();
+    }
+    function setBit(row, col, bit) {
+      var pattern = row ? scene.right : scene.left;
+      fields[row].value = bit === undefined ? P.flipBits(pattern, [col]) : pattern.slice(0, col) + bit + pattern.slice(col + 1);
+      fields[row].dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    fields.forEach(function (_, row) {
+      P.binaryPlaces(defaults[row]).forEach(function (_, col) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "bitcell";
+        b.addEventListener("click", function () { setBit(row, col); });
+        b.addEventListener("keydown", function (event) {
+          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            event.preventDefault();
+            setBit(row, col, event.key === "ArrowUp" ? "1" : "0");
+          } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            var delta = (event.key === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 2 : 1);
+            buttons[row * 4 + Math.max(0, Math.min(3, col + delta))].focus();
+          }
+        });
+        keys.appendChild(b);
+        buttons.push(b);
+      });
+    });
+    form.addEventListener("input", readSandbox);
+    play.addEventListener("click", function () {
+      stage.scrollIntoView({ block: "center", behavior: Lab.reduce ? "auto" : "smooth" });
+      animate();
+    });
+    window.addEventListener("resize", queuePaint);
+    if (window.ResizeObserver) new window.ResizeObserver(queuePaint).observe(stage);
+    if (window.MutationObserver) new window.MutationObserver(queuePaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", queuePaint);
+
+    function challenge(spec) {
+      var caption = {
+        value: "A bit set to 1 contributes its place value.",
+        sum: "Each arrow shows a carry into the next place.",
+        xor: "The F₂ row shows the sum in each column.",
+        parity: "The last F₂ total is the parity check."
+      }[spec.scene.mode];
+      return Object.assign({}, spec, {
+        short: { value: "Place value", sum: "Carry into a new place", xor: "Add without carries", parity: "Check a parity bit" }[spec.scene.mode],
+        data: spec.scene,
+        stage: function () {
+          animation++;
+          scene = spec.scene;
+          progress = 0;
+          guess = null;
+          note.textContent = "Watch the marked bits after you reveal.";
+          queuePaint();
+        },
+        preview: function (choice) { guess = choice; queuePaint(); },
+        reveal: function () {
+          var finished = animate(), run = animation;
+          return finished.then(function () {
+            if (run === animation) note.textContent = caption;
+          });
+        }
+      });
+    }
+    var fixedBinary = [
+      place(binaryValueSpec("binary-1", "1001", 1), 2),
+      place(binarySumSpec("binary-2", "1110", "0010", "sum"), 1),
+      place(binarySumSpec("binary-3", "1011", "0111", "xor"), 3),
+      place(paritySpec("binary-4", "1110", [1, 3]), 2)
+    ];
+    Lab.experiment({
+      id: "binary", title: "2.1 Binary numbers", card: exp.querySelector(".challenge"),
+      lock: function (locked) {
+        explore = !locked;
+        keys.hidden = locked;
+        stage.classList.toggle("locked", locked);
+      },
+      setup: function (spec) { spec.stage(); },
+      sandbox: function () {
+        guess = null;
+        fields.forEach(function (field, i) { field.value = defaults[i]; });
+        note.textContent = "Tap a bit to flip it. On a focused bit, ↑ sets 1 and ↓ sets 0.";
+        readSandbox();
+      },
+      challenges: fixedBinary.map(challenge),
+      generate: function () { return challenge(generatedBinary()); }
+    });
+  }
+  registerBinary();
   register("distance", "2.2 Absolute value", "2.2");
   register("sums", "2.3 Sums and products", "2.3");
   register("induction", "2.4 Mathematical induction", "2.4");

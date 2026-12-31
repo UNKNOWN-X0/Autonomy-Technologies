@@ -323,6 +323,46 @@ function expectFor(c) {
       assert.strictEqual(g.t, "det A = 0");
       return;
     }
+    case "circuit-node": case "circuit-reverse": case "circuit-resistor": case "circuit-system": {
+      function checkCircuit(q) {
+        const [r1, r2, r3] = q.r, [e1, e2] = q.e;
+        // Eliminate I₂ with the node equation and solve the two remaining equations independently.
+        const d = r1 * r2 + r1 * r3 + r2 * r3;
+        const a = (r2 + r3) * e1 - r2 * e2, b = (r1 + r2) * e2 - r2 * e1;
+        const want = [a, a + b, b];
+        same(q.model.rows, [[1, -1, 1, 0], [r1, r2, 0, e1], [0, r2, r3, e2]]);
+        assert.strictEqual(q.model.reduction.rank, 3);
+        assert.strictEqual(q.model.reduction.steps.length, 2);
+        q.model.currents.forEach(([n, den], i) => assert.strictEqual(n * d, want[i] * den));
+        const x = q.model.currents.map(([n, den]) => n / den);
+        q.model.reduction.echelon.forEach((row) => {
+          const [a, b, c, rhs] = row.map(([n, den]) => n / den);
+          assert.ok(Math.abs(a * x[0] + b * x[1] + c * x[2] - rhs) < 1e-10);
+        });
+        return q.model.currents;
+      }
+      const I = checkCircuit(sc.circuit);
+      if (id === "circuit-node") {
+        same(sc.given, [I[0], null, I[2]]);
+        same(g.v, I[1]);
+        assert.ok(pr.includes("I₁ = " + P.num(I[0]) + " A and I₃ = " + P.num(I[2]) + " A"));
+      } else if (id === "circuit-reverse") {
+        assert.ok(checkCircuit(sc.before)[2][0] > 0);
+        same(g.v, Math.sign(I[2][0]));
+        assert.ok(pr.includes("from " + sc.before.e[1] + " V to " + sc.circuit.e[1] + " V"));
+        same(sc.before.r, sc.circuit.r);
+        same(sc.before.e[0], sc.circuit.e[0]);
+      } else if (id === "circuit-resistor") {
+        assert.ok(P.fval(checkCircuit(sc.before)[1]) > P.fval(I[1]));
+        same(g.v, I[1]);
+        assert.ok(pr.includes("from " + sc.before.r[1] + " Ω to " + sc.circuit.r[1] + " Ω"));
+        same(sc.before.e, sc.circuit.e);
+        same([sc.before.r[0], sc.before.r[2]], [sc.circuit.r[0], sc.circuit.r[2]]);
+      } else {
+        same(g.v, I);
+      }
+      return;
+    }
     default: assert.fail("no check for challenge " + c.id + " (" + K + ")");
   }
 }
@@ -331,12 +371,13 @@ const FIXED = {
   "sys-rowop": "(0, \u22125 | \u221210)", "sys-parallel": "No solution", "sys-zero": "Infinitely many solutions", "sys-point": "(2, 3)",
   "xf-columns": "(5, \u22122)", "xf-order": "(3, 1)", "xf-size": "4 \u00d7 2", "xf-entry": "\u22126",
   "rank-count": "2", "rank-verdict": "No solution", "rank-free": "3", "rank-homog": "Yes, there are infinitely many",
+  "circuit-node": "3 A", "circuit-reverse": "Away from A", "circuit-resistor": "2 A", "circuit-system": "(−1, 2, 3) A",
   "area-det": "\u221210", "area-add": "4", "area-swap": "\u22126", "area-all": "12",
   "iv-cramer": "2", "iv-zero": "There is not exactly one solution", "iv-singular": "rows (2, 6) and (1, 3)", "iv-faces": "det A = 0",
 };
 
-test("the lab has five experiments of four fixed challenges each, in the guide's order", () => {
-  assert.deepStrictEqual(defs.map((d) => d.id), ["systems", "transform", "rank", "area", "inverse"]);
+test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
+  assert.deepStrictEqual(defs.map((d) => d.id), ["systems", "transform", "rank", "circuit", "area", "inverse"]);
   defs.forEach((d) => assert.strictEqual(d.challenges.length, 4, d.id));
 });
 
@@ -404,6 +445,8 @@ test("generation never reaches the numbers of the fixed challenges by accident, 
 test("every challenge names its rule with the guide's own words and a card that exists", () => {
   const guide = fs.readFileSync(path.join(ROOT, "maths/ch6-matrices.html"), "utf8");
   const names = new Set([...guide.matchAll(/<div class="eq"[^>]*><strong>([^<]+)<\/strong>/g)].map((m) => m[1]));
+  const circuitCard = guide.slice(guide.indexOf('id="rule-circuit"'), guide.indexOf("</div>", guide.indexOf('id="rule-circuit"')));
+  for (const m of circuitCard.matchAll(/data-name="([^"]+)"/g)) names.add(m[1]);
   for (const m of guide.matchAll(/<tr[^>]*><td>\(\d\) ([^<]+)<\/td>/g)) names.add(m[1]);
   const run = [];
   for (const d of defs) {
@@ -425,10 +468,18 @@ test("the guide links every lab section to its experiment, and the lab links bac
   const section = (id) => guide.slice(guide.indexOf('<section id="' + id + '"'), guide.indexOf("</section>", guide.indexOf('<section id="' + id + '"')));
   const want = { "sec-61": "systems", "sec-63": "transform", "sec-64": "rank", "sec-66": "area", "sec-67": "inverse" };
   for (const [sec, id] of Object.entries(want)) assert.ok(section(sec).includes("ch6-matrices-lab.html#exp-" + id), sec + " -> " + id);
+  assert.ok(section("sec-64").includes("ch6-matrices-lab.html#exp-circuit"));
   for (const d of defs) {
     const exp = lab.slice(lab.indexOf('id="exp-' + d.id + '"'), lab.indexOf("</section>", lab.indexOf('id="exp-' + d.id + '"')));
     assert.match(exp, /You need: <a href="ch6-matrices\.html#sec-6\d">/, d.id);
     assert.match(exp, /Step 1:/, d.id);
     assert.strictEqual((exp.match(/<canvas/g) || []).length, 1, d.id);
   }
+});
+
+test("§6.4 circuit worked example: current I₃ flows against its reference arrow", () => {
+  const r = [5, 8, 3], e = [23, 2];
+  assert.deepStrictEqual(P.circuit(r, e).currents, [[3, 1], [1, 1], [-2, 1]]);
+  assert.deepStrictEqual(P.circuitVoltages(r, 3, -2), e);
+  assert.deepStrictEqual(P.circuit(r, [0, 0]).currents, [[0, 1], [0, 1], [0, 1]]);
 });

@@ -1,6 +1,6 @@
 /* Mathematics Chapter 5 (vectors): the calculations behind the lab, with no DOM. A vector is a list [x, y, z]; a
    picture in the plane uses z = 0. Conventions follow the guide: the length, dot and cross products of §5.1 to §5.3,
-   the line r(t) = p + t d of §5.4, and combinations, span and the box product of §5.6. Browser global MATHS5; node:
+   the line r(t) = p + t d of §5.4, span and the box product of §5.6, and the Fourier scalar product of §5.9. Browser global MATHS5; node:
    module.exports. */
 (function (root) {
   "use strict";
@@ -99,6 +99,42 @@
     return n === a ? [clean(k), 0] : [0, clean(k)];
   }
 
+  // Sine weights start at k = 1. Between integer orders the reveal fades in the next term.
+  function sineAt(k, x) {
+    return Math.sin(k * x);
+  }
+  function sineWeight(order, i) {
+    return Math.max(0, Math.min(1, order - i));
+  }
+  function sineSum(weights, x, order) {
+    if (order === undefined) order = weights.length;
+    return weights.reduce(function (sum, b, i) {
+      return sum + sineWeight(order, i) * b * sineAt(i + 1, x);
+    }, 0);
+  }
+  // Project a trigonometric polynomial of degree at most count. Uniform midpoint samples
+  // integrate the products exactly up to round-off: each nonconstant mode has frequency at most 2 * count.
+  function sineProjections(f, count) {
+    var steps = 2 * count + 1;
+    return Array.from({ length: count }, function (_, i) {
+      var sum = 0;
+      for (var j = 0; j < steps; j++) {
+        var x = Math.PI * (2 * (j + 0.5) / steps - 1);
+        sum += f(x) * sineAt(i + 1, x);
+      }
+      return clean(2 * sum / steps);
+    });
+  }
+  function sineResidual(coeffs, order) {
+    return coeffs.map(function (b, i) { return b * (1 - sineWeight(order, i)); });
+  }
+  function sineEnergy(coeffs) {
+    return coeffs.reduce(function (sum, b) { return sum + b * b; }, 0);
+  }
+  function sineErrorSquared(coeffs, order) {
+    return sineEnergy(sineResidual(coeffs, order));
+  }
+
   /* ---------- text for the page ---------- */
   function num(x) {
     var r = Math.round(x * 100) / 100;
@@ -140,6 +176,8 @@
     angleDeg: angleDeg, areaParallelogram: areaParallelogram, areaTriangle: areaTriangle, box: box,
     lineAt: lineAt, lineParam: lineParam, distPointLine: distPointLine, footOnLine: footOnLine,
     det2: det2, solve2: solve2, reach2: reach2,
+    sineAt: sineAt, sineSum: sineSum, sineProjections: sineProjections, sineResidual: sineResidual,
+    sineEnergy: sineEnergy, sineErrorSquared: sineErrorSquared,
     num: num, show: show, deg: deg, frac: frac, gcd: gcd, ratio: ratio, showOver: showOver,
   };
   if (typeof module === "object" && module.exports) module.exports = api;

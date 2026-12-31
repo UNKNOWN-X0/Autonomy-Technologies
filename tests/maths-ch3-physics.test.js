@@ -178,6 +178,31 @@ test("exact values on the unit circle agree with cosine and sine", () => {
   }
 });
 
+test("§3.5 worked example: the sine of π/2 + π/6 is √3/2", () => {
+  near(P.sineSum(PI / 2, PI / 6), Math.sqrt(3) / 2);
+});
+
+test("shifted sines agree with the single wave or the product across the plot", () => {
+  for (const waves of [[[3, 1, -30], [2, 1, 60]], [[3, 1, 0], [3, 1, 180]], [[2, 1, -180], [2, 1, 180]]]) {
+    const sum = P.oneSine(waves);
+    for (let x = -PI; x <= TAU; x += 0.07) {
+      near(P.waveTotal(waves, x), sum.amplitude * Math.sin(sum.rate * x + sum.phase));
+    }
+    for (const w of waves) {
+      const [x, y] = P.wavePeak(w);
+      near(y, P.shiftedSine(w, x));
+      near(y, w[0]);
+    }
+  }
+  assert.strictEqual(P.oneSine([[3, 1, 0], [3, 1, 180]]).amplitude, 0);
+  const waves = [[3, 3, -120], [3, 1, 60]];
+  const product = P.sineProduct(waves);
+  for (let x = -PI; x <= TAU; x += 0.07) {
+    near(P.sineProductValue(product, x), 3 * Math.sin(3 * x - 2 * PI / 3) + 3 * Math.sin(x + PI / 3));
+    assert.ok(Math.abs(P.sineProductValue(product, x)) <= Math.abs(P.sineEnvelope(product, x)) + 1e-9);
+  }
+});
+
 test("polar and Cartesian coordinates round-trip, with the angle in [0, 2\u03c0)", () => {
   for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) {
     const [r, t] = P.toPolar(x, y);
@@ -257,11 +282,70 @@ const labels = (c) => c.options.map((o) => o[0]);
 // the independent value of the horizontal part of a hand-built ghost
 const ghostPts = (o) => (assert.strictEqual(o.g.t, "pts"), o.g.pts);
 
+function checkIdentities(c, kind, ok) {
+  const waves = c.scene.waves;
+  const shown = [...c.prompt.matchAll(/(?:(\d+) )?sin\((\d*)x(?: ([+−]) ([^)]*))?\)/g)];
+  assert.strictEqual(shown.length, 2, c.prompt);
+  shown.forEach(([, a, b, sign, phase], i) => {
+    near(+(a || 1), waves[i][0]);
+    near(+(b || 1), waves[i][1]);
+    near(phase ? (sign === MINUS ? -1 : 1) * readPi(phase) : 0, waves[i][2] * PI / 180);
+  });
+  const height = ([a, b, phase], x) => a * Math.sin(b * x + phase * PI / 180);
+  const total = (x) => height(waves[0], x) + height(waves[1], x);
+  switch (kind) {
+    case "identities-height": {
+      const x = readPi(c.prompt.match(/At x = (\S+),/)[1]);
+      near(x, c.scene.sample * PI / 180);
+      near(readNum(ok.t), total(x));
+      nearPt(ghostPts(ok)[0], [x, total(x)]);
+      assert.ok(height(waves[0], x) > 0 && height(waves[1], x) < 0);
+      return;
+    }
+    case "identities-amplitude": {
+      const peak = c.scene.probe;
+      const want = Math.sqrt(waves[0][0] ** 2 + waves[1][0] ** 2);
+      near(Math.abs(waves[1][2] - waves[0][2]), 90);
+      near(total(peak), want);
+      near(ok.g.y, want);
+      assert.strictEqual(readNum(ok.t), +want.toFixed(2));
+      return;
+    }
+    case "identities-product": {
+      const xs = [0.23, 0.61, PI / 6, 1.27, 2.81];
+      for (const o of c.optionData) {
+        const [, k, mean, difference] = o.t.match(/^(\d+) sin\((\d*)x\) cos\((\d*)x\)$/);
+        const agrees = xs.every((x) => {
+          const value = +k * Math.sin(+(mean || 1) * x) * Math.cos(+(difference || 1) * x);
+          near(o.g.f(x), value);
+          return Math.abs(value - total(x)) < 1e-9;
+        });
+        assert.strictEqual(agrees, o.ok, o.t);
+      }
+      return;
+    }
+    case "identities-zero": {
+      const x = readPi(ok.t);
+      near(x, ok.g.x);
+      near(x, c.scene.probe);
+      near(total(x), 0);
+      const firstSine = (PI - waves[0][2] * PI / 180) * 2 / (waves[0][1] + waves[1][1]);
+      const firstCosine = PI / (waves[0][1] - waves[1][1]);
+      near(x, Math.min(firstSine, firstCosine));
+      for (let u = 0; u < x - 0.001; u += 0.001) assert.ok(total(u) > 0, "earlier zero near " + u);
+      return;
+    }
+    default:
+      assert.fail("no identity check for " + kind);
+  }
+}
+
 // Works out the right answer for one challenge from the numbers in its scene and checks the page agrees. The kind is
 // the id without the "gen-" prefix, so a fixed challenge and a generated one are held to the same arithmetic.
 function check(c) {
   const kind = c.id.replace(/^gen-/, ""), sc = c.scene, ok = lonePoint(c);
   assert.strictEqual(new Set(labels(c)).size, c.options.length, c.id + " has two options with the same label");
+  if (kind.startsWith("identities-")) return checkIdentities(c, kind, ok);
   switch (kind) {
     case "fn-swap": {
       const fa = sc.m * sc.a + sc.b;
@@ -451,11 +535,12 @@ const FIXED = {
   "poly-disc": "No real zeros", "poly-factor": "x = \u22122 and x = 5", "poly-hole": "A hole at (3, 5): no output there", "poly-degree": "No: degree 3 allows at most 3 distinct real zeros",
   "exp-def": "4", "exp-law": "243", "exp-domain": "1/4", "exp-solve": "x = 4",
   "trig-convert": "2\u03c0/3", "trig-signs": "cos negative, sin negative", "trig-period": "2\u03c0/3", "trig-extreme": "6",
+  "identities-height": "2", "identities-amplitude": "8.06", "identities-product": "6 sin(3x) cos(2x)", "identities-zero": "π/6",
   "polar-cart": "(\u22122, 2\u221a3)", "polar-angle": "5\u03c0/4", "polar-same": "(\u22123, 7\u03c0/6)", "polar-axis": "3\u03c0/2",
 };
 
-test("the lab has five experiments of four fixed challenges each, in the guide's order", () => {
-  assert.deepStrictEqual(defs.map((d) => d.id), ["function", "polynomial", "exponential", "trig", "polar"]);
+test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
+  assert.deepStrictEqual(defs.map((d) => d.id), ["function", "polynomial", "exponential", "trig", "identities", "polar"]);
   defs.forEach((d) => assert.strictEqual(d.challenges.length, 4, d.id));
   defs.forEach((d) => assert.strictEqual(typeof d.generate, "function", d.id));
 });
@@ -573,7 +658,7 @@ test("the guide links every section to its experiment, and the lab links back", 
   const guide = fs.readFileSync(path.join(ROOT, "maths/ch3-functions.html"), "utf8");
   const lab = fs.readFileSync(path.join(ROOT, "maths/ch3-functions-lab.html"), "utf8");
   const section = (id) => guide.slice(guide.indexOf('<section id="' + id + '"'), guide.indexOf("</section>", guide.indexOf('<section id="' + id + '"')));
-  const want = { "sec-31": "function", "sec-32": "polynomial", "sec-33": "exponential", "sec-34": "trig", "sec-36": "polar" };
+  const want = { "sec-31": "function", "sec-32": "polynomial", "sec-33": "exponential", "sec-34": "trig", "sec-35": "identities", "sec-36": "polar" };
   for (const [sec, id] of Object.entries(want)) assert.ok(section(sec).includes("ch3-functions-lab.html#exp-" + id), sec + " -> " + id);
   assert.ok(guide.includes('<a href="ch3-functions-lab.html">Lab</a>'), "the chapter switch links the lab");
   for (const d of defs) {
@@ -594,7 +679,7 @@ test("every control the lab reads or writes exists on the page", () => {
   const lab = fs.readFileSync(path.join(ROOT, "maths/ch3-functions-lab.html"), "utf8");
   const code = fs.readFileSync(path.join(ROOT, "js/maths/ch3-lab.js"), "utf8");
   const section = (id) => lab.slice(lab.indexOf('data-experiment="' + id + '"'), lab.indexOf("</section>", lab.indexOf('data-experiment="' + id + '"')));
-  const marks = { function: ["view", "m", "b", "c", "k", "side"], polynomial: ["view", "b", "c", "r1", "r2", "r", "s", "cancel", "n", "claim"], exponential: ["view", "a", "d", "n"], trig: ["view", "A", "B", "D", "fn"], polar: ["view", "r", "th", "x", "y"] };
+  const marks = { function: ["view", "m", "b", "c", "k", "side"], polynomial: ["view", "b", "c", "r1", "r2", "r", "s", "cancel", "n", "claim"], exponential: ["view", "a", "d", "n"], trig: ["view", "A", "B", "D", "fn"], identities: ["view", "a1", "p1", "a2", "p2", "sample"], polar: ["view", "r", "th", "x", "y"] };
   for (const [id, list] of Object.entries(marks)) {
     const html = section(id);
     for (const key of list) assert.ok(html.includes("data-" + key), id + " has no data-" + key);

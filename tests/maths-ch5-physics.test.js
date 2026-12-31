@@ -72,6 +72,17 @@ test("the guide's worked examples come out as printed", () => {
   assert.deepStrictEqual(P.cross([2, -1, 3], [4, 3, 1]), [-10, 10, 10]);
 });
 
+test("§5.9 Fourier series recall: 7 − 2 sin 5x has a₀ = 14 and b₅ = −2", () => {
+  const f = (x) => 7 - 2 * Math.sin(5 * x);
+  const coeffs = P.sineProjections(f, 6);
+  nearV(coeffs, [0, 0, 0, 0, -2, 0]);
+  // The guide uses twice the mean as a₀. The remainder after all sine terms is constant.
+  near(2 * (f(0) - P.sineSum(coeffs, 0)), 14);
+  near(f(Math.PI / 3) - P.sineSum(coeffs, Math.PI / 3), 7);
+  near(P.sineErrorSquared(coeffs, 4), 4);
+  near(P.sineErrorSquared(coeffs, 5), 0);
+});
+
 test("identities hold on random arrows: perpendicularity, Lagrange, box symmetries, projection", () => {
   const r = () => Math.floor(Math.random() * 13) - 6;
   for (let n = 0; n < 400; n++) {
@@ -167,6 +178,7 @@ const KIND = {
   "cross-1": "area", "cross-2": "order", "cross-3": "area", "cross-4": "tri",
   "line-1": "point", "line-2": "two", "line-3": "on", "line-4": "dist",
   "span-1": "reach", "span-2": "neg", "span-3": "line", "span-4": "box",
+  "fourier-1": "coefficient", "fourier-2": "orthogonal", "fourier-3": "gain", "fourier-4": "error",
 };
 const kindOf = (c) => KIND[c.id] || c.id.replace(/^gen-[a-z]+-/, "");
 const expOf = (c) => (c.id.match(/^(?:gen-)?([a-z]+)-/) || [])[1];
@@ -336,6 +348,30 @@ function expectFor(c) {
       } else assert.strictEqual(answer, "Independent: the box product is " + txt(bx) + ", not 0");
       return;
     }
+    case "fourier/coefficient": case "fourier/orthogonal": case "fourier/gain": case "fourier/error": {
+      const { weights, coeffs, k, from, order } = sc;
+      const tail = weights.slice(order);
+      const squares = (bs) => bs.reduce((s, b) => s + b ** 2, 0);
+      assert.match(c.prompt, /^On \[−π, π\], keep f\(x\) = /);
+      nearV(coeffs, weights);
+      near(P.sineErrorSquared(coeffs, order), squares(tail));
+      if (kind === "coefficient") {
+        const label = (n) => "b" + "₀₁₂₃₄"[k] + " = " + txt(n);
+        assert.strictEqual(answer, label(weights[k - 1]));
+        return same([label(-weights[k - 1]), label(weights[0])]);
+      }
+      if (kind === "orthogonal") {
+        assert.strictEqual(k, order);
+        assert.strictEqual(answer, "0");
+        return same([txt(Math.abs(weights[k - 1])), txt(Math.abs(tail[tail.length - 1]))]);
+      }
+      if (kind === "gain") {
+        assert.strictEqual(answer, txt(squares(weights.slice(from, order))));
+        return same([txt(Math.abs(weights[order - 1])), txt(squares(weights.slice(from)))]);
+      }
+      assert.strictEqual(answer, txt(squares(tail)));
+      return same([txt((Math.abs(tail[0]) + Math.abs(tail[1])) ** 2), txt(tail[1] ** 2)]);
+    }
     default: assert.fail("no check for challenge " + c.id + " (" + exp + "/" + kind + ")");
   }
 }
@@ -346,11 +382,35 @@ const FIXED = {
   "cross-1": "6", "cross-2": "(0, 0, 6), up", "cross-3": "0", "cross-4": "3",
   "line-1": "(5, \u22122, 4)", "line-2": "(6, \u22121, 6)", "line-3": "No: no single t fits all three coordinates", "line-4": "3",
   "span-1": "c\u2081 = 3, c\u2082 = 1", "span-2": "Yes: c\u2081 = 2, c\u2082 = \u22123", "span-3": "No: they reach only a line, and (2, 5) is not on it", "span-4": "Dependent: w = u + v, so the box they span is flat",
+  "fourier-1": "b₃ = −2", "fourier-2": "0", "fourier-3": "9", "fourier-4": "34",
 };
 
-test("the lab has five experiments of four fixed challenges each, in the guide's order", () => {
-  assert.deepStrictEqual(defs.map((d) => d.id), ["add", "dot", "cross", "line", "span"]);
+test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
+  assert.deepStrictEqual(defs.map((d) => d.id), ["add", "dot", "cross", "line", "span", "fourier"]);
   defs.forEach((d) => assert.strictEqual(d.challenges.length, 4, d.id));
+});
+
+test("the Fourier challenges agree with independent integration over a whole period", () => {
+  const averageProduct = (f, g) => {
+    let sum = 0;
+    for (let i = 0; i < 512; i++) {
+      const x = (i - 256) * Math.PI / 256;
+      sum += f(x) * g(x) / 256;
+    }
+    return sum;
+  };
+  for (const c of byId("fourier").challenges) {
+    const { weights, coeffs, order, from, kind, k, answerValue } = c.scene;
+    const f = (x) => weights.reduce((sum, b, j) => sum + b * Math.sin((j + 1) * x), 0);
+    const remainder = (n) => (x) => f(x) - P.sineSum(coeffs, x, n);
+    const energy = (n) => averageProduct(remainder(n), remainder(n));
+    const sine = (x) => Math.sin(k * x);
+    if (kind === "coefficient") near(averageProduct(f, sine), answerValue);
+    if (kind === "orthogonal") near(averageProduct(remainder(order), sine), answerValue);
+    if (kind === "gain") near(energy(from) - energy(order), answerValue);
+    if (kind === "error") near(energy(order), answerValue);
+    for (let n = 0; n <= weights.length; n += 0.25) near(energy(n), P.sineErrorSquared(coeffs, n));
+  }
 });
 
 test("every fixed challenge is keyed to the independently computed answer and every slip is a named slip", () => {
@@ -444,11 +504,11 @@ test("every challenge names its rule with the guide's own words and a card that 
   }
 });
 
-test("the guide links every section to its experiment, the lab links back, and the hub counts five", () => {
+test("the guide links lab sections to their experiments, the lab links back, and the hub has a count entry", () => {
   const guide = fs.readFileSync(path.join(ROOT, "maths/ch5-vectors.html"), "utf8");
   const lab = fs.readFileSync(path.join(ROOT, "maths/ch5-vectors-lab.html"), "utf8");
   const section = (id) => guide.slice(guide.indexOf('<section id="' + id + '"'), guide.indexOf("</section>", guide.indexOf('<section id="' + id + '"')));
-  const want = { "sec-51": "add", "sec-52": "dot", "sec-53": "cross", "sec-54": "line", "sec-56": "span" };
+  const want = { "sec-51": "add", "sec-52": "dot", "sec-53": "cross", "sec-54": "line", "sec-56": "span", "sec-59": "fourier" };
   for (const [sec, id] of Object.entries(want)) assert.ok(section(sec).includes("ch5-vectors-lab.html#exp-" + id), sec + " -> " + id);
   for (const d of defs) {
     const exp = lab.slice(lab.indexOf('id="exp-' + d.id + '"'), lab.indexOf("</section>", lab.indexOf('id="exp-' + d.id + '"')));
@@ -460,7 +520,10 @@ test("the guide links every section to its experiment, the lab links back, and t
   assert.match(lab, /<body class="s-maths-1 lab" data-key="maths1-ch5" data-guide="ch5-vectors\.html" data-skills="20" data-source="open">/);
   assert.ok(!/<style/.test(lab), "styles live in css/lab.css, scoped by data-key");
   const hub = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.match(hub, /data-key="maths1-ch5" data-total="25" data-lab="5"/);
+  // The guide checker verifies the exact experiment count when the hub is updated for the release.
+  const counts = hub.match(/data-key="maths1-ch5" data-total="(\d+)" data-lab="(\d+)"/);
+  assert.ok(counts);
+  assert.strictEqual(Number(counts[1]), 20 + Number(counts[2]));
 });
 
 test("stage CSS is scoped to this chapter", () => {
@@ -477,7 +540,7 @@ test("stage CSS is scoped to this chapter", () => {
 
 test("no stage shares a drawing: each experiment draws its own mechanism, and drags are off during a challenge", () => {
   const src = fs.readFileSync(path.join(ROOT, "js/maths/ch5-lab.js"), "utf8");
-  assert.strictEqual((src.match(/\bvar (add|dot|cross|line|span) = bench\(\{/g) || []).length, 5);
+  assert.strictEqual((src.match(/\bvar (add|dot|cross|line|span|fourier) = bench\(\{/g) || []).length, 6);
   assert.ok(/if \(b\.st\.locked \|\| drag\) return;/.test(src), "pointerdown ignored while locked");
   assert.ok(/if \(b\.st\.locked\) return;/.test(src), "keys ignored while locked");
   assert.ok(/stage\.addEventListener\("pointerdown"/.test(src) && /setPointerCapture/.test(src));

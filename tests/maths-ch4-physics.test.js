@@ -105,6 +105,33 @@ test("exponential: e^(x+iy) has radius e^x and angle y, and repeats every 2π", 
   near(Math.hypot(...P.exp([-3, 4])), Math.exp(-3));
 });
 
+test("§4.6 phasors worked example and Your turn: sum, amplitude, phase and real wave", () => {
+  const sum = P.add([7, 0], P.fromPolar(4, PI / 3));
+  nearPt(sum, [9, 2 * Math.sqrt(3)]);
+  near(P.abs(sum), Math.sqrt(93));
+  near(P.arg(sum), Math.atan2(2 * Math.sqrt(3), 9));
+  const faded = P.add([5, 0], P.fromPolar(8, -PI / 2));
+  near(P.abs(faded), Math.sqrt(89));
+  near(P.arg(faded), -Math.atan(8 / 5));
+  near(P.phasorAt(sum, 50, 0)[0], 9);
+  for (const t of [0.01, 0.3, P.period(50)]) {
+    near(P.phasorAt(sum, 50, t)[0], 7 * Math.cos(50 * t) + 4 * Math.cos(50 * t + PI / 3));
+  }
+  nearPt(P.phasorAt(faded, 20, P.period(20) / 4), [8, 5]);
+  nearPt(P.phasorAt(faded, 20, P.period(20)), [5, -8]);
+});
+
+test("§4.6 impedance worked example: series parts and source current", () => {
+  const z = P.seriesImpedance(90, 0.35, 40e-6, 400);
+  nearPt(z.resistor, [90, 0]);
+  nearPt(z.coil, [0, 140]);
+  nearPt(z.capacitor, [0, -62.5]);
+  nearPt(z.total, [90, 77.5]);
+  const current = P.div([24, 0], z.total);
+  near(P.abs(current), 24 / Math.hypot(90, 77.5));
+  near(P.arg(current), -Math.atan2(77.5, 90));
+});
+
 test("text for the page", () => {
   assert.strictEqual(P.cx([5, -5]), "5 \u2212 5i");
   assert.strictEqual(P.cx([0, -1]), "\u2212i");
@@ -232,6 +259,34 @@ function expectFor(c) {
       near(Math.sin(g.g.a), Math.sin(sc.y), 1e-9);
       return assert.ok(Math.abs(g.g.a - sc.y) > 1e-9, "the other angle must differ from the given one");
     }
+    case "phasors-amplitude": {
+      const amplitude = Math.hypot(sc.a, sc.b);
+      assert.strictEqual(g.g.t, "rad");
+      near(g.g.r, amplitude);
+      nearPt(P.phasorAt([sc.a, -sc.b], sc.omega, P.period(sc.omega) / 4), [sc.b, sc.a]);
+      return assert.strictEqual(g.t, P.num(amplitude) + " V");
+    }
+    case "phasors-sine": {
+      near(P.phasorAt([0, -sc.b], sc.omega, PI / (2 * sc.omega))[0], sc.b);
+      return pt([0, -sc.b], P.cx([0, -sc.b]));
+    }
+    case "phasors-frequency": {
+      const oldCoil = sc.startOmega * sc.l, oldCap = -1 / (sc.startOmega * sc.cap);
+      const coil = sc.omega * sc.l, cap = -1 / (sc.omega * sc.cap);
+      const before = P.seriesImpedance(sc.r, sc.l, sc.cap, sc.startOmega);
+      const after = P.seriesImpedance(sc.r, sc.l, sc.cap, sc.omega);
+      nearPt(before.coil, [0, oldCoil]);
+      nearPt(before.capacitor, [0, oldCap]);
+      nearPt(after.coil, [0, coil]);
+      nearPt(after.capacitor, [0, cap]);
+      assert.ok(coil > oldCoil && Math.abs(cap) < Math.abs(oldCap));
+      return pt([0, cap], P.cx([0, cap]) + " Ω");
+    }
+    case "phasors-series": {
+      const total = [sc.r, sc.omega * sc.l - 1 / (sc.omega * sc.cap)];
+      nearPt(P.seriesImpedance(sc.r, sc.l, sc.cap, sc.omega).total, total);
+      return pt(total, P.cx(total) + " Ω");
+    }
     default: assert.fail("no check for challenge " + c.id);
   }
 }
@@ -251,10 +306,11 @@ const FIXED = {
   "prod-radii": "radius 6, angle 3\u03c0/4", "prod-turn": "i", "prod-quotient": "radius 4, angle 2\u03c0/3", "prod-wrap": "radius 2, angle \u22123\u03c0/4",
   "dm-power": "radius 8, angle \u03c0/2", "dm-wrap": "\u22124\u03c0/5", "dm-roots": "Four solutions, the corners of a square", "dm-next": "radius 1, angle 2\u03c0/3",
   "euler-coords": "(\u22120.87, 0.5)", "euler-radians": "(\u22120.99, 0.14)", "euler-size": "0.37", "euler-period": "7\u03c0/3",
+  "phasors-amplitude": "11.4 V", "phasors-sine": "−7i", "phasors-frequency": "−10i Ω", "phasors-series": "9 − 6i Ω",
 };
 
-test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
-  assert.deepStrictEqual(defs.map((d) => d.id), ["add", "conjugate", "polar", "product", "demoivre", "euler"]);
+test("the lab has seven experiments of four fixed challenges each, in the guide's order", () => {
+  assert.deepStrictEqual(defs.map((d) => d.id), ["add", "conjugate", "polar", "product", "demoivre", "euler", "phasors"]);
   defs.forEach((d) => assert.strictEqual(d.challenges.length, 4, d.id));
 });
 
@@ -321,7 +377,7 @@ test("the guide links every section to its experiment, and the lab links back", 
   const guide = fs.readFileSync(path.join(ROOT, "maths/ch4-complex-numbers.html"), "utf8");
   const lab = fs.readFileSync(path.join(ROOT, "maths/ch4-complex-numbers-lab.html"), "utf8");
   const section = (id) => guide.slice(guide.indexOf('<section id="' + id + '"'), guide.indexOf("</section>", guide.indexOf('<section id="' + id + '"')));
-  const want = { "sec-41": ["add"], "sec-42": ["conjugate"], "sec-43": ["polar"], "sec-44": ["product", "demoivre"], "sec-45": ["demoivre"], "sec-46": ["euler"] };
+  const want = { "sec-41": ["add"], "sec-42": ["conjugate"], "sec-43": ["polar"], "sec-44": ["product", "demoivre"], "sec-45": ["demoivre"], "sec-46": ["euler", "phasors"] };
   for (const [sec, ids] of Object.entries(want)) for (const id of ids) assert.ok(section(sec).includes("ch4-complex-numbers-lab.html#exp-" + id), sec + " -> " + id);
   for (const d of defs) {
     const exp = lab.slice(lab.indexOf('id="exp-' + d.id + '"'), lab.indexOf("</section>", lab.indexOf('id="exp-' + d.id + '"')));

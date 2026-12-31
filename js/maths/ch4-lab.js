@@ -84,6 +84,8 @@
     "Euler's formula": "#rule-euler",
     "Exponential of a complex number": "#rule-exp",
     "Cosine and sine of z": "#rule-cossin",
+    "Phasor rules": "#rule-phasor",
+    "Impedance": "#rule-impedance",
   };
   // names[0] is the answer; the display order is `order`, hand-set so the answer's place varies
   function rule(answer, others, at) {
@@ -189,8 +191,8 @@
         ctx.setLineDash([]);
       },
       // The plane: grid, axes and whole-number marks
-      plane: function (span) {
-        var step = span <= 5 ? 1 : span <= 10 ? 2 : 5,
+      plane: function (span, gridStep, readable) {
+        var step = gridStep || (span <= 5 ? 1 : span <= 10 ? 2 : 5),
           xmax = cx / s,
           ymax = cy / s,
           i;
@@ -212,26 +214,29 @@
         ctx.globalAlpha = 1;
         g.line([-xmax, 0], [xmax, 0], { col: c.muted, w: 1.5 });
         g.line([0, -ymax], [0, ymax], { col: c.muted, w: 1.5 });
-        for (i = -Math.floor(xmax / step) * step; i <= xmax - 0.4; i += step) if (i) g.text(String(i).replace("-", MINUS), [i, 0], { dy: 11, size: 10, col: c.muted, weight: 500 });
-        for (i = -Math.floor(ymax / step) * step; i <= ymax - 0.4; i += step) if (i) g.text(String(i).replace("-", MINUS) + "i", [0, i], { dx: -12, size: 10, col: c.muted, weight: 500 });
+        var tickSize = readable ? 11.5 : 10,
+          xInset = readable ? 25 / s : 0,
+          yInset = readable ? 16 / s : 0;
+        for (i = -Math.floor((xmax - xInset) / step) * step; i <= xmax - Math.max(xInset, 0.4); i += step) if (i) g.text(String(i).replace("-", MINUS), [i, 0], { dy: 11, size: tickSize, col: c.muted, weight: 500 });
+        for (i = -Math.floor((ymax - yInset) / step) * step; i <= ymax - Math.max(yInset, 0.4); i += step) if (i) g.text(String(i).replace("-", MINUS) + "i", [0, i], { dx: readable ? -14 : -12, size: tickSize, col: c.muted, weight: 500 });
         g.text("Re", [xmax, 0], { dx: -14, dy: -10, size: 11, col: c.muted, weight: 700 });
-        g.text("Im", [0, ymax], { dx: 14, dy: 12, size: 11, col: c.muted, weight: 700 });
+        g.text("Im", [0, ymax], { dx: 14, dy: readable ? 16 : 12, size: 11, col: c.muted, weight: 700 });
       },
       // A guess made before the reveal: dashed, labelled, and left on the stage afterwards
-      ghost: function (gh, span) {
+      ghost: function (gh, span, hasLegend) {
         if (!gh) return;
         var col = c.muted,
           big = span * 1.6;
         if (gh.t === "pt") {
           g.dot(gh.z, { r: 9, hollow: true, col: col });
-          g.text("your guess", gh.z, { dy: -18, size: 11, col: col });
+          if (!hasLegend) g.text("your guess", gh.z, { dy: -18, size: 11, col: col });
         } else if (gh.t === "ang") {
           g.line([0, 0], [Math.cos(gh.a) * span * 0.95, Math.sin(gh.a) * span * 0.95], { col: col, dash: [5, 4], w: 2 });
           g.text("your guess", [Math.cos(gh.a) * span * 0.78, Math.sin(gh.a) * span * 0.78], { dy: -12, size: 11, col: col });
         } else if (gh.t === "rad") {
           if (gh.r <= big) {
             g.ring(gh.r, { c: gh.c, col: col, dash: [5, 4], w: 2 });
-            g.text("your guess", [(gh.c || [0, 0])[0], (gh.c || [0, 0])[1] + gh.r], { dy: -10, size: 11, col: col });
+            if (!hasLegend) g.text("your guess", [(gh.c || [0, 0])[0], (gh.c || [0, 0])[1] + gh.r], { dy: -10, size: 11, col: col });
           } else g.text("your guess: " + P.num(gh.r) + " (off the picture)", [0, span * 0.88], { size: 11, col: col });
         }
       },
@@ -273,17 +278,18 @@
       return b.st.span || cfg.span(b.st);
     }
     function toPlane(px, py) {
-      return [(px - view.w / 2) / view.s, (view.h / 2 - py) / view.s];
+      return [(px - view.w / 2) / view.s, (view.planeH / 2 - py) / view.s];
     }
     function toPx(p) {
-      return [view.w / 2 + p[0] * view.s, view.h / 2 - p[1] * view.s];
+      return [view.w / 2 + p[0] * view.s, view.planeH / 2 - p[1] * view.s];
     }
     function layout() {
       var r = stage.getBoundingClientRect(),
         dpr = window.devicePixelRatio || 1;
       view.w = r.width;
       view.h = r.height;
-      view.s = (Math.min(r.width, r.height) - 26) / (2 * span());
+      view.planeH = cfg.planeHeight ? cfg.planeHeight(b.st, r.height) : r.height;
+      view.s = (Math.min(r.width, view.planeH) - 26) / (2 * span());
       if (canvas.width !== Math.round(r.width * dpr)) canvas.width = Math.round(r.width * dpr);
       if (canvas.height !== Math.round(r.height * dpr)) canvas.height = Math.round(r.height * dpr);
     }
@@ -332,14 +338,18 @@
       ctx.clearRect(0, 0, view.w, view.h);
       ctx.fillStyle = c.paper;
       ctx.fillRect(0, 0, view.w, view.h);
-      g = Graphics(ctx, view, c);
-      g.plane(sp);
-      cfg.draw(g, st, sp);
-      g.ghost(st.guess, sp);
-      if (st.caption) g.text(st.caption, [-view.w / 2 / view.s, view.h / 2 / view.s], { align: "left", dx: 12, dy: 16, size: 13, weight: 700 });
+      g = Graphics(ctx, { w: view.w, h: view.planeH, s: view.s }, c);
+      var phasorStage = cfg.id === "phasors";
+      g.plane(sp, cfg.gridStep && cfg.gridStep(st, sp), phasorStage);
+      cfg.draw(g, st, sp, view);
+      g.ghost(st.guess, sp, phasorStage);
+      if (st.caption) g.text(st.caption, [-view.w / 2 / view.s, view.planeH / 2 / view.s], { align: "left", dx: 12, dy: 16, size: 13, weight: 700 });
       placeHandles();
       showRows();
-      if (note) note.textContent = st.locked ? "Predict first, then press Reveal" : noteText;
+      if (note) {
+        var cue = cfg.note ? cfg.note(st) : st.locked ? "Predict first, then press Reveal" : noteText;
+        if (note.textContent !== cue) note.textContent = cue;
+      }
     }
     function showRows() {
       if (!rows) return;
@@ -478,7 +488,9 @@
   }
   function build(bn, s) {
     var correct = s.opts.filter(function (o) { return o.ok; }),
-      ghosts = {};
+      ghosts = {},
+      phasor = s.id.indexOf("phasors-") !== -1;
+    function label(text) { return phasor ? text.replace(/([\di]) (?=(?:V|Ω)(?:$|[ .,)]))/g, "$1\u00a0") : text; }
     if (correct.length !== 1) console.error("Lab: " + s.id + " has " + correct.length + " correct options");
     s.opts.forEach(function (o) { ghosts[o.t] = o.g; });
     return {
@@ -486,9 +498,9 @@
       short: s.short,
       ref: s.ref,
       prompt: s.prompt,
-      options: s.opts.map(function (o) { return [o.t, o.t]; }),
+      options: s.opts.map(function (o) { return [o.t, label(o.t)]; }),
       answer: (correct[0] || s.opts[0]).t,
-      why: s.why,
+      why: label(s.why),
       rule: s.rule,
       scene: s.scene,
       optionData: s.opts,
@@ -496,12 +508,14 @@
         bn.loadScene(s.scene);
       },
       preview: function (key) {
-        bn.st.guess = ghosts[key] || null;
+        bn.st.guess = phasor ? Object.assign({ label: label(key) }, ghosts[key]) : ghosts[key] || null;
         bn.paint();
       },
       reveal: function () {
+        var st = bn.st;
         return Lab.tween(1500, function (t) {
-          bn.st.t = t;
+          if (bn.st !== st) return;
+          st.t = t;
           bn.paint();
         });
       },
@@ -1648,12 +1662,311 @@
   }
   register(euler, { id: "euler", title: "4.6 Euler's formula", section: sectionOf("euler") }, eulerFixed(), eulerGen);
 
+  /* ================= 4.6 Phasors and impedance ================= */
+  var CYCLE_STEPS = 24,
+    OMEGA_MIN = 20,
+    OMEGA_MAX = 80;
+
+  function waveArrows(st) {
+    var w1 = P.fromPolar(st.a, 0),
+      w2 = P.fromPolar(st.b, st.phase);
+    return { w1: w1, w2: w2, total: P.add(w1, w2) };
+  }
+  function seriesAt(st, omega) {
+    return P.seriesImpedance(st.r, st.l, st.cap, omega);
+  }
+  function waveTime(st) {
+    return P.period(st.omega) * (st.challenge ? st.t : st.step / CYCLE_STEPS);
+  }
+  function ms(t) {
+    return P.num(t * 1000) + " ms";
+  }
+  function ohms(z) {
+    return P.cx(z) + " Ω";
+  }
+  function drawWave(g, st, span, view) {
+    var c = g.c,
+      w = waveArrows(st),
+      time = waveTime(st),
+      period = P.period(st.omega),
+      w1 = P.phasorAt(w.w1, st.omega, time),
+      w2 = P.phasorAt(w.w2, st.omega, time),
+      total = P.add(w1, w2),
+      shown = !st.challenge || st.t > 0;
+    g.arrow([0, 0], w1);
+    g.arrow(shown ? w1 : [0, 0], shown ? total : w2, { dash: [5, 3] });
+    if (shown) {
+      if (st.a && st.b) g.arrow([0, 0], total, { col: c.blue, w: 3 });
+      g.line(total, [total[0], 0], { col: c.blue, dash: [3, 3] });
+      g.dot([total[0], 0], { col: c.blue, r: 4 });
+    }
+    if (!st.challenge) {
+      g.ring(span * 0.83, { col: c.line, dash: [3, 5] });
+      g.dot(P.fromPolar(span * 0.83, st.omega * time), { hollow: true, col: c.blue });
+    }
+    var top = view.planeH / (2 * view.s),
+      edge = view.w / (2 * view.s);
+    g.text(st.a ? "W₁ solid · W₂ dashed" : "W₂ dashed", [-edge, top], { align: "left", dx: 14, dy: 17 });
+    if (shown) g.text("|W| = " + P.num(P.abs(w.total)) + " V", [edge, top], { align: "right", dx: -14, dy: 17 });
+
+    // Plot the real part from the start of the period up to the shared time marker.
+    var left = (30 - view.w / 2) / view.s,
+      right = (view.w / 2 - 22) / view.s,
+      middle = (view.planeH / 2 - (view.planeH + view.h - 18) / 2) / view.s,
+      height = (view.h - view.planeH - 65) / (2 * view.s),
+      scale = height / Math.max(4, P.abs(w.total));
+    function sample(t) {
+      return [left + (right - left) * t / period, middle + P.phasorAt(w.total, st.omega, t)[0] * scale];
+    }
+    g.line([left, middle], [right, middle], { col: c.muted, w: 1 });
+    g.line([left, middle - height], [left, middle + height], { col: c.muted, w: 1 });
+    g.text("Wave from the real part", [left, middle + height], { align: "left", dy: -16 });
+    g.text("0", [left, middle - height], { align: "left", dy: 8, col: c.muted });
+    g.text(ms(period), [right, middle - height], { align: "right", dy: 8, col: c.muted });
+    if (!shown) return;
+    var last = sample(0),
+      steps = Math.ceil(96 * time / period);
+    for (var k = 1; k <= steps; k++) {
+      var next = sample(time * k / steps);
+      g.line(last, next, { col: c.blue, w: 2.5 });
+      last = next;
+    }
+    g.dot(last, { col: c.blue, r: 4 });
+    g.text(P.num(total[0]) + " V", [right, middle + height], { align: "right", dy: -16 });
+  }
+  function drawImpedance(g, st, view) {
+    var c = g.c,
+      sweep = st.startOmega != null,
+      omega = sweep ? st.startOmega + (st.omega - st.startOmega) * st.t : st.omega,
+      z = seriesAt(st, omega),
+      tip = P.add(z.resistor, z.coil),
+      top = view.planeH / (2 * view.s),
+      edge = view.w / (2 * view.s);
+    // For the series question, build the chain one part at a time.
+    var join = st.challenge && !sweep ? 3 * st.t : 3;
+    g.arrow([0, 0], z.resistor, { t: clamp(join, 0, 1) });
+    g.arrow(z.resistor, tip, { w: 5, t: clamp(join - 1, 0, 1) });
+    if (join > 2) {
+      // The capacitor doubles back along the coil. Separate their strokes with a paper gap.
+      g.line(tip, lerp(tip, z.total, clamp(join - 2, 0, 1)), { col: c.paper, w: 3 });
+      g.arrow(tip, z.total, { col: c.muted, dash: [4, 3], t: clamp(join - 2, 0, 1) });
+      if (st.t > 0 || !st.challenge) {
+        g.arrow([0, 0], z.total, { col: c.blue, w: 3, t: clamp(join - 2, 0, 1) });
+        if (sweep) g.arrow([0, 0], z.capacitor, { col: c.blue, dash: [4, 3] });
+      }
+    }
+    if (join > 1) g.text("Coil", lerp(z.resistor, tip, 0.5), { dx: -9, align: "right" });
+    if (join > 2) g.text("Capacitor", lerp(tip, z.total, 0.5), { dx: 9, align: "left" });
+    if (!st.challenge) g.dot(tip, { r: 5, hollow: true, col: c.ink });
+    g.text("ω = " + P.num(omega) + " rad/s", [-edge, top], { align: "left", dx: 14, dy: 18, weight: 800 });
+    if (join > 2 && (!st.challenge || st.t > 0)) {
+      g.text("Z = " + ohms(z.total), [edge, top], { align: "right", dx: -14, dy: 18, weight: 800 });
+    }
+    if (sweep) {
+      g.text("Coil " + ohms(z.coil), [0, -top], { dy: 12 });
+      g.text("Capacitor " + ohms(z.capacitor), [0, -top], { dy: 28 });
+    }
+  }
+
+  var phasors = bench({
+    id: "phasors",
+    defaults: function () {
+      return { mode: "wave", a: 5, b: 12, phase: -PI / 2, omega: 30, step: CYCLE_STEPS, r: 12, l: 0.3, cap: 0.0025 };
+    },
+    planeHeight: function (st, height) {
+      if (st.mode === "wave") return height * 0.64;
+      return height - (st.startOmega == null ? 36 : 62);
+    },
+    gridStep: function (st, span) {
+      if (st.mode === "series") return 5 * Math.ceil(span / 20);
+    },
+    note: function (st) {
+      if (st.challenge) {
+        if (st.guess) return (st.guess.t === "rad" ? "Dashed ring" : "Hollow mark") + ": your guess (" + st.guess.label + ")";
+        if (!st.t) return "Predict first, then press Reveal.";
+        return st.mode === "wave" ? "The dot on the real axis gives the wave height." : "Start with the resistor arrow pointing right.";
+      }
+      return st.mode === "wave" ? "Drag the time marker or move it with the arrow keys." : "Drag the coil tip or move it with the arrow keys.";
+    },
+    span: function (st) {
+      if (st.mode === "wave") {
+        var w = waveArrows(st);
+        return 1.24 * Math.max(4, st.a, st.b, P.abs(w.total));
+      }
+      var slow = seriesAt(st, st.startOmega || (st.challenge ? st.omega : OMEGA_MIN)),
+        fast = seriesAt(st, st.challenge ? st.omega : OMEGA_MAX);
+      return 1.55 * Math.max(P.abs(P.add(fast.resistor, fast.coil)), P.abs(slow.total), P.abs(slow.capacitor));
+    },
+    visible: function (st) {
+      return [st.mode === "wave" ? "time" : "omega"];
+    },
+    handles: [{
+      name: "time",
+      get: function (st) {
+        return P.fromPolar(phasors.cfg.span(st) * 0.83, st.omega * waveTime(st));
+      },
+      set: function (st, p) {
+        var angle = P.arg(p);
+        if (angle == null) return;
+        if (angle < 0) angle += P.TAU;
+        st.step = Math.round(angle * CYCLE_STEPS / P.TAU);
+      },
+      nudge: function (st, d, big) {
+        st.step = clamp(st.step + (d[0] + d[1]) * (big ? 4 : 1), 0, CYCLE_STEPS);
+      },
+      label: function (st) {
+        return "Wave time " + ms(waveTime(st)) + ".";
+      },
+    }, {
+      name: "omega",
+      get: function (st) {
+        var z = seriesAt(st, st.omega);
+        return P.add(z.resistor, z.coil);
+      },
+      set: function (st, p) {
+        st.omega = clamp(Math.round(p[1] / st.l), OMEGA_MIN, OMEGA_MAX);
+      },
+      nudge: function (st, d, big) {
+        st.omega = clamp(st.omega + (d[0] + d[1]) * (big ? 4 : 1), OMEGA_MIN, OMEGA_MAX);
+      },
+      label: function (st) {
+        return "Coil tip at " + P.num(st.omega) + " radians per second.";
+      },
+    }],
+    read: function (f, st) {
+      st.mode = f.querySelector("[data-view]").value;
+      ["a", "b", "omega", "step", "r"].forEach(function (key) {
+        st[key] = +f.querySelector("[data-" + key + "]").value;
+      });
+      st.phase = +f.querySelector("[data-phase]").value * P.TAU / CYCLE_STEPS;
+      st.l = +f.querySelector("[data-l]").value / 1000;
+      st.cap = +f.querySelector("[data-cap]").value / 1e6;
+    },
+    write: function (f, st) {
+      f.querySelector("[data-view]").value = st.mode;
+      f.querySelector("[data-wave-controls]").hidden = st.mode !== "wave";
+      f.querySelector("[data-series-controls]").hidden = st.mode !== "series";
+      var values = {
+        a: [st.a, " V"], b: [st.b, " V"], omega: [st.omega, " rad/s"],
+        step: [st.step, "", ms(waveTime(st))], phase: [Math.round(st.phase * CYCLE_STEPS / P.TAU), "", P.ang(st.phase)],
+        r: [st.r, " Ω"], l: [Math.round(st.l * 1000), " mH"], cap: [Math.round(st.cap * 1e6), " μF"],
+      };
+      Object.keys(values).forEach(function (key) {
+        var v = values[key];
+        f.querySelector("[data-" + key + "]").value = v[0];
+        f.querySelector('[data-val="' + key + '"]').textContent = v[2] || P.num(v[0]) + v[1];
+      });
+    },
+    rows: function (st) {
+      if (st.challenge) return [];
+      if (st.mode === "series") {
+        var z = seriesAt(st, st.omega);
+        return [["Coil", ohms(z.coil)], ["Capacitor", ohms(z.capacitor)], ["Total Z", ohms(z.total)]];
+      }
+      var w = waveArrows(st),
+        phase = P.arg(w.total);
+      return [["W₁ (solid)", P.cx(w.w1) + " V"], ["W₂ (dashed)", P.cx(w.w2) + " V"], ["Sum W", P.cx(w.total) + " V"],
+        ["Amplitude", P.num(P.abs(w.total)) + " V"], ["Phase", phase == null ? "Undefined" : P.ang(phase)],
+        ["Wave now", P.num(P.phasorAt(w.total, st.omega, waveTime(st))[0]) + " V"]];
+    },
+    draw: function (g, st, span, view) {
+      if (st.mode === "wave") drawWave(g, st, span, view);
+      else drawImpedance(g, st, view);
+    },
+  });
+
+  function phasorSpec(kind, scene) {
+    var s = { id: "phasors-" + kind, ref: "4.6", scene: scene },
+      omega = P.num(scene.omega) + " rad/s";
+    if (kind === "amplitude" || kind === "sine") {
+      var w = waveArrows(scene),
+        sine = P.cx(w.w2),
+        b = P.num(scene.b),
+        angle = P.num(scene.omega) + "t";
+      if (kind === "amplitude") {
+        var a = P.num(scene.a),
+          amplitude = P.abs(w.total);
+        s.short = "Amplitude of the sum";
+        s.scene.span = 1.19 * (P.abs(w.w1) + P.abs(w.w2));
+        s.prompt = "Both waves share ω = " + omega + ". What is the amplitude of " + a + " cos(" + angle + ") + " + b + " sin(" + angle + ")" + (Number.isInteger(amplitude) ? " in volts?" : " in volts, to two decimal places?");
+        s.opts = [P.abs(w.w1) + P.abs(w.w2), amplitude, Math.abs(P.abs(w.w1) - P.abs(w.w2))].map(function (r) {
+          return numOpt(P.num(r) + " V", r, amplitude, gr(r));
+        });
+        s.why = "By Phasor rules (3) Sum, add the arrows to get " + V("W") + " = " + P.cx(w.total) + ". Its length is " +
+          (Number.isInteger(amplitude) ? "" : "about ") + P.num(amplitude) + " V. Adding or subtracting the lengths misses the right angle.";
+      } else {
+        s.short = "Phasor of a sine";
+        s.prompt = "At ω = " + omega + ", what is the phasor W for " + b + " sin(" + angle + ") volts?";
+        s.opts = [P.conj(w.w2), P.fromPolar(scene.b, 0), w.w2].map(function (q) { return cxOpt(q, w.w2); });
+        s.why = "By Phasor rules (2) Sine, the arrow starts at " + sine + ". As it turns, its real part rises from " +
+          P.num(w.w2[0]) + " toward " + b + " V. Starting above the real axis would make the wave fall first.";
+      }
+      s.rule = rule("Phasor rules", ["Polar form", "Exponential series"], kind === "sine" ? 0 : 1);
+      return s;
+    }
+
+    var z = seriesAt(scene, scene.omega),
+      cap = P.num(scene.cap * 1e6) + " μF",
+      coil = P.num(scene.l * 1000) + " mH";
+    function impedanceOpt(q, truth) {
+      return opt(ohms(q), gp(q), P.near(q, truth));
+    }
+    if (kind === "frequency") {
+      var start = seriesAt(scene, scene.startOmega),
+        factor = scene.omega / scene.startOmega,
+        growth = P.mul(start.capacitor, [factor, 0]);
+      s.short = "Capacitor and frequency";
+      s.prompt = "A series circuit keeps R at " + P.num(scene.r) + " Ω, L at " + coil + " and C at " + cap + ". When ω rises from " +
+        P.num(scene.startOmega) + " to " + omega + ", what is the new capacitor impedance?";
+      s.opts = [z.capacitor, growth, P.conj(z.capacitor)].map(function (q) { return impedanceOpt(q, z.capacitor); });
+      s.scene.span = 1.35 * Math.max(P.abs(growth), P.abs(P.add(z.resistor, z.coil)), P.abs(start.total));
+      s.why = "By Impedance (3) Capacitor, multiplying " + V("ω") + " by " + P.num(factor) + " divides the arrow length by " +
+        P.num(factor) + ". The arrow still points down, so " + V("Z") + "<sub><var>C</var></sub> changes from " + ohms(start.capacitor) + " to " +
+        ohms(z.capacitor) + ". The coil arrow grows from " + ohms(start.coil) + " to " + ohms(z.coil) + ".";
+    } else {
+      s.short = "Impedance in series";
+      s.prompt = "A " + P.num(scene.r) + " Ω resistor, a " + coil + " coil and a " + cap + " capacitor are in series at ω = " + omega + ". What is the total impedance Z?";
+      var bothUp = P.add(P.add(z.resistor, z.coil), P.conj(z.capacitor));
+      s.opts = [bothUp, z.total, P.add(z.resistor, z.capacitor)].map(function (q) { return impedanceOpt(q, z.total); });
+      s.scene.span = 1.32 * P.abs(bothUp);
+      s.why = "By Impedance (4) Series, add the arrows for the resistor (" + ohms(z.resistor) + "), coil (" +
+        ohms(z.coil) + ") and capacitor (" + ohms(z.capacitor) + "). The sum is " + ohms(z.total) +
+        ". The coil and capacitor point in opposite directions, so their imaginary parts subtract.";
+    }
+    s.rule = rule("Impedance", ["Phasor rules", "Polar product and quotient"], kind === "series" ? 2 : 1);
+    return s;
+  }
+
+  var phasorFixed = [
+    phasorSpec("amplitude", { mode: "wave", a: 7, b: 9, phase: -PI / 2, omega: 12 }),
+    phasorSpec("sine", { mode: "wave", a: 0, b: 7, phase: -PI / 2, omega: 18 }),
+    phasorSpec("frequency", { mode: "series", r: 12, l: 0.3, cap: 0.0025, startOmega: 20, omega: 40 }),
+    phasorSpec("series", { mode: "series", r: 9, l: 0.4, cap: 0.0025, omega: 25 }),
+  ];
+  function phasorGen() {
+    var kind = pick(["amplitude", "sine", "frequency", "series"]),
+      p = kind === "amplitude" || kind === "sine"
+        ? { mode: "wave", a: kind === "sine" ? 0 : 2 + rnd(8), b: 2 + rnd(8), phase: -PI / 2, omega: 10 + rnd(41) }
+        : { mode: "series", r: 5 + rnd(12), l: pick([0.2, 0.25, 0.3, 0.4]), cap: pick([0.002, 0.0025, 0.004]), omega: pick([25, 40, 50, 60]) };
+    if (kind === "amplitude" && (p.a === p.b || Number.isInteger(Math.hypot(p.a, p.b)))) return null;
+    if (kind === "frequency") p.startOmega = p.omega / 2;
+    if (kind === "series" && Math.abs(seriesAt(p, p.omega).total[1]) < 0.1) return null;
+    var s = phasorSpec(kind, p);
+    s.id = "gen-" + s.id;
+    return s;
+  }
+  register(phasors, { id: "phasors", title: "4.6 Phasors and impedance", section: sectionOf("phasors") }, phasorFixed, phasorGen);
+  if (window.MutationObserver && window.matchMedia) {
+    new MutationObserver(phasors.paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", phasors.paint);
+  }
+
   // The mixed round: a fresh, computed challenge from each experiment in turn
   var turn = 0,
     mixed = document.querySelector("[data-mixed]");
   if (mixed)
     mixed.addEventListener("click", function () {
-      var order = ["add", "conjugate", "polar", "product", "demoivre", "euler"];
+      var order = ["add", "conjugate", "polar", "product", "demoivre", "euler", "phasors"];
       var target = section(order[turn++ % order.length]);
       if (target && target.scrollIntoView) target.scrollIntoView({ block: "start" });
       var btn = target && target.querySelector(".ch-more");

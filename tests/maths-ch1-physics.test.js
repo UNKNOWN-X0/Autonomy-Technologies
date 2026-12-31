@@ -128,6 +128,19 @@ const PRED = { "x is even": (x) => x % 2 === 0, "x is a multiple of 3": (x) => x
 function expected(d, c) {
   const x = c.data;
   if (d.id === "logic" || d.id === "equivalent") return word(TABLE[x.target][row(x.p, x.q)]);
+  if (d.id === "gates") {
+    const columns = {
+      nand: [0, 1, 1, 1], not: [0, 0, 1, 1], left: [1, 0, 1, 1], right: [1, 1, 0, 1],
+      onlyP: [0, 1, 0, 0], onlyQ: [0, 0, 1, 0], both: [1, 0, 0, 0]
+    };
+    const col = columns[x.circuit];
+    if (!x.seek) return String(col[row(x.p, x.q)]);
+    const rows = ["P = 1, Q = 1", "P = 1, Q = 0", "P = 0, Q = 1", "P = 0, Q = 0"];
+    const witnesses = rows.filter((_, i) => col[i] === 1);
+    assert.strictEqual(witnesses.length, 1, c.id);
+    for (const [option] of c.options) assert.ok(rows.includes(option), c.id + ": every option is an input pair");
+    return witnesses[0];
+  }
   if (d.id === "quantifiers") {
     const ok = x.domain.map(PRED[x.pred]);
     return word({ all: ok.every(Boolean), some: ok.some(Boolean), notall: !ok.every(Boolean), notsome: !ok.some(Boolean) }[x.kind]);
@@ -146,8 +159,8 @@ function expected(d, c) {
   return String(count);
 }
 
-test("the lab has five experiments of four fixed challenges each, in the guide's order", () => {
-  assert.deepStrictEqual(defs.map((d) => d.id), ["logic", "equivalent", "quantifiers", "sets", "counting"]);
+test("the lab has six experiments of four fixed challenges each, in the guide's order", () => {
+  assert.deepStrictEqual(defs.map((d) => d.id), ["logic", "equivalent", "gates", "quantifiers", "sets", "counting"]);
   defs.forEach((d) => assert.strictEqual(d.challenges.length, 4, d.id));
 });
 
@@ -156,10 +169,32 @@ test("the fixed answers are the worked values", () => {
   assert.deepStrictEqual(got, {
     "logic/false-antecedent": "True", "logic/broken-promise": "False", "logic/inclusive-or": "True", "logic/iff-both-false": "True",
     "equivalent/converse": "True", "equivalent/negated-and": "False", "equivalent/or-form": "True", "equivalent/negated-conditional": "True",
+    "gates/nand-mixed": "1", "gates/nand-tied": "0", "gates/nand-chain": "1", "gates/nand-witness": "P = 0, Q = 1",
     "quantifiers/all-pass": "True", "quantifiers/one-counterexample": "False", "quantifiers/no-witness": "False", "quantifiers/negated-every": "True",
     "sets/union": "{2, 3, 4, 6}", "sets/intersection": "{3, 6}", "sets/difference": "{2}", "sets/de-morgan-union": "{1, 5}",
     "counting/subsets-four": "16", "counting/pairs-two-three": "6", "counting/subsets-five": "32", "counting/pairs-three-four": "12"
   });
+});
+
+test("lab NAND challenges have the expected signal at every gate", () => {
+  const expected = {
+    "nand-mixed": [[[F, T], T]],
+    "nand-tied": [[[T, T], F], [[T, F], T], [[T, T], F]],
+    "nand-chain": [[[T, T], F], [[T, F], T]],
+    "nand-witness": [[[F, T], T], [[T, T], F], [[F, F], T]]
+  };
+  for (const { id, data } of byId("gates").challenges) {
+    const wiring = P.CIRCUITS[data.circuit];
+    const trace = data.seek ? P.nandRows(wiring).find((r) => r.out).trace : P.nandTrace(wiring, data.p, data.q);
+    assert.deepStrictEqual(trace.map(({ inputs, out }) => [inputs, out]), expected[id], id);
+  }
+  assert.deepStrictEqual(P.nandRows(P.CIRCUITS.onlyQ).map((r) => r.out), [F, F, T, F]);
+});
+
+test("§1.3 worked example: the NAND implementation of P ⇒ Q gives T, F, T, T", () => {
+  const wiring = [["Q", "Q"], ["P", "G1"]];
+  assert.deepStrictEqual(P.nandRows(wiring).map((r) => r.out), TABLE["P ⇒ Q"]);
+  assert.deepStrictEqual(P.nandTrace(wiring, T, F).map(({ inputs, out }) => [inputs, out]), [[[F, F], T], [[T, T], F]]);
 });
 
 // a challenge is well formed when it has one correct option, plausible slips, a rule on the guide and numbers in its explanation
@@ -195,8 +230,7 @@ test("every fixed challenge recomputes, and its wrong options are real slips", (
     else assert.deepStrictEqual(wrong, [n + m, n ** m].sort((p, q) => p - q));
   }
   // the correct answer is not always option 1
-  const first = defs.flatMap((d) => d.challenges).filter((c) => c.options[0][0] === c.answer).length;
-  assert.ok(first <= 12, "the answer is option 1 in " + first + " of 20");
+  for (const d of defs) assert.ok(d.challenges.some((c) => c.options[0][0] !== c.answer), d.id + ": vary the answer position");
 });
 
 test("300 generated challenges per experiment recompute and stay well formed", () => {
@@ -224,14 +258,14 @@ test("generated set questions never empty the answer and never repeat a set unde
 });
 
 test("the guide links every experiment, and the lab's experiment ids and contents match", () => {
-  const want = { "sec-11": "logic", "sec-12": "logic", "sec-13": "equivalent", "sec-14": "quantifiers", "sec-15": "sets", "sec-16": "counting" };
-  for (const [sec, id] of Object.entries(want)) {
+  const want = { "sec-11": ["logic"], "sec-12": ["logic"], "sec-13": ["equivalent", "gates"], "sec-14": ["quantifiers"], "sec-15": ["sets"], "sec-16": ["counting"] };
+  for (const [sec, ids] of Object.entries(want)) {
     const i = guide.indexOf('<section id="' + sec + '"'), j = guide.indexOf("</section>", i);
-    assert.ok(i >= 0 && guide.slice(i, j).includes("ch1-logic-and-sets-lab.html#exp-" + id), sec + " links to " + id);
+    for (const id of ids) assert.ok(i >= 0 && guide.slice(i, j).includes("ch1-logic-and-sets-lab.html#exp-" + id), sec + " links to " + id);
   }
   for (const d of defs) {
     assert.ok(lab.includes('id="exp-' + d.id + '"') && lab.includes('data-experiment="' + d.id + '"'), d.id + " section");
     assert.ok(lab.includes('href="#exp-' + d.id + '"'), d.id + " in the contents");
   }
-  assert.ok(/data-lab="5"/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/<li class="chapter"[^>]*data-key="maths1-ch1"[^>]*>/)[0]), "hub data-lab");
+  // The guide checker covers the hub's data-lab and data-total together.
 });

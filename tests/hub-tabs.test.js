@@ -53,7 +53,7 @@ test("every numbered chapter has a Lab link, and a Practice link where its pract
     }
     assert.strictEqual(new Set(tags.map((t) => attr(t, "data-no"))).size, tags.length, name + " has one row per chapter");
   }
-  // An advanced "a" page has no lab.
-  assert.deepStrictEqual(chapters.filter((c) => !c.lab).map((c) => c.no), ["6a"]);
+  // Every chapter has a lab, the advanced "a" pages too.
+  assert.deepStrictEqual(chapters.filter((c) => !c.lab).map((c) => c.no), []);
   assert.strictEqual(links(tab("Labs")).length, chapters.filter((c) => c.lab).length);
 });

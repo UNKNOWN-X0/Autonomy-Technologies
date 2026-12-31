@@ -11,6 +11,8 @@
     "Negated conditional": "#rule-negated-conditional",
     "De Morgan, and": "#rule-demorgan-and",
     "De Morgan, or": "#rule-demorgan-or",
+    "Everything from NAND": "#rule-nand",
+    "Counting rows and satisfiability": "#rule-sat",
     "Quantified statements": "#rule-quantified-statements",
     "Negating “for every”": "#rule-negating-for-every",
     "Negating “there exists”": "#rule-negating-for-every",
@@ -59,7 +61,7 @@
   function pairs(list) { return list.map(function (x) { return [x, x]; }); }
   var TRUE_FIRST = pairs(["True", "False"]), FALSE_FIRST = pairs(["False", "True"]);
 
-  /* ---------- the four pictures. Each draws a model at step k of steps(model); a guess shows beside the result ---------- */
+  /* ---------- stage pictures. Each draws a model at step k of steps(model); a guess shows beside the result ---------- */
   function badge(stage, guess) {
     if (guess) el("p", "logic-guess", "Your prediction: " + guess, stage);
   }
@@ -93,6 +95,146 @@
     var parts = d.cols.map(function (c) { return c + " = " + tv(P.truthRow(c, d.p, d.q)); });
     return { lead: "Your row: P = " + tv(d.p) + ", Q = " + tv(d.q), cols: d.cols, target: d.target, row: row, value: v,
       result: "Row " + (row + 1) + " (P = " + tv(d.p) + ", Q = " + tv(d.q) + "): " + parts.join(", ") + "." };
+  }
+
+  // One phase carries signals to each gate's pins. The final phase carries the last signal to Out.
+  var GATE_FRAMES = 24, GATE_WIDTH = 352, GATE_HEIGHT = 170;
+  function gateSteps(m) { return (m.row.trace.length + 1) * GATE_FRAMES; }
+  function drawGateCanvas(stage, canvas, m, progress) {
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var ratio = Math.ceil(window.devicePixelRatio || 1);
+    if (canvas.width !== GATE_WIDTH * ratio) {
+      canvas.width = GATE_WIDTH * ratio;
+      canvas.height = GATE_HEIGHT * ratio;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, GATE_WIDTH, GATE_HEIGHT);
+    var css = getComputedStyle(stage);
+    function colour(token) { return css.getPropertyValue(token).trim(); }
+    var ink = colour("--ink"), paper = colour("--paper"), idle = colour("--muted"), high = colour("--act");
+    var gates = m.row.trace, cy = 85, outX = 332, endX = 315;
+    var ports = { P: [25, 27], Q: [25, 146] }, wires = [], junctions = [];
+    var start = gates.length === 1 ? 139 : gates.length === 2 ? 94 : 73;
+    var spacing = gates.length === 2 ? 100 : 82;
+    ctx.font = "700 14px " + colour("--f-display");
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    function label(text, x, y) {
+      ctx.fillStyle = ink;
+      ctx.fillText(text, x, y);
+    }
+    function dot(x, y, r, colour) {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    function wire(points, value, phase) { wires.push({ points: points, value: value, phase: phase }); }
+    gates.forEach(function (g, i) {
+      var x = start + i * spacing, branch = x - 14;
+      var tied = g.sources[0] === g.sources[1];
+      g.sources.forEach(function (source, pin) {
+        var from = ports[source], y = cy + (pin === 0 ? -10 : 10);
+        wire([from, [branch, from[1]], [branch, y], [x, y]], g.inputs[pin], i);
+        var splits = tied ? pin === 0 : gates.slice(i + 1).some(function (next) { return next.sources.indexOf(source) >= 0; });
+        if (splits) {
+          junctions.push([branch, from[1]]);
+        }
+      });
+      ports[g.name] = [x + 51, cy];
+    });
+    wire([ports[gates[gates.length - 1].name], [endX, cy]], m.row.out, gates.length);
+    // Draw all the wire paths first so a pending branch cannot cover an earlier signal.
+    wires.forEach(function (w) {
+      ctx.strokeStyle = idle;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      w.points.forEach(function (point, i) {
+        if (i === 0) ctx.moveTo(point[0], point[1]);
+        else ctx.lineTo(point[0], point[1]);
+      });
+      ctx.stroke();
+    });
+    wires.forEach(function (w) {
+      var travel = Math.min(1, progress - w.phase);
+      if (travel <= 0) return;
+      var points = w.points, from = points[0], x = from[0], y = from[1], length = 0;
+      for (var i = 1; i < points.length; i++) {
+        length += Math.abs(points[i][0] - points[i - 1][0]) + Math.abs(points[i][1] - points[i - 1][1]);
+      }
+      var remaining = length * travel, stroke = w.value ? high : ink;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(w.value ? [] : [5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (var j = 1; j < points.length && remaining > 0; j++) {
+        var dx = points[j][0] - x, dy = points[j][1] - y, distance = Math.abs(dx) + Math.abs(dy);
+        if (!distance) continue;
+        var part = Math.min(1, remaining / distance);
+        x += dx * part;
+        y += dy * part;
+        ctx.lineTo(x, y);
+        remaining -= distance;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (travel < 1) dot(x, y, 3.5, stroke);
+    });
+    junctions.forEach(function (point) { dot(point[0], point[1], 3, idle); });
+    ["P", "Q"].forEach(function (name) {
+      if (!gates.some(function (g) { return g.sources.indexOf(name) >= 0; })) return;
+      var port = ports[name], value = m.row[name.toLowerCase()];
+      dot(port[0], port[1], 3.5, ink);
+      label(name + " = " + (m.seek && progress === 0 ? "?" : bit(value)), port[0], port[1] - 9);
+    });
+    gates.forEach(function (g, i) {
+      var x = start + i * spacing, ready = progress >= i + 1;
+      ctx.strokeStyle = ready ? high : ink;
+      ctx.fillStyle = paper;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, cy - 19);
+      ctx.lineTo(x + 24, cy - 19);
+      ctx.arc(x + 24, cy, 19, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(x, cy + 19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + 47, cy, 4, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      label("NAND", x + 20, cy + 5);
+      label(g.name, x + 20, cy - 27);
+      if (ready && i < gates.length - 1) label(bit(g.out), x + 57, cy - 9);
+    });
+    var arrived = progress >= gates.length + 1;
+    dot(endX, cy, 3.5, arrived && m.row.out ? high : ink);
+    label("Out", outX, cy - 14);
+    label(arrived ? bit(m.row.out) : "?", outX, cy + 5);
+  }
+  function drawGates(stage, m, k, guess) {
+    var view = stage.gateView;
+    if (!view) {
+      var canvas = stage.querySelector("canvas");
+      view = stage.gateView = { result: stage.querySelector(".stage-result"), guess: stage.querySelector(".logic-guess") };
+      view.paint = function () { drawGateCanvas(stage, canvas, view.model, view.progress); };
+      // Repaint a resting circuit when the site or device changes theme.
+      new MutationObserver(view.paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", view.paint);
+    }
+    view.model = m;
+    view.progress = k / GATE_FRAMES;
+    view.paint();
+    var seen = m.row.trace.slice(0, Math.floor(view.progress));
+    var result = seen.length ? gateTraceText(seen) + "." : "Follow the wires into each NAND gate.";
+    if (k >= gateSteps(m)) result += " Output: " + bit(m.row.out) + ".";
+    if (m.seek && k > 0) result = gateInputs(m.row) + ". " + result;
+    if (view.result.textContent !== result) view.result.textContent = result;
+    view.guess.hidden = !guess;
+    view.guess.textContent = guess ? "Your prediction: " + guess : "";
   }
 
   // Quantifier: the domain is scanned left to right and stops at the first value that decides the claim.
@@ -173,6 +315,7 @@
   var KIND = {
     logic: { model: tableModel, draw: drawTable, steps: tableSteps },
     equivalent: { model: tableModel, draw: drawTable, steps: tableSteps },
+    gates: { model: gateModel, draw: drawGates, steps: gateSteps },
     quantifiers: { model: quantModel, draw: drawQuant, steps: quantSteps },
     sets: { model: setModel, draw: drawSets, steps: setSteps },
     counting: { model: countModel, draw: drawCount, steps: countSteps }
@@ -189,16 +332,22 @@
     }[d.target];
     return rowText(d) + " " + lesson;
   }
-  function challengeOf(kind, s) {
+  function challengeOf(kind, s, currentStage) {
     var K = KIND[kind], st = { model: null, k: 0, guess: null };
+    var version;
     function stage() { return document.querySelector('[data-experiment="' + kind + '"] .stage'); }
     function paint() { K.draw(stage(), st.model, st.k, st.guess); }
     var c = {
       id: s.id, short: s.short, ref: s.ref, prompt: s.prompt, options: s.options, answer: s.answer, why: s.why, rule: s.rule, data: s.data,
-      stage: function () { st.model = K.model(s.data); st.k = 0; st.guess = null; paint(); },
+      stage: function () { version = currentStage(); st.model = K.model(s.data); st.k = 0; st.guess = null; paint(); },
       preview: function (key) { st.guess = key; paint(); },
       reveal: function () {
-        return Lab.tween(1500, function (t) { st.k = Math.round(t * K.steps(st.model)); paint(); });
+        var started = version;
+        return Lab.tween(1500, function (t) {
+          if (started !== currentStage()) return;
+          st.k = Math.round(t * K.steps(st.model));
+          paint();
+        });
       }
     };
     return c;
@@ -250,6 +399,63 @@
     return equivSpec("gen-equivalent", "generated " + f, "At P = " + tv(p) + " and Q = " + tv(q) + ", is " + f + " true or false?", ["P ⇒ Q", f], f, p, q, shuffle(TRUE_FIRST),
       same ? f + " is equivalent to " + V("P ⇒ Q") + ": its column matches row for row." : f + " is not equivalent to " + V("P ⇒ Q") + ": the columns differ in at least one row.",
       eqRule(EQ_RULE_OF[f], rnd(3)));
+  }
+
+  function bit(value) { return Number(value); }
+  function gateInputs(row) { return "P = " + bit(row.p) + ", Q = " + bit(row.q); }
+  function gateModel(d) {
+    var rows = P.nandRows(P.CIRCUITS[d.circuit]);
+    var row = d.seek ? rows.find(function (r) { return r.out; }) : rows[P.rowIndex(d.p, d.q)];
+    return { row: row, rows: rows, seek: d.seek };
+  }
+  function gateTraceText(gates) {
+    return gates.map(function (g) { return g.name + " gives " + bit(g.out); }).join(", then ");
+  }
+  function gateSpec(id, short, d, at) {
+    var m = gateModel(d), row = m.row, trace = row.trace, first = trace[0], last = trace[trace.length - 1];
+    var wiring = trace.map(function (g) { return g.name + " = " + g.sources.join(" ↑ "); }).join(". ") + ". ";
+    var answer, wrong, prompt, why, ruleName;
+    if (d.seek) {
+      answer = gateInputs(row);
+      wrong = m.rows.filter(function (r) { return !r.out && (r.p === row.p || r.q === row.q); }).map(gateInputs);
+      prompt = wiring + "Which inputs make the output " + bit(row.out) + "?";
+      why = "A circuit is satisfiable if some input pair gives " + bit(row.out) + ". With " + answer + ", " + gateTraceText(trace) +
+        ". The other " + m.rows.filter(function (r) { return !r.out; }).length + " pairs give " + bit(!row.out) + ".";
+      ruleName = "Counting rows and satisfiability";
+    } else {
+      var tied = last.sources[0] === last.sources[1];
+      answer = String(bit(row.out));
+      wrong = [String(bit(!row.out))];
+      prompt = wiring + "With " + (trace.length === 1 && tied ? "P = " + bit(row.p) : gateInputs(row)) + ", what is " + last.name + "’s output?";
+      var read = last.name + " reads " + last.inputs.map(bit).join(" and ") + " and gives " + answer + ".";
+      if (tied) {
+        var before = trace.slice(0, -1);
+        why = (before.length ? gateTraceText(before) + ". " : "") + "By (2) Not, feeding the same signal into both inputs flips it. " + read;
+      }
+      else if (trace.length > 1) why = "Each NAND uses the signals on its own inputs. " + first.name + " gives " + bit(first.out) +
+        " and feeds that value into " + last.name + ". " + read;
+      else why = "NAND gives " + bit(P.nandTrace(P.CIRCUITS.nand, true, true)[0].out) + " only when both inputs are " + bit(true) + ". " + read +
+        " AND would give " + bit(P.connective("and", row.p, row.q)) + ".";
+      ruleName = "Everything from NAND";
+    }
+    return { id: id, short: short, ref: "1.3", prompt: prompt, data: d, options: pairs(place(answer, wrong, at)), answer: answer, why: why,
+      rule: rule(ruleName, [d.seek ? "Quantified statements" : "Counting rows and satisfiability", "Contrapositive rule"], at) };
+  }
+  function gatesFixed() {
+    return [
+      gateSpec("nand-mixed", "NAND with mixed inputs", { circuit: "nand", p: false, q: true }, 1),
+      gateSpec("nand-tied", "NAND with tied inputs", { circuit: "onlyP", p: true, q: true }, 0),
+      gateSpec("nand-chain", "NAND gates in a chain", { circuit: "left", p: true, q: true }, 1),
+      gateSpec("nand-witness", "inputs that make a circuit true", { circuit: "onlyQ", seek: true }, 2)
+    ];
+  }
+  function gatesGen() {
+    var row = pick(P.ROWS);
+    var s = Math.random() < 0.5
+      ? gateSpec("gen-nand-chain", "trace the NAND gates", { circuit: pick(["left", "right"]), p: row[0], q: row[1] }, 0)
+      : gateSpec("gen-nand-witness", "find an input pair", { circuit: pick(["onlyP", "onlyQ", "both"]), seek: true }, 0);
+    s.options = shuffle(s.options);
+    return s;
   }
 
   function quantSpec(id, short, d, options, lesson, rl) {
@@ -357,6 +563,11 @@
       press: function (s, b) { if (b.act === "p") s.p = !s.p; else if (b.act === "q") s.q = !s.q; else if (b.act === "pair") s.pair = (s.pair + 1) % SANDBOX.equivalent.pairs.length; },
       data: function (s) { var pr = SANDBOX.equivalent.pairs[s.pair]; return { target: pr[1], cols: pr, p: s.p, q: s.q }; }
     },
+    gates: {
+      start: function () { return { circuit: "onlyQ", p: false, q: false }; },
+      press: function (s, b) { s[b.act] = !s[b.act]; },
+      data: function (s) { return s; }
+    },
     quantifiers: {
       start: function () { return { kind: "all", pred: 0 }; },
       press: function (s, b) { if (b.kind) s.kind = b.kind; else if (b.act === "pred") s.pred = (s.pred + 1) % P.PREDICATES.length; },
@@ -385,18 +596,30 @@
 
   function register(kind, title, fixed, gen) {
     var section = document.querySelector('[data-experiment="' + kind + '"]'), K = KIND[kind], S = SANDBOX[kind], state = null, live = false;
-    var form = section.querySelector("form");
+    var form = section.querySelector("form"), version = 0;
+    function currentStage() { return version; }
     function stage() { return section.querySelector(".stage"); }
     function msg(text) { var m = section.querySelector("[data-own-msg]"); if (m) m.textContent = text; }
-    function show() {
+    function show(animate) {
+      var started = ++version;
       var d = S.data(state), model = K.model(d);
       if (kind === "equivalent") model.result += " " + (P.sameFormula(d.cols[0], d.cols[1]) ? "The two columns agree in all four rows, so they are equivalent." : "The two columns differ in at least one row, so they are not equivalent.");
-      K.draw(stage(), model, K.steps(model), null);
+      if (animate && kind === "gates") {
+        K.draw(stage(), model, 0, null);
+        Lab.tween(1500, function (t) {
+          if (started === version) K.draw(stage(), model, Math.round(t * K.steps(model)), null);
+        });
+      } else K.draw(stage(), model, K.steps(model), null);
       msg(model.result);
       Array.prototype.forEach.call(section.querySelectorAll("form button"), function (b) {
         if (b.dataset.op || b.dataset.kind) b.setAttribute("aria-pressed", b.dataset.op === state.op && b.dataset.op || b.dataset.kind === state.kind && b.dataset.kind ? "true" : "false");
-        if (b.dataset.act === "p") b.textContent = "P is " + (state.p ? "true" : "false");
-        if (b.dataset.act === "q") b.textContent = "Q is " + (state.q ? "true" : "false");
+        if (b.dataset.act === "p" || b.dataset.act === "q") {
+          var input = b.dataset.act, value = state[input];
+          if (kind === "gates") {
+            b.textContent = input.toUpperCase() + " = " + bit(value);
+            b.setAttribute("aria-pressed", String(value));
+          } else b.textContent = input.toUpperCase() + " is " + (value ? "true" : "false");
+        }
         if (b.dataset.act === "pair") b.textContent = "Next pair: " + d.cols[0] + " and " + d.cols[1];
         if (b.dataset.act === "pred") b.textContent = "Next test: " + d.pred;
         if (b.dataset.elem != null) b.textContent = b.dataset.elem * 1 + 1 + ": " + MEM_TEXT[state.mem[+b.dataset.elem]];
@@ -406,22 +629,34 @@
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b || !live) return;
       S.press(state, b.dataset);
-      show();
+      show(true);
       if (b.focus) b.focus({ preventScroll: true });
     });
-    var challenges = fixed.map(function (s) { return challengeOf(kind, s); });
+    if (form && kind === "gates") form.addEventListener("keydown", function (e) {
+      var input = e.target.dataset.act;
+      if (!live || (input !== "p" && input !== "q")) return;
+      var high = e.key === "ArrowUp" || e.key === "ArrowRight";
+      if (!high && e.key !== "ArrowDown" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      if (state[input] !== high) {
+        state[input] = high;
+        show(true);
+      }
+    });
+    var challenges = fixed.map(function (s) { return challengeOf(kind, s, currentStage); });
     Lab.experiment({
       id: kind, title: title, card: section.querySelector(".challenge"),
-      lock: function (on) { live = !on; },
+      lock: function (on) { version++; live = !on; },
       setup: function (c) { c.stage(); },
       sandbox: function () { state = S.start(); live = true; show(); },
       challenges: challenges,
-      generate: function () { return challengeOf(kind, gen()); }
+      generate: function () { return challengeOf(kind, gen(), currentStage); }
     });
   }
 
   register("logic", "1.1–1.2 Statements and connectives", logicFixed(), logicGen);
   register("equivalent", "1.3 Equivalent statements", equivFixed(), equivGen);
+  register("gates", "1.3 Logic gates", gatesFixed(), gatesGen);
   register("quantifiers", "1.4 Predicates and quantifiers", quantFixed(), quantGen);
   register("sets", "1.5 Set operations", setsFixed(), setsGen);
   register("counting", "1.6 Power sets and products", countFixed(), countGen);

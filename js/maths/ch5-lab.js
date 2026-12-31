@@ -100,6 +100,9 @@
     "Combination and span": "#rule-span-combination",
     "Independence": "#rule-independence",
     "Test for three arrows in space": "#rule-three-arrow-test",
+    "Scalar product of functions": "#rule-function-scalar",
+    "Fourier series": "#rule-fourier",
+    "Norms of a continuous function": "#rule-function-norms",
   };
   var CARDS = {
     add: ["Add and scale", "Length and unit vector", "Vector between two points"],
@@ -107,6 +110,7 @@
     cross: ["Cross product by components", "Meaning of the cross product", "Cross product rules"],
     line: ["Line through a point", "Line through two points", "Distance from a point to a line"],
     span: ["Combination and span", "Independence", "Test for three arrows in space"],
+    fourier: ["Norms of a continuous function", "Cross product rules"],
   };
   // The other two cards of the same section fill the list; `at` (0 to 2) is where the answer sits.
   function rule(exp, answer, at) {
@@ -491,7 +495,7 @@
       ctx.fillStyle = colours.paper;
       ctx.fillRect(0, 0, view.w, view.h);
       var g = Graphics(ctx, view, colours, a);
-      g.floor(e);
+      if (cfg.grid !== false) g.floor(e);
       cfg.draw(g, st, e);
       if (st.guess && st.guess.g) ghost(g, st.guess.g, e, st);
       if (!st.locked) {
@@ -527,7 +531,7 @@
       }
       placeHandles();
       showRows();
-      if (note) note.textContent = st.locked ? (st.guess && st.t >= 1 ? "Dashed grey: your guess. Dark: the answer." : "Predict first, then press Reveal") : noteText;
+      if (note) note.textContent = st.locked ? (cfg.challengeNote || (st.guess && st.t >= 1 ? "Dashed grey: your guess. Dark: the answer." : "Predict first, then press Reveal")) : noteText;
     }
     function fit(str, width) {
       if (ctx.measureText(str).width <= width) return str;
@@ -776,8 +780,10 @@
         bn.paint();
       },
       reveal: function () {
+        var scene = bn.st;
         return Lab.tween(1700, function (t) {
-          bn.st.t = t;
+          if (bn.st !== scene) return;
+          scene.t = t;
           bn.paint();
         });
       },
@@ -1819,10 +1825,248 @@
       "Test for three arrows in space", "box product " + n2(bx) + ": independent");
   }
 
-  /* ---------- register the five experiments ---------- */
+  /* ================= 5.9 Fourier series ================= */
+  var TRACK_Y = -5.65, ORDER_STEP = 1.8;
+  function sineName(k, html) {
+    return "sin " + (k === 1 ? "" : k) + (html ? V("x") : "x");
+  }
+  function waveLabel(weights, html) {
+    var label = "";
+    weights.forEach(function (b, i) {
+      if (!b) return;
+      var weight = n2(Math.abs(b));
+      label += (label ? (b < 0 ? " " + M + " " : " + ") : (b < 0 ? M : "")) +
+        (weight === "1" ? "" : weight + " ") + sineName(i + 1, html);
+    });
+    return label || "0";
+  }
+  function projectSines(weights) {
+    return P.sineProjections(function (x) { return P.sineSum(weights, x); }, weights.length);
+  }
+  function trackX(order, count) {
+    return ORDER_STEP * (order - count / 2);
+  }
+  function waveTrace(fn, zero, scale, progress) {
+    var points = [];
+    for (var i = 0; i <= 144; i++) {
+      var u = progress * i / 144;
+      points.push([12 * u - 6, zero + scale * fn(PI * (2 * u - 1)), 0]);
+    }
+    return points;
+  }
+  function waveAxis(g, zero, bottom, top) {
+    g.line([-6, zero, 0], [6, zero, 0], { col: g.c.muted, w: 1 });
+    g.line([0, bottom, 0], [0, top, 0], { col: g.c.line, w: 1 });
+  }
+  function waveKey(g, label, x, y, stroke, dash) {
+    g.line([x, y, 0], [x + 0.9, y, 0], { col: stroke, dash: dash, w: 2 });
+    g.text(label, [x + 0.9, y, 0], { align: "left", dx: 5, size: 12 });
+  }
+  var fourierControls = controls({
+    read: function (f, st) {
+      var inputs = Array.from(f.querySelectorAll("[data-own]"));
+      inputs.forEach(function (input) { input.setAttribute("aria-invalid", String(!input.validity.valid)); });
+      var invalid = inputs.findIndex(function (input) { return !input.validity.valid; });
+      f.querySelector("[data-own-msg]").textContent = invalid < 0 ? "" :
+        "For " + sineName(invalid + 1) + ", enter a weight from " + inputs[invalid].min.replace("-", M) +
+        " to " + inputs[invalid].max + " in steps of " + inputs[invalid].step + ".";
+      if (invalid >= 0) return;
+      st.weights = inputs.map(function (input) { return input.valueAsNumber; });
+      st.coeffs = projectSines(st.weights);
+    },
+  });
+  function syncFourier(f, st) {
+    if (!st.inputsReady) {
+      // Changing the view dispatches change, so prime the controls before the view is reset.
+      f.querySelector("[data-bind=order]").value = st.order;
+      f.querySelectorAll("[data-own]").forEach(function (input, i) {
+        input.value = st.weights[i];
+        input.removeAttribute("aria-invalid");
+      });
+      f.querySelector("[data-own-msg]").textContent = "";
+      st.inputsReady = true;
+    }
+    fourierControls.sync(f, st);
+  }
+  var fourier = bench({
+    id: "fourier",
+    dim: 2,
+    grid: false,
+    challengeNote: "Dotted: target. Solid: sum. Dashed: your guess.",
+    defaults: function () {
+      var weights = [3, -1.5, 1, -0.5];
+      return { mode: "wave", weights: weights, coeffs: projectSines(weights), order: 1 };
+    },
+    ext: function () { return square(6.25); },
+    visible: function () { return ["order"]; },
+    handles: [{
+      name: "order",
+      get: function (st) { return [trackX(st.order, st.weights.length), TRACK_Y, 0]; },
+      set: function (st, p) {
+        var count = st.weights.length;
+        st.order = clamp(Math.round(count / 2 + p[0] / ORDER_STEP), 0, count);
+      },
+      label: function (st) { return "Highest order n is " + st.order + "."; },
+    }],
+    read: fourierControls.read,
+    sync: syncFourier,
+    rows: function (st) {
+      var error = P.sineErrorSquared(st.coeffs, st.order);
+      return [
+        ["Target f", waveLabel(st.weights)],
+        ["Partial sum S" + sb(st.order), waveLabel(st.coeffs.slice(0, st.order))],
+        ["Sine projections bₖ = ⟨f, sin kx⟩", st.coeffs.map(function (b, i) { return "b" + sb(i + 1) + " = " + n2(b); }).join(", ")],
+        ["Squared error ‖f " + M + " S" + sb(st.order) + "‖²", n2(error)],
+      ];
+    },
+    draw: function (g, st) {
+      var c = g.c, guess = st.guess && st.guess.g, top = 2.85, bottom = -2.35;
+      var order = st.challenge ? st.from + st.t * (st.order - st.from) : st.order;
+      var partial = "S" + (Number.isInteger(order) ? sb(order) : "ₙ");
+      var product = st.kind === "orthogonal" && st.t > 0;
+      var scale = Math.max(1, st.weights.reduce(function (a, b) { return a + Math.abs(b); }, 0) + (st.extraRange || 0));
+      var f = function (x) { return P.sineSum(st.weights, x); };
+      var sum = function (x) { return P.sineSum(st.coeffs, x, order); };
+      var error = function (x) { return f(x) - sum(x); };
+      var upperScale = 1.9 / scale;
+      var targetDash = [2, 4], guessDash = [7, 4];
+      waveKey(g, "Target f", -6, 5.55, c.ink, targetDash);
+      waveKey(g, "Partial sum " + partial, 0, 5.55, c.blue);
+      waveAxis(g, top, top - 2.15, top + 2.15);
+      if (guess && st.kind === "coefficient") {
+        var predicted = function (x) { return P.sineSum(st.coeffs, x, st.from) + guess.value * P.sineAt(st.k, x); };
+        g.poly(waveTrace(predicted, top, upperScale, 1), { stroke: c.muted, dash: guessDash, w: 4.5, close: false });
+      }
+      g.poly(waveTrace(sum, top, upperScale, 1), { stroke: c.blue, w: 3, close: false });
+      g.poly(waveTrace(f, top, upperScale, 1), { stroke: c.ink, dash: targetDash, w: 1.5, close: false });
+      var squared = st.mode === "squared";
+      var zero = squared ? bottom - 1.45 : bottom;
+      var lower = product ? function (x) { return error(x) * P.sineAt(st.k, x); } :
+        squared ? function (x) { return error(x) * error(x); } : error;
+      var lowerLabel = product ? "(f − " + partial + ") · " + sineName(st.k) :
+        squared ? "Squared gap (f − " + partial + ")²" : "Remaining wave f − " + partial;
+      g.text(lowerLabel, [-6, 0.5, 0], { align: "left", size: 12 });
+      if (!st.challenge) {
+        g.text("‖f − " + partial + "‖² = " + n2(P.sineErrorSquared(st.coeffs, order)), [6, 0.5, 0], { align: "right", size: 12 });
+      }
+      waveAxis(g, zero, bottom - 1.8, bottom + 2.1);
+      var curve = waveTrace(lower, zero, squared ? 3.35 / (scale * scale) : 1.75 / scale, product ? st.t : 1);
+      var area = curve.concat([[curve[curve.length - 1][0], zero, 0], [-6, zero, 0]]);
+      g.poly(area, { fill: c.blue, alpha: 0.16 });
+      g.poly(curve, { stroke: c.ink, w: 2, close: false });
+      [[-6, "−π"], [0, "0"], [6, "π"]].forEach(function (tick) {
+        g.text(tick[1], [tick[0], -4.43, 0], { size: 11, col: c.muted });
+      });
+
+      if (!st.challenge) {
+        var count = st.weights.length;
+        g.line([trackX(0, count), TRACK_Y, 0], [trackX(count, count), TRACK_Y, 0], { col: c.muted, w: 1.5 });
+        g.text("Order n", [-6, TRACK_Y, 0], { align: "left", size: 11 });
+        for (var i = 0; i <= count; i++) {
+          g.dot([trackX(i, count), TRACK_Y, 0], { col: c.muted, r: 2 });
+          g.text(String(i), [trackX(i, count), TRACK_Y, 0], { dy: 17, size: 11 });
+        }
+      } else if (guess && st.kind !== "coefficient") {
+        var marker = function (value) { return -6 + 12 * value / st.meterMax; };
+        g.line([-6, TRACK_Y, 0], [6, TRACK_Y, 0], { col: c.line, w: 1 });
+        var end;
+        if (st.t > 0) {
+          var e2 = P.sineErrorSquared(st.coeffs, order);
+          var value = st.kind === "orthogonal" ? st.answerValue : st.kind === "gain" ? st.initialError - e2 : e2;
+          end = marker(value);
+          g.line([-6, TRACK_Y, 0], [end, TRACK_Y, 0], { col: c.blue, w: 3 });
+        }
+        g.dot([marker(guess.value), TRACK_Y, 0], { col: c.muted, r: 6, dash: [2, 2], hollow: true });
+        if (st.t > 0) g.dot([end, TRACK_Y, 0], { col: c.blue, r: 3 });
+        g.text("Guess", [marker(guess.value), TRACK_Y, 0], { dy: -13, size: 11, col: c.muted });
+      }
+    },
+  });
+
+  function fourierSpec(id, kind, weights) {
+    var coeffs = projectSines(weights), f = "On [−π, π], keep f(x) = " + waveLabel(weights) + " fixed. ";
+    var k, from, order, answer, wrong, prompt, why, result, ruleName = "Fourier series";
+    if (kind === "coefficient") {
+      order = weights.length;
+      from = order - 1;
+      k = order;
+      var name = "b" + sb(k);
+      answer = coeffs[k - 1];
+      wrong = [-answer, coeffs[0]];
+      prompt = f + "What is the coefficient " + name + " of " + sineName(k) + "?";
+      why = "Fourier series gives " + V("b") + "<sub>" + k + "</sub> by taking the scalar product of " + V("f") + " with " + sineName(k, true) +
+        ". That sine has length one and the other wave has scalar product zero with it. The signed result is " +
+        n2(answer) + ", so reversing that sign flips the added wave.";
+      result = name + " = " + n2(answer);
+    } else if (kind === "orthogonal") {
+      k = 1;
+      from = order = k;
+      var residual = P.sineResidual(coeffs, order);
+      answer = residual[k - 1];
+      wrong = [Math.abs(coeffs[k - 1]), Math.abs(residual[residual.length - 1])];
+      prompt = f + "With S" + sb(order) + " in place, what is ⟨f − S" + sb(order) + ", " + sineName(k) + "⟩?";
+      why = "Use the scalar product of functions on the remaining wave, " + waveLabel(residual, true) +
+        ". Multiplying by " + sineName(k, true) + " gives lobes whose signed areas cancel to " + n2(answer) +
+        ". The weight " + n2(coeffs[k - 1]) + " belongs to the target before you subtract the partial sum.";
+      result = "Scalar product = " + n2(answer);
+      ruleName = "Scalar product of functions";
+    } else {
+      order = 2;
+      var gain = kind === "gain";
+      from = gain ? order - 1 : 0;
+      var before = P.sineErrorSquared(coeffs, from), after = P.sineErrorSquared(coeffs, order);
+      var sq = function (value) { return "(" + n2(value) + ")²"; };
+      if (gain) {
+        answer = before - after;
+        wrong = [Math.abs(coeffs[order - 1]), before];
+        prompt = f + "By how much does the Fourier squared error ‖f − Sₙ‖² drop from S" + sb(from) + " to S" + sb(order) + "?";
+        why = "Fourier series adds " + waveLabel(P.sineResidual(weights.slice(0, order), from), true) + " at this step. " +
+          "Its squared length is " + sq(coeffs[order - 1]) + " = " + n2(answer) +
+          ", which is the drop in squared error. The higher sine still remains, so the drop is smaller than " + n2(before) + ".";
+        result = "Drop in squared error = " + n2(answer);
+      } else {
+        var tail = coeffs.slice(order);
+        answer = after;
+        wrong = [P.sineEnergy([Math.abs(tail[0]) + Math.abs(tail[1])]), P.sineEnergy(tail.slice(1))];
+        prompt = f + "After keeping S" + sb(order) + ", what is the Fourier squared error ‖f − S" + sb(order) + "‖²?";
+        why = "Fourier series matches the first " + order + " harmonics in " + V("S") + "<sub>" + order + "</sub>. The remaining sines are orthogonal with length one, so their squares add to give " +
+          tail.map(sq).join(" + ") + " = " + n2(answer) + ". Squaring the sum of their sizes would count cross terms that integrate to zero.";
+        result = "Squared error = " + n2(answer);
+      }
+    }
+    var opts = [answer].concat(wrong).map(function (value, i) {
+      return opt((kind === "coefficient" ? "b" + sb(k) + " = " : "") + n2(value), { value: value }, i === 0);
+    });
+    var initialError = P.sineErrorSquared(coeffs, from);
+    var scene = { kind: kind, weights: weights, coeffs: coeffs, k: k, from: from, order: order, result: result, answerValue: answer,
+      extraRange: kind === "coefficient" ? Math.max(Math.abs(wrong[1]) - Math.abs(answer), 0) : 0,
+      initialError: initialError, meterMax: Math.max(answer, wrong[0], wrong[1], kind === "error" ? initialError : 0) * 1.15 };
+    return { id: id, ref: "5.9", short: { coefficient: "Signed projection", orthogonal: "Orthogonal remainder", gain: "Error removed", error: "Error left" }[kind],
+      prompt: prompt, opts: opts, why: why, rule: ruleName, scene: scene };
+  }
+  function fourierFixed() {
+    return fixedList("fourier", [
+      fourierSpec("fourier-1", "coefficient", [3, 0, -2]),
+      fourierSpec("fourier-2", "orthogonal", [2, 0, 5]),
+      fourierSpec("fourier-3", "gain", [5, -3, 4]),
+      fourierSpec("fourier-4", "error", [2, -4, 3, -5]),
+    ], [2, 1, 3, 2]);
+  }
+  function fourierGenerate() {
+    var kind = pick(["coefficient", "orthogonal", "gain", "error"]);
+    var a = between(2, 9), b = between(2, 9), c = between(2, 9), d = between(2, 9);
+    if (a === c) return null;
+    var sign = pick([-1, 1]);
+    var weights = kind === "coefficient" || kind === "orthogonal" ? [a, 0, sign * c] :
+      kind === "gain" ? [a, sign * b, c] : [a, -b, sign * c, -d];
+    return fourierSpec("gen-fourier-" + kind, kind, weights);
+  }
+
+  /* ---------- register the experiments in chapter order ---------- */
   register(add, { id: "add", title: "5.1 Vectors and operations", section: sectionOf("add") }, addFixed(), addGenerate);
   register(dot, { id: "dot", title: "5.2 Dot product and projection", section: sectionOf("dot") }, dotFixed(), dotGenerate);
   register(cross, { id: "cross", title: "5.3 Cross product and area", section: sectionOf("cross") }, crossFixed(), crossGenerate);
   register(line, { id: "line", title: "5.4 Lines in space", section: sectionOf("line") }, lineFixed(), lineGenerate);
   register(span, { id: "span", title: "5.6 Span and independence", section: sectionOf("span") }, spanFixed(), spanGenerate);
+  register(fourier, { id: "fourier", title: "5.9 Fourier series", section: sectionOf("fourier") }, fourierFixed(), fourierGenerate);
 })();

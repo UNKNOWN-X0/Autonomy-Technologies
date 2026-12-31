@@ -134,6 +134,34 @@
   function quadratic(A, x) {
     return dot(x, apply(A, x));
   }
+  // Equal masses, no friction. k contains the three stiffnesses in wall-to-wall order.
+  function springModes(m, k) {
+    var K = [[(k[0] + k[1]) / m, -k[1] / m], [-k[1] / m, (k[1] + k[2]) / m]];
+    var modes = eigenvalues(K).reverse().map(function (lambda) {
+      var omega = Math.sqrt(lambda);
+      return { lambda: lambda, omega: omega, v: eigenvector(K, lambda), period: 2 * Math.PI / omega };
+    });
+    return { K: K, modes: modes };
+  }
+  function springRelease(mode, shift) {
+    var v = mode.v,
+      scale = shift / Math.max(Math.abs(v[0]), Math.abs(v[1]));
+    return [scale * v[0], scale * v[1]];
+  }
+  // Each projection starts from rest and oscillates along its own eigenvector.
+  function springMotion(modes, x) {
+    var parts = modes.map(function (mode) { return project(x, mode.v); });
+    return {
+      parts: parts,
+      position: function (t) {
+        var a = Math.cos(modes[0].omega * t), b = Math.cos(modes[1].omega * t);
+        return [a * parts[0][0] + b * parts[1][0], a * parts[0][1] + b * parts[1][1]];
+      },
+    };
+  }
+  function springExtension(x) {
+    return x[1] - x[0];
+  }
   // The point of the line along u nearest to b, and the gap left over
   function project(b, u) {
     var k = dot(b, u) / dot(u, u);
@@ -191,7 +219,8 @@
     near: near, nearVec: nearVec, nearMat: nearMat, apply: apply, mul: mul, det: det, trace: trace, transpose: transpose, neg: neg, inverse: inverse,
     lerpMat: lerpMat, I: I, isZero: isZero, rank: rank, nullity: nullity, cross: cross, dot: dot, gcd: gcd, primitive: primitive, kernelDir: kernelDir,
     imageDir: imageDir, eigenvalues: eigenvalues, eigenvector: eigenvector, eigenvectorInt: eigenvectorInt, normalise: normalise, keepsLine: keepsLine, factor: factor,
-    isSymmetric: isSymmetric, quadratic: quadratic, project: project, residual: residual, fitLine: fitLine, lineThrough: lineThrough, onLine: onLine,
+    isSymmetric: isSymmetric, quadratic: quadratic, springModes: springModes, springRelease: springRelease, springMotion: springMotion, springExtension: springExtension,
+    project: project, residual: residual, fitLine: fitLine, lineThrough: lineThrough, onLine: onLine,
     num: num, vec: vec, rows: rows, lineText: lineText, MINUS: MINUS,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
