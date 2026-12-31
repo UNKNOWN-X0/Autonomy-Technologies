@@ -68,7 +68,7 @@ In this order, for the parts a change touches:
 
 New subject material starts private. Publish it only when it is original, covered by a compatible licence, or supported by written permission. Register each published path in [docs/SOURCES.json](docs/SOURCES.json) before it reaches the Pages build. The register's `enforce` setting is `warn` while existing course material is audited; change it to `block` after those audits, so any uncleared published file fails the quick checks.
 
-Which sources a page may use depends on its profile: `notes` pages follow the lecture notes, and new `maths/` pages are written only from the books in [docs/OPEN-SOURCES.md](docs/OPEN-SOURCES.md), under the originality rules OS-1 to OS-6 in [docs/SOURCE-PROFILES.md](docs/SOURCE-PROFILES.md). Changing the book list takes its own PR, after the licence is checked on the publisher's site.
+Pages with the `notes` profile follow the lecture notes. Open-profile pages, including maths and rebuilt APDR pages, use the [approved sources](docs/OPEN-SOURCES.md) and follow [originality rules OS-1 to OS-6](docs/SOURCE-PROFILES.md#profile-open-original-work). Changing the source list takes its own PR after the licence is checked on the publisher's site.
 
 ## Definition of done
 
