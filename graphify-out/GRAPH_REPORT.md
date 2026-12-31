@@ -1,7 +1,9 @@
 # Graph Report - Autonomy-Technologies  (2026-12-31)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 216 files · ~1,234,215 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 12 file(s) not represented in the graph (top: .css 5, (none) 4, .woff2 1)
 
 ## Summary
 - 3778 nodes · 7483 edges · 186 communities (168 shown, 18 thin omitted)
@@ -9,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e6ea7cb5`
+- Built from commit: `ff25f802`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -217,10 +219,10 @@
   STANDARDS.md → js/nav.js
 - `Code` --references--> `lit()`  [INFERRED]
   STANDARDS.md → js/nav.js
-- `Generated challenges` --references--> `generate()`  [INFERRED]
-  docs/LAB-STANDARD.md → js/apdr/ch12-physics.js
-- `Code` --references--> `chapter()`  [INFERRED]
-  STANDARDS.md → js/nav.js
+- `Answer box` --references--> `no()`  [INFERRED]
+  docs/PRACTICE-STANDARD.md → tests/answer-check.test.js
+- `Progress` --references--> `solutionProgress()`  [INFERRED]
+  docs/PRACTICE-STANDARD.md → js/index.js
 
 ## Import Cycles
 - None detected.
@@ -913,7 +915,7 @@ Nodes (6): expand(), expandText(), powText(), quadText(), sup(), term()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scene()` connect `APDR 18 and Maths 3 to 7 labs: scenes and controls` to `Maths 2 lab: numbers and induction`, `Maths 6a formulas and tests: Möbius maps`?**
-  _High betweenness centrality (0.140) - this node is a cross-community bridge._
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `run()` (e.g. with `apdr/ch7-physics.js` and `integer()`) actually correct?**
   _`run()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `Jekyll site CI`, `LaTeX, Pandoc, and KaTeX publishing pipeline` to the rest of the system?**
@@ -921,8 +923,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Site look: design rules` be split into smaller, more focused modules?**
   _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
 - **Why does `resolve()` connect `Check runner: choosing and running page checks` to `Maths 5 lab: vector experiments`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 - **Should `APDR 3 lab: number formats` be split into smaller, more focused modules?**
   _Cohesion score 0.10256410256410256 - nodes in this community are weakly interconnected._
-- **Why does `Practice standard` connect `Home page and saved study progress` to `Project docs map`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Why does `f()` connect `APDR 6 physics: Python semantics and traces` to `Maths 6 lab: matrix drawings`, `Maths 7 lab: linear map experiments`?**
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
